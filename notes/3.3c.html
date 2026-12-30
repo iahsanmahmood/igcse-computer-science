@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.3c Cloud storage</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --gold:#E8B54A; --golddk:#B9791B; --goldbg:#FDF6E6;
+    --cloud:#3E6FB8; --cloudbg:#EBF1FA;
+    --local:#C25380; --localbg:#FBEDF2;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--gold); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--gold-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--gold-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--cloud); background:var(--cloudbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--gold); background:var(--goldbg)}
+  .note.warn{border-color:var(--golddk); background:var(--goldbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--cloud-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.cloud{border-color:var(--cloud)} .card.local{border-color:var(--local)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.cloud h4{color:var(--cloud-t)} .card.local h4{color:var(--local-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+  .card li.strong{font-weight:600; color:var(--ink)}
+  .tag{display:inline-block; font-size:13px; font-family:var(--fd); font-weight:700;
+    letter-spacing:0; text-transform:none; padding:1px 7px; border-radius:999px;
+    background:var(--goodbg); color:var(--good-t); margin-left:6px; vertical-align:1px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--cloud-t:#A2BADD;--local-t:#DFA6BD;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--gold); color:#fff; font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--gold)}
+  button[aria-pressed="true"]{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--cloud-t:#A2BADD;--local-t:#DFA6BD;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-color:var(--ink); color:#fff}
+  button.primary{background:var(--gold); border-color:var(--gold); color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+
+  .factor{margin-bottom:14px}
+  .factor .q{font-size:14px; color:var(--ink); font-family:var(--fd);
+    font-weight:600; margin:0 0 7px}
+  .factor .opts{display:flex; flex-wrap:wrap; gap:7px}
+
+  .verdict{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:16px 18px}
+  .bars{display:grid; grid-template-columns:auto 1fr auto; gap:8px 12px; align-items:center; margin-bottom:14px}
+  .bars .lab{font-family:var(--fd); font-weight:700; font-size:13.5px; white-space:nowrap}
+  .bars .lab.c{color:var(--cloud-t)} .bars .lab.l{color:var(--local-t)}
+  /* track and fill are span/i, which are inline by default — without
+     display:block their height and width are ignored and no bar draws */
+  .bars .track{display:block; height:16px; background:var(--soft2); border-radius:8px; overflow:hidden}
+  .bars .fill{display:block; height:100%; min-width:3px; border-radius:8px; transition:width .25s}
+  .bars .fill.c{background:var(--cloud)} .bars .fill.l{background:var(--local)}
+  .bars .val{font-family:var(--fd); font-weight:700; font-size:13.5px;
+    color:var(--muted); min-width:22px; text-align:right}
+  .headline{font-family:var(--fd); font-weight:700; font-size:18px;
+    color:var(--ink); margin:0 0 10px}
+  .why{margin:0; padding:0; list-style:none; font-size:14px}
+  .why li{padding:7px 0 7px 26px; border-bottom:1px solid var(--soft); position:relative}
+  .why li:last-child{border-bottom:0}
+  .why li::before{position:absolute; left:0; top:7px; font-family:var(--fd);
+    font-weight:700; font-size:13px}
+  .why li.c::before{content:"▲"; color:var(--cloud-t)}
+  .why li.l::before{content:"▼"; color:var(--local-t)}
+  .why li.n::before{content:"•"; color:var(--faint)}
+
+  /* sorter */
+  .sortgrid{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+  @media(max-width:700px){ .sortgrid{grid-template-columns:1fr} }
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px; padding:12px; min-height:110px}
+  .bucket h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.adv{border-color:var(--good)} .bucket.adv h4{color:var(--good-t)}
+  .bucket.dis{border-color:var(--bad)} .bucket.dis h4{color:var(--bad-t)}
+  .bucket .item{font-size:13.5px; background:var(--soft); border:1px solid var(--line);
+    border-radius:7px; padding:8px 11px; margin-bottom:7px}
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+
+  /* drill */
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts2{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--gold); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--cloudbg:#EAEFF7;--localbg:#F8ECF1;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--cloud-t:#3966A9;--local-t:#A3466C;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--goldbg:#46423B;--cloudbg:#243451;--localbg:#3F2E46;--goodbg:#21373E;--badbg:#3E2C35;--gold-t:#E8B54A;--golddk-t:#D5AF76;--cloud-t:#A2BADD;--local-t:#DFA6BD;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--cloudbg:#EAEFF7;--localbg:#F8ECF1;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--cloud-t:#3966A9;--local-t:#A3466C;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--cloud-t:#A2BADD;--local-t:#DFA6BD;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.3c</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 3 Hardware</p>
+    <h1>Cloud storage</h1>
+    <p class="lede">Storage you cannot hold — which turns out to be somebody else's hard disk drives.</p>
+    <div class="meta">
+      <span>Syllabus 3.3, objectives 5 and 6</span>
+      <span>1.5 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>What cloud storage is</span></a></li><li><a href="#sec-advdis"><i></i><span>Advantages and disadvantages</span></a></li><li><a href="#sec-fit"><i></i><span>The reason has to fit the question</span></a></li><li><a href="#sec-advisor"><i></i><span>Try it — cloud or local?</span></a></li><li><a href="#sec-sorter"><i></i><span>Advantage or disadvantage?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-beyond"><i></i><span>Beyond the syllabus</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three statements. The third one carries nearly all the marks.</p>
+  <ol class="steps">
+    <li>Explain what cloud storage is, and how it differs from storing data locally.</li>
+    <li>Explain why cloud storage still needs physical servers and storage.</li>
+    <li>Explain the advantages and disadvantages of storing data on the cloud compared with storing it locally.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">An honest word about weighting</span>
+    <p>Cloud storage is the smallest part of Topic 3. Across the 99 Cambridge question papers and
+    mark schemes from 2023 to 2026, <strong>&ldquo;cloud storage&rdquo; appears in 8</strong> —
+    against 36 for &ldquo;RAM&rdquo; and 25 for &ldquo;secondary storage&rdquo;. So it is not
+    where most of your revision time belongs.</p>
+    <p>But do not skip it, for one specific reason: <strong>three of those eight are 2026
+    papers</strong>, and it has appeared on four of the last five Paper 1 series. It is a small
+    topic that is coming up more often, not less, and when it does come up it is usually worth
+    four to six marks. Learn the advantages and disadvantages properly — they are the whole of
+    it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> What cloud storage is</h2>
+  <p class="subtitle">Defined by one word: remotely.</p>
+
+  <p><span class="term">Cloud storage</span> is storage where the data is held on remote servers and
+  <strong>accessed remotely</strong>, over the internet, rather than being held on a device you own.
+  The servers belong to a hosting company — a third party.</p>
+
+  <p><span class="term">Local storage</span> is the opposite: the data is on a device you have, and
+  you reach it directly, with no network needed.</p>
+
+  <div class="cards">
+    <div class="card cloud">
+      <h4>Cloud storage</h4>
+      <ul>
+        <li>The data is held on servers somewhere else</li>
+        <li>It is <strong>accessed remotely</strong>, over the internet</li>
+        <li>The servers are owned and run by a hosting company</li>
+      </ul>
+    </div>
+    <div class="card local">
+      <h4>Local storage</h4>
+      <ul>
+        <li>The data is held on a device you have</li>
+        <li>It is accessed directly, with no network needed</li>
+        <li>The hardware is yours to buy, keep and maintain</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The contrast that scores</span>
+    <p><strong>Remotely</strong>, as opposed to <strong>locally</strong>. Those two words are the
+    syllabus's own wording.</p>
+  </div>
+
+  <h3>There is no cloud</h3>
+  <p>The syllabus is unusually blunt about this: <em>physical servers and storage are needed to
+  store data in cloud storage</em>. The cloud is not a metaphor for nowhere. Your photograph is on a
+  hard disk drive or a solid-state drive, inside a server, in a building, owned by a company.</p>
+
+  <p>Those servers are full of exactly the three technologies you studied in unit 3.3b. Nothing new
+  is storing the data — only the route to it has changed.</p>
+
+  <div class="note bad">
+    <span class="lab">Half an answer</span>
+    <p>&ldquo;It is stored on the internet.&rdquo; The internet is the <em>route</em> to the data,
+    not the <em>place</em> it is kept. This is the commonest wrong model in the whole topic.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Never do this</span>
+    <p>Defining cloud storage as &ldquo;storage in the cloud&rdquo;. If your answer uses the words
+    in the question, it has not answered it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-advdis">
+  <h2><span class="num">2</span> Advantages and disadvantages</h2>
+  <p class="subtitle">Do not memorise two lists. Derive them from two facts.</p>
+
+  <p>Everything below follows from just two things: <strong>somebody else owns the hardware</strong>,
+  and <strong>you reach it over a network</strong>. If you can hold those two facts, you can rebuild
+  both lists in an exam without having learned either.</p>
+
+  <div class="cards">
+    <div class="card good">
+      <h4>Advantages of cloud storage</h4>
+      <ul>
+        <li class="strong">The hosting company backs the data up, so it is less likely to be lost<span class="tag">common</span></li>
+        <li class="strong">It can be accessed remotely — from anywhere, on any device with a connection<span class="tag">common</span></li>
+        <li>Files can be shared with other people and worked on by several of them</li>
+        <li>There is no need to buy, house and maintain your own storage hardware</li>
+        <li>The amount of storage can be increased whenever more is needed</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>Disadvantages of cloud storage</h4>
+      <ul>
+        <li class="strong">Without an internet connection, the data cannot be accessed at all<span class="tag">common</span></li>
+        <li class="strong">If the connection is slow or unstable, access to the data is slow<span class="tag">common</span></li>
+        <li class="strong">If the hosting company's servers fail or are down, the data cannot be reached<span class="tag">common</span></li>
+        <li>The data is held by a third party, so there are security concerns — including the risk of hacking</li>
+        <li>There is usually an ongoing cost for as long as the storage is needed</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lab">What the “common” tag means</span>
+    <p>Those points are the ones whose wording actually turns up in published Cambridge mark
+    schemes. The untagged points are perfectly valid and will be credited — they are just rarer, so
+    lead with the tagged ones when you are under time pressure.</p>
+  </div>
+
+  <h3>Cloud and local side by side</h3>
+  <div class="tablewrap">
+  <table id="tbl-compare">
+    <thead><tr><th>&nbsp;</th><th>Cloud storage</th><th>Local storage</th></tr></thead>
+    <tbody>
+      <tr><td>Where the data is</td><td>On remote servers owned by a hosting company</td><td>On a device you own and keep</td></tr>
+      <tr><td>Getting to it</td><td>Remotely, over the internet</td><td>Directly, with no network needed</td></tr>
+      <tr><td>If there is no internet</td><td>No access at all</td><td>No effect — it still works</td></tr>
+      <tr><td>Access speed</td><td>Depends on the connection</td><td>Fast and predictable</td></tr>
+      <tr><td>Backing up</td><td>Done for you by the hosting company</td><td>You have to do it yourself</td></tr>
+      <tr><td>Who can reach the data</td><td>A third party holds it, so there are security concerns</td><td>Only you — you control the security</td></tr>
+      <tr><td>Cost</td><td>An ongoing payment</td><td>A one-off purchase, plus maintenance</td></tr>
+      <tr><td>Running out of room</td><td>More storage can be added when needed</td><td>Limited to the hardware you bought</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Exam technique</span>
+    <p>A <strong>comparison</strong> needs both halves. &ldquo;Cloud storage can be accessed from
+    anywhere&rdquo; scores nothing until you add what local storage cannot do.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-fit">
+  <h2><span class="num">3</span> The reason has to fit the question</h2>
+  <p class="subtitle">A true statement that does not fit the scenario can still score nothing.</p>
+
+  <p>In at least one published mark scheme, a point about needing a network connection was ruled out
+  by the examiner as <em>not relevant to that scenario</em>. The statement was perfectly true. It
+  still earned nothing, because it did not bear on what the question was actually asking about.</p>
+
+  <p>This is not a ban on mentioning the internet — it is often the single best answer available. It
+  is a warning that a point which could have been written for any question at all is a point at risk.</p>
+
+  <div class="note good">
+    <span class="lab">The three-second test</span>
+    <p>Read your sentence back. <strong>Could you have written it for any scenario at all?</strong>
+    If yes, make it specific before you move on — name the people, the data or the place from the
+    question in the same sentence as your reason.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>Generic — risky</h4>
+      <ul><li>&ldquo;You can get at it from anywhere.&rdquo;</li></ul>
+    </div>
+    <div class="card good">
+      <h4>Specific — scores</h4>
+      <ul><li>&ldquo;A doctor could see a patient's records from the hospital as well as from the clinic.&rdquo;</li></ul>
+    </div>
+  </div>
+  <p class="subtitle">Same idea. Only one of them is about this clinic.</p>
+<div class="note key"><span class="lab">From the examiner reports</span><p>“You can access it anywhere” or “it is cheaper” is too vague alone. Say <b>who</b> needs the data, and <b>where</b> or <b>when</b> they need it.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-advisor">
+  <h2><span class="num">4</span> Try it — cloud or local?</h2>
+  <p class="subtitle">Describe a situation and watch the reasoning, not just the answer.</p>
+
+  <p>There is no universally right answer to &ldquo;cloud or local?&rdquo; — it depends on the
+  situation, which is exactly why exam questions give you one. Set the six factors below and the
+  tool will weigh them up and <em>show you its reasoning</em>. Those reasons are the sentences you
+  would write in an answer.</p>
+
+  <div class="widget">
+    <h3>Cloud or local?</h3>
+    <div id="adv-factors"></div>
+    <div class="controls" style="margin:14px 0 0">
+      <button id="adv-reset" class="ghost">Reset</button>
+      <button id="adv-clinic" class="ghost">Load the clinic scenario</button>
+      <button id="adv-photo" class="ghost">Load the photographer scenario</button>
+    </div>
+    <div class="verdict" style="margin-top:14px">
+      <p class="headline" id="adv-headline">Set the factors above</p>
+      <div class="bars">
+        <span class="lab c">Cloud</span>
+        <span class="track"><i class="fill c" id="adv-bar-cloud" style="width:0"></i></span>
+        <span class="val" id="adv-score-cloud">0</span>
+        <span class="lab l">Local</span>
+        <span class="track"><i class="fill l" id="adv-bar-local" style="width:0"></i></span>
+        <span class="val" id="adv-score-local">0</span>
+      </div>
+      <ul class="why" id="adv-why"></ul>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Now do this</span>
+    <p>Load the photographer scenario. She works where there is no signal, so cloud storage loses
+    heavily — but look at the backup line. Even in the case where cloud is clearly wrong, there is
+    still an argument on the other side. A good &ldquo;discuss&rdquo; answer says so.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sorter">
+  <h2><span class="num">5</span> Advantage or disadvantage?</h2>
+  <p class="subtitle">Ten statements. Put each one in the right place.</p>
+
+  <div class="widget">
+    <div class="statement">
+      <p id="sort-text">Loading…</p>
+      <div class="sortbtns">
+        <button id="sort-adv">Advantage of cloud</button>
+        <button id="sort-dis">Disadvantage of cloud</button>
+        <button id="sort-restart" class="ghost">Restart</button>
+      </div>
+      <div class="fb" id="sort-fb"></div>
+      <div class="progress"><i id="sort-bar"></i></div>
+      <div class="scoreline" id="sort-score"></div>
+    </div>
+    <div class="sortgrid">
+      <div class="bucket adv"><h4>Advantages</h4><div id="sort-bucket-adv"></div></div>
+      <div class="bucket dis"><h4>Disadvantages</h4><div id="sort-bucket-dis"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">6</span> Recall drill</h2>
+  <p class="subtitle">No notes. Answer out loud before you click.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Mode</label>
+      <select id="drill-mode" style="font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)">
+        <option value="what">What cloud storage is</option>
+        <option value="compare">Comparing cloud and local</option>
+        <option value="mixed">Mixed</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-question">Loading…</p>
+      <div class="opts2" id="drill-options"></div>
+      <div class="fb" id="drill-feedback"></div>
+      <div class="progress"><i id="drill-bar"></i></div>
+      <div class="scoreline" id="drill-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">7</span> Where marks are lost</h2>
+  <p class="subtitle">Five habits that cost marks on this topic.</p>
+  <ol class="steps">
+    <li>Defining cloud storage using the word &ldquo;cloud&rdquo;. That is circular and scores nothing.</li>
+    <li>Saying the data is &ldquo;stored on the internet&rdquo;. The internet is the route; servers are the place.</li>
+    <li>Writing &ldquo;cloud is better&rdquo; instead of saying what it is better at, and for whom.</li>
+    <li>Giving a generic advantage in a question that describes a specific situation.</li>
+    <li>Giving a one-sided statement when the question asked for a comparison.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The fix</span>
+    <p>Count the marks before you write. Name the people or the data from the question. Say both
+    halves of every comparison. And never define a word using itself.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-beyond">
+  <h2><span class="num">8</span> Beyond the syllabus</h2>
+  <p class="subtitle">Three terms you will meet elsewhere. None of them is examined at IGCSE.</p>
+
+  <p>Public, private and hybrid cloud were in an older version of the 0478 syllabus, and most
+  textbooks and websites still teach them. They appear <strong>nowhere</strong> in the 2026&ndash;28
+  syllabus. They are listed here so that you recognise the names and do not worry that you have
+  missed something.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-beyond">
+    <thead><tr><th>Term</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Public cloud</td><td>Storage provided by a hosting company and shared among many different customers</td></tr>
+      <tr><td>Private cloud</td><td>Storage dedicated to one organisation, often kept behind its own firewall</td></tr>
+      <tr><td>Hybrid cloud</td><td>A combination of the two — some data kept private, the rest on the public cloud</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Important</span>
+    <p>Do not use these three terms in place of an answer to the question that was actually asked.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Cloud storage</dt><dd>Storage where the data is held on remote servers and accessed remotely, over the internet.</dd>
+    <dt>Local storage</dt><dd>Storage on a device you have, accessed directly with no network needed.</dd>
+    <dt>Remotely</dt><dd>From somewhere else, over a network — as opposed to directly, on the device itself.</dd>
+    <dt>Server</dt><dd>A computer that holds data and provides it to other computers over a network. Cloud storage is built from these.</dd>
+    <dt>Hosting company</dt><dd>The third party that owns and runs the servers your data is stored on.</dd>
+    <dt>Third party</dt><dd>Somebody other than you — the reason cloud storage raises security concerns.</dd>
+  </dl>
+</section><div id="cs-wq" data-code="3.3c"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 29 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by cloud storage.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>Data is stored on remote servers&nbsp;[1]</li><li>It is accessed using the internet&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “storage in the cloud”. This repeats the word in the question.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State where the data in cloud storage is physically kept.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>On physical servers owned by a hosting company&nbsp;[1]</p><p class="no"><b>Not enough:</b> “on the internet”. The internet is how you reach the data.</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which statement describes local storage.</p><label class="op"><b>A</b><span>The data is reached through a network.</span><input type="checkbox"></label><label class="op"><b>B</b><span>The data is backed up by a hosting company.</span><input type="checkbox"></label><label class="op"><b>C</b><span>The data is kept on a device that the user owns.</span><input type="checkbox"></label><label class="op"><b>D</b><span>The data is held by a third party.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Give <b>one</b> difference between cloud storage and local storage in the way that backups are made.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>With cloud storage the hosting company makes the backups&nbsp;[1], whereas with local storage the user has to make them&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">5</b><div><p>Complete the paragraph. Use words from the list. Not all of the words are needed.</p><p class="wl">capacity &nbsp;·&nbsp; internet &nbsp;·&nbsp; local &nbsp;·&nbsp; maintain &nbsp;·&nbsp; RAM &nbsp;·&nbsp; servers &nbsp;·&nbsp; third party &nbsp;·&nbsp; transmit</p><p class="cz">Cloud storage keeps data on remote <input class="gp" autocomplete="off" aria-label="Question 5, gap 1">. The user accesses the data over the <input class="gp" autocomplete="off" aria-label="Question 5, gap 2">. The equipment is owned by a <input class="gp" autocomplete="off" aria-label="Question 5, gap 3">, so the user does not have to <input class="gp" autocomplete="off" aria-label="Question 5, gap 4"> it. If the user needs more space, the <input class="gp" autocomplete="off" aria-label="Question 5, gap 5"> can be increased without buying a new device.</p><span class="mk">[5]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: servers, internet, third party, maintain, capacity. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about cloud storage or local storage.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Cloud</th><th class="c">Local</th></tr><tr><td>The files can still be opened when the internet connection fails.</td><td class="c"><input type="checkbox" aria-label="Question 6, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 6, box 2"></td></tr><tr><td>More space can be added without buying a new device.</td><td class="c"><input type="checkbox" aria-label="Question 6, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 6, box 4"></td></tr><tr><td>The user must make their own backup copies.</td><td class="c"><input type="checkbox" aria-label="Question 6, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 6, box 6"></td></tr><tr><td>Another company is responsible for the security of the data.</td><td class="c"><input type="checkbox" aria-label="Question 6, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 6, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>In this order: local, cloud, local, cloud. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">7</b><div><p>An animal rescue charity has four centres. It keeps a record and photographs of every animal. Animals are often moved from one centre to another. The charity has no technical staff. Explain <b>two</b> advantages to the charity of using cloud storage.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>Staff at every centre can access the records over the internet&nbsp;[1], so the record is ready when an animal arrives from another centre&nbsp;[1]</li><li>The hosting company maintains the hardware&nbsp;[1], so the charity does not need technical staff&nbsp;[1]</li><li>The storage can be increased when needed&nbsp;[1], so there is space for the photographs of new animals&nbsp;[1]</li><li>The hosting company makes the backups&nbsp;[1], so the records are not lost if a computer at a centre fails&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “It can be accessed from anywhere”. With no mention of the centres or staff, this earns one mark at most.</p><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>An engineer on a cargo ship records data about the engine every hour. The ship is often at sea for several days with no internet connection. The shipping company does not want anyone else to hold the data. Explain why local storage is more suitable than cloud storage for the engineer.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>Local storage does not need an internet connection&nbsp;[1], so the engineer can save and read the data while the ship is at sea&nbsp;[1]</li><li>The data is not held by a third party&nbsp;[1], so the company controls who can see it&nbsp;[1]</li><li>Access does not depend on the speed of a connection&nbsp;[1], so the data can be saved every hour without delay&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>A museum keeps photographs of all its paintings in cloud storage. Explain <b>one</b> advantage and <b>one</b> disadvantage of this to the museum.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><p class="sa">“It is easier. The museum can access the photographs from anywhere with an internet connection. But it is not safe.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Identify the <b>two</b> sentences that earn no marks. Say what is wrong with them.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><ul><li>“It is easier”: it does not say what is easier, or why&nbsp;[1]</li><li>“It is not safe”: it does not say what the risk is, or what causes it&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all four marks.</p></div></div><span class="mk">[4]</span><textarea rows="5" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><p>For example: Staff can access the photographs from anywhere with an internet connection&nbsp;[1], so they can show a painting to another museum without returning to the office&nbsp;[1]. However, the photographs are held by a third party&nbsp;[1], so the museum depends on that company to protect them from hackers&nbsp;[1].</p><p>Any other advantage and disadvantage, each linked to the museum, can also earn the marks.</p><div class="self" data-m="4" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.3c" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.3c as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.3b.html">Previous unit<strong>3.3b Secondary storage: magnetic, optical and solid-state</strong></a><a class="nx" href="3.4a.html">Next unit<strong>3.4a Network hardware</strong></a></nav></div>
+
+<footer>
+  Unit 3.3c &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Beaconhouse Kunhar Campus<br>
+  Next: unit 3.4a — network hardware (NICs, MAC addresses, IP addresses and routers).
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* ============================================================
+   * Cloud-or-local advisor.
+   * FACTORS is the whole model: the buttons, the scoring and the displayed
+   * reasoning are all generated from it, so what the page shows can never
+   * drift from what it computed.
+   * ========================================================== */
+  var FACTORS = [
+    { id: "connection", q: "What is the internet connection like where the data is used?",
+      opts: [
+        { id: "reliable", label: "Reliable", cloud: 2, local: 0,
+          why: "A reliable connection means cloud data is always reachable." },
+        { id: "patchy", label: "Patchy or slow", cloud: -1, local: 1,
+          why: "A slow or unstable connection makes cloud data slow to reach." },
+        { id: "none", label: "Often no connection at all", cloud: -3, local: 3,
+          why: "With no connection, cloud storage cannot be accessed at all." }
+      ] },
+    { id: "access", q: "Who needs to get at the data, and from where?",
+      opts: [
+        { id: "one", label: "One person, in one place", cloud: 0, local: 1,
+          why: "One person in one place does not need remote access." },
+        { id: "many", label: "Several people, in several places", cloud: 3, local: 0,
+          why: "Cloud storage is accessed remotely, so several people can reach it from anywhere." }
+      ] },
+    { id: "growth", q: "How much storage will be needed?",
+      opts: [
+        { id: "fixed", label: "A fixed, known amount", cloud: 0, local: 1,
+          why: "A known amount can be bought once as local storage." },
+        { id: "growing", label: "Likely to keep growing", cloud: 2, local: 0,
+          why: "Cloud storage can be increased whenever more is needed." }
+      ] },
+    { id: "sensitivity", q: "How confidential is the data?",
+      opts: [
+        { id: "ordinary", label: "Ordinary", cloud: 0, local: 0,
+          why: "Ordinary data raises no particular security concern either way." },
+        { id: "confidential", label: "Confidential", cloud: 0, local: 2,
+          why: "Confidential data held by a third party raises security concerns, including hacking." }
+      ] },
+    { id: "backups", q: "How good are they at backing up their own data?",
+      opts: [
+        { id: "good", label: "They back up reliably", cloud: 0, local: 1,
+          why: "Backing up reliably removes one of cloud storage's biggest advantages." },
+        { id: "poor", label: "They rarely back up", cloud: 2, local: 0,
+          why: "The hosting company backs cloud data up, so it is less likely to be lost." }
+      ] },
+    { id: "cost", q: "Which way of paying suits them?",
+      opts: [
+        { id: "oneoff", label: "A one-off purchase", cloud: 0, local: 1,
+          why: "Local storage is bought once; cloud storage is paid for continually." },
+        { id: "ongoing", label: "An ongoing payment is fine", cloud: 1, local: 0,
+          why: "An ongoing payment avoids buying and maintaining hardware." }
+      ] }
+  ];
+
+  var PRESETS = {
+    clinic: { connection: "reliable", access: "many", growth: "growing",
+      sensitivity: "confidential", backups: "poor", cost: "ongoing" },
+    photo: { connection: "none", access: "one", growth: "growing",
+      sensitivity: "ordinary", backups: "poor", cost: "oneoff" }
+  };
+
+  var CHOICE = {};
+
+  function buildFactors() {
+    var box = el("adv-factors");
+    box.innerHTML = "";
+    FACTORS.forEach(function (f) {
+      var d = document.createElement("div");
+      d.className = "factor";
+      var q = document.createElement("p");
+      q.className = "q";
+      q.textContent = f.q;
+      d.appendChild(q);
+      var opts = document.createElement("div");
+      opts.className = "opts";
+      f.opts.forEach(function (o) {
+        var b = document.createElement("button");
+        b.textContent = o.label;
+        b.setAttribute("data-f", f.id);
+        b.setAttribute("data-o", o.id);
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function () { choose(f.id, o.id); });
+        opts.appendChild(b);
+      });
+      d.appendChild(opts);
+      box.appendChild(d);
+    });
+  }
+
+  function choose(fid, oid) {
+    CHOICE[fid] = oid;
+    score();
+  }
+
+  function score() {
+    var cloud = 0, local = 0, reasons = [], answered = 0;
+    FACTORS.forEach(function (f) {
+      var oid = CHOICE[f.id];
+      Array.prototype.forEach.call(
+        document.querySelectorAll('#adv-factors button[data-f="' + f.id + '"]'),
+        function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-o") === oid)); });
+      if (!oid) return;
+      answered += 1;
+      var o = null;
+      f.opts.forEach(function (x) { if (x.id === oid) o = x; });
+      if (!o) return;
+      cloud += o.cloud;
+      local += o.local;
+      var net = o.cloud - o.local;
+      reasons.push({ cls: net > 0 ? "c" : (net < 0 ? "l" : "n"), text: o.why });
+    });
+
+    el("adv-score-cloud").textContent = cloud;
+    el("adv-score-local").textContent = local;
+    var max = Math.max(1, cloud, local);
+    el("adv-bar-cloud").style.width = Math.max(0, (cloud / max) * 100) + "%";
+    el("adv-bar-local").style.width = Math.max(0, (local / max) * 100) + "%";
+
+    var head = el("adv-headline");
+    if (answered < FACTORS.length) {
+      head.textContent = "Answer all six (" + answered + " of " + FACTORS.length + " so far)";
+    } else if (cloud > local) {
+      head.textContent = "Cloud storage looks the better fit here";
+    } else if (local > cloud) {
+      head.textContent = "Local storage looks the better fit here";
+    } else {
+      head.textContent = "It is genuinely balanced — say so, and justify both sides";
+    }
+
+    var ul = el("adv-why");
+    ul.innerHTML = "";
+    reasons.forEach(function (r) {
+      var li = document.createElement("li");
+      li.className = r.cls;
+      li.textContent = r.text;
+      ul.appendChild(li);
+    });
+  }
+
+  function resetAdvisor() { CHOICE = {}; score(); }
+  function loadPreset(name) { CHOICE = {}; var p = PRESETS[name];
+    Object.keys(p).forEach(function (k) { CHOICE[k] = p[k]; }); score(); }
+
+  buildFactors();
+  el("adv-reset").addEventListener("click", resetAdvisor);
+  el("adv-clinic").addEventListener("click", function () { loadPreset("clinic"); });
+  el("adv-photo").addEventListener("click", function () { loadPreset("photo"); });
+  resetAdvisor();
+
+  /* ============================================================
+   * Advantage / disadvantage sorter
+   * ========================================================== */
+  var STATEMENTS = [
+    { t: "The hosting company backs the data up, so it is less likely to be lost.", a: true },
+    { t: "Without an internet connection, the data cannot be accessed at all.", a: false },
+    { t: "The data can be reached from anywhere, on any device with a connection.", a: true },
+    { t: "If the connection is slow, getting at the data is slow.", a: false },
+    { t: "There is no need to buy and maintain your own storage hardware.", a: true },
+    { t: "The data is held by a third party, which raises security concerns.", a: false },
+    { t: "Several people can share a file and work on it together.", a: true },
+    { t: "If the hosting company's servers go down, the data cannot be reached.", a: false },
+    { t: "More storage can be added whenever it is needed.", a: true },
+    { t: "There is an ongoing cost for as long as the storage is needed.", a: false }
+  ];
+
+  var SORT = { list: [], i: 0, score: 0, locked: false };
+
+  function shuffle(a) {
+    var out = a.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function startSort() {
+    SORT.list = shuffle(STATEMENTS);
+    SORT.i = 0; SORT.score = 0; SORT.locked = false;
+    el("sort-bucket-adv").innerHTML = "";
+    el("sort-bucket-dis").innerHTML = "";
+    renderSort();
+  }
+
+  function renderSort() {
+    var fb = el("sort-fb");
+    fb.className = "fb"; fb.innerHTML = "";
+    SORT.locked = false;
+    el("sort-adv").disabled = false;
+    el("sort-dis").disabled = false;
+    if (SORT.i >= SORT.list.length) {
+      el("sort-text").textContent = "Done — " + SORT.score + " out of " + SORT.list.length + " sorted correctly.";
+      el("sort-adv").disabled = true;
+      el("sort-dis").disabled = true;
+      el("sort-bar").style.width = "100%";
+      el("sort-score").textContent = SORT.score === SORT.list.length
+        ? "All ten. You can rebuild both lists from memory."
+        : "Look again at the ones you placed wrongly.";
+      return;
+    }
+    el("sort-text").textContent = SORT.list[SORT.i].t;
+    el("sort-bar").style.width = Math.round((SORT.i / SORT.list.length) * 100) + "%";
+    el("sort-score").textContent = "Sorted: " + SORT.i + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  function sortAnswer(saidAdvantage) {
+    if (SORT.locked || SORT.i >= SORT.list.length) return;
+    SORT.locked = true;
+    el("sort-adv").disabled = true;
+    el("sort-dis").disabled = true;
+    var item = SORT.list[SORT.i];
+    var correct = saidAdvantage === item.a;
+    if (correct) SORT.score += 1;
+
+    var bucket = el(item.a ? "sort-bucket-adv" : "sort-bucket-dis");
+    var d = document.createElement("div");
+    d.className = "item";
+    d.textContent = item.t;
+    bucket.appendChild(d);
+
+    var fb = el("sort-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>That is " +
+      (item.a ? "an <strong>advantage</strong>" : "a <strong>disadvantage</strong>") +
+      " of cloud storage.</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = SORT.i === SORT.list.length - 1 ? "See your score" : "Next statement";
+    next.addEventListener("click", function () { SORT.i += 1; renderSort(); });
+    fb.appendChild(next);
+    el("sort-score").textContent = "Sorted: " + (SORT.i + 1) + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  el("sort-adv").addEventListener("click", function () { sortAnswer(true); });
+  el("sort-dis").addEventListener("click", function () { sortAnswer(false); });
+  el("sort-restart").addEventListener("click", startSort);
+  startSort();
+
+  /* ============================================================
+   * Recall drill
+   * ========================================================== */
+  var BANK = {
+    what: [
+      { q: "Cloud storage is best described as storage that is…",
+        o: ["kept on the internet itself", "accessed remotely over the internet",
+            "built into the CPU", "a type of primary storage"], a: 1,
+        why: "Accessed remotely — that is the syllabus's own contrast with storing data locally." },
+      { q: "Where is data in cloud storage physically held?",
+        o: ["Nowhere — it is virtual", "On the user's own device",
+            "On physical servers owned by a hosting company", "In the user's RAM"], a: 2,
+        why: "The syllabus says it plainly: physical servers and storage are needed." },
+      { q: "What is wrong with the answer “cloud storage is storage in the cloud”?",
+        o: ["Nothing", "It is circular — it defines the term using itself",
+            "It is too long", "It should say RAM"], a: 1,
+        why: "An answer that uses the words of the question has not answered it." },
+      { q: "Local storage means the data is…",
+        o: ["on a device you have, reached directly", "on a server in another country",
+            "always on a USB drive", "backed up automatically"], a: 0,
+        why: "Local means on your own device, reached directly with no network needed." },
+      { q: "Those cloud servers are filled with…",
+        o: ["a brand new fourth storage technology", "RAM only",
+            "hard disk drives and solid-state drives", "optical discs only"], a: 2,
+        why: "The storage technology has not changed — only the route to it has." },
+      { q: "“The data is stored on the internet.” This answer is…",
+        o: ["fully correct", "only half right — the internet is the route, not the place",
+            "correct for local storage", "the syllabus wording"], a: 1,
+        why: "The internet is how you reach the data; the servers are where it lives." }
+    ],
+    compare: [
+      { q: "Which is an advantage of cloud storage over local storage?",
+        o: ["It works with no internet connection", "The hosting company backs the data up",
+            "It is always cheaper", "The data is never held by anyone else"], a: 1,
+        why: "Backing up is done for you — one of the two advantages mark schemes use most." },
+      { q: "Which is a disadvantage of cloud storage?",
+        o: ["It cannot be shared", "It cannot be increased",
+            "It cannot be accessed without an internet connection", "It has moving parts"], a: 2,
+        why: "No connection means no access at all. This is the commonest disadvantage in mark schemes." },
+      { q: "A hospital worries about storing confidential records in the cloud. Why?",
+        o: ["Cloud storage is slower", "The data would be held by a third party",
+            "Cloud storage has a limited number of write cycles", "It cannot be backed up"], a: 1,
+        why: "A third party holding confidential data is a genuine security concern." },
+      { q: "Which statement is a proper comparison?",
+        o: ["Cloud storage can be accessed from anywhere",
+            "Cloud storage can be accessed from anywhere, whereas local storage only works on that device",
+            "Local storage is good", "Cloud storage is better"], a: 1,
+        why: "A comparison needs both halves. One-sided statements score nothing." },
+      { q: "A researcher works in a remote area with no mobile signal. What should she use?",
+        o: ["Cloud storage, because it backs up automatically",
+            "Local storage, because cloud data cannot be reached without a connection",
+            "Cloud storage, because it is cheaper", "Either — it makes no difference"], a: 1,
+        why: "With no connection the cloud is unreachable, so local storage is the better fit." },
+      { q: "Why is “cloud storage is better” a poor exam answer?",
+        o: ["It is too short", "It does not say what it is better at, or for whom",
+            "“Better” is banned", "It should say “cheaper”"], a: 1,
+        why: "Comparison questions are about trade-offs. The answer depends on the situation." }
+    ]
+  };
+  BANK.mixed = BANK.what.concat(BANK.compare);
+
+  var DRILL = { list: [], i: 0, score: 0, answered: false };
+
+  function startDrill() {
+    DRILL.list = shuffle(BANK[el("drill-mode").value]);
+    DRILL.i = 0; DRILL.score = 0; DRILL.answered = false;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb"; fb.innerHTML = "";
+    DRILL.answered = false;
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-question").textContent = "Done — " + DRILL.score + " out of " + DRILL.list.length + ".";
+      el("drill-options").innerHTML = "";
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "Go again";
+      again.addEventListener("click", startDrill);
+      el("drill-options").appendChild(again);
+      el("drill-bar").style.width = "100%";
+      el("drill-score").textContent = DRILL.score === DRILL.list.length
+        ? "Every one. Move on to the worksheet."
+        : "Look back at the ones you missed before the worksheet.";
+      return;
+    }
+    var item = DRILL.list[DRILL.i];
+    el("drill-question").textContent = (DRILL.i + 1) + ". " + item.q;
+    var box = el("drill-options");
+    box.innerHTML = "";
+    item.o.forEach(function (text, idx) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function () { answer(idx); });
+      box.appendChild(b);
+    });
+    el("drill-bar").style.width = Math.round((DRILL.i / DRILL.list.length) * 100) + "%";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  function answer(idx) {
+    if (DRILL.answered) return;
+    DRILL.answered = true;
+    var item = DRILL.list[DRILL.i];
+    var buttons = el("drill-options").querySelectorAll("button");
+    var correct = idx === item.a;
+    if (correct) DRILL.score += 1;
+    for (var k = 0; k < buttons.length; k++) {
+      if (k === item.a) buttons[k].className = "opt right";
+      else if (k === idx) buttons[k].className = "opt wrong";
+      buttons[k].disabled = true;
+    }
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.1a The CPU and Von Neumann Architecture — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8B54A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+/* ---------------- CPU explorer (3.1 onwards) ---------------- */
+.cpuwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.cpuwrap svg{width:100%;height:auto;display:block}
+.cpuwrap .hot{cursor:pointer}
+.cpuwrap .hot rect{transition:fill-opacity .12s,stroke-width .12s}
+.cpuwrap .hot:hover rect{fill-opacity:.42;stroke-width:2.4}
+.cpuwrap .hot.sel rect{fill-opacity:.55;stroke-width:2.8}
+.cpuwrap .hot text{pointer-events:none}
+.cpuinfo{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--gold));
+  border-radius:16px;padding:16px 20px;margin-top:16px;min-height:150px}
+.cpuinfo .nm{font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink)}
+.cpuinfo .ab{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--accent,var(--gold));margin-bottom:6px}
+.cpuinfo .def{color:var(--ink);font-size:16px;margin:10px 0 0}
+.cpuinfo .why{color:var(--ink2);font-size:15px;margin:10px 0 0}
+.cpuinfo .tagrow{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.cpuhint{font-family:var(--mono);font-size:13px;color:var(--ink3);margin:0 0 12px;letter-spacing:0}
+.cpubtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cpubtns button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.cpubtns button:hover{border-color:var(--ink3);color:var(--ink)}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .cpubtns,.cpuhint{display:none} }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6E3BA;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.1a</b><div>
+  <div class="kick">Topic 3 · Hardware · Unit 3.1a</div>
+  <h1>The CPU and Von Neumann Architecture</h1>
+  <p class="lede">Ten components live inside a Von Neumann computer. Every one of them has a definition the examiner already knows word for word — and this unit is about learning those words before you try to make the components work together.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 3.1 objectives 1–2(a)</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#role"><i></i><span>What the CPU is for</span></a></li><li><a href="#micro"><i></i><span>Microprocessors</span></a></li><li><a href="#vn"><i></i><span>Von Neumann architecture</span></a></li><li><a href="#explorer"><i></i><span>CPU explorer</span></a></li><li><a href="#units"><i></i><span>The two units</span></a></li><li><a href="#regs"><i></i><span>The five registers</span></a></li><li><a href="#buses"><i></i><span>The three buses</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ================================================================ ROLE -->
+<section id="role">
+  <div class="sechead"><span class="n">01</span><h2>What the CPU is for</h2><span class="obj">Objective 1</span></div>
+
+  <p>The <strong>central processing unit</strong> — CPU, also called the <strong>processor</strong> — is the component that actually carries out the instructions of a program. The two names are used interchangeably in the papers and both are accepted.</p>
+
+  <div class="panel y">
+    <h4>The syllabus sentence</h4>
+    <p>The CPU <strong>processes instructions and data</strong> that are input into the computer, so that the result can be <strong>output</strong>.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>The two-mark answer</h4>
+      <ul>
+        <li>To <strong>process instructions and data</strong>.</li>
+        <li>To run the <strong>fetch–decode–execute cycle</strong>.</li>
+      </ul>
+      <p style="margin-top:10px">Both points come from a published mark scheme. The second is the one most students leave out, and it is half the marks.</p>
+    </div>
+    <div class="panel r">
+      <h4>What scores nothing</h4>
+      <p>&ldquo;It is the <strong>brain</strong> of the computer.&rdquo;</p>
+      <p>That is a metaphor, not a function. It tells the examiner nothing about what the component does, so it earns no mark — however confidently it is written.</p>
+    </div>
+  </div>
+
+  <pre class="work"><i>the frame for the whole of Topic 3</i>
+
+   <u>INPUT</u>   ->   <u>PROCESS</u>   ->   <u>OUTPUT</u>
+   <i>3.2</i>           <i>3.1</i>            <i>3.2</i>
+
+   <b>everything in unit 3.1 exists to make the middle word happen</b></pre>
+</section>
+
+<!-- =============================================================== MICRO -->
+<section id="micro">
+  <div class="sechead"><span class="n">02</span><h2>Microprocessors</h2><span class="obj">Objective 1</span></div>
+
+  <div class="panel y">
+    <h4>The definition — the syllabus's own words</h4>
+    <p>A microprocessor is a type of <strong>integrated circuit</strong> on a <strong>single chip</strong>.</p>
+    <p style="margin:8px 0 0;font-size:14.5px">That sentence is printed in the notes and guidance column of the 2026–28 syllabus for objective 1(b). It is as close to a model answer as this subtopic gets.</p>
+  </div>
+
+  <p>An integrated circuit is a complete circuit — transistors, connections and all — manufactured onto one small piece of silicon. The phrase that earns the mark is <strong>&ldquo;on a single chip&rdquo;</strong>. Do not leave it out.</p>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>Where you meet one</h4>
+      <p>In a general-purpose computer, the CPU <em>is</em> a microprocessor.</p>
+      <p>In a washing machine, a car or a vending machine, a microprocessor is effectively the whole computer.</p>
+    </div>
+    <div class="panel p">
+      <h4>Coming in 3.1c</h4>
+      <p>A published scheme draws the distinction like this: an <strong>embedded system has a microprocessor</strong>, whereas a <strong>computer has a CPU</strong>.</p>
+      <p>Park that for now. It is objective 5, two lessons away.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== VN -->
+<section id="vn">
+  <div class="sechead"><span class="n">03</span><h2>Von Neumann architecture</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>Von Neumann architecture is the design almost every modern computer follows. Its defining idea is the <strong>stored program concept</strong>: instructions and data are held together in the <strong>same memory</strong>, and the CPU fetches instructions from that memory one at a time.</p>
+
+  <div class="panel g">
+    <h4>Ten components, three groups</h4>
+    <ul>
+      <li><strong>Two units</strong> — the control unit and the arithmetic logic unit.</li>
+      <li><strong>Five registers</strong> — PC, MAR, MDR, CIR, ACC.</li>
+      <li><strong>Three buses</strong> — address, data, control.</li>
+    </ul>
+    <p style="margin-top:10px">Plus <strong>RAM</strong>, which sits outside the CPU and is what the buses connect it to.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>What this unit is not</h4>
+    <p>This is not the fetch–decode–execute cycle. That is unit 3.1b. The cycle is a story about these ten components talking to each other, and a story is impossible to follow if you cannot yet name the cast.</p>
+  </div>
+</section>
+
+<!-- =========================================================== EXPLORER -->
+<section id="explorer">
+  <div class="sechead"><span class="n">04</span><h2>CPU explorer</h2><span class="obj">Interactive</span></div>
+
+  <p class="cpuhint">Click any component. Keyboard: Tab to move, Enter or Space to select.</p>
+
+  <div class="cpuwrap">
+    <svg id="cpusvg" viewBox="0 0 900 432" role="img" aria-label="Interactive Von Neumann CPU diagram">
+      <rect x="14" y="20" width="536" height="304" rx="8" fill="#16223A" fill-opacity=".45" stroke="#26355A" stroke-width="1.5" stroke-dasharray="7 5"/>
+      <text x="28" y="42" fill="#71829F" font-family="Gabarito,sans-serif" font-size="13" font-weight="700" letter-spacing="1.6">CPU</text>
+      <text x="284" y="58" fill="#71829F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="12">registers</text>
+
+      <g class="hot" id="h-cu" tabindex="0" role="button" aria-label="control unit">
+        <rect x="36" y="64" width="216" height="118" rx="7" fill="#5A9BE8" fill-opacity=".22" stroke="#5A9BE8" stroke-width="1.5"/>
+        <text x="144" y="118" text-anchor="middle" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="22" font-weight="700">CU</text>
+        <text x="144" y="140" text-anchor="middle" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="11">control unit</text>
+      </g>
+      <g class="hot" id="h-alu" tabindex="0" role="button" aria-label="arithmetic logic unit">
+        <rect x="36" y="196" width="216" height="118" rx="7" fill="#E8615A" fill-opacity=".22" stroke="#E8615A" stroke-width="1.5"/>
+        <text x="144" y="250" text-anchor="middle" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="22" font-weight="700">ALU</text>
+        <text x="144" y="272" text-anchor="middle" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="11">arithmetic logic unit</text>
+      </g>
+
+      <g class="hot" id="h-pc" tabindex="0" role="button" aria-label="program counter">
+        <rect x="276" y="64" width="250" height="44" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="401" y="92" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="16" font-weight="700">PC</text>
+      </g>
+      <g class="hot" id="h-mar" tabindex="0" role="button" aria-label="memory address register">
+        <rect x="276" y="116" width="250" height="44" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="401" y="144" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="16" font-weight="700">MAR</text>
+      </g>
+      <g class="hot" id="h-mdr" tabindex="0" role="button" aria-label="memory data register">
+        <rect x="276" y="168" width="250" height="44" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="401" y="196" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="16" font-weight="700">MDR</text>
+      </g>
+      <g class="hot" id="h-cir" tabindex="0" role="button" aria-label="current instruction register">
+        <rect x="276" y="220" width="250" height="44" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="401" y="248" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="16" font-weight="700">CIR</text>
+      </g>
+      <g class="hot" id="h-acc" tabindex="0" role="button" aria-label="accumulator">
+        <rect x="276" y="272" width="250" height="44" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="401" y="300" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="16" font-weight="700">ACC</text>
+      </g>
+
+      <g class="hot" id="h-ram" tabindex="0" role="button" aria-label="random access memory">
+        <rect x="596" y="64" width="290" height="252" rx="8" fill="#C77BE8" fill-opacity=".2" stroke="#C77BE8" stroke-width="1.5"/>
+        <text x="741" y="184" text-anchor="middle" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="22" font-weight="700">RAM</text>
+        <text x="741" y="206" text-anchor="middle" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="11">main memory</text>
+      </g>
+
+      <g class="hot" id="h-addr" tabindex="0" role="button" aria-label="address bus">
+        <rect x="14" y="342" width="872" height="24" rx="8" fill="#E8B54A" fill-opacity=".18" stroke="#E8B54A" stroke-width="1.3"/>
+        <text x="26" y="359" fill="#E8B54A" font-family="Gabarito,sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">ADDRESS BUS</text>
+      </g>
+      <g class="hot" id="h-data" tabindex="0" role="button" aria-label="data bus">
+        <rect x="14" y="372" width="872" height="24" rx="8" fill="#3FBFC4" fill-opacity=".18" stroke="#3FBFC4" stroke-width="1.3"/>
+        <text x="26" y="389" fill="#3FBFC4" font-family="Gabarito,sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">DATA BUS</text>
+      </g>
+      <g class="hot" id="h-ctrl" tabindex="0" role="button" aria-label="control bus">
+        <rect x="14" y="402" width="872" height="24" rx="8" fill="#F08A3C" fill-opacity=".18" stroke="#F08A3C" stroke-width="1.3"/>
+        <text x="26" y="419" fill="#F08A3C" font-family="Gabarito,sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">CONTROL BUS</text>
+      </g>
+    </svg>
+
+    <div class="cpuinfo" id="cpuinfo" aria-live="polite">
+      <div class="ab" id="ci-ab">START HERE</div>
+      <div class="nm" id="ci-nm">Pick a component</div>
+      <p class="def" id="ci-def">Click any box in the diagram above and its mark-scheme definition appears here.</p>
+      <p class="why" id="ci-why">Work through all eleven. When you can predict the definition before you click, you have the whole of objective 2(a).</p>
+      <div class="tagrow" id="ci-tag">11 components · 0 seen</div>
+    </div>
+
+    <div class="cpubtns">
+      <button type="button" id="cpu-reset">Reset progress</button>
+      <button type="button" id="cpu-hideall">Hide all labels</button>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== UNITS -->
+<section id="units">
+  <div class="sechead"><span class="n">05</span><h2>The two units</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>Learn these two exactly as the mark schemes print them. They are one-mark definitions and the wording is checked.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:30%">Unit</th><th>Definition</th></tr>
+      <tr><td class="k">control unit (CU)</td><td>It sends <strong>signals</strong> to all the components in the CPU to <strong>manage the flow of data</strong> through the CPU.</td></tr>
+      <tr><td class="k">arithmetic logic unit (ALU)</td><td>It carries out all the <strong>arithmetic and logic operations</strong> in the CPU.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>The CU also</h4>
+      <ul>
+        <li>decodes the instruction that has been fetched;</li>
+        <li>sends the control signals that make every other component act at the right moment.</li>
+      </ul>
+      <p style="margin-top:10px">It is the conductor, not the player.</p>
+    </div>
+    <div class="panel r">
+      <h4>The ALU also — four published mark points</h4>
+      <ul>
+        <li>executes the instructions;</li>
+        <li>performs calculations;</li>
+        <li>performs logical operations;</li>
+        <li>stores interim results in the accumulator.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel y">
+    <h4>The test that sorts them</h4>
+    <p>Does the question mention a <strong>calculation</strong> or a <strong>comparison</strong>? Then it is the ALU.</p>
+    <p>Does it mention <strong>signals</strong>, <strong>timing</strong> or <strong>ordering</strong>? Then it is the CU.</p>
+  </div>
+</section>
+
+<!-- ================================================================ REGS -->
+<section id="regs">
+  <div class="sechead"><span class="n">06</span><h2>The five registers</h2><span class="obj">Objective 2(a)</span></div>
+
+  <div class="panel g">
+    <h4>What a register is — the two-mark answer</h4>
+    <ul>
+      <li>To store data, an address or an instruction &hellip;</li>
+      <li>&hellip; <strong>temporarily</strong>.</li>
+    </ul>
+    <p style="margin-top:10px">Both halves are needed. &ldquo;It stores things&rdquo; is one mark at best. A second accepted answer: <strong>to allow immediate access to data during the fetch–decode–execute cycle</strong>.</p>
+  </div>
+
+  <pre class="work"><i>the speed ladder — a register is the fastest storage in the whole machine</i>
+
+   <b>registers</b>    fastest, tiny, inside the CPU
+   cache        fast, small
+   RAM          slower, large
+   <i>secondary</i>    <i>slowest, huge</i></pre>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:34%">Register</th><th>Definition</th></tr>
+      <tr><td class="k">program counter (PC)</td><td>It stores the <strong>address of the next instruction</strong> to be fetched.</td></tr>
+      <tr><td class="k">memory address register (MAR)</td><td>It stores the <strong>address</strong> of the memory location that is about to be read from or written to.</td></tr>
+      <tr><td class="k">memory data register (MDR)</td><td>It stores <strong>data</strong> immediately before it is transmitted to RAM, and immediately after it is received from RAM.</td></tr>
+      <tr><td class="k">current instruction register (CIR)</td><td>It stores the instruction that is <strong>currently being decoded or executed</strong>.</td></tr>
+      <tr><td class="k">accumulator (ACC)</td><td>It stores the result of <strong>interim calculations</strong>.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel p" style="--accent:var(--purple);--accent-t:var(--purple-t)">
+    <h4>Where these words come from</h4>
+    <p>The PC, MDR, CIR and ACC definitions above are printed word for word in published mark schemes. The MAR is the exception: the schemes describe its job inside a cloze passage rather than defining it in a line, so the wording here is the standard one. Either way, the address/data contrast is what is being marked.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>Address or data?</h4>
+      <p>The <strong>MAR</strong> holds an <em>address</em>. The <strong>MDR</strong> holds the <em>data</em> at that address.</p>
+      <p>The names tell you: memory <em>address</em> register, memory <em>data</em> register. This is the pair students reverse most often.</p>
+    </div>
+    <div class="panel t">
+      <h4>Next or current?</h4>
+      <p>The <strong>PC</strong> holds the address of the <em>next</em> instruction. The <strong>CIR</strong> holds the <em>current</em> instruction itself.</p>
+      <p>Again the names tell you: a counter <em>counts ahead</em>; the <em>current</em> instruction register holds this one.</p>
+    </div>
+  </div>
+
+  <div class="panel p">
+    <h4>Registers outside the five</h4>
+    <p>Other registers exist — an index register (IX), a status register (SR) — and a published scheme notes that appropriate registers outside the specification are accepted. But a question asking you to name the registers of a Von Neumann CPU wants <strong>these five</strong>. Learn them first.</p>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>The accumulator <b>stores</b> the results of calculations. It does not calculate. The ALU does that.</p></div>
+</section>
+
+<!-- =============================================================== BUSES -->
+<section id="buses">
+  <div class="sechead"><span class="n">07</span><h2>The three buses</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>A <strong>bus</strong> is a set of parallel wires that carries one kind of thing between components. There are three, and each carries exactly the thing it is named after.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:24%">Bus</th><th>What it carries, and between what</th></tr>
+      <tr><td class="k">address bus</td><td>Carries <strong>addresses</strong> between components in the CPU, and from the CPU to RAM.</td></tr>
+      <tr><td class="k">data bus</td><td>Carries <strong>data and instructions</strong> between components in the CPU, and between the CPU and RAM.</td></tr>
+      <tr><td class="k">control bus</td><td>Carries <strong>control signals</strong> from the <strong>control unit</strong> to the other components in the CPU.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>One-way or two-way?</h4>
+      <p>The <strong>address bus is one-directional</strong>: addresses only ever travel out from the CPU. The CPU asks for an address; it never receives one.</p>
+      <p>The <strong>data bus is bidirectional</strong>: the CPU both reads data from RAM and writes data to it.</p>
+    </div>
+    <div class="panel r">
+      <h4>How a bus question is marked</h4>
+      <p>In two halves. <strong>One mark for naming the bus</strong>, and <strong>further marks for what it carries and where it carries it between</strong>.</p>
+      <p>So &ldquo;the data bus&rdquo; alone is one mark out of two or three. Never write just &ldquo;carries data&rdquo; either — say between what.</p>
+    </div>
+  </div>
+
+  <div class="panel g">
+    <h4>The sentence frame that always works</h4>
+    <p class="mono" style="color:var(--ink)">&ldquo;The &lt;name&gt; bus, which carries &lt;thing&gt; between &lt;A&gt; and &lt;B&gt;.&rdquo;</p>
+    <p>One sentence, both marks, every time.</p>
+  </div>
+</section>
+
+<!-- =============================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">08</span><h2>Practice</h2><span class="obj">Until it is automatic</span></div>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="name" aria-pressed="true">Definition &rarr; name</button>
+      <button class="mode" type="button" data-m="def" aria-pressed="false">Name &rarr; definition</button>
+      <button class="mode" type="button" data-m="sort" aria-pressed="false">CU or ALU?</button>
+      <span class="score" id="score">0 / 0</span>
+    </div>
+
+    <div class="qline" id="qline"><em>Loading&hellip;</em></div>
+
+    <div class="row" id="inputrow">
+      <input id="ans" type="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type the abbreviation">
+      <button class="go" type="button" id="check">Check</button>
+      <button class="go ghost" type="button" id="reveal">Show answer</button>
+      <button class="go ghost" type="button" id="next">Next</button>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <details class="sol"><summary>How this is marked</summary>
+      <p style="margin-top:12px">In <em>definition &rarr; name</em> the abbreviation is enough: PC, MAR, MDR, CIR, ACC, CU, ALU. In <em>name &rarr; definition</em> you are marked on the key words, which are listed for you when you check. In the exam you must write the whole sentence.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">09</span><h2>Exam technique</h2><span class="obj">How the marks come</span></div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:26%">Question type</th><th>What it wants</th></tr>
+      <tr><td class="k">matching table</td><td>Five or six rows, term to definition, one mark each. The definitions in this unit are the ones printed in the schemes — learn them, do not paraphrase.</td></tr>
+      <tr><td class="k">label the diagram</td><td>A Von Neumann diagram with boxes blank. Free marks if you can draw it from memory.</td></tr>
+      <tr><td class="k">state the purpose</td><td>One sentence per component. No reason and no example needed — do not pad.</td></tr>
+      <tr><td class="k">name the bus</td><td>One mark for the name, further marks for what it carries and between what.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The five errors that cost marks</h4>
+      <ul>
+        <li>&ldquo;The brain of the computer&rdquo; for the role of the CPU.</li>
+        <li>MAR and MDR swapped — address versus data.</li>
+        <li>PC and CIR swapped — next versus current.</li>
+        <li>Naming a bus without saying what it carries.</li>
+        <li>Leaving <strong>temporarily</strong> out of a register definition.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>The three things worth memorising</h4>
+      <ol>
+        <li>The Von Neumann diagram, drawn from memory in under a minute.</li>
+        <li>The five register definitions, word for word.</li>
+        <li>The two unit definitions, word for word.</li>
+      </ol>
+      <p style="margin-top:10px">Ten sentences and one picture. That is the whole of objective 2(a).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">10</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div><span class="src">[2]</span>
+    <p>State the role of the CPU in a computer.</p>
+    <details><summary>Answer</summary><p>To process instructions and data. To run the fetch–decode–execute cycle. <em>One mark each. &ldquo;The brain of the computer&rdquo; scores nothing.</em></p></details></div>
+
+  <div class="q"><div class="n">2</div><span class="src">[1]</span>
+    <p>State what is meant by a microprocessor.</p>
+    <details><summary>Answer</summary><p>A type of integrated circuit on a single chip.</p></details></div>
+
+  <div class="q"><div class="n">3</div><span class="src">[5]</span>
+    <p>Name the five registers found in a CPU with Von Neumann architecture.</p>
+    <details><summary>Answer</summary><p>Program counter, memory address register, memory data register, current instruction register, accumulator. <em>Full names are safest; abbreviations alone are risky.</em></p></details></div>
+
+  <div class="q"><div class="n">4</div><span class="src">[2]</span>
+    <p>State the purpose of the control unit and of the arithmetic logic unit.</p>
+    <details><summary>Answer</summary><p>The CU sends signals to all the components in the CPU to manage the flow of data through the CPU. The ALU carries out all the arithmetic and logic operations in the CPU.</p></details></div>
+
+  <div class="q"><div class="n">5</div><span class="src">[2]</span>
+    <p>Describe the purpose of the memory address register and the memory data register.</p>
+    <details><summary>Answer</summary><p>The MAR stores the address of the memory location about to be read from or written to. The MDR stores data immediately before it is transmitted to RAM and immediately after it is received from RAM.</p></details></div>
+
+  <div class="q"><div class="n">6</div><span class="src">[6]</span>
+    <p>Name the three buses and state what each one carries.</p>
+    <details><summary>Answer</summary><p>Address bus — carries addresses between components in the CPU and from the CPU to RAM. Data bus — carries data and instructions between components in the CPU and between the CPU and RAM. Control bus — carries control signals from the control unit to the other components in the CPU. <em>Two marks per bus: one for the name, one for what it carries and between what.</em></p></details></div>
+
+  <div class="q"><div class="n">7</div><span class="src">[2]</span>
+    <p>Explain what is meant by a register, and why registers are needed.</p>
+    <details><summary>Answer</summary><p>A register stores data, an address or an instruction temporarily. It allows immediate access to that data during the fetch–decode–execute cycle, because a register is the fastest storage in the machine and sits inside the CPU.</p></details></div>
+
+  <div class="q"><div class="n">8</div><span class="src">[1]</span>
+    <p>State which bus is one-directional and explain why.</p>
+    <details><summary>Answer</summary><p>The address bus. The CPU sends out addresses but never receives one, so addresses only travel in one direction.</p></details></div>
+</section><div id="cs-wq" data-code="3.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>two</b> units in a CPU with a Von Neumann architecture.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Arithmetic logic unit (ALU)&nbsp;[1]. Control unit (CU)&nbsp;[1].</p><p class="no"><b>Not enough:</b> Names of registers, such as MAR or ACC.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by a register.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><ul><li>A very small and fast storage location in the CPU&nbsp;[1]</li><li>It holds data, an instruction or an address temporarily while it is being used&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which component sends signals to control the other components in the CPU.</p><div class="o2"><label class="op"><b>A</b><span>Accumulator (ACC)</span><input type="checkbox"></label><label class="op"><b>B</b><span>Arithmetic logic unit (ALU)</span><input type="checkbox"></label><label class="op"><b>C</b><span>Control unit (CU)</span><input type="checkbox"></label><label class="op"><b>D</b><span>Memory address register (MAR)</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the name of the register that matches each description.</p><div class="scroll"><table class="nm"><tr><th>What the register holds</th><th>Register</th></tr><tr><td>The address of the next instruction</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>The address that is about to be read from or written to</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>The data or instruction that has just been fetched</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>The instruction that is being decoded or executed</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>The results of calculations</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: program counter (PC); memory address register (MAR); memory data register (MDR); current instruction register (CIR); accumulator (ACC). One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write the name of the bus that matches each description.</p><div class="scroll"><table class="nm"><tr><th>What the bus carries</th><th>Bus</th></tr><tr><td>Addresses, in one direction only</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>Data and instructions, in both directions</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>Signals from the control unit</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: address bus; data bus; control bus. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>An instruction adds 12 to a number that is already in the CPU. Describe how the accumulator (ACC) and the arithmetic logic unit (ALU) are used.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The number is held in the ACC&nbsp;[1]</li><li>The ALU carries out the addition&nbsp;[1]</li><li>The result is stored in the ACC&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>The CPU needs the data that is stored at address 45 in RAM. Describe how the data reaches the CPU. Include the names of two registers and two buses.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The address 45 is placed in the MAR&nbsp;[1]</li><li>The address is sent to RAM on the address bus&nbsp;[1]</li><li>The data is sent to the CPU on the data bus&nbsp;[1]</li><li>The data is stored in the MDR&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe the purpose of the accumulator (ACC).</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It adds up numbers and does the calculations.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the component that the student has described.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Arithmetic logic unit (ALU)&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>It stores the results of calculations&nbsp;[1]</li><li>temporarily, while the ALU is carrying them out&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="2.3a.html">Previous unit<strong>2.3a Encryption</strong></a><a class="nx" href="3.1b.html">Next unit<strong>3.1b The Fetch–Decode–Execute Cycle</strong></a></nav></div>
+
+<footer>
+  <p>Unit 3.1a — the CPU and Von Neumann architecture. Syllabus 3.1 objectives 1 and 2(a). Next: unit 3.1b, the fetch–decode–execute cycle, where these same ten components are put into motion.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210 (2026–28) · Beaconhouse Kunhar Campus</p>
+</footer>
+
+</div>
+
+<script>
+/* ------------------------------------------------------ component data */
+var COMP = {
+  cu:   {nm:"Control unit", ab:"CU", col:"#5A9BE8", grp:"unit",
+         def:"It sends signals to all the components in the CPU to manage the flow of data through the CPU.",
+         why:"It also decodes the instruction that has been fetched. Think conductor, not player — it decides what happens and when, but performs no calculation itself.",
+         key:["signals","flow of data"]},
+  alu:  {nm:"Arithmetic logic unit", ab:"ALU", col:"#E8615A", grp:"unit",
+         def:"It carries out all the arithmetic and logic operations in the CPU.",
+         why:"Four published mark points: executes the instructions, performs calculations, performs logical operations, stores interim results in the accumulator.",
+         key:["arithmetic","logic"]},
+  pc:   {nm:"Program counter", ab:"PC", col:"#4ECB8F", grp:"register",
+         def:"It stores the address of the next instruction to be fetched.",
+         why:"A counter counts ahead. The PC holds an address, and it holds the address of the NEXT instruction — not the current one.",
+         key:["address","next instruction"]},
+  mar:  {nm:"Memory address register", ab:"MAR", col:"#4ECB8F", grp:"register",
+         def:"It stores the address of the memory location that is about to be read from or written to.",
+         why:"The name tells you: memory ADDRESS register holds an address. Its partner the MDR holds the data at that address.",
+         key:["address","memory location"]},
+  mdr:  {nm:"Memory data register", ab:"MDR", col:"#4ECB8F", grp:"register",
+         def:"It stores data immediately before it is transmitted to RAM, and immediately after it is received from RAM.",
+         why:"The name tells you: memory DATA register holds data. It is the doorway between the CPU and RAM — everything going either way passes through it.",
+         key:["data","RAM"]},
+  cir:  {nm:"Current instruction register", ab:"CIR", col:"#4ECB8F", grp:"register",
+         def:"It stores the instruction that is currently being decoded or executed.",
+         why:"CURRENT instruction register holds this one. The PC holds where the next one lives. Swapping these two is the second commonest error in the subtopic.",
+         key:["instruction","decoded"]},
+  acc:  {nm:"Accumulator", ab:"ACC", col:"#4ECB8F", grp:"register",
+         def:"It stores the result of interim calculations.",
+         why:"The only one of the five whose name does not describe itself — so learn it as a fact. It accumulates the running result while the ALU works.",
+         key:["result","interim"]},
+  ram:  {nm:"Random access memory", ab:"RAM", col:"#C77BE8", grp:"memory",
+         def:"Main memory, outside the CPU, holding the instructions and data of the program currently running.",
+         why:"Von Neumann's stored program concept: instructions and data share the same memory. The buses are what connect the CPU to it.",
+         key:["main memory","program"]},
+  addr: {nm:"Address bus", ab:"ADDRESS BUS", col:"#E8B54A", grp:"bus",
+         def:"Carries addresses between components in the CPU, and from the CPU to RAM.",
+         why:"One-directional. The CPU sends out an address; it never receives one.",
+         key:["addresses","CPU"]},
+  data: {nm:"Data bus", ab:"DATA BUS", col:"#3FBFC4", grp:"bus",
+         def:"Carries data and instructions between components in the CPU, and between the CPU and RAM.",
+         why:"Bidirectional, because the CPU both reads data from RAM and writes data to it.",
+         key:["data","instructions"]},
+  ctrl: {nm:"Control bus", ab:"CONTROL BUS", col:"#F08A3C", grp:"bus",
+         def:"Carries control signals from the control unit to the other components in the CPU.",
+         why:"Phrased differently from the other two: FROM the control unit outwards, not simply between components. That difference is worth a mark.",
+         key:["control signals","control unit"]}
+};
+var KEYS = ["cu","alu","pc","mar","mdr","cir","acc","ram","addr","data","ctrl"];
+
+/* ------------------------------------------------------- CPU explorer */
+(function(){
+  var seen = {}, sel = null, hidden = false;
+  var info = document.getElementById("cpuinfo");
+  var ab = document.getElementById("ci-ab"), nm = document.getElementById("ci-nm");
+  var df = document.getElementById("ci-def"), wy = document.getElementById("ci-why");
+  var tg = document.getElementById("ci-tag");
+
+  function count(){ var n = 0; for (var k in seen) if (seen[k]) n++; return n; }
+
+  function show(k){
+    var c = COMP[k];
+    if (!c) return;
+    if (sel) { var old = document.getElementById("h-" + sel); if (old) old.classList.remove("sel"); }
+    sel = k;
+    var g = document.getElementById("h-" + k);
+    if (g) g.classList.add("sel");
+    seen[k] = true;
+    info.style.setProperty("--accent", c.col);
+    ab.textContent = c.ab + "  ·  " + c.grp;
+    nm.textContent = c.nm;
+    df.textContent = c.def;
+    wy.textContent = c.why;
+    var n = count();
+    tg.textContent = "11 components · " + n + " seen" + (n === 11 ? " · all of objective 2(a) covered" : "");
+  }
+
+  KEYS.forEach(function(k){
+    var g = document.getElementById("h-" + k);
+    if (!g) return;
+    g.addEventListener("click", function(){ show(k); });
+    g.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); show(k); }
+    });
+  });
+
+  document.getElementById("cpu-reset").addEventListener("click", function(){
+    seen = {};
+    if (sel){ var g = document.getElementById("h-" + sel); if (g) g.classList.remove("sel"); }
+    sel = null;
+    info.style.setProperty("--accent", "#E8B54A");
+    ab.textContent = "START HERE";
+    nm.textContent = "Pick a component";
+    df.textContent = "Click any box in the diagram above and its mark-scheme definition appears here.";
+    wy.textContent = "Work through all eleven. When you can predict the definition before you click, you have the whole of objective 2(a).";
+    tg.textContent = "11 components · 0 seen";
+  });
+
+  var hideBtn = document.getElementById("cpu-hideall");
+  hideBtn.addEventListener("click", function(){
+    hidden = !hidden;
+    var svg = document.getElementById("cpusvg");
+    var labels = svg.querySelectorAll("g.hot text");
+    for (var i = 0; i < labels.length; i++) labels[i].style.visibility = hidden ? "hidden" : "visible";
+    hideBtn.textContent = hidden ? "Show all labels" : "Hide all labels";
+  });
+})();
+
+/* -------------------------------------------------------------- drill */
+(function(){
+  var mode = "name", right = 0, asked = 0, cur = null, answered = false;
+  var qline = document.getElementById("qline"), ansEl = document.getElementById("ans");
+  var verdict = document.getElementById("verdict"), score = document.getElementById("score");
+  var inputrow = document.getElementById("inputrow");
+
+  var SORT = [
+    ["Adding two numbers together", "ALU"],
+    ["Sending a signal that tells the MAR to accept an address", "CU"],
+    ["Comparing two values to see which is larger", "ALU"],
+    ["Decoding an instruction that has just been fetched", "CU"],
+    ["Storing the interim result of a calculation in the accumulator", "ALU"],
+    ["Managing the flow of data through the processor", "CU"],
+    ["Subtracting one value from another", "ALU"],
+    ["Coordinating when each component acts", "CU"]
+  ];
+
+  function pick(){
+    answered = false;
+    verdict.textContent = ""; verdict.className = "verdict";
+    ansEl.value = "";
+    if (mode === "sort"){
+      var s = SORT[Math.floor(Math.random() * SORT.length)];
+      cur = {q: s[0], a: s[1], accept: [s[1].toLowerCase()]};
+      qline.innerHTML = "<em>" + s[0] + "</em>";
+      ansEl.placeholder = "CU or ALU";
+    } else if (mode === "name"){
+      var k = KEYS[Math.floor(Math.random() * KEYS.length)];
+      var c = COMP[k];
+      cur = {q: c.def, a: c.ab, accept: [c.ab.toLowerCase(), c.nm.toLowerCase()]};
+      qline.innerHTML = "<em>" + c.def + "</em>";
+      ansEl.placeholder = "name or abbreviation";
+    } else {
+      var k2 = KEYS[Math.floor(Math.random() * KEYS.length)];
+      var c2 = COMP[k2];
+      cur = {q: c2.nm, a: c2.def, accept: null, key: c2.key};
+      qline.innerHTML = "<em>" + c2.nm + " (" + c2.ab + ")</em>";
+      ansEl.placeholder = "write the definition";
+    }
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  function check(){
+    if (answered) return;
+    var given = norm(ansEl.value);
+    if (!given){ verdict.className = "verdict no"; verdict.textContent = "Write something first."; return; }
+    answered = true; asked++;
+    var ok;
+    if (cur.accept){
+      ok = cur.accept.indexOf(given) >= 0;
+    } else {
+      ok = cur.key.every(function(w){ return given.indexOf(norm(w)) >= 0; });
+    }
+    if (ok){
+      right++;
+      verdict.className = "verdict ok";
+      verdict.innerHTML = "Correct. " + (cur.accept ? "" : "You had the key words: " + cur.key.join(", ") + ".");
+    } else {
+      verdict.className = "verdict no";
+      verdict.innerHTML = cur.accept
+        ? "Not quite. The answer is <span class=\"mono\">" + cur.a + "</span>."
+        : "Not yet. The key words are <span class=\"mono\">" + cur.key.join(", ") + "</span>. Full answer: " + cur.a;
+    }
+    score.textContent = right + " / " + asked;
+  }
+
+  function reveal(){
+    if (!answered){ asked++; answered = true; score.textContent = right + " / " + asked; }
+    verdict.className = "verdict no";
+    verdict.innerHTML = "Answer: <span class=\"mono\">" + cur.a + "</span>";
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reveal").addEventListener("click", reveal);
+  document.getElementById("next").addEventListener("click", pick);
+  ansEl.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); answered ? pick() : check(); } });
+
+  var modes = document.querySelectorAll("button.mode");
+  for (var i = 0; i < modes.length; i++){
+    (function(b){
+      b.addEventListener("click", function(){
+        for (var j = 0; j < modes.length; j++) modes[j].setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true");
+        mode = b.getAttribute("data-m");
+        right = 0; asked = 0; score.textContent = "0 / 0";
+        pick();
+      });
+    })(modes[i]);
+  }
+
+  pick();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

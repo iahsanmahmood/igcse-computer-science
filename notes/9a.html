@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9a Fields, records, data types and the primary key</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#A85A7A; --topicbg:#F8EFF3;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- the database table, written for 9a -------------------------
+   * Deliberately NOT the .grid used for arrays in 8.2a/8.2b. A 2D array
+   * is numbered on both axes; a database table is numbered on neither.
+   * Giving them the same drawing is what produces Table[3, 2] in a SQL
+   * answer, which earns nothing anywhere in the corpus. */
+  .dbt{width:100%; border-collapse:separate; border-spacing:3px; margin:16px 0;
+    font-family:var(--fm); font-size:13.5px; min-width:0}
+  .dbt th{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; font-weight:600; text-align:left; padding:7px 10px; border-radius:4px;
+    border:0; white-space:nowrap}
+  .dbt th.key{background:var(--topic);color:var(--tfg)}
+  .dbt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:7px 10px; white-space:nowrap}
+  .dbt tr:nth-child(even) td{background:var(--soft)}
+  .dbt td.key{background:var(--topicbg); border-color:var(--topic)}
+  .dbt td.on{background:var(--good); color:#fff; border-color:var(--good)}
+  .dbt td.dup{background:var(--badbg); border-color:var(--bad); color:var(--bad-t); font-weight:700}
+  .dbwrap{overflow-x:auto}
+  .dbcap{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--muted); margin:0 0 2px}
+
+  /* the two-question decision path */
+  .path{display:grid; gap:8px; margin:16px 0}
+  .path .step{display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 14px; background:var(--white);
+    font-size:14px}
+  .path .step b{font-family:var(--fd); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:50%; width:26px; height:26px; display:grid;
+    place-items:center}
+  .path .step.stop{border-color:var(--good)} .path .step.stop b{background:var(--good);color:#fff}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#A85A7A;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#944F6B;--tint:#F4EAEE;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#F5EDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#944F6B;--q-on:#FFFFFF;--q-fill:#A85A7A;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#A85A7A;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#D2A9BA;--tint:#3A3044;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#3A3044;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#D2A9BA;--q-on:#25304A;--q-fill:#A85A7A;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#A85A7A;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#944F6B;--tint:#F4EAEE;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#F5EDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">9a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 9 Databases</p>
+    <h1>Fields, records and the primary key</h1>
+    <p class="lede">The topic that is on every single paper &mdash; and the one-sentence answer
+    that carries most of its marks.</p>
+    <div class="meta">
+      <span>Syllabus 9 objectives 1&ndash;3</span>
+      <span>4 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 60v98c0 14 24 24 52 24s52-10 52-24V60" fill="#fff" stroke="#25304A" stroke-width="5"/><ellipse cx="88" cy="60" rx="52" ry="22" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M36 94c0 14 24 24 52 24s52-10 52-24M36 127c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="#25304A" stroke-width="5"/><rect x="168" y="38" width="128" height="144" rx="8" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="168" y="38" width="128" height="34" rx="8" fill="#25304A"/><rect x="171" y="106" width="122" height="36" rx="0" fill="#F1DFAE"/><path d="M168 72h128M168 106h128M168 142h128M210 72v110" fill="none" stroke="#25304A" stroke-width="4"/><path d="M224 89h54M224 124h54M224 162h38M184 89h10M184 124h10M184 162h10" fill="none" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-table"><i></i><span>One row per thing, one column per fact</span></a></li><li><a href="#sec-types"><i></i><span>The six data types</span></a></li><li><a href="#sec-boolean"><i></i><span>Boolean &mdash; the one most often missed</span></a></li><li><a href="#sec-key"><i></i><span>The primary key</span></a></li><li><a href="#sec-nokey"><i></i><span>When there isn&rsquo;t one</span></a></li><li><a href="#sec-typew"><i></i><span>Try it &mdash; choose the data type</span></a></li><li><a href="#sec-keyw"><i></i><span>Try it &mdash; find the primary key</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-notthis"><i></i><span>Not on this syllabus</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objectives 1 to 3 of syllabus section 9. Objective 4 &mdash; SQL &mdash; is
+  unit 9b.</p>
+  <ol class="steps">
+    <li><strong>Read a database table</strong> and say how many fields and how many records it
+    has. The syllabus calls this <em>&ldquo;define a single-table database from given data
+    storage requirements&rdquo;</em>.</li>
+    <li><strong>Suggest a suitable data type</strong> for any field &mdash; from the six the
+    syllabus lists, and no others.</li>
+    <li><strong>Identify the primary key</strong> of a table and say why it is the right one
+    &mdash; and spot when there isn&rsquo;t one.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The best figure in the course</span>
+    <p><strong>Twenty-five of the 25</strong> Paper&nbsp;2 question papers in the four-year corpus
+    set a database question. Every paper, every series. It is worth about <strong>10 marks of the
+    75</strong>. No other topic on this course is certain; this one is.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-table">
+  <h2><span class="num">1</span> One row per thing, one column per fact</h2>
+  <p class="subtitle">A field is a column. A record is a row. That is the whole vocabulary.</p>
+
+  <div class="dbwrap">
+    <p class="dbcap">Books</p>
+    <table class="dbt">
+      <tr><th>CatNo</th><th>Title</th><th>Fiction</th><th>Price</th></tr>
+      <tr><td>BK08</td><td>The Princesses</td><td>TRUE</td><td>7.50</td></tr>
+      <tr><td>BK14</td><td>Deep Water</td><td>TRUE</td><td>5.99</td></tr>
+      <tr><td>BK31</td><td>Networking</td><td>FALSE</td><td>12.00</td></tr>
+      <tr><td>BK47</td><td>Paper Boats</td><td>TRUE</td><td>6.25</td></tr>
+    </table>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>FIELD</b><span>A <strong>column</strong>. It has a name &mdash;
+      <code>CatNo</code>, <code>Title</code>, <code>Fiction</code>, <code>Price</code> &mdash; and
+      every record has one of each. This table has <strong>4 fields</strong>.</span></div>
+    <div class="mp"><b>RECORD</b><span>A <strong>row</strong>. Everything the table knows about
+      one book. This table has <strong>4 records</strong>.</span></div>
+    <div class="mp"><b>TABLE</b><span>The whole thing. On this syllabus a database is
+      <strong>one single table</strong> &mdash; there is no joining of tables anywhere in it.</span></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The header row is not a record</span>
+    <p>It is the field <em>names</em>. Counting it turns 23 records into 24, and the count is
+    asked for outright: March&nbsp;2025 Paper&nbsp;22 question&nbsp;8(a) is worth two marks for
+    <em>&ldquo;Fields: 6&nbsp;&nbsp;Records: 23&rdquo;</em>.</p>
+  </div>
+
+  <h3>The habit to unlearn from topic 8</h3>
+  <p>In 8.2b every row of a 2D array had a number and you reached a box with
+  <code>Table[3, 2]</code>. <strong>A database table has no row numbers.</strong> Records are not
+  numbered and fields are named, so you never ask for the third record &mdash; you ask for the
+  record <em>where something is true</em>. That is the whole idea of unit 9b, and it starts here.</p>
+
+  <div class="note good">
+    <span class="lab">Field names</span>
+    <p>Every field name in all 25 papers is <strong>one word</strong>, with capitals at the word
+    starts and no spaces: <code>CatNo</code>, <code>ScreenSize</code>, <code>NumberInStock</code>,
+    <code>ParentName</code>, <code>EquipmentID</code>, <code>PricePerBag</code>. Copy the
+    convention &mdash; SQL in 9b depends on it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-types">
+  <h2><span class="num">2</span> The six data types</h2>
+  <p class="subtitle">This is the complete list, in the syllabus&rsquo;s own words and spellings.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Type</th><th>What it holds</th><th>Example field</th></tr></thead>
+      <tbody>
+        <tr><td><strong>text/alphanumeric</strong></td><td>Letters, or letters and digits mixed</td><td><code>CatNo</code> &rarr; BK08</td></tr>
+        <tr><td><strong>character</strong></td><td>Exactly one letter or symbol</td><td><code>Grade</code> &rarr; B</td></tr>
+        <tr><td><strong>Boolean</strong></td><td>Two values and no others</td><td><code>Fiction</code> &rarr; TRUE</td></tr>
+        <tr><td><strong>integer</strong></td><td>A whole number</td><td><code>Copies</code> &rarr; 3</td></tr>
+        <tr><td><strong>real</strong></td><td>A number with a decimal part</td><td><code>Price</code> &rarr; 7.50</td></tr>
+        <tr><td><strong>date/time</strong></td><td>A date, a time, or both</td><td><code>Arrived</code> &rarr; 03/05/2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">You already know five of them</span>
+    <p>From 8.1a: <code>STRING</code>&nbsp;&rarr;&nbsp;text, <code>CHAR</code>&nbsp;&rarr;&nbsp;character,
+    <code>BOOLEAN</code>&nbsp;&rarr;&nbsp;Boolean, <code>INTEGER</code>&nbsp;&rarr;&nbsp;integer,
+    <code>REAL</code>&nbsp;&rarr;&nbsp;real. Only <strong>date/time</strong> is new.</p>
+  </div>
+
+  <h3>Choosing one &mdash; four questions, in order</h3>
+  <div class="path">
+    <div class="step stop"><b>1</b><div>Could it only ever be one of <strong>two</strong> things?
+      &rarr; <strong>Boolean</strong>. Stop.</div></div>
+    <div class="step stop"><b>2</b><div>Is it a date or a time? &rarr; <strong>date/time</strong>.
+      Stop.</div></div>
+    <div class="step"><b>3</b><div>Would you ever do <strong>arithmetic</strong> on it? If no
+      &rarr; <strong>text</strong>. (If it is always a single letter &rarr;
+      <strong>character</strong>.)</div></div>
+    <div class="step"><b>4</b><div>If yes &mdash; can it have a decimal part? Yes &rarr;
+      <strong>real</strong>. No &rarr; <strong>integer</strong>.</div></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The test is arithmetic, not digits</span>
+    <p>A phone number, a membership number, a room number and a postcode are all made of digits
+    and all <strong>text</strong> &mdash; because you would never add two of them together. This
+    single idea is worth more marks than anything else in section 2.</p>
+  </div>
+
+  <h3>The mark scheme is more generous than you think</h3>
+  <p>Students lose marks here by arguing themselves <em>out</em> of answers that were on the
+  scheme. These are real acceptance lists, copied from published schemes:</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>Field</th><th>What the scheme accepts</th></tr></thead>
+      <tbody>
+        <tr><td>June 2026 Paper 21</td><td><code>Distance</code></td><td>Integer // Real // text // alphanumeric &mdash; <strong>four</strong> answers</td></tr>
+        <tr><td>March 2024 Paper 22</td><td><code>Position</code></td><td>Char / Integer / Text / Alphanumeric</td></tr>
+        <tr><td>March 2024 Paper 22</td><td><code>Hoist</code></td><td>Boolean / Text / Alphanumeric</td></tr>
+        <tr><td>March 2024 Paper 22</td><td><code>SizeMetres</code></td><td>Real / Integer</td></tr>
+        <tr><td>November 2025 Paper 21</td><td><code>DateReceived</code></td><td>Date/time / text</td></tr>
+        <tr><td>June 2025 Paper 23</td><td><code>ID</code></td><td>text // integer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">But give ONE answer</span>
+    <p>The scheme lists alternatives because the <em>examiner</em> accepts several. That does not
+    mean you may write several. Write the <strong>best single type</strong> &mdash; the one that
+    fits most tightly &mdash; and never talk yourself out of one that would have been accepted.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-boolean">
+  <h2><span class="num">3</span> Boolean &mdash; the one most often missed</h2>
+  <p class="subtitle">Two values and no others. The examiner&rsquo;s own definition.</p>
+
+  <p>Students type a yes/no field as <strong>text</strong> because the table shows the word
+  &ldquo;Yes&rdquo; in it. The test is <strong>how many values are possible</strong>, not what is
+  printed. June&nbsp;2025 Paper&nbsp;21&rsquo;s scheme spells it out:
+  <em>&ldquo;Only 2 responses / Only Yes and No / True and False&rdquo;</em>.</p>
+
+  <p>The papers print the same kind of field three different ways, and all three are Boolean:</p>
+  <div class="rw">
+    <div class="col ok"><h4>All Boolean</h4>
+      <code>TRUE / FALSE</code><code>Yes / No</code><code>1 / 0</code>
+      <p style="font-size:13.5px; margin:8px 0 0">Two possible values is what makes it Boolean.</p>
+    </div>
+    <div class="col no"><h4>Not Boolean</h4>
+      <code>S / M / L</code>
+      <p style="font-size:13.5px; margin:8px 0 0">Three values. That is <strong>text</strong>
+      &mdash; or <strong>character</strong> if it is always a single letter.</p>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">A sentence frame worth copying</span>
+    <p>June&nbsp;2026 Paper&nbsp;23 justifies one like this:
+    <em>&ldquo;CourseWork &mdash; this is a yes/no field, either there is coursework or there is
+    no coursework.&rdquo;</em></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-key">
+  <h2><span class="num">4</span> The primary key</h2>
+  <p class="subtitle">Named in 20 of the 25 papers &mdash; and the answer is one sentence.</p>
+
+  <p>A <span class="term">primary key</span> is a field chosen so that <strong>no two records ever
+  share its value</strong>. It is how one record is told apart from every other.</p>
+
+  <div class="dbwrap">
+    <p class="dbcap">Books &mdash; the key column picked out</p>
+    <table class="dbt">
+      <tr><th class="key">CatNo</th><th>Title</th><th>Fiction</th><th>Price</th></tr>
+      <tr><td class="key">BK08</td><td>The Princesses</td><td>TRUE</td><td>7.50</td></tr>
+      <tr><td class="key">BK14</td><td>Deep Water</td><td>TRUE</td><td>5.99</td></tr>
+      <tr><td class="key">BK31</td><td>Networking</td><td>FALSE</td><td>12.00</td></tr>
+      <tr><td class="key">BK47</td><td>Paper Boats</td><td>TRUE</td><td>6.25</td></tr>
+    </table>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>CatNo</b><span>BK08, BK14, BK31, BK47 &mdash; never repeated, and never
+      <em>could</em> be. <strong>This is the primary key.</strong></span></div>
+    <div class="mp"><b>Title</b><span>Two books can share a title.</span></div>
+    <div class="mp"><b>Fiction</b><span>Two possible values. Hopeless &mdash; a Boolean field is
+      never a primary key.</span></div>
+    <div class="mp"><b>Price</b><span>Two books can cost the same, even though none do here.</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Could, not does</span>
+    <p>The test is whether a value <strong>could ever</strong> repeat &mdash; not whether it does
+    repeat in the four rows you were shown. A column with no duplicates in a short example is
+    still not a key if duplicates are possible.</p>
+  </div>
+
+  <h3>The sentence that answers &ldquo;state why&rdquo;</h3>
+  <div class="note good">
+    <span class="lab">Learn this word for word</span>
+    <p style="font-size:17px"><strong>&ldquo;It is a unique identifier &mdash; no two records can
+    have the same value.&rdquo;</strong></p>
+  </div>
+
+  <p>That one sentence covers every wording in the corpus. Eight published schemes, eight series:</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>What its mark scheme prints</th></tr></thead>
+      <tbody>
+        <tr><td>November 2023 Paper 21</td><td>&ldquo;Unique identifier&rdquo;</td></tr>
+        <tr><td>November 2024 Paper 21</td><td>&ldquo;Unique identifier&rdquo;</td></tr>
+        <tr><td>March 2023 Paper 22</td><td>&ldquo;It is a unique identifier // no repeated values&rdquo;</td></tr>
+        <tr><td>March 2024 Paper 22</td><td>&ldquo;It is a unique identifier&rdquo;</td></tr>
+        <tr><td>March 2025 Paper 22</td><td>&ldquo;It is the only field with unique contents&rdquo;</td></tr>
+        <tr><td>November 2025 Paper 23</td><td>&ldquo;Unique field &middot; No repeating data&rdquo;</td></tr>
+        <tr><td>June 2023 Paper 21</td><td>&ldquo;Each entry in this field is a unique identifier&rdquo;</td></tr>
+        <tr><td>June 2026 Paper 23</td><td>&ldquo;Reason: it is unique for that subject&rdquo;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">This does not earn the mark</span>
+    <p>&ldquo;It identifies the record.&rdquo; Every field tells you something about the record;
+    only one of them does so <em>uniquely</em>. Without that word there is no mark point to hit.</p>
+  </div>
+
+  <h3>When two fields are both unique</h3>
+  <p>Sometimes more than one field would work. Then the better key is the one that
+  <strong>can never change</strong>. An email address is unique &mdash; but people change their
+  email, and when they do, everything that pointed at that record is pointing at nothing. A
+  membership number issued by the organisation is unique <em>and</em> stable.</p>
+<div class="note key"><span class="lab">From the examiner reports</span><p>If the question asks for the <b>purpose</b> of a primary key, write that it <b>uniquely identifies each record</b>. “It is unique” is only a property of the field.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-nokey">
+  <h2><span class="num">5</span> When there isn&rsquo;t one</h2>
+  <p class="subtitle">The inverse question &mdash; asked in two papers, and much harder.</p>
+
+  <p>Two papers in the corpus ask it backwards, and a class drilled only on &ldquo;pick the
+  key&rdquo; is caught out:</p>
+  <ul>
+    <li><strong>June&nbsp;2024 Paper&nbsp;22</strong> asks whether the table has a suitable
+    primary key. The scheme: <em>&ldquo;One mark for an appropriate reason if no has been stated,
+    for example: None of the fields are likely to contain unique data.&rdquo;</em></li>
+    <li><strong>November&nbsp;2025 Paper&nbsp;21</strong>: <em>&ldquo;State the reason why
+    ParentName is not appropriate as the primary key.&rdquo;</em> &mdash; and the duplicate is
+    printed in the table in front of you.</li>
+  </ul>
+
+  <div class="dbwrap">
+    <p class="dbcap">SchoolTrip &mdash; two students, one parent name</p>
+    <table class="dbt">
+      <tr><th>StudentName</th><th>ParentName</th><th>Title</th><th>Permission</th></tr>
+      <tr><td>Hira Khan</td><td class="dup">Julie</td><td>Mrs Jones</td><td>TRUE</td></tr>
+      <tr><td>Omar Shah</td><td class="dup">Julie</td><td>Mr Smith</td><td>FALSE</td></tr>
+      <tr><td>Ayesha Ali</td><td>Nadia</td><td>Mrs Ali</td><td>TRUE</td></tr>
+    </table>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The reading habit</span>
+    <p>When a question asks about a primary key, <strong>scan each column for a repeat first</strong>.
+    One repeat rules that field out. If every field has one, the answer is that there is no
+    suitable key &mdash; and then you <strong>add a field</strong>. <code>CatNo</code>,
+    <code>StorageID</code>, <code>MemberID</code> and <code>EquipmentID</code> are all invented
+    fields in real papers that exist for no reason except to be the key.</p>
+  </div>
+
+<h3>Validation: part of the design</h3><p>When you define a table, you also decide which <strong>validation checks</strong> each field needs. They stop data that is not sensible from being stored. <a href="7e.html">Unit 7e</a> explains the checks. For the Books table in section 4:</p><div class="tablewrap"><table><thead><tr><th>Field</th><th>Data type</th><th>Validation check</th><th>Rule</th></tr></thead><tbody><tr><td><code>CatNo</code></td><td>text</td><td>format check</td><td>two letters, then two digits</td></tr><tr><td><code>CatNo</code></td><td>text</td><td>presence check</td><td>the primary key must never be empty</td></tr><tr><td><code>Title</code></td><td>text</td><td>length check</td><td>no more than 50 characters</td></tr><tr><td><code>Fiction</code></td><td>Boolean</td><td>type check</td><td>only TRUE or FALSE</td></tr><tr><td><code>Price</code></td><td>real</td><td>range check</td><td>from 0.01 to 200.00</td></tr></tbody></table></div><div class="note key"><span class="lab">Remember</span><p>To define a table from a description: name the <strong>fields</strong>, choose a <strong>data type</strong> for each one, choose the <strong>primary key</strong>, then add the <strong>validation</strong>. Each <strong>record</strong> is one row.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-typew">
+  <h2><span class="num">6</span> Try it &mdash; choose the data type</h2>
+  <p class="subtitle">Every option here is one of the six on the syllabus, and the feedback says
+  which of the four questions decided it.</p>
+
+  <div class="widget" id="typew">
+    <div class="askcard">
+      <p class="ask" id="ty-ask">&nbsp;</p>
+      <p class="arrname" id="ty-eg">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="ty-opts"></div>
+    <div id="ty-fb" class="fb"></div>
+    <span class="progress"><i id="ty-bar"></i></span>
+    <p class="scoreline" id="ty-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="ty-next" class="primary">Next</button>
+      <button id="ty-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-keyw">
+  <h2><span class="num">7</span> Try it &mdash; find the primary key</h2>
+  <p class="subtitle">The page works the answer out by checking every column of the table it has
+  drawn for a repeated value. Pin a table with
+  <code>#table=Code,Name,Town;A1,Ali,Swat;A2,Sara,Swat</code> in the address bar.</p>
+
+  <div class="widget" id="keyw">
+    <div class="controls">
+      <button id="kw-restart" class="ghost">New table</button>
+      <button id="kw-reveal" class="ghost">Show the repeats</button>
+    </div>
+    <div id="kw-table"></div>
+    <p class="ask" id="kw-ask">&nbsp;</p>
+    <div class="valbtns" id="kw-opts"></div>
+    <div id="kw-fb" class="fb"></div>
+    <p class="scoreline" id="kw-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">8</span> Recall drill</h2>
+  <p class="subtitle">The vocabulary, the six types, and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="fr">Fields and records</option>
+        <option value="dt">Data types</option>
+        <option value="pk">The primary key</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">9</span> Where marks are lost</h2>
+  <p class="subtitle">Five mistakes &mdash; and four of them are one sentence away from fixed.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>1 &middot; No &ldquo;unique&rdquo;</h4>
+      <ul>
+        <li>&ldquo;It identifies the record&rdquo; is the commonest near-miss in the topic.</li>
+        <li>Eight schemes in the corpus want that one word.</li>
+        <li><strong>Cure:</strong> learn the sentence in section 4 and write it every time.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>2 &middot; Counting the header</h4>
+      <ul>
+        <li>The header row is the field names, not a record.</li>
+        <li>March 2025 Paper 22 asks for the record count outright, for two marks.</li>
+        <li><strong>Cure:</strong> count the rows <em>below</em> the names.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>3 &middot; Digits typed as a number</h4>
+      <ul>
+        <li><code>RoomNo</code>, a phone number, a membership number.</li>
+        <li><strong>Cure:</strong> the test is arithmetic, not digits. Would you ever add two of
+        them?</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>4 &middot; Missing the Boolean</h4>
+      <ul>
+        <li>A yes/no field typed as text because the table shows the word &ldquo;Yes&rdquo;.</li>
+        <li><strong>Cure:</strong> count the possible values, not the printed ones.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>5 &middot; Hedging with two types</h4>
+      <ul>
+        <li>&ldquo;Integer or text&rdquo; in one box.</li>
+        <li>The scheme lists alternatives because the examiner accepts them.</li>
+        <li><strong>Cure:</strong> one field, one answer, the best one.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-notthis">
+  <h2><span class="num">10</span> Not on this syllabus</h2>
+  <p class="subtitle">Database words you may meet elsewhere that earn nothing here.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>A second table</h4>
+      <ul>
+        <li>Objective 4 says <em>&ldquo;a single database table&rdquo;</em>.</li>
+        <li><strong>0 of 25</strong> papers use two tables.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>Foreign key</h4>
+      <ul>
+        <li>Links one table to another &mdash; so it cannot exist here.</li>
+        <li><strong>0 of 25</strong> question papers, <strong>0 of 24</strong> mark schemes.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>Relationships, normalisation</h4>
+      <ul>
+        <li>One-to-many, many-to-many, first normal form.</li>
+        <li>All A&nbsp;Level (9618). <strong>0 of 25</strong> and <strong>0 of 24</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">What this means in practice</span>
+    <p>Everything on this topic happens inside <strong>one table</strong>. If an answer you are
+    writing needs a second table, you have misread the question.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Database</dt>
+    <dd>An organised store of data. On this syllabus, always a single table.</dd>
+    <dt>Table</dt>
+    <dd>Data arranged in rows and columns, with a name.</dd>
+    <dt>Field</dt>
+    <dd>A column. It has a name, a data type, and a value in every record.</dd>
+    <dt>Record</dt>
+    <dd>A row. Everything the table holds about one thing.</dd>
+    <dt>Data type</dt>
+    <dd>What kind of value a field may hold: text/alphanumeric, character, Boolean, integer, real
+    or date/time.</dd>
+    <dt>Primary key</dt>
+    <dd>A field whose value is unique to each record, so that it identifies one record and no
+    other.</dd>
+    <dt>Validation</dt>
+    <dd>An automatic check that data entered into a field is reasonable &mdash; named in objective
+    1&rsquo;s own guidance.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">So that every figure on this page can be checked.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Section 9 is on page 30 of the 2026&ndash;28 syllabus.
+    Objective 1 is <em>&ldquo;Define a single-table database from given data storage
+    requirements&rdquo;</em> (including fields, records, validation); objective 2 is
+    <em>&ldquo;Suggest suitable basic data types&rdquo;</em> with the six listed in section 2
+    above; objective 3 is <em>&ldquo;Understand the purpose of a primary key and identify a
+    suitable primary key for a given database table&rdquo;</em>. Everything in quotation marks
+    attributed to the syllabus is verbatim.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 24 mark schemes are Paper&nbsp;2</strong>,
+    and that is the denominator of every figure on this page.</li>
+    <li><strong>25 of 25</strong> Paper&nbsp;2 papers set a database question; <strong>23 of 25</strong> contain a <code>SELECT &hellip; FROM</code> query; <strong>20 of 25</strong> name
+    the primary key.</li>
+    <li><strong>The eight primary-key schemes</strong> in section 4 are quoted as printed, with
+    their question numbers: November 2023 P21 9(b)(ii), November 2024 P21 10(b)(ii), March 2023
+    P22 9(b)(ii), March 2024 P22 9(a)(ii), March 2025 P22 8(b), November 2025 P23 8(a)(i), June
+    2023 P21 10(a), June 2026 P23 8(a).</li>
+    <li><strong>A warning about counting.</strong> Every SQL keyword on this syllabus is also an
+    ordinary English word, so a case-insensitive search measures the language and not the topic.
+    <code>COUNT</code> appears in <strong>20 of the 25</strong> papers ignoring case but is the
+    SQL function in <strong>three</strong> &mdash; the other seventeen are &ldquo;count&rdquo;,
+    &ldquo;counting&rdquo;, or <code>Count</code> the pseudocode variable from topic&nbsp;8.
+    <code>TABLE</code> appears in <strong>all 25</strong> and as a SQL keyword in
+    <strong>none</strong>, because <code>CREATE TABLE</code> is not on this syllabus and every
+    &ldquo;table&rdquo; in a Paper&nbsp;2 is a trace table. <code>ORDER</code> is 14 against 5.
+    Every figure on this page is counted case-sensitively.</li>
+    <li><strong>Foreign keys, second tables, relationships and normalisation:</strong> searched
+    across all 49 Paper&nbsp;2 documents. Zero occurrences.</li>
+  </ul>
+</section><div id="cs-wq" data-code="9a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">6 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a field and by a record.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A field is one item of data about each person or object. It is a column in the table&nbsp;[1]</li><li>A record is all the data about one person or object. It is a row in the table&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which field is the most suitable primary key for a table of cars.</p><div class="o2"><label class="op"><b>A</b><span>Colour</span><input type="checkbox"></label><label class="op"><b>B</b><span>Manufacturer</span><input type="checkbox"></label><label class="op"><b>C</b><span>Number of doors</span><input type="checkbox"></label><label class="op"><b>D</b><span>Registration number</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>D</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>A vet stores data in a table called <code>Pets</code>.</p><div class="scroll"><table class=""><tr><th>PetID</th><th>Name</th><th>Size</th><th>Weight</th><th>Age</th><th>Vaccinated</th><th>LastVisit</th></tr><tr><td>P104</td><td>Bella</td><td>S</td><td>4.2</td><td>3</td><td>TRUE</td><td>12/05/2026</td></tr><tr><td>P117</td><td>Max</td><td>L</td><td>31.5</td><td>8</td><td>FALSE</td><td>03/02/2026</td></tr><tr><td>P121</td><td>Bella</td><td>M</td><td>12.0</td><td>5</td><td>TRUE</td><td>28/09/2026</td></tr><tr><td>P130</td><td>Coco</td><td>S</td><td>3.8</td><td>3</td><td>TRUE</td><td>17/11/2026</td></tr></table></div><div class="pt"><div class="l"><span>(a)</span><div><p>State the number of fields and the number of records.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 3(a): your answer"></textarea><details><summary aria-label="Question 3(a): show or hide the answer"></summary><div class="an"><p>7 fields&nbsp;[1]. 4 records&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 3(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Complete the table with the most suitable data type for each field. Use each data type once: alphanumeric, Boolean, character, date/time, integer, real.</p><div class="scroll"><table class="sm"><tr><th>Field</th><th>Data type</th></tr><tr><td>PetID</td><td><input autocomplete="off" aria-label="Question 3(b), cell 1"></td></tr><tr><td>Size</td><td><input autocomplete="off" aria-label="Question 3(b), cell 2"></td></tr><tr><td>Weight</td><td><input autocomplete="off" aria-label="Question 3(b), cell 3"></td></tr><tr><td>Age</td><td><input autocomplete="off" aria-label="Question 3(b), cell 4"></td></tr><tr><td>Vaccinated</td><td><input autocomplete="off" aria-label="Question 3(b), cell 5"></td></tr><tr><td>LastVisit</td><td><input autocomplete="off" aria-label="Question 3(b), cell 6"></td></tr></table></div></div></div><span class="mk">[6]</span><details><summary aria-label="Question 3(b): show or hide the answer"></summary><div class="an"><p>In this order: alphanumeric, character, real, integer, Boolean, date/time. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 3(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div><div class="pt"><div class="l"><span>(c)</span><div><p>Name the primary key.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 3(c): your answer"></textarea><details><summary aria-label="Question 3(c): show or hide the answer"></summary><div class="an"><p>PetID&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(c): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(d)</span><div><p>Explain why <code>Name</code> cannot be the primary key.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 3(d): your answer"></textarea><details><summary aria-label="Question 3(d): show or hide the answer"></summary><div class="an"><p>Two pets can have the same name, so it does not identify one record&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 3(d): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><h3>Use it</h3><div class="q"><b class="n">4</b><div><p>A cinema wants a single-table database for its films. Give <b>four</b> suitable fields, with a data type for each. State which one is the primary key.</p><span class="mk">[5]</span><textarea rows="6" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>One mark for each field with a suitable data type, and one for the primary key. For example:</p><div class="scroll"><table class="sm"><tr><th>Field</th><th>Data type</th></tr><tr><td>FilmID (primary key)</td><td>alphanumeric</td></tr><tr><td>Title</td><td>text</td></tr><tr><td>Length in minutes</td><td>integer</td></tr><tr><td>Subtitles</td><td>Boolean</td></tr></table></div><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Name and describe a suitable validation check for <code>Weight</code> and for <code>PetID</code> in the table <code>Pets</code>.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>Weight: range check&nbsp;[1]. For example, the number must be more than 0 and not more than 100&nbsp;[1]</li><li>PetID: format check&nbsp;[1]. It must be the letter P and then three digits&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">6</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>State the purpose of a primary key.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It is unique.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer earns no marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><p>It gives a property of the key. It does not say what the key is used for&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><ul><li>It identifies each record in the table&nbsp;[1]</li><li>so that one record can be found without confusing it with another&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="9a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 9a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.3a.html">Previous unit<strong>8.3a File handling</strong></a><a class="nx" href="9b.html">Next unit<strong>9b SQL</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 9a &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared helpers.
+ * ---------------------------------------------------------------- */
+function shuffle(x) {
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* draw a database table — NO row numbers, which is the whole point */
+function drawDb(box, heads, rows, opt) {
+  opt = opt || {};
+  box.innerHTML = "";
+  var w = document.createElement("div");
+  w.className = "dbwrap";
+  var t = document.createElement("table");
+  t.className = "dbt";
+  var hr = document.createElement("tr");
+  heads.forEach(function (h, j) {
+    var th = document.createElement("th");
+    th.textContent = h;
+    if (opt.key === j) th.className = "key";
+    hr.appendChild(th);
+  });
+  t.appendChild(hr);
+  rows.forEach(function (r, i) {
+    var tr = document.createElement("tr");
+    r.forEach(function (v, j) {
+      var td = document.createElement("td");
+      td.textContent = v;
+      if (opt.key === j) td.className = "key";
+      if (opt.dups && opt.dups[j] && opt.dups[j].indexOf(i) >= 0) td.className = "dup";
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  w.appendChild(t);
+  box.appendChild(w);
+}
+
+/* ------------------------------------------------------------------
+ * Widget 1 — choose the data type.
+ *
+ * Each field carries a machine-readable SPEC of the facts that decide
+ * its type: whether you would do arithmetic on it, whether it can have
+ * a decimal part, whether only two values are possible, whether it is a
+ * date, whether it is a single character. The page then DERIVES the
+ * answer from that spec with the four questions, in order — it does not
+ * store the answer. expect-9a.py applies the same four questions in
+ * Python and the two must agree.
+ * ---------------------------------------------------------------- */
+var TYPES = ["text", "character", "Boolean", "integer", "real", "date/time"];
+
+function deriveType(spec) {
+  if (spec.twoValues) return { type: "Boolean", step: 1 };
+  if (spec.isDate) return { type: "date/time", step: 2 };
+  if (!spec.arith) return spec.singleChar
+    ? { type: "character", step: 3 }
+    : { type: "text", step: 3 };
+  return spec.decimal ? { type: "real", step: 4 } : { type: "integer", step: 4 };
+}
+
+var STEPWHY = {
+  1: "only two values are possible, so it is Boolean — whatever the table prints in it.",
+  2: "it is a date or a time.",
+  3: "you would never do arithmetic on it. The test is arithmetic, not digits.",
+  4: "you would do arithmetic on it, so the only question left is whether it can have a " +
+     "decimal part.",
+};
+
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* arith · decimal · twoValues · isDate · singleChar */
+  var FIELDS = [
+    { name: "RoomNo", eg: "B204", spec: { arith: false }, also: ["alphanumeric"] },
+    { name: "Guests", eg: "4", spec: { arith: true, decimal: false }, also: [] },
+    { name: "Rate$", eg: "89.50", spec: { arith: true, decimal: true }, also: [] },
+    { name: "Balcony", eg: "TRUE", spec: { twoValues: true }, also: ["text"] },
+    { name: "CheckIn", eg: "03/05/2026", spec: { isDate: true }, also: ["text"] },
+    { name: "PhoneNumber", eg: "0992 381 447", spec: { arith: false }, also: ["alphanumeric"] },
+    { name: "Grade", eg: "B", spec: { arith: false, singleChar: true }, also: ["text"] },
+    { name: "Copies", eg: "3", spec: { arith: true, decimal: false }, also: [] },
+    { name: "WeightKg", eg: "2.75", spec: { arith: true, decimal: true }, also: [] },
+    { name: "OnLoan", eg: "No", spec: { twoValues: true }, also: ["text"] },
+    { name: "MemberID", eg: "GM104", spec: { arith: false }, also: ["alphanumeric"] },
+    { name: "DateJoined", eg: "14/02/2026", spec: { isDate: true }, also: ["text"] },
+  ];
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = shuffle(FIELDS.slice());
+    pos = -1; score = 0; asked = 0;
+    el("ty-score").textContent = "Score: 0 / 0";
+    el("ty-bar").style.width = "0%";
+    el("ty-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("ty-ask").textContent = "That is all " + queue.length + " — " + score +
+        " out of " + asked + ".";
+      el("ty-eg").textContent = "";
+      el("ty-opts").innerHTML = "";
+      el("ty-fb").className = "fb";
+      el("ty-next").disabled = true;
+      return;
+    }
+    var f = queue[pos];
+    answered = false;
+    el("ty-next").disabled = true;
+    el("ty-ask").textContent = "Which data type suits the field " + f.name + "?";
+    el("ty-eg").textContent = f.name + "  —  for example:  " + f.eg;
+    el("ty-fb").className = "fb";
+    var right = deriveType(f.spec).type;
+    var opts = [right];
+    shuffle(TYPES.slice()).forEach(function (t) {
+      if (opts.length < 4 && opts.indexOf(t) < 0) opts.push(t);
+    });
+    var box = el("ty-opts");
+    box.innerHTML = "";
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, f, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, f, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var d = deriveType(f.spec);
+    var ok = choice === d.type;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === d.type) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("ty-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + d.type + ".</strong> " +
+      "Question " + d.step + " settled it: " + STEPWHY[d.step] +
+      (f.also.length ? " The schemes also accept <em>" + f.also.join(", ") + "</em>." : "");
+    el("ty-score").textContent = "Score: " + score + " / " + asked;
+    el("ty-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("ty-next").disabled = false;
+  }
+
+  el("ty-next").onclick = next;
+  el("ty-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — find the primary key.
+ *
+ * The page does not store which field is the key. It SCANS EVERY COLUMN
+ * of the table it has drawn for a repeated value, and the one column
+ * with no repeat is the answer. That is the reading habit the unit
+ * teaches, performed by the page. A fixed table can be pinned in the URL
+ * as #table=Code,Name,Town;A1,Ali,Swat;A2,Sara,Swat — a widget whose
+ * data cannot be pinned down cannot be verified against anything.
+ * ---------------------------------------------------------------- */
+function dupRows(rows, col) {
+  var seen = {}, out = [];
+  rows.forEach(function (r, i) {
+    var v = String(r[col]).trim().toLowerCase();
+    if (seen[v] !== undefined) {
+      if (out.indexOf(seen[v]) < 0) out.push(seen[v]);
+      out.push(i);
+    } else { seen[v] = i; }
+  });
+  return out.sort(function (a, b) { return a - b; });
+}
+function uniqueCols(heads, rows) {
+  var out = [];
+  heads.forEach(function (h, j) { if (!dupRows(rows, j).length) out.push(j); });
+  return out;
+}
+
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TABLES = [
+    { name: "Members",
+      heads: ["MemberID", "Name", "Town", "Paid"],
+      rows: [["GM104", "Sara Khan", "Abbottabad", "TRUE"],
+             ["GM118", "Bilal Shah", "Mansehra", "FALSE"],
+             ["GM127", "Sara Khan", "Abbottabad", "TRUE"],
+             ["GM140", "Ali Raza", "Abbottabad", "TRUE"]] },
+    { name: "Stock",
+      heads: ["PartCode", "Supplier", "Price", "InStock"],
+      rows: [["NT-11", "Rashid", "2.50", "TRUE"],
+             ["BL-04", "Khan", "3.75", "TRUE"],
+             ["WS-22", "Rashid", "0.95", "FALSE"],
+             ["SC-08", "Khan", "2.50", "TRUE"]] },
+    { name: "Trips",
+      heads: ["TripRef", "Destination", "Nights", "Guide"],
+      rows: [["TR301", "Naran", "2", "Imran"],
+             ["TR302", "Kaghan", "3", "Imran"],
+             ["TR318", "Naran", "2", "Sadia"],
+             ["TR340", "Shogran", "3", "Imran"]] },
+    { name: "Books",
+      heads: ["CatNo", "Title", "Fiction", "Price"],
+      rows: [["BK08", "The Princesses", "TRUE", "7.50"],
+             ["BK14", "Deep Water", "TRUE", "5.99"],
+             ["BK31", "Networking", "FALSE", "7.50"],
+             ["BK47", "Deep Water", "TRUE", "6.25"]] },
+  ];
+
+  function fromHash() {
+    var m = String(location.hash || "").match(/table=([^&]+)/);
+    if (!m) return null;
+    var parts = decodeURIComponent(m[1]).split(";").map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length; });
+    if (parts.length < 2) return null;
+    var heads = parts[0].split(",").map(function (s) { return s.trim(); });
+    var rows = parts.slice(1).map(function (p) {
+      return p.split(",").map(function (s) { return s.trim(); });
+    }).filter(function (r) { return r.length === heads.length; });
+    return rows.length ? { name: "Pinned", heads: heads, rows: rows } : null;
+  }
+
+  var cur = null, score = 0, asked = 0, answered = false, revealed = false;
+
+  function newTable() {
+    var pinned = fromHash();
+    cur = pinned || TABLES[Math.floor(Math.random() * TABLES.length)];
+    revealed = false;
+    ask();
+  }
+
+  function ask() {
+    answered = false;
+    var uq = uniqueCols(cur.heads, cur.rows);
+    drawDb(el("kw-table"), cur.heads, cur.rows, {});
+    el("kw-ask").textContent = uq.length === 1
+      ? "Which field should be the primary key of " + cur.name + "?"
+      : "Which of these fields could be the primary key of " + cur.name + "?";
+    el("kw-fb").className = "fb";
+    var box = el("kw-opts");
+    box.innerHTML = "";
+    cur.heads.forEach(function (h, j) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = h;
+      b.onclick = function () { pick(j, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(j, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var uq = uniqueCols(cur.heads, cur.rows);
+    var ok = uq.indexOf(j) >= 0;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b, k) {
+      if (uq.indexOf(k) >= 0) b.className = "opt right";
+      else if (k === j) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("kw-fb");
+    fb.className = "fb show";
+    if (ok) {
+      fb.innerHTML = "<strong>Correct — " + cur.heads[j] + ".</strong> No two records " +
+        "share its value, so it is a unique identifier. Every other column repeats: " +
+        cur.heads.filter(function (h, k) { return uq.indexOf(k) < 0; }).map(function (h, i) {
+          var k = cur.heads.indexOf(h);
+          var d = dupRows(cur.rows, k);
+          return h + " (“" + cur.rows[d[0]][k] + "” twice)";
+        }).join(", ") + ".";
+    } else {
+      var d = dupRows(cur.rows, j);
+      fb.innerHTML = "<strong>" + cur.heads[uq[0]] + ".</strong> " + cur.heads[j] +
+        " will not do: “" + cur.rows[d[0]][j] + "” appears in more than one record, " +
+        "so it cannot tell them apart.";
+    }
+    el("kw-score").textContent = "Score: " + score + " / " + asked;
+    window.setTimeout(function () { newTable(); }, 2600);
+  }
+
+  el("kw-restart").onclick = newTable;
+  el("kw-reveal").onclick = function () {
+    revealed = !revealed;
+    var dups = {};
+    if (revealed) {
+      cur.heads.forEach(function (h, j) {
+        var d = dupRows(cur.rows, j);
+        if (d.length) dups[j] = d;
+      });
+    }
+    drawDb(el("kw-table"), cur.heads, cur.rows, { dups: dups });
+  };
+  newTable();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "fr", q: "What is a field?",
+      a: "A column of the table, with a name",
+      w: ["A row of the table", "One value in one box", "The name of the table"],
+      why: "Every record has one value for every field." },
+    { set: "fr", q: "What is a record?",
+      a: "A row — everything known about one thing",
+      w: ["A column of the table", "The header row", "One value in one box"],
+      why: "One row per thing, one column per fact about it." },
+    { set: "fr", q: "A table shows a header row and 23 rows beneath it. How many records?",
+      a: "23", w: ["24", "22", "It depends on the number of fields"],
+      why: "The header row is the field names, not a record. March 2025 Paper 22 asks this " +
+        "outright for two marks." },
+    { set: "fr", q: "How many tables does a database on this syllabus have?",
+      a: "One", w: ["Two", "As many as you need", "One for each data type"],
+      why: "Objective 4 says “a single database table”. No paper in the corpus uses " +
+        "two." },
+    { set: "fr", q: "How do you ask a database for one particular record?",
+      a: "By a condition — the record WHERE something is true",
+      w: ["By its row number", "By its position in the table", "By counting down from the top"],
+      why: "Records are not numbered. This is the habit to unlearn from 2D arrays in 8.2b." },
+    { set: "dt", q: "How many data types does this syllabus list?",
+      a: "Six", w: ["Four", "Five", "Eight"],
+      why: "text/alphanumeric, character, Boolean, integer, real, date/time." },
+    { set: "dt", q: "What data type is a phone number?",
+      a: "text", w: ["integer", "real", "character"],
+      why: "The test is arithmetic, not digits — you would never add two phone numbers." },
+    { set: "dt", q: "What data type suits a field that is always Yes or No?",
+      a: "Boolean", w: ["text", "character", "integer"],
+      why: "June 2025 Paper 21: “Only 2 responses / Only Yes and No / True and False”. " +
+        "Text is sometimes also accepted, but Boolean is the better answer." },
+    { set: "dt", q: "A size field holds S, M or L. Is it Boolean?",
+      a: "No — three values, so text or character",
+      w: ["Yes, because the values are letters", "Yes, because there are few values",
+        "Yes, if only two sizes are in stock"],
+      why: "Boolean means exactly two possible values." },
+    { set: "dt", q: "What data type is the price of an item?",
+      a: "real", w: ["integer", "text", "Boolean"],
+      why: "A price has a decimal part." },
+    { set: "dt", q: "A mark scheme lists “Integer // Real // text // alphanumeric” " +
+        "for one field. What should you write?",
+      a: "One answer — the best-fitting type",
+      w: ["All four", "Any two of them", "Whichever is listed first"],
+      why: "The scheme lists what the examiner accepts, not what you should write. June 2026 " +
+        "Paper 21 is the paper with four." },
+    { set: "pk", q: "What is a primary key?",
+      a: "A field whose value is never repeated",
+      w: ["The first field in the table", "The field with the shortest values",
+        "A field that is always a number"],
+      why: "It identifies one record and no other." },
+    { set: "pk", q: "Which answer earns the mark for “state why this is the primary key”?",
+      a: "It is a unique identifier — no two records can have the same value",
+      w: ["It identifies the record", "It is the first field", "It is a code"],
+      why: "Eight published schemes want the word “unique”. Without it there is no " +
+        "mark point to hit." },
+    { set: "pk", q: "Can a Boolean field be the primary key?",
+      a: "No — only two values, so they must repeat",
+      w: ["Yes, if the table has only two records", "Yes, if it is the first field",
+        "Yes, if no two records share it"],
+      why: "With three or more records two of them must share a value." },
+    { set: "pk", q: "What is the test for a primary key?",
+      a: "Could the value ever repeat",
+      w: ["Does the value repeat in the rows shown", "Is the field a code",
+        "Is the field at the left of the table"],
+      why: "A column with no duplicates in a four-row example is still not a key if duplicates " +
+        "are possible." },
+    { set: "pk", q: "No field in the table is unique. What do you write?",
+      a: "That there is no suitable primary key, and why",
+      w: ["Pick the field with the fewest repeats", "Pick the first field",
+        "Use two fields together"],
+      why: "June 2024 Paper 22: “None of the fields are likely to contain unique data.” " +
+        "Then add a field of your own." },
+    { set: "pk", q: "Two fields are both unique. Which is the better key?",
+      a: "The one that can never change",
+      w: ["The one with shorter values", "The one further left", "Either — it makes no difference"],
+      why: "An email address is unique but people change it, and then every reference to that " +
+        "record breaks." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.a;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : q.a + ".") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 2000);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.2a Methods of Error Detection — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#F08A3C; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#F08A3C;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#9A5826;--tint:#FDF0E6;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F9D3B5;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#9A5826;--q-on:#FFFFFF;--q-fill:#F08A3C;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#F08A3C;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F3A163;--tint:#483938;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6E4B39;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F3A163;--q-on:#25304A;--q-fill:#F08A3C;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#F08A3C;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F3A163;--tint:#483938;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6E4B39;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F3A163;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">2.2a</b><div>
+  <div class="kick">Topic 2 · Data transmission · Unit 2.2a</div>
+  <h1>Methods of Error Detection</h1>
+  <p class="lede">Transmission is not reliable. Bits get lost, gained and changed on the way. Five methods exist to catch that, and one more to deal with it — and the exam wants the process of each one, in order.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 2.2 objectives 1–4</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M78 70C130 70 120 30 165 30S205 70 244 70M78 110H244M78 150C130 150 120 190 165 190S205 150 244 150" fill="none" stroke="#25304A" stroke-width="5"/><rect x="18" y="62" width="62" height="96" rx="12" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="242" y="62" width="62" height="96" rx="12" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M38 140h22M262 140h22" fill="none" stroke="#25304A" stroke-width="5"/><rect x="28" y="74" width="42" height="48" rx="5" fill="#25304A"/><rect x="252" y="74" width="42" height="48" rx="5" fill="#25304A"/><rect x="142" y="15" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="162" y="37" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">1</text><rect x="112" y="95" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="132" y="117" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">2</text><rect x="170" y="175" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="190" y="197" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#why"><i></i><span>Why errors happen</span></a></li><li><a href="#parity"><i></i><span>The parity check</span></a></li><li><a href="#block"><i></i><span>The parity block check</span></a></li><li><a href="#sim"><i></i><span>Parity block simulator</span></a></li><li><a href="#checksum"><i></i><span>The checksum</span></a></li><li><a href="#echo"><i></i><span>The echo check</span></a></li><li><a href="#digit"><i></i><span>The check digit</span></a></li><li><a href="#isbn"><i></i><span>ISBN check-digit calculator</span></a></li><li><a href="#arq"><i></i><span>Automatic repeat query</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ================================================================= WHY -->
+<section id="why">
+  <div class="sechead"><span class="n">01</span><h2>Why errors happen</h2><span class="obj">Objective 1</span></div>
+
+  <p><strong>Errors can occur during data transmission due to interference.</strong> That is the syllabus sentence, and what the interference does to the data has three names:</p>
+
+  <div class="panel g">
+    <h4>The three kinds of error</h4>
+    <ul>
+      <li><strong>data loss</strong> — bits that never arrive;</li>
+      <li><strong>data gain</strong> — extra bits that were never sent;</li>
+      <li><strong>data change</strong> — a 0 arriving as a 1, or the other way round.</li>
+    </ul>
+  </div>
+
+  <p>One flipped bit is enough to matter:</p>
+
+  <pre class="work">sent      <b>0100 0001</b>   =  65  =  "A"
+received  <i>0100 0011</i>   =  67  =  "C"
+
+one bit changed, and the letter is wrong</pre>
+
+  <p>The mark schemes also accept these as causes: <strong>skewing</strong> (parallel wires delivering bits out of step — straight from unit 2.1), <strong>crosstalk</strong> between wires running side by side, <strong>data collisions</strong> on a shared connection, and packets <strong>timing out</strong> or reaching their hop count.</p>
+</section>
+
+<!-- ============================================================== PARITY -->
+<section id="parity">
+  <div class="sechead"><span class="n">02</span><h2>The parity check</h2><span class="obj">Objective 2</span></div>
+
+  <p><strong>A parity check is set to be odd or even. A parity bit is added to each byte before transmission to make it match the set parity.</strong></p>
+
+  <div class="panel o">
+    <h4>The process</h4>
+    <ol>
+      <li>The system is agreed as <strong>odd parity</strong> or <strong>even parity</strong> before anything is sent.</li>
+      <li>Before transmission a parity bit is added to each byte, chosen to make the total number of 1s match the agreed parity.</li>
+      <li>After transmission the receiving device counts the 1s.</li>
+      <li>If the count no longer matches the agreed parity, an error has occurred.</li>
+    </ol>
+  </div>
+
+  <p>The same seven data bits give two different answers, depending on which parity was agreed:</p>
+
+  <pre class="work"><i>even parity</i>   0 1 1 0 1 0 0  +  <b>1</b>     three 1s, so a 1 makes four — even
+<i>odd parity</i>    0 1 1 0 1 0 0  +  <b>0</b>     three is already odd, so nothing to add</pre>
+
+  <div class="panel r">
+    <h4>The mistake to avoid</h4>
+    <p>The parity bit is <strong>not a property of the data</strong>. It is whatever makes the total match the parity that was agreed. Read the word <em>odd</em> or <em>even</em> before you write anything.</p>
+  </div>
+
+  <h3 style="font-size:17px;margin:26px 0 12px;color:var(--ink)">What a parity check cannot catch</h3>
+
+  <pre class="work"><i>even parity — both of these pass</i>
+
+sent      1 0 1 1 0 1 0  +  0     <b>four 1s, even</b>
+received  1 0 1 1 0 0 1  +  0     <b>four 1s, even</b>
+
+two bits changed places — the count is identical</pre>
+
+  <div class="panel r">
+    <h4>Why it slips through — and how to say it</h4>
+    <p>If two bits are <strong>interchanged</strong>, or an <strong>even number of bits flip</strong>, the total number of 1s is unchanged, <strong>so the byte still meets the set parity</strong> and the error is not detected.</p>
+    <p>The published guidance is strict about this. “An even number of errors” on its own is <strong>too vague</strong>, and “the number of 1s is correct” is <strong>not enough</strong>. You need both halves: the count is unchanged, <em>and</em> so it still meets the parity that was set.</p>
+  </div>
+
+  <p>There is a second limitation, and it is what the next method fixes: a single parity bit tells you a byte is wrong. It cannot tell you <strong>which bit</strong> is wrong.</p>
+</section>
+
+<!-- =============================================================== BLOCK -->
+<section id="block">
+  <div class="sechead"><span class="n">03</span><h2>The parity block check</h2><span class="obj">Objective 2 · also called a parity byte check</span></div>
+
+  <p>Run a parity check on every <strong>row</strong> and on every <strong>column</strong>. Each byte still carries its own parity bit, and an extra byte — the <strong>parity byte</strong> — is sent at the end holding a parity bit for each column.</p>
+
+  <div class="panel g">
+    <h4>Reading the answer</h4>
+    <p>After transmission both are recalculated. <strong>One row fails and one column fails.</strong> The bit where they cross is the one that changed — and because you know exactly which bit it is, it can be <strong>corrected</strong> rather than resent.</p>
+  </div>
+
+  <p>That is the whole point of the extra byte, and it is worth a mark: a single parity check <strong>detects</strong> an error; a parity block check <strong>locates</strong> it.</p>
+</section>
+
+<!-- ================================================================= SIM -->
+<section id="sim">
+  <div class="sechead"><span class="n">04</span><h2>Parity block simulator</h2><span class="obj">Break it and find it</span></div>
+
+  <p>Even parity throughout. Click any <strong>blue</strong> data bit to corrupt it, and watch the failing row and column appear. Where the two markers point is the bit you flipped.</p>
+
+  <div class="drill">
+    <div class="row">
+      <button class="go" type="button" id="pbRand">Corrupt a random bit</button>
+      <button class="go ghost" type="button" id="pbClear">Repair</button>
+      <button class="go ghost" type="button" id="pbNew">New block</button>
+      <span class="score" id="pbState">no errors</span>
+    </div>
+
+    <div class="blockwrap">
+      <table class="pblock" id="pbGrid"></table>
+    </div>
+
+    <p class="simnote" id="pbNote">Click a bit in the blue area to flip it.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>What to notice</h4>
+    <ul>
+      <li>One bit wrong gives <strong>exactly one</strong> failing row and <strong>exactly one</strong> failing column. That is what locates it.</li>
+      <li>Flip a <strong>second</strong> bit in the same row and the row parity comes back — two failing columns, no failing row. The block check can still see something is wrong, but it can no longer say what.</li>
+      <li>Flip <strong>four</strong> bits in a rectangle and everything passes. No method on the syllabus catches that one.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ CHECKSUM -->
+<section id="checksum">
+  <div class="sechead"><span class="n">05</span><h2>The checksum</h2><span class="obj">Objective 2</span></div>
+
+  <div class="panel o">
+    <h4>The process</h4>
+    <ol>
+      <li>Before transmission, a checksum value is <strong>calculated from the data using an algorithm</strong>.</li>
+      <li>The checksum is sent with the data.</li>
+      <li>After transmission it is <strong>recalculated by the receiving device, using the same algorithm</strong>.</li>
+      <li>The two values are compared.</li>
+      <li>If they do not match, an error has occurred and the data is <strong>requested again</strong>.</li>
+    </ol>
+  </div>
+
+  <pre class="work">data      12  45  33  10      checksum sent  =  <b>100</b>
+received  12  45  38  10      recalculated   =  <i>105</i>
+
+100 is not 105  ->  error detected</pre>
+
+  <p>The syllabus does not name an algorithm, so the arithmetic above is just adding the values up. What matters is the shape: <strong>calculate, send, recalculate, compare, resend</strong>.</p>
+
+  <div class="panel r">
+    <h4>“The same algorithm” is a separate mark</h4>
+    <p>Two different algorithms would produce two different values even from perfect data. Leaving that phrase out costs a mark you had the knowledge for.</p>
+  </div>
+</section>
+
+<!-- ================================================================ ECHO -->
+<section id="echo">
+  <div class="sechead"><span class="n">06</span><h2>The echo check</h2><span class="obj">Objective 2</span></div>
+
+  <div class="panel g">
+    <h4>The three mark points</h4>
+    <ul>
+      <li>A <strong>copy of the data is sent back</strong> to the sender by the receiver.</li>
+      <li>The sender <strong>compares</strong> the data sent to the data received back.</li>
+      <li>If the original and the copy <strong>do not match</strong>, an error has occurred.</li>
+    </ul>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The flaw</h4>
+      <p>If the two copies differ, you cannot tell <strong>where</strong> it went wrong. The error might have happened on the way there — or on the way back.</p>
+    </div>
+    <div class="panel y">
+      <h4>And it is slow</h4>
+      <p>Every piece of data is transmitted twice, so it uses twice the bandwidth and takes longer. It suits short messages, not large files.</p>
+    </div>
+  </div>
+
+  <p>Compare the cost: a parity check adds <em>one bit per byte</em>; an echo check sends the <em>entire message again</em>.</p>
+</section>
+
+<!-- =============================================================== DIGIT -->
+<section id="digit">
+  <div class="sechead"><span class="n">07</span><h2>The check digit</h2><span class="obj">Objective 3 — the odd one out</span></div>
+
+  <div class="panel r">
+    <h4>Read this before anything else</h4>
+    <p>A check digit checks <strong>DATA ENTRY</strong>, not data transmission. A published mark scheme states it outright: <em>“Do not accept check digit. This is for data entry and not transmission.”</em> Offering it in a transmission question scores <strong>zero</strong>.</p>
+  </div>
+
+  <div class="panel o">
+    <h4>The process</h4>
+    <ol>
+      <li>A check digit is <strong>calculated from the data using an algorithm</strong> — for example modulo 11.</li>
+      <li>It is <strong>appended</strong> to the data, so it becomes the last digit.</li>
+      <li>When the data is entered or scanned, the check digit is <strong>recalculated using the same algorithm</strong>.</li>
+      <li>If the two do not match, an error has occurred during entry.</li>
+    </ol>
+  </div>
+
+  <p>You meet one every day: the last digit of an <strong>ISBN</strong> on a book, the last digit of a <strong>bar code</strong>, and the last digit of a bank card number. It catches a mistyped digit, a digit left out, or two digits swapped — the everyday errors of typing and scanning.</p>
+</section>
+
+<!-- ================================================================ ISBN -->
+<section id="isbn">
+  <div class="sechead"><span class="n">08</span><h2>ISBN check-digit calculator</h2><span class="obj">Watch one being made</span></div>
+
+  <p>Type the first twelve digits of an ISBN-13 and the calculator produces the thirteenth, showing every step. Then change any digit and watch the check digit disagree — which is exactly what a scanner notices.</p>
+
+  <div class="drill">
+    <div class="simrow">
+      <label>First twelve digits
+        <input type="text" id="isbnIn" value="978052188756" maxlength="12" inputmode="numeric"
+               autocomplete="off" spellcheck="false">
+      </label>
+      <label>Or check a full thirteen
+        <input type="text" id="isbnFull" value="" maxlength="17" placeholder="e.g. 978-0-262-03384-8"
+               autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+
+    <pre class="work" id="isbnWork" style="margin:14px 0 0">&nbsp;</pre>
+
+    <div class="stats">
+      <div class="stat"><div class="sv" id="isbnSum">—</div><div class="sl">weighted total</div></div>
+      <div class="stat"><div class="sv" id="isbnMod">—</div><div class="sl">total mod 10</div></div>
+      <div class="stat"><div class="sv" id="isbnCd">—</div><div class="sl">check digit</div></div>
+    </div>
+    <p class="simnote" id="isbnNote"></p>
+  </div>
+
+  <div class="panel t">
+    <h4>How the ISBN-13 algorithm works</h4>
+    <p>Each digit is multiplied by <strong>1, 3, 1, 3 …</strong> alternating. The products are added. The check digit is whatever must be added to make that total a multiple of 10.</p>
+    <p>Older ten-digit ISBNs use <strong>modulo 11</strong> instead, which is why a ten-digit ISBN can end in <span class="mono">X</span> — that is the digit for 10. Modulo 11 is the algorithm the mark schemes name.</p>
+  </div>
+</section>
+
+<!-- ================================================================= ARQ -->
+<section id="arq">
+  <div class="sechead"><span class="n">09</span><h2>Automatic repeat query</h2><span class="obj">Objective 4</span></div>
+
+  <p>ARQ is not a way of <em>finding</em> errors. It is a way of <em>dealing with</em> them — and it uses two things: <strong>acknowledgement</strong> and <strong>timeout</strong>.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:26%">Term</th><th>What it means</th></tr>
+      <tr><td class="k">acknowledgement</td><td>A message sent back saying whether the data arrived error free. The acknowledgement system can be <strong>positive or negative</strong>.</td></tr>
+      <tr><td class="k">timeout</td><td>A set time the sender waits. If no acknowledgement arrives before it expires, the data is resent.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel g">
+    <h4>The mark points</h4>
+    <ol>
+      <li>Data is sent and a <strong>timer is started</strong>.</li>
+      <li>If an acknowledgement is received, the <strong>next packet is sent</strong> and the timer restarted.</li>
+      <li>If <strong>no acknowledgement</strong> is received <strong>before timeout</strong>, the data packet is <strong>resent</strong>.</li>
+    </ol>
+  </div>
+
+  <p>ARQ works <strong>with</strong> the other methods, not instead of them. Something else — a parity check, a checksum — detects the error; ARQ is what gets the data resent. A question asking how a system makes sure data arrives without error often wants a detection method <em>and</em> ARQ together.</p>
+
+<h3 style='margin:28px 0 10px'>Positive and negative acknowledgement</h3><div class="tblwrap"><table><thead><tr><th></th><th>Positive acknowledgement</th><th>Negative acknowledgement</th></tr></thead><tbody><tr><td><strong>When it is sent</strong></td><td>when the data arrives <strong>without</strong> an error</td><td>when an error <strong>is</strong> found in the data</td></tr><tr><td><strong>What the sender does</strong></td><td>sends the next packet</td><td>sends the same packet again</td></tr><tr><td><strong>No message before timeout</strong></td><td>the sender sends the packet again</td><td>the sender takes it that the data arrived without error, and sends the next packet</td></tr></tbody></table></div><p>In both methods, the sender starts a <strong>timer</strong> when it sends the packet, and the receiver <strong>checks</strong> the packet for errors.</p><div class="panel o"><h4>Remember</h4><p>Read which method the question names. November 2023 Paper 13 asked for positive acknowledgement [5]. March 2026 Paper 12 asked for negative acknowledgement [3].</p></div>
+</section>
+
+<!-- =============================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">10</span><h2>Practice</h2><span class="obj">Unlimited questions</span></div>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="par" aria-pressed="true">Set the parity bit</button>
+      <button class="mode" type="button" data-m="which" aria-pressed="false">Which method</button>
+      <button class="mode" type="button" data-m="when" aria-pressed="false">Entry or transmission</button>
+      <span class="score" id="dScore">0 correct · 0 attempted</span>
+    </div>
+
+    <div class="qline" id="dQ">&nbsp;</div>
+
+    <div class="row">
+      <input id="dIn" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="go" type="button" id="dCheck">Check</button>
+      <button class="go ghost" type="button" id="dNext">New question</button>
+    </div>
+
+    <div class="verdict" id="dV">&nbsp;</div>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">11</span><h2>Exam technique</h2><span class="obj">How the marks are awarded</span></div>
+
+  <div class="panel g">
+    <h4>Sort them by the question they answer</h4>
+    <ul>
+      <li><strong>Did it arrive intact?</strong> parity check, parity block check, checksum, echo check</li>
+      <li><strong>Was it typed in correctly?</strong> check digit</li>
+      <li><strong>What do we do now it is wrong?</strong> ARQ</li>
+    </ul>
+    <p>Students who hold that structure stop mixing the methods up, which is the commonest failure in this subtopic.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel p">
+      <h4>Describe the process</h4>
+      <p>The steps, in order, as separate numbered points. A definition where a process was asked for scores one mark out of five.</p>
+    </div>
+    <div class="panel y">
+      <h4>State the parity bit</h4>
+      <p>Count the 1s in the data, read whether odd or even is set, then answer. The bit alone means nothing.</p>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>The five errors that cost marks</h4>
+    <ul>
+      <li>Offering a <strong>check digit</strong> as a transmission check — explicitly refused.</li>
+      <li>“An even number of errors” without saying the parity is still met.</li>
+      <li>Leaving out “<strong>the same algorithm</strong>” in a checksum answer.</li>
+      <li>Giving the parity bit without reading whether odd or even was set.</li>
+      <li>Describing ARQ as a way of <em>finding</em> errors rather than resending data.</li>
+    </ul>
+  </div>
+
+  <div class="panel g">
+    <h4>Three things worth memorising</h4>
+    <ol>
+      <li><strong>Loss, gain, change</strong> — the three kinds of error.</li>
+      <li>The checksum sequence: <strong>calculate, send, recalculate, compare, resend</strong>.</li>
+      <li>ARQ = <strong>acknowledgement plus timeout</strong>, and acknowledgements can be positive or negative.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">12</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div>
+    <p>State three types of error that can occur during data transmission. [3]</p>
+    <details><summary>Answer</summary><p>Data loss, data gain, data change. (Also accepted: skewing, interference, crosstalk, data collisions, packets timing out.)</p></details>
+  </div>
+
+  <div class="q"><div class="n">2</div>
+    <p>The seven data bits <span class="mono">1101101</span> are sent using even parity. State the parity bit. [1]</p>
+    <details><summary>Answer</summary><p><span class="mono">1</span>. There are five 1s in the data; even parity needs an even total, so a 1 makes six.</p></details>
+  </div>
+
+  <div class="q"><div class="n">3</div>
+    <p>Describe the process of a checksum. [4]</p>
+    <details><summary>Answer</summary><p>A checksum value is calculated from the data using an algorithm before transmission. It is sent with the data. After transmission it is recalculated by the receiving device using the same algorithm. The two values are compared, and if they do not match an error is detected and the data is requested again.</p></details>
+  </div>
+
+  <div class="q"><div class="n">4</div>
+    <p>Explain why a parity check may fail to detect an error. [2]</p>
+    <details><summary>Answer</summary><p>If two bits are interchanged, or an even number of bits flip, the total number of 1s is unchanged — so the byte still meets the parity that was set and the error is not detected.</p></details>
+  </div>
+
+  <div class="q"><div class="n">5</div>
+    <p>Explain how a parity block check can identify which bit is wrong. [3]</p>
+    <details><summary>Answer</summary><p>A parity bit is calculated for every row and an extra byte holds a parity bit for every column. After transmission both are recalculated. One row and one column will no longer match, and the bit where they intersect is the one that changed — so it can be corrected.</p></details>
+  </div>
+
+  <div class="q"><div class="n">6</div>
+    <p>Describe how a check digit is used to detect an error in a bar code. [4]</p>
+    <details><summary>Answer</summary><p>A check digit is calculated from the bar code data using an algorithm, for example modulo 11, and added to the bar code. When the bar code is scanned the check digit is recalculated using the same algorithm. If the check digits do not match, an error has occurred.</p></details>
+  </div>
+
+  <div class="q"><div class="n">7</div>
+    <p>Describe how an automatic repeat query works. [3]</p>
+    <details><summary>Answer</summary><p>Data is sent and a timer is started. An acknowledgement is sent back saying whether the data arrived error free — it can be positive or negative. If no acknowledgement is received before the timeout expires, the data packet is resent.</p></details>
+  </div>
+
+  <div class="q"><div class="n">8</div>
+    <p>A student offers “check digit” as a method of detecting errors after data transmission. Explain why this scores no marks. [1]</p>
+    <details><summary>Answer</summary><p>A check digit detects errors in <em>data entry</em>, not in data transmission. The published guidance refuses the mark in a transmission context.</p></details>
+  </div>
+
+  <div class="q"><div class="n">9</div>
+    <p>Give one drawback of an echo check. [1]</p>
+    <details><summary>Answer</summary><p>If the copy differs from the original, you cannot tell whether the error happened on the way there or on the way back. (Also accepted: the data is transmitted twice, so it is slow and uses twice the bandwidth.)</p></details>
+  </div>
+</section><div id="cs-wq" data-code="2.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Interference can cause errors when data is transmitted. State the <b>three</b> types of error.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Data loss&nbsp;[1], data gain&nbsp;[1] and data change&nbsp;[1].</p><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which method finds errors when a person types a book’s ISBN.</p><div class="o2"><label class="op"><b>A</b><span>Automatic repeat query (ARQ)</span><input type="checkbox"></label><label class="op"><b>B</b><span>Check digit</span><input type="checkbox"></label><label class="op"><b>C</b><span>Echo check</span><input type="checkbox"></label><label class="op"><b>D</b><span>Parity block check</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Complete the table. Write the parity bit for each group of seven bits.</p><div class="scroll"><table class="nm"><tr><th>Data and type of parity</th><th>Parity bit</th></tr><tr><td>1010100, even parity</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>1101100, odd parity</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>0110000, even parity</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>1110000, odd parity</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 1; 1; 0; 0. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>This block was received. It uses even parity, and bit 8 of each byte is the parity bit. One bit is wrong. Identify the bit, and explain how you found it.</p><div class="scroll"><table class="ctr"><tr><th></th><th>Bit 1</th><th>Bit 2</th><th>Bit 3</th><th>Bit 4</th><th>Bit 5</th><th>Bit 6</th><th>Bit 7</th><th>Bit 8</th></tr><tr><td>Byte 1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Byte 2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>Byte 3</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>Byte 4</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>Byte 5</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Parity byte</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr></table></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><ul><li>Byte 3 has an odd number of 1s&nbsp;[1]</li><li>Bit 6 is the only column with an odd number of 1s&nbsp;[1]</li><li>They cross at bit 6 of byte 3, so this bit is wrong. The byte should be 11101000&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Complete the paragraph about a checksum. Use words from the list. Not all of the words are needed.</p><p class="wl">algorithm &nbsp;·&nbsp; compared &nbsp;·&nbsp; decrypts &nbsp;·&nbsp; match &nbsp;·&nbsp; parity &nbsp;·&nbsp; recalculates &nbsp;·&nbsp; transmitted</p><p class="cz">Before the data is sent, a value is calculated from it using an <input class="gp" autocomplete="off" aria-label="Question 5, gap 1">. The value is <input class="gp" autocomplete="off" aria-label="Question 5, gap 2"> with the data. The receiving device <input class="gp" autocomplete="off" aria-label="Question 5, gap 3"> the value from the data that it receives. The two values are <input class="gp" autocomplete="off" aria-label="Question 5, gap 4">. If they do not <input class="gp" autocomplete="off" aria-label="Question 5, gap 5">, there is an error.</p><span class="mk">[5]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: algorithm, transmitted, recalculates, compared, match. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A weather station sends its readings to a computer. It uses an echo check.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Describe how the echo check finds an error.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><ul><li>The computer sends a copy of the reading back to the weather station&nbsp;[1]</li><li>The weather station compares it with the reading that it sent&nbsp;[1]</li><li>If they are different, there is an error and the reading is sent again&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>State <b>one</b> problem with this method.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><p>It does not show whether the error happened on the way there or on the way back, or the data must be sent twice&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">7</b><div><p>A cash machine sends a request to a bank. It uses an automatic repeat query (ARQ) with a positive acknowledgement and a timeout. Describe how the ARQ works.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The cash machine starts a timer when it sends the request&nbsp;[1]</li><li>The bank checks the request for errors. If there are none, it sends an acknowledgement&nbsp;[1]</li><li>If no acknowledgement arrives before the time runs out, the request is sent again&nbsp;[1]</li><li>This repeats until an acknowledgement is received, or until a set number of attempts&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain why a parity check may not find an error.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“Parity checks are not very accurate, so they miss some errors.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer earns no marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>It repeats the question. It does not say what causes an error to be missed&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>If two bits change, or any even number of bits&nbsp;[1]</li><li>the number of 1s is still correct for the type of parity, so no error is reported&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="2.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 2.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="2.1a.html">Previous unit<strong>2.1a Types and Methods of Data Transmission</strong></a><a class="nx" href="2.3a.html">Next unit<strong>2.3a Encryption</strong></a></nav></div>
+
+<footer>
+  <p>Unit 2.2a — Methods of Error Detection · Cambridge IGCSE 0478 and O Level 2210 · syllabus 2.2 objectives 1–4.<br>
+  Next: Unit 2.3 — encryption. Error detection asks whether the data arrived intact; encryption asks whether anyone could read it on the way.</p>
+</footer>
+
+</div>
+
+<style>
+.blockwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:18px;overflow-x:auto;
+  display:flex;justify-content:center}
+table.pblock{border-collapse:separate;border-spacing:3px;margin:0;width:auto}
+table.pblock td{padding:0;border:0}
+.pb{width:30px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:10px;
+  font-family:var(--mono);font-size:13px;font-weight:700;border:1px solid transparent}
+.pb.d{background:var(--cellOff);color:var(--ink3);cursor:pointer}
+.pb.d.one{background:var(--cellOn);color:var(--strong)}
+.pb.d:hover{outline:2px solid var(--gold);outline-offset:1px}
+.pb.d.flipped{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.pb.p{background:rgba(63,191,196,.14);border-color:var(--teal);color:var(--ink2)}
+.pb.p.one{color:var(--strong);background:rgba(63,191,196,.30)}
+.pb.mark{background:transparent;border:0;color:var(--red-t);font-size:15px;width:22px}
+.pb.gap{background:transparent;border:0;width:8px;height:8px}
+.pblock .lbl{font-family:var(--mono);font-size:13px;color:var(--ink3);text-align:center}
+@media print{ .blockwrap,.drill{display:none} }
+#isbnWork{font-size:13px;line-height:1.6;overflow-x:auto}
+#isbnWork b{color:var(--gold-t);font-weight:400}
+#isbnWork u{color:var(--green-t);text-decoration:none;font-weight:700}
+.simrow input[type=text]{font:inherit;font-family:var(--mono);font-size:16px;letter-spacing:2px;
+  background:var(--code);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 12px;width:100%}
+.simrow input[type=text]:focus{outline:2px solid var(--gold);outline-offset:1px}
+</style>
+
+<script>
+/* ------------------------------------------------ parity block simulator */
+(function(){
+  var host = document.getElementById("pbGrid");
+  if (!host) return;
+  var ROWS = 6, COLS = 8;
+  var data = [], flipped = [];
+
+  function fresh(){
+    data = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = [];
+      for (var c = 0; c < COLS; c++) row.push(Math.random() < 0.5 ? 1 : 0);
+      data.push(row);
+    }
+    /* the parity bits computed at send time, from the clean data */
+    sentRowP = data.map(function(row){ return row.reduce(function(a,b){return a+b;},0) % 2; });
+    sentColP = [];
+    for (var c2 = 0; c2 < COLS; c2++) {
+      var s = 0;
+      for (var r2 = 0; r2 < ROWS; r2++) s += data[r2][c2];
+      sentColP.push(s % 2);
+    }
+    flipped = [];
+  }
+  var sentRowP = [], sentColP = [];
+
+  function live(r, c){
+    var v = data[r][c];
+    for (var i = 0; i < flipped.length; i++) if (flipped[i][0] === r && flipped[i][1] === c) return v ^ 1;
+    return v;
+  }
+  function isFlipped(r, c){
+    for (var i = 0; i < flipped.length; i++) if (flipped[i][0] === r && flipped[i][1] === c) return true;
+    return false;
+  }
+
+  function analyse(){
+    var badR = [], badC = [];
+    for (var r = 0; r < ROWS; r++) {
+      var s = 0;
+      for (var c = 0; c < COLS; c++) s += live(r, c);
+      if ((s % 2) !== sentRowP[r]) badR.push(r);
+    }
+    for (var c2 = 0; c2 < COLS; c2++) {
+      var t = 0;
+      for (var r2 = 0; r2 < ROWS; r2++) t += live(r2, c2);
+      if ((t % 2) !== sentColP[c2]) badC.push(c2);
+    }
+    return { badR: badR, badC: badC };
+  }
+
+  function cell(cls, txt){
+    var td = document.createElement("td");
+    var d = document.createElement("div");
+    d.className = "pb " + cls;
+    d.textContent = txt;
+    td.appendChild(d);
+    return { td: td, box: d };
+  }
+
+  function render(){
+    var a = analyse();
+    host.textContent = "";
+    for (var r = 0; r < ROWS; r++) {
+      var tr = document.createElement("tr");
+      var m = cell("mark", a.badR.indexOf(r) >= 0 ? "▶" : "");
+      tr.appendChild(m.td);
+      for (var c = 0; c < COLS; c++) {
+        var v = live(r, c);
+        var cl = "d" + (v ? " one" : "") + (isFlipped(r, c) ? " flipped" : "");
+        var x = cell(cl, String(v));
+        (function(rr, cc){
+          x.box.addEventListener("click", function(){ toggle(rr, cc); });
+        })(r, c);
+        tr.appendChild(x.td);
+      }
+      tr.appendChild(cell("gap", "").td);
+      tr.appendChild(cell("p" + (sentRowP[r] ? " one" : ""), String(sentRowP[r])).td);
+      host.appendChild(tr);
+    }
+    var spacer = document.createElement("tr");
+    spacer.appendChild(cell("gap", "").td);
+    host.appendChild(spacer);
+
+    var pr = document.createElement("tr");
+    pr.appendChild(cell("mark", "").td);
+    for (var c3 = 0; c3 < COLS; c3++) {
+      pr.appendChild(cell("p" + (sentColP[c3] ? " one" : ""), String(sentColP[c3])).td);
+    }
+    host.appendChild(pr);
+
+    var mr = document.createElement("tr");
+    mr.appendChild(cell("mark", "").td);
+    for (var c4 = 0; c4 < COLS; c4++) {
+      mr.appendChild(cell("mark", a.badC.indexOf(c4) >= 0 ? "▲" : "").td);
+    }
+    host.appendChild(mr);
+
+    report(a);
+  }
+
+  function report(a){
+    var st = document.getElementById("pbState"), note = document.getElementById("pbNote");
+    if (!a.badR.length && !a.badC.length) {
+      st.textContent = flipped.length ? "undetected" : "no errors";
+      note.innerHTML = flipped.length
+        ? "<strong style='color:var(--orange-t)'>" + flipped.length + " bits changed, and every row and column still passes.</strong> " +
+          "The changes have cancelled out — this is the case no method on the syllabus can catch."
+        : "Click a bit in the blue area to flip it.";
+      return;
+    }
+    if (a.badR.length === 1 && a.badC.length === 1) {
+      st.textContent = "located";
+      note.innerHTML = "Row <span class='mono'>" + (a.badR[0] + 1) + "</span> fails and column <span class='mono'>" +
+        (a.badC[0] + 1) + "</span> fails. They cross at the corrupted bit — so it can be <strong>corrected</strong>, not resent.";
+      return;
+    }
+    st.textContent = "detected, not located";
+    note.innerHTML = "<strong>" + a.badR.length + "</strong> row" + (a.badR.length === 1 ? "" : "s") +
+      " and <strong>" + a.badC.length + "</strong> column" + (a.badC.length === 1 ? "" : "s") +
+      " fail. An error is detected, but with more than one failing row or column the exact bit cannot be pinned down.";
+  }
+
+  function toggle(r, c){
+    var at = -1;
+    for (var i = 0; i < flipped.length; i++) if (flipped[i][0] === r && flipped[i][1] === c) at = i;
+    if (at >= 0) flipped.splice(at, 1); else flipped.push([r, c]);
+    render();
+  }
+
+  document.getElementById("pbRand").addEventListener("click", function(){
+    flipped = [[Math.floor(Math.random() * ROWS), Math.floor(Math.random() * COLS)]];
+    render();
+  });
+  document.getElementById("pbClear").addEventListener("click", function(){ flipped = []; render(); });
+  document.getElementById("pbNew").addEventListener("click", function(){ fresh(); render(); });
+
+  fresh(); render();
+})();
+
+/* ------------------------------------------------------- ISBN calculator */
+(function(){
+  var inp = document.getElementById("isbnIn"), full = document.getElementById("isbnFull");
+  if (!inp) return;
+  var work = document.getElementById("isbnWork"),
+      sumEl = document.getElementById("isbnSum"),
+      modEl = document.getElementById("isbnMod"),
+      cdEl = document.getElementById("isbnCd"),
+      note = document.getElementById("isbnNote");
+
+  function digits(s){ return String(s).replace(/[^0-9]/g, ""); }
+
+  function calc(twelve){
+    var rows = [], total = 0;
+    for (var i = 0; i < 12; i++) {
+      var d = +twelve[i], w = (i % 2 === 0) ? 1 : 3, p = d * w;
+      total += p;
+      rows.push("  " + d + "  x  " + w + "  =  " + (p < 10 ? " " : "") + p);
+    }
+    var mod = total % 10;
+    var cd = (10 - mod) % 10;
+    return { rows: rows, total: total, mod: mod, cd: cd };
+  }
+
+  function show(){
+    var t = digits(inp.value).slice(0, 12);
+    if (t.length !== 12) {
+      work.textContent = " ";
+      sumEl.textContent = modEl.textContent = cdEl.textContent = "—";
+      note.textContent = "Enter twelve digits. " + t.length + " so far.";
+      return;
+    }
+    var r = calc(t);
+    work.innerHTML =
+      r.rows.join("\n") +
+      "\n\n  weighted total          =  <b>" + r.total + "</b>" +
+      "\n  " + r.total + " mod 10" + (r.total < 100 ? " " : "") + "            =  <b>" + r.mod + "</b>" +
+      "\n  10 - " + r.mod + ", then mod 10      =  <u>" + r.cd + "</u>";
+    sumEl.textContent = r.total;
+    modEl.textContent = r.mod;
+    cdEl.textContent = r.cd;
+    note.innerHTML = "The full ISBN is <span class='mono' style='color:var(--ink)'>" + t + r.cd +
+      "</span>. Change any digit above and the check digit changes with it — which is how a scanner spots a mistake.";
+  }
+
+  function verify(){
+    var v = digits(full.value);
+    if (!v) { full.setAttribute("data-state", ""); return; }
+    if (v.length !== 13) {
+      note.innerHTML = "A full ISBN-13 has thirteen digits — that one has " + v.length + ".";
+      return;
+    }
+    var r = calc(v.slice(0, 12));
+    var given = +v[12];
+    note.innerHTML = (r.cd === given)
+      ? "<strong style='color:var(--green-t)'>Valid.</strong> The check digit " + given +
+        " matches the one calculated from the first twelve digits."
+      : "<strong style='color:var(--red-t)'>Not valid.</strong> The check digit should be " + r.cd +
+        ", not " + given + " — a scanner would reject this as a mistyped code.";
+    inp.value = v.slice(0, 12);
+    show();
+    note.innerHTML = (r.cd === given)
+      ? "<strong style='color:var(--green-t)'>Valid.</strong> The check digit " + given + " matches the calculation above."
+      : "<strong style='color:var(--red-t)'>Not valid.</strong> The calculation gives " + r.cd +
+        ", but the code ends in " + given + " — a scanner would reject it.";
+  }
+
+  inp.addEventListener("input", show);
+  full.addEventListener("input", verify);
+  show();
+})();
+
+/* ------------------------------------------------------------ practice */
+(function(){
+  var mode = "par", right = 0, tried = 0, cur = null;
+  var qEl = document.getElementById("dQ"), inp = document.getElementById("dIn"),
+      vEl = document.getElementById("dV"), sEl = document.getElementById("dScore");
+  if (!qEl) return;
+
+  var WHICH = [
+    ["A single extra bit is added to every byte before it is sent.", "parity check"],
+    ["A value calculated from the data is sent with it, and worked out again on arrival.", "checksum"],
+    ["The receiving device sends the whole message back so the sender can compare it.", "echo check"],
+    ["The last digit of a bar code is recalculated when the code is scanned.", "check digit"],
+    ["The sender waits for a reply, and resends if none comes in time.", "arq"],
+    ["A parity bit is sent for every row and for every column.", "parity block check"],
+    ["Acknowledgement and timeout are used.", "arq"],
+    ["A copy of the data is sent back by the receiver.", "echo check"]
+  ];
+  var WHEN = [
+    ["a check digit on an ISBN", "entry"],
+    ["a parity bit added to each byte before sending", "transmission"],
+    ["a checksum recalculated by the receiving device", "transmission"],
+    ["the last digit of a bar code, checked when scanned", "entry"],
+    ["an echo check between two devices", "transmission"],
+    ["a parity block check on a stream of bytes", "transmission"],
+    ["a check digit on a bank card number typed into a website", "entry"],
+    ["an automatic repeat query", "transmission"]
+  ];
+
+  function randByte(){
+    var s = "";
+    for (var i = 0; i < 7; i++) s += Math.random() < 0.5 ? "1" : "0";
+    return s;
+  }
+  function ones(s){ return s.split("").filter(function(c){ return c === "1"; }).length; }
+  function parityBit(bits, kind){
+    var n = ones(bits);
+    return kind === "even" ? (n % 2 === 0 ? "0" : "1") : (n % 2 === 1 ? "0" : "1");
+  }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+  function newQ(){
+    vEl.textContent = " "; vEl.className = "verdict"; inp.value = "";
+    if (mode === "par") {
+      var bits = randByte(), kind = Math.random() < 0.5 ? "even" : "odd";
+      cur = { a: parityBit(bits, kind) };
+      qEl.innerHTML = esc(kind) + " parity &nbsp; <em>" + bits.split("").join(" ") + "</em> &nbsp; parity bit?";
+    } else if (mode === "which") {
+      var w = pick(WHICH);
+      cur = { a: w[1] };
+      qEl.innerHTML = "Which method? &nbsp; <em>" + esc(w[0]) + "</em>";
+    } else {
+      var t = pick(WHEN);
+      cur = { a: t[1] };
+      qEl.innerHTML = "Data entry or transmission? &nbsp; <em>" + esc(t[0]) + "</em>";
+    }
+    if(window.csReady)inp.focus();
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+  function check(){
+    if (!cur) return;
+    var got = norm(inp.value), want = norm(cur.a);
+    if (!got) return;
+    tried++;
+    var ok = got === want ||
+      (want === "arq" && (got === "automaticrepeatquery" || got === "automaticrepeatrequest")) ||
+      (want === "parityblockcheck" && (got === "parityblock" || got === "paritybytecheck" || got === "paritybyte")) ||
+      (want === "paritycheck" && got === "parity") ||
+      (want === "checkdigit" && got === "checkdigits") ||
+      (want === "echocheck" && got === "echo") ||
+      (want === "entry" && got === "dataentry") ||
+      (want === "transmission" && got === "datatransmission");
+    if (ok) { right++; vEl.className = "verdict ok"; vEl.innerHTML = "Correct."; }
+    else {
+      vEl.className = "verdict no";
+      vEl.innerHTML = "Not quite — the answer is <span class='mono'>" + esc(cur.a) + "</span>.";
+    }
+    sEl.textContent = right + " correct · " + tried + " attempted";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      mode = b.getAttribute("data-m");
+      right = 0; tried = 0; sEl.textContent = "0 correct · 0 attempted";
+      newQ();
+    });
+  });
+  document.getElementById("dCheck").addEventListener("click", check);
+  document.getElementById("dNext").addEventListener("click", newQ);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  newQ();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

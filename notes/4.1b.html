@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.1b Interrupts and the interrupt service routine</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2E8F63; --topicbg:#E9F5EF;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- logic gates, written for topic 10 --------------------------
+   * Objective 1 is "identify and USE the standard symbols", and the
+   * syllabus prints them in section 4. So the page shows the real
+   * shapes, rendered from the same SVG the decks use — a labelled box
+   * would be teaching the one thing the objective rules out. */
+  .gates{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    margin:18px 0}
+  .gatecard{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px 12px;
+    background:var(--white); text-align:center}
+  .gatecard img{width:118px; height:auto; display:block; margin:0 auto 8px}
+  .gatecard b{display:block; font-family:var(--fd); font-size:15px;
+    color:var(--topic-t); letter-spacing:0}
+  .gatecard span{display:block; font-size:13px; color:var(--muted); margin-top:3px;
+    min-height:2.6em}
+  .gatecard table{margin:9px auto 0; border-collapse:separate; border-spacing:2px;
+    font-family:var(--fm); font-size:13px; min-width:0; width:auto}
+  .gatecard th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; padding:2px 8px; border-radius:3px;
+    font-family:var(--fd); font-size:13px; border:0}
+  .gatecard th.o{background:var(--topic);color:var(--tfg)}
+  .gatecard td{background:var(--soft); padding:2px 8px; border-radius:3px; border:0}
+  .gatecard td.o{background:var(--topicbg); font-weight:700; color:var(--ink)}
+
+  .tt{border-collapse:separate; border-spacing:3px; margin:14px 0;
+    font-family:var(--fm); font-size:14px; min-width:0; width:auto}
+  .tt th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:6px 14px; border-radius:4px; border:0}
+  .tt th.o{background:var(--topic);color:var(--tfg)}
+  .tt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:6px 14px; text-align:center}
+  .tt tr:nth-child(even) td{background:var(--soft)}
+  .tt td.o{font-weight:700}
+  .tt td.ok{background:var(--goodbg); border-color:var(--good); color:var(--good-t)}
+  .tt td.no{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .tt td.btn{cursor:pointer; user-select:none; font-weight:700; color:var(--muted)}
+  .tt td.btn:hover{border-color:var(--topic); color:var(--ink)}
+  .ttwrap{overflow-x:auto}
+  .exprline{font-family:var(--fm); font-size:17px;
+    color:var(--ink); font-weight:700; margin:0 0 4px}
+
+  /* ---- unit 4.1b: the sequence, and the word fill ------------------
+   * The sequence IS the answer to three Paper 1 questions, each marked
+   * one point per step, so the page shows it as an ordered list the
+   * student can read down and a widget that makes them rebuild it. */
+  ol.steps li.decision{border-color:var(--golddk); background:var(--tstbg)}
+  ol.steps li.decision::before{background:var(--golddk);color:#fff}
+  ol.steps li.branch{background:var(--white)}
+  ol.steps li.branch::before{background:var(--mutedbg)}
+  ol.steps li .note{margin:6px 0 0; padding:0; background:none; border:0;
+    font-size:13.5px; color:var(--muted)}
+
+  .order{display:grid; gap:7px; margin:14px 0}
+  .order .slot{display:grid; grid-template-columns:34px 1fr; gap:11px; align-items:center;
+    border:1.5px dashed var(--line); border-radius:9px; padding:9px 12px; min-height:46px;
+    background:var(--white); font-size:14px; color:var(--muted)}
+  .order .slot.filled{border-style:solid; border-color:var(--good); color:var(--ink)}
+  .order .slot b{font-family:var(--fd); font-size:13px; color:#fff;
+    background:var(--mutedbg); border-radius:5px; padding:4px 0; text-align:center}
+  .order .slot.filled b{background:var(--good);color:#fff}
+
+  .fill{font-size:15.5px; line-height:2.2; color:var(--ink); margin:14px 0}
+  .fill .gap{display:inline-block; min-width:124px; border-bottom:2px solid var(--topic);
+    text-align:center; font-weight:700; color:var(--muted); padding:0 6px; cursor:default}
+  .fill .gap.on{background:var(--topicbg); border-radius:4px 4px 0 0}
+  .fill .gap.done{color:var(--good-t); border-color:var(--good)}
+  .terms{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0}
+  .terms .opt{font-size:13.5px; padding:7px 11px; text-align:center}
+  .terms .opt.used{opacity:.4}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#25724F;--q-on:#FFFFFF;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2E8F63;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#8AC0A8;--tint:#213A40;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#213A40;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#8AC0A8;--q-on:#25304A;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">4.1b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 · Topic 4 Software</p>
+    <h1>Interrupts and the interrupt service routine</h1>
+    <p class="lede">What happens when something needs the processor's attention right now &mdash;
+    and the nine steps the mark schemes pay for.</p>
+    <div class="meta">
+      <span>Syllabus 4.1 objective 4</span>
+      <span>2 hours</span>
+      <span>Paper 1</span>
+      <span>examined in 8 of 25 Paper&nbsp;1 papers</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 112l118 42-118 42-118-42z" fill="#25304A" stroke="#25304A" stroke-width="5"/><path d="M160 68l118 42-118 42-118-42z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M160 24l118 42-118 42-118-42z" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M130 66l30-11 30 11-30 11z" fill="#25304A"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>What an interrupt is</span></a></li><li><a href="#sec-kinds"><i></i><span>Hardware or software?</span></a></li><li><a href="#sec-sortw"><i></i><span>Practice &mdash; hardware or software</span></a></li><li><a href="#sec-isr"><i></i><span>The interrupt service routine</span></a></li><li><a href="#sec-seq"><i></i><span>The sequence</span></a></li><li><a href="#sec-seqw"><i></i><span>Practice &mdash; rebuild the sequence</span></a></li><li><a href="#sec-theq"><i></i><span>Seven marks for seven words</span></a></li><li><a href="#sec-result"><i></i><span>What happens as a result</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where these facts come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objective 4 of syllabus section 4.1. The two kinds of software and the
+  nine functions of the operating system are unit 4.1a; languages and translators are 4.2.</p>
+  <ol class="steps">
+    <li><strong>Say what an interrupt is</strong> and why a computer needs them at all.</li>
+    <li><strong>Tell a hardware interrupt from a software one</strong>, and give examples of
+    each &mdash; in the words the mark schemes use.</li>
+    <li><strong>Say what an interrupt service routine is</strong>, what calls it, and what it
+    does.</li>
+    <li><strong>Describe, in order, how the processor handles an interrupt</strong> &mdash;
+    from the signal arriving to the original program carrying on. This is the big one: three
+    Paper&nbsp;1 papers ask for it in prose and mark it one point per step.</li>
+    <li><strong>Say what happens as a result</strong> of the interrupt, including what happens
+    when a second one arrives while the first is still being handled.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The syllabus's own wording</span>
+    <p>Objective 4 is <em>&ldquo;Describe the role and operation of interrupts&rdquo;</em>,
+    and the guidance names three things: <em>how an interrupt is generated</em>,
+    <em>how it is handled using an interrupt service routine</em>, and <em>what happens as a
+    result of the interrupts</em>. The third is the one nobody revises, and section&nbsp;8
+    below is about it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> What an interrupt is</h2>
+  <p class="subtitle">A signal that says: stop, this needs you.</p>
+
+  <p>A processor does one thing at a time. It fetches an instruction, decodes it, executes it,
+  and then does the next one. That is all it does. So what happens when the printer runs out of
+  ink, or you press a key, or a program tries to divide a number by zero? None of those things
+  can wait politely until the program that is running has finished.</p>
+
+  <p>An <span class="term">interrupt</span> is the answer. It is a signal sent to the processor
+  to say that something needs dealing with. The mark scheme's definition is short enough to
+  learn by heart, and it is worth one mark on its own:</p>
+
+  <div class="note good">
+    <span class="lab">November 2023 Paper&nbsp;11 and March 2024 Paper&nbsp;12</span>
+    <p><em>&ldquo;To indicate that something requires the attention of the processor / OS /
+    CPU.&rdquo;</em></p>
+  </div>
+
+  <p>Notice what that sentence does <em>not</em> say. It does not say an interrupt is an error.
+  An error can cause one &mdash; dividing by zero does &mdash; but so does pressing a key, and
+  nothing has gone wrong when you press a key. And it does not define the word with itself.
+  &ldquo;An interrupt interrupts the computer&rdquo; earns nothing.</p>
+
+  <div class="note">
+    <span class="lab">Who deals with them</span>
+    <p>The <strong>operating system</strong>. Handling interrupts is one of the nine functions
+    you met in unit 4.1a. November 2023 Paper&nbsp;11 asked for &ldquo;the name of the type of
+    software that manages interrupts&rdquo; and accepted <em>operating system</em> or
+    <em>interrupt handler</em> for its one mark.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-kinds">
+  <h2><span class="num">2</span> Hardware or software?</h2>
+  <p class="subtitle">Where did the signal come from? That is the whole test.</p>
+
+  <p>Every interrupt is one or the other, and the question is never what happened &mdash; it is
+  <strong>what sent it</strong>. A <span class="term">hardware interrupt</span> comes from a
+  device. A <span class="term">software interrupt</span> comes from a program doing something
+  it cannot do.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Hardware &mdash; a device sent it</h4>
+      <ul>
+        <li>pressing a key on the keyboard</li>
+        <li>moving the mouse</li>
+        <li>clicking a mouse button</li>
+        <li>plugging in a device</li>
+        <li>a paper jam, or the printer running out of paper or ink</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Software &mdash; a program caused it</h4>
+      <ul>
+        <li>division by zero</li>
+        <li>two processes trying to access the same memory location</li>
+        <li>a null value where a number should be</li>
+        <li>an instruction the processor cannot carry out</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Learn these as phrases</span>
+    <p><code>division by zero</code> appears in <strong>no</strong> Paper&nbsp;1 question paper
+    and <strong>two</strong> mark schemes. That is the shape of a phrase the candidate has to
+    supply: the paper will never hand you the words, so they have to come out of memory. The
+    syllabus names exactly two software examples &mdash; division by zero, and two processes
+    trying to access the same memory location &mdash; and those two are worth knowing
+    verbatim.</p>
+  </div>
+
+  <p>Two papers have asked candidates to tell the kinds apart directly: November 2023
+  Paper&nbsp;11 wanted two more hardware examples and two software ones, four marks between
+  them, and June 2025 Paper&nbsp;13 wanted one of each.</p>
+
+  <div class="note">
+    <span class="lab">The one that catches people</span>
+    <p>Software interrupts <em>feel</em> like crashes, and crashes feel like hardware going
+    wrong. They are not. Nothing is broken when a program divides by zero &mdash; the program
+    asked for something impossible, and the signal came from the program.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>An interrupt is caused by an <b>event</b>, not a device. Write “a key is pressed on the keyboard”, not “the keyboard”.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortw">
+  <h2><span class="num">3</span> Practice &mdash; hardware or software</h2>
+  <p class="subtitle">Ten signals. Say where each one came from, then say why.</p>
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="sig-count">&nbsp;</p>
+      <p class="ask" id="sig-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="sig-opts"></div>
+    <div class="fb" id="sig-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" id="sig-next">Next</button>
+      <button class="btn ghost" id="sig-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="sig-bar"></i></span>
+    <p class="scoreline" id="sig-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-isr">
+  <h2><span class="num">4</span> The interrupt service routine</h2>
+  <p class="subtitle">The program that deals with the interrupt when its turn comes.</p>
+
+  <p>An <span class="term">interrupt service routine</span> &mdash; an <span class="term">ISR
+  </span> &mdash; is, in the words June 2024 Paper&nbsp;13 printed inside the question itself,
+  <em>&ldquo;a sequence of instructions that handles the interrupt&rdquo;</em>. When the
+  processor decides to deal with an interrupt, it checks where the interrupt came <em>from</em>
+  and calls the routine that matches that source.</p>
+
+  <div class="mps">
+    <div class="mp"><b>ONE PER SOURCE</b><span>There is a routine for each kind of interrupt.
+    &ldquo;Checks the source of the interrupt&rdquo; is a mark point in its own right in two
+    schemes.</span></div>
+    <div class="mp"><b>ALSO ACCEPTED</b><span>&ldquo;Interrupt handler&rdquo;. November 2025
+    Paper&nbsp;11 took either name for the program that services an interrupt.</span></div>
+    <div class="mp"><b>IT IS AN ANSWER</b><span>The ISR is named in 7 of the 25 Paper&nbsp;1
+    mark schemes and 1 of the 25 papers. You supply this word; the paper does not.</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Why that imbalance matters</span>
+    <p>A word that appears far more often in the schemes than in the papers is a word the
+    examiner expects <em>you</em> to produce. The same is true of the rest of this unit's
+    vocabulary: <code>priority</code> is in 6 schemes and 1 paper, the <code>queue</code> in 5
+    schemes and 2 papers, and the <code>stack</code> in 3 schemes and <strong>no question paper
+    at all</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-seq">
+  <h2><span class="num">5</span> The sequence</h2>
+  <p class="subtitle">Nine steps. Three Paper&nbsp;1 papers mark them one by one.</p>
+
+  <p>This is the heart of the unit. November 2023 Paper&nbsp;11 asked for it for five marks,
+  March 2024 Paper&nbsp;12 for five, and November 2025 Paper&nbsp;12 for four &mdash; fourteen
+  marks across three papers, all answered from one list. The nine steps below are those three
+  mark schemes merged. Nothing has been added to them.</p>
+
+  <ol class="steps" id="seq-list"></ol>
+
+  <div class="note key">
+    <span class="lab">The four words that get skipped</span>
+    <p><strong>Priority</strong> &mdash; given before it joins the queue.
+    <strong>Cycle</strong> &mdash; the processor finishes the one it is on; it does not abandon
+    it. <strong>Stack</strong> &mdash; where the interrupted process and its registers are
+    kept. <strong>Source</strong> &mdash; checked, so the right ISR is called. Every class
+    remembers the queue and the ISR; these four are what separate a 3 from a 5.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">How five marks are lost</span>
+    <p>A five-mark <em>describe</em> wants five separate points, one per line of the answer
+    space. The commonest answer in any class is one long sentence about the processor
+    &ldquo;dealing with it&rdquo;, and it scores one mark however true it is.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-seqw">
+  <h2><span class="num">6</span> Practice &mdash; rebuild the sequence</h2>
+  <p class="subtitle">Click the nine steps in the order the processor does them.</p>
+  <div class="widget">
+    <p class="ask" id="sq-ask" style="margin-top:0">&nbsp;</p>
+    <div class="order" id="sq-slots"></div>
+    <div class="opts" id="sq-opts"></div>
+    <div class="fb" id="sq-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn ghost" id="sq-clear">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-theq">
+  <h2><span class="num">7</span> Seven marks for seven words</h2>
+  <p class="subtitle">June 2024 Paper&nbsp;13 question 9(a), the biggest single interrupt
+  question in the four-year corpus.</p>
+
+  <p>A printer runs out of ink and needs a new ink cartridge. An interrupt is sent and a message
+  is generated to notify the user that the ink cartridge is empty. Complete the paragraph using
+  the terms from the list. Some of the terms will not be used, and you should only use a term
+  once.</p>
+
+  <div class="widget">
+    <p class="fill" id="fl-text">&nbsp;</p>
+    <div class="terms" id="fl-terms"></div>
+    <div class="fb" id="fl-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn ghost" id="fl-clear">Start again</button>
+    </div>
+    <p class="scoreline" id="fl-score">0 of 7 placed</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Notice what this question is</span>
+    <p>Every one of the seven answers is a step from section&nbsp;5. The question is the
+    sequence with holes cut in it &mdash; which is why learning the sequence is worth more than
+    learning seven separate facts. Sixteen terms are offered and seven are needed; the spares
+    are there to catch a guess, and <code>lower</code> sits in the list right beside
+    <code>higher</code> for exactly that reason.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-result">
+  <h2><span class="num">8</span> What happens as a result</h2>
+  <p class="subtitle">The third thing objective 4 asks for, and the one nobody revises.</p>
+
+  <p>The syllabus asks for three things: how an interrupt is generated, how it is handled using
+  an ISR, and <em>what happens as a result</em>. Most revision covers the first two and stops.
+  The result is two things at once.</p>
+
+  <div class="mps">
+    <div class="mp"><b>DEVICE SERVED</b><span>The ISR does whatever the interrupt asked for
+    &mdash; reads the key, moves the pointer, puts the out-of-ink message on the
+    screen.</span></div>
+    <div class="mp"><b>PROGRAM RESUMES</b><span>The processor fetches the saved process and its
+    registers back off the stack and carries on from exactly where it stopped. Nothing is
+    lost &mdash; and this is what the stack was for.</span></div>
+    <div class="mp"><b>OR IT REPEATS</b><span>If another interrupt of higher priority is
+    waiting, the whole sequence runs again before the original program gets its turn
+    back.</span></div>
+    <div class="mp"><b>THE USER SEES</b><span>Either nothing at all, or the one thing the
+    interrupt was for: a letter appears on the screen, or a message says the ink has run
+    out.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">A free mark</span>
+    <p>Candidates who describe the whole sequence beautifully and never say that the original
+    program carries on afterwards lose a mark they had already earned the right to. Finish every
+    sequence answer with that sentence.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">9</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and four are about missing a step.</p>
+  <div class="rw">
+    <div class="col no">
+      <h4>What loses the mark</h4>
+      <p>&ldquo;The processor stops what it is doing and deals with the interrupt.&rdquo;</p>
+      <p>&ldquo;An interrupt is something that interrupts the computer.&rdquo;</p>
+      <p>&ldquo;It goes in the queue and then the ISR runs.&rdquo;</p>
+    </div>
+    <div class="col ok">
+      <h4>What earns it</h4>
+      <p>&ldquo;The processor finishes the current fetch&ndash;decode&ndash;execute cycle, then
+      checks the queue.&rdquo;</p>
+      <p>&ldquo;It indicates that something requires the attention of the processor.&rdquo;</p>
+      <p>&ldquo;It is given a priority, placed in the queue, and dealt with only if its priority
+      is higher than the current task.&rdquo;</p>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><strong>One long sentence for a five-mark describe.</strong> Five marks means five
+    separate points. Number them on the page if it helps.</li>
+    <li><strong>Defining an interrupt with the word &ldquo;interrupt&rdquo;.</strong> Use the
+    scheme's sentence instead.</li>
+    <li><strong>Forgetting the priority.</strong> It is given one before it joins the queue, and
+    it is compared before anything is stored.</li>
+    <li><strong>Writing that the processor &ldquo;stops what it is doing&rdquo;.</strong> It
+    finishes the current cycle first. Three schemes mark that separately.</li>
+    <li><strong>Never saying the original program carries on.</strong> That is the &ldquo;what
+    happens as a result&rdquo; mark.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">Twelve questions, in three sets. No notes.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Set</label>
+      <select id="drill-mode">
+        <option value="all">Everything</option>
+        <option value="def">What an interrupt is</option>
+        <option value="seq">The sequence</option>
+        <option value="ex">Examples and names</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Glossary</h2>
+  <p class="subtitle">Seven words. Four of them you have to supply yourself in an exam.</p>
+  <dl class="glossary">
+    <dt>Interrupt</dt>
+    <dd>A signal to indicate that something requires the attention of the processor, the
+    operating system or the CPU. (The mark scheme's own wording.)</dd>
+    <dt>Hardware interrupt</dt>
+    <dd>An interrupt generated by a device &mdash; a key press, a mouse movement, a device being
+    plugged in, a printer out of ink.</dd>
+    <dt>Software interrupt</dt>
+    <dd>An interrupt generated by a program doing something it cannot do &mdash; division by
+    zero, or two processes trying to access the same memory location.</dd>
+    <dt>Interrupt service routine (ISR)</dt>
+    <dd>A sequence of instructions that handles the interrupt. Also accepted: interrupt
+    handler.</dd>
+    <dt>Priority</dt>
+    <dd>The importance given to an interrupt, used to decide whether it is dealt with before the
+    task the processor is already running.</dd>
+    <dt>Interrupt queue</dt>
+    <dd>Where interrupts wait their turn. The processor checks it after finishing each
+    fetch&ndash;decode&ndash;execute cycle.</dd>
+    <dt>Stack</dt>
+    <dd>Where the interrupted process and its registers are stored while the ISR runs, so that
+    the process can carry on from exactly where it stopped.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">12</span> Where these facts come from</h2>
+  <p class="subtitle">Every figure on this page, and what it was counted against.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for 2026, 2027 and
+    2028, section 4.1 objective 4, page 20: <em>&ldquo;Describe the role and operation of
+    interrupts&rdquo;</em>, with the guidance <em>&ldquo;how an interrupt is generated&rdquo;</em>,
+    <em>&ldquo;how it is handled using an interrupt service routine&rdquo;</em> and
+    <em>&ldquo;what happens as a result of the interrupts&rdquo;</em>. The examples are the
+    syllabus's own: <em>&ldquo;Software interrupts include division by zero and two processes
+    trying to access the same memory location&rdquo;</em> and <em>&ldquo;Hardware interrupts
+    include pressing a key on the keyboard and moving the mouse&rdquo;</em>.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 25 mark schemes are
+    Paper&nbsp;1</strong>, and that is the denominator of every figure on this page. Topics 7 to
+    10 use the Paper&nbsp;2 half of the same corpus; do not mix the two. Every count was taken
+    on text with the line breaks and the dotted answer lines flattened, because the papers wrap
+    mid-sentence and put half a page of dots between a question and its mark allocation.</li>
+    <li><strong>How often.</strong> <code>interrupt</code> appears in 13 of the 25 Paper&nbsp;1
+    papers, and interrupts are the <em>subject</em> of a question in 8 of them: June 2024
+    Paper&nbsp;13, June 2025 Papers&nbsp;11 and 13, June 2026 Paper&nbsp;11, March 2024
+    Paper&nbsp;12, November 2023 Paper&nbsp;11 and November 2025 Papers&nbsp;11 and 12.</li>
+    <li><strong>The words you have to supply.</strong> Counted across the 25 Paper&nbsp;1 mark
+    schemes against the 25 papers: the interrupt service routine is in 7 schemes and 1 paper,
+    priority in 6 schemes and 1 paper, the queue in 5 schemes and 2 papers, and the stack in 3
+    schemes and no paper at all. <code>division by zero</code> is in 2 schemes and no
+    paper.</li>
+    <li><strong>The three sequence questions</strong> are November 2023 Paper&nbsp;11 9(b) [5],
+    March 2024 Paper&nbsp;12 3(b)(iii) [5] and November 2025 Paper&nbsp;12 5(b) [4]. The nine
+    steps in section&nbsp;5 are those three schemes merged, with nothing added.</li>
+    <li><strong>The word fill</strong> in section&nbsp;7 is June 2024 Paper&nbsp;13 question
+    9(a), worth [7], transcribed as printed. Its seven answers in order are printer, computer,
+    priority level, fetch decode execute cycle, interrupt queue, higher, and interrupt service
+    routine (ISR).</li>
+    <li><strong>A warning about counting.</strong> Five of the 13 papers that contain the word
+    do not examine it: June 2024 Paper&nbsp;12 and June 2025 Paper&nbsp;12 use it as a spare
+    term in a word list, November 2024 Paper&nbsp;13 as a distractor among packet-header fields,
+    November 2024 Paper&nbsp;11 as a tick-box option, and March 2026 Paper&nbsp;12 only as
+    scenery in a question about data transmission. The 13-of-25 figure counts papers that
+    contain the word; the 8-of-25 figure counts papers that examine it.</li>
+  </ul>
+</section><div id="cs-wq" data-code="4.1b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by an interrupt.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A signal that is sent to the processor&nbsp;[1]</li><li>It tells the processor that something needs its attention&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the purpose of an interrupt service routine (ISR).</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>It is the code that deals with an interrupt&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which event causes a hardware interrupt.</p><label class="op"><b>A</b><span>A number is divided by zero.</span><input type="checkbox"></label><label class="op"><b>B</b><span>A program tries to use an instruction that is not allowed.</span><input type="checkbox"></label><label class="op"><b>C</b><span>The mouse is moved.</span><input type="checkbox"></label><label class="op"><b>D</b><span>Two processes try to use the same memory location.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>The processor receives an interrupt that has a higher priority than the current program. Write the numbers 1 to 5 in the table to put the steps in the correct order.</p><div class="scroll"><table class="od"><tr><th>Step</th><th class="c">Number</th></tr><tr><td>It stores the details of the current program.</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>The processor finishes the current fetch–decode–execute cycle.</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>It loads the stored details and continues the program.</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>It checks the interrupt queue and compares the priorities.</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>It runs the interrupt service routine (ISR).</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: 3, 1, 5, 2, 4. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>A computer gives each task a priority. Priority 1 is the highest. The current program has priority 3. These interrupts arrive at the same time.<br>Low ink in the printer: priority 4 &nbsp;·&nbsp; Power failing: priority 1 &nbsp;·&nbsp; Key pressed: priority 2<br>Write the interrupts in the order in which they are handled. State which one waits until the current program has finished.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>Power failing&nbsp;[1], key pressed&nbsp;[1], low ink&nbsp;[1]</li><li>The low ink interrupt waits, because its priority is lower than that of the current program&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A user is typing a letter when a USB flash drive is plugged in. Describe how an interrupt is used to deal with the flash drive.</p><span class="mk">[5]</span><textarea rows="6" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Any five from:</p><ul><li>An interrupt is sent to the processor&nbsp;[1]</li><li>It is given a priority and placed in the interrupt queue&nbsp;[1]</li><li>The processor finishes its current cycle and checks the queue&nbsp;[1]</li><li>It stores the details of the typing task&nbsp;[1]</li><li>The ISR for the USB drive is run&nbsp;[1]</li><li>The details are loaded and the typing task continues&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A user listens to music and moves the mouse at the same time. Explain why interrupts are needed for this.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The processor can stop the music program for a moment to deal with the mouse, and then return to it&nbsp;[1]</li><li>Without interrupts, the mouse would have to wait until the music program had finished&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Give <b>one</b> example of a hardware interrupt and <b>one</b> example of a software interrupt.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“Hardware: the keyboard. Software: an app.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer earns no marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>A keyboard and an app are things. An interrupt must be an event&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>Hardware, for example: a key is pressed, or the printer runs out of paper&nbsp;[1]</li><li>Software, for example: division by zero, or two processes try to use the same memory location&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="4.1b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 4.1b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="4.1a.html">Previous unit<strong>4.1a System and application software</strong></a><a class="nx" href="4.2a.html">Next unit<strong>4.2a High- and low-level languages</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; unit 4.1b</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-41b-notes-widgets.js can drive them and know the answers.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * The data. The sequence list, every widget and the word fill are
+ * built from these four arrays, so nothing on the page can drift out
+ * of step with anything else — and expect-41b.py reads them back out
+ * and checks them against the syllabus and the papers independently.
+ * ---------------------------------------------------------------- */
+
+/* kind is "hardware" or "software". The test is the SOURCE: a device
+ * sent it, or a program caused it. */
+var SIGNALS = [
+  { name: "A key is pressed on the keyboard", kind: "hardware",
+    why: "the keyboard is a device, and the device sent the signal" },
+  { name: "A program divides a number by zero", kind: "software",
+    why: "the program asked for something impossible — the syllabus names this one" },
+  { name: "The mouse is moved across the desk", kind: "hardware",
+    why: "the mouse is a device — the syllabus names this one too" },
+  { name: "Two processes try to access the same memory location", kind: "software",
+    why: "two programs collided; no device sent anything" },
+  { name: "A USB drive is plugged in", kind: "hardware",
+    why: "a device was connected, and it has to tell the computer it is there" },
+  { name: "The printer runs out of ink", kind: "hardware",
+    why: "the printer is a device; this is the scenario June 2024 Paper 13 used" },
+  { name: "A program meets a null value where a number should be", kind: "software",
+    why: "the program cannot carry on; November 2023 Paper 11 accepted this one" },
+  { name: "A mouse button is clicked", kind: "hardware",
+    why: "the mouse is a device, whatever the click was for" },
+  { name: "Paper jams inside the printer", kind: "hardware",
+    why: "the printer is a device, and it needs attention now" },
+  { name: "A program reaches an instruction the processor cannot carry out", kind: "software",
+    why: "nothing is broken — the program asked for the impossible" }
+];
+
+/* the nine steps, merged from November 2023 Paper 11 9(b), March 2024
+ * Paper 12 3(b)(iii) and November 2025 Paper 12 5(b). Nothing added. */
+var SEQUENCE = [
+  { text: "The device generates the interrupt and sends it to the CPU.",
+    kind: "step", note: "The first mark is here. Do not start at the queue." },
+  { text: "The interrupt is given a priority.",
+    kind: "step", note: "Before it joins the queue, not after." },
+  { text: "The interrupt is placed in the interrupt queue.",
+    kind: "step", note: "" },
+  { text: "The processor finishes the current fetch-decode-execute cycle.",
+    kind: "step", note: "It does not abandon the instruction it is on." },
+  { text: "The processor checks the queue: is there an interrupt with a higher priority " +
+      "than the current task?",
+    kind: "decision", note: "This is the fork. Both branches are marked." },
+  { text: "If NOT higher - the processor carries on with the current process and checks " +
+      "again next cycle.",
+    kind: "branch", note: "A lower-priority interrupt simply waits." },
+  { text: "If higher - the current process and its registers are stored on the stack.",
+    kind: "branch", note: "The stack is in 3 mark schemes and no question paper." },
+  { text: "The processor checks the source of the interrupt and calls the matching " +
+      "interrupt service routine.",
+    kind: "step", note: "“Checks the source” is its own mark point." },
+  { text: "The ISR handles the interrupt. The processor then fetches the stored process " +
+      "back off the stack and carries on.",
+    kind: "step", note: "This sentence is the “what happens as a result” mark." }
+];
+
+/* June 2024 Paper 13 question 9(a), [7], transcribed as printed. TEXT
+ * is the paragraph split at its gaps; FILL holds the seven answers in
+ * order, and TERMS is the paper's own list of sixteen. */
+var TEXT = [
+  "The ", " sends an interrupt to the ", " . The interrupt is given a ",
+  " . The processor completes its current ", " and checks the ",
+  " to see if there is an interrupt with ",
+  " priority than the current task. If there is, it stores the current task and fetches " +
+  "the interrupt. It then calls the ",
+  " , which is a sequence of instructions that handles the interrupt."
+];
+var FILL = ["printer", "computer", "priority level", "fetch decode execute cycle",
+  "interrupt queue", "higher", "interrupt service routine (ISR)"];
+var TERMS = ["binary", "clock", "computer", "data", "error", "fetch decode execute cycle",
+  "hexadecimal", "higher", "interrupt queue", "interrupt service routine (ISR)", "lower",
+  "printer", "priority level", "secondary storage", "sorting", "transmission"];
+
+/* ---------------------------------------------------- the step list */
+(function () {
+  var list = document.getElementById("seq-list");
+  SEQUENCE.forEach(function (st) {
+    var li = document.createElement("li");
+    if (st.kind && st.kind !== "step") li.className = st.kind;
+    var b = document.createElement("span");
+    b.innerHTML = st.text;
+    li.appendChild(b);
+    if (st.note) {
+      var p = document.createElement("p");
+      p.className = "note";
+      p.textContent = st.note;
+      li.appendChild(p);
+    }
+    list.appendChild(li);
+  });
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — hardware or software, with the reason.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var pool = [], pos = 0, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    pool = shuffle(SIGNALS.slice());
+    pos = 0; score = 0; asked = 0;
+    el("sig-score").textContent = "Score: 0 / 0";
+    el("sig-bar").style.width = "0%";
+    show();
+  }
+
+  function show() {
+    answered = false;
+    var q = pool[pos];
+    el("sig-count").textContent = "Signal " + (pos + 1) + " of " + pool.length;
+    el("sig-ask").textContent = q.name;
+    el("sig-fb").className = "fb";
+    var box = el("sig-opts");
+    box.innerHTML = "";
+    ["hardware", "software"].forEach(function (k) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-kind", k);
+      b.textContent = k === "hardware" ? "Hardware interrupt" : "Software interrupt";
+      b.onclick = function () { pick(k, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(k, b) {
+    if (answered) return;
+    answered = true;
+    var q = pool[pos];
+    asked += 1;
+    var right = k === q.kind;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("sig-opts").children, function (x) {
+      x.disabled = true;
+      if (x.getAttribute("data-kind") === q.kind) x.className = "opt right";
+    });
+    var fb = el("sig-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct — " : "<strong>Not quite — ") +
+      q.kind + " interrupt.</strong> It is a " + q.kind + " interrupt because " + q.why + ".";
+    el("sig-score").textContent = "Score: " + score + " / " + asked;
+    el("sig-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+  }
+
+  el("sig-next").onclick = function () {
+    pos = (pos + 1) % pool.length;
+    show();
+  };
+  el("sig-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — rebuild the sequence. Nine steps, shuffled; a click in
+ * the wrong place is rejected and says which step belongs there, so a
+ * wrong answer still teaches the order.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var picked = [], done = false;
+
+  function label(i) { return SEQUENCE[i].text.split(/[.:]/)[0].slice(0, 58); }
+
+  function restart() {
+    picked = []; done = false;
+    el("sq-ask").textContent = "Click the nine steps in the order the processor does them.";
+    el("sq-fb").className = "fb";
+    var slots = el("sq-slots");
+    slots.innerHTML = "";
+    SEQUENCE.forEach(function (st, i) {
+      var d = document.createElement("div");
+      d.className = "slot";
+      d.id = "sq-slot-" + i;
+      d.innerHTML = "<b>" + (i + 1) + "</b><span>&mdash;</span>";
+      slots.appendChild(d);
+    });
+    var box = el("sq-opts");
+    box.innerHTML = "";
+    shuffle(SEQUENCE.map(function (st, i) { return { i: i }; })).forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-i", String(o.i));
+      b.textContent = label(o.i);
+      b.onclick = function () { pick(o.i, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(i, b) {
+    if (done || b.disabled) return;
+    var fb = el("sq-fb");
+    fb.className = "fb show";
+    if (i !== picked.length) {
+      done = true;
+      b.className = "opt wrong";
+      fb.innerHTML = "<strong>Not yet.</strong> That is step " + (i + 1) + " of nine, and you " +
+        "are choosing step " + (picked.length + 1) + ". The step that belongs there is " +
+        "“" + label(picked.length) + "”. Start again and read section 5 down the " +
+        "page as you go.";
+      Array.prototype.forEach.call(el("sq-opts").children, function (x) { x.disabled = true; });
+      return;
+    }
+    picked.push(i);
+    b.className = "opt right";
+    b.disabled = true;
+    var slot = el("sq-slot-" + i);
+    slot.className = "slot filled";
+    slot.innerHTML = "<b>" + (i + 1) + "</b><span>" + SEQUENCE[i].text + "</span>";
+    if (picked.length === SEQUENCE.length) {
+      done = true;
+      fb.innerHTML = "<strong>All nine, in order.</strong> That is November 2023 Paper 11 " +
+        "9(b), March 2024 Paper 12 3(b)(iii) and November 2025 Paper 12 5(b) answered in " +
+        "full — fourteen marks across three papers, from one list.";
+    } else {
+      fb.innerHTML = "Step " + picked.length + " placed. " +
+        (SEQUENCE.length - picked.length) + " to go.";
+    }
+  }
+
+  el("sq-clear").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — the word fill. Pick a term, and it drops into the next
+ * empty gap; a wrong term is refused and says why.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var at = 0;
+
+  function restart() {
+    at = 0;
+    el("fl-fb").className = "fb";
+    el("fl-score").textContent = "0 of " + FILL.length + " placed";
+    var p = el("fl-text");
+    p.innerHTML = "";
+    TEXT.forEach(function (chunk, i) {
+      p.appendChild(document.createTextNode(chunk));
+      if (i < FILL.length) {
+        var g = document.createElement("span");
+        g.className = "gap" + (i === 0 ? " on" : "");
+        g.id = "fl-gap-" + i;
+        g.textContent = "……";
+        p.appendChild(g);
+      }
+    });
+    var box = el("fl-terms");
+    box.innerHTML = "";
+    shuffle(TERMS.slice()).forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-term", t);
+      b.textContent = t;
+      b.onclick = function () { pick(t, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b) {
+    if (at >= FILL.length || b.disabled) return;
+    var fb = el("fl-fb");
+    fb.className = "fb show";
+    if (t !== FILL[at]) {
+      fb.innerHTML = "<strong>Not that one.</strong> Gap " + (at + 1) + " wants “" +
+        FILL[at] + "”. " + hint(at);
+      return;
+    }
+    var g = el("fl-gap-" + at);
+    g.className = "gap done";
+    g.textContent = t;
+    b.disabled = true;
+    b.className = "opt used";
+    at += 1;
+    if (at < FILL.length) el("fl-gap-" + at).className = "gap on";
+    el("fl-score").textContent = at + " of " + FILL.length + " placed";
+    fb.innerHTML = at === FILL.length
+      ? "<strong>Seven out of seven.</strong> That is June 2024 Paper 13 question 9(a) in " +
+        "full, and every word of it is a step from section 5."
+      : "<strong>Yes.</strong> " + hint(at - 1);
+  }
+
+  function hint(i) {
+    return [
+      "The device that generated the interrupt — here, the printer that ran out of ink.",
+      "Where the interrupt is sent.",
+      "Given before it joins the queue.",
+      "The processor finishes the cycle it is on; it does not abandon it.",
+      "Where the interrupt waits its turn.",
+      "“Lower” is in the list to catch you: a lower-priority interrupt waits.",
+      "The sequence of instructions that handles the interrupt."
+    ][i];
+  }
+
+  el("fl-clear").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 4 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "def", q: "What is an interrupt?",
+      a: "A signal that something requires the processor's attention",
+      w: ["An error that stops the program from running",
+        "A message the operating system shows the user",
+        "A gap between two fetch-decode-execute cycles"],
+      why: "The mark scheme's own wording, and it is worth one mark on its own." },
+    { set: "def", q: "Is an interrupt always caused by something going wrong?",
+      a: "No — pressing a key generates one and nothing is wrong",
+      w: ["Yes — every interrupt is an error of some kind",
+        "Yes, unless the operating system generated it",
+        "No — only hardware interrupts are errors"],
+      why: "An error can cause one, but so can a key press." },
+    { set: "def", q: "Which software manages interrupts?",
+      a: "The operating system",
+      w: ["The interrupt itself", "The applications software", "The firmware in ROM"],
+      why: "Handling interrupts is one of the nine functions from unit 4.1a." },
+    { set: "ex", q: "Which of these is a hardware interrupt?",
+      a: "Moving the mouse",
+      w: ["Division by zero", "A null value in a calculation",
+        "Two processes using one memory location"],
+      why: "The syllabus names moving the mouse and pressing a key." },
+    { set: "ex", q: "Which of these is a software interrupt?",
+      a: "Division by zero",
+      w: ["Plugging in a USB drive", "The printer running out of ink",
+        "A key press on the keyboard"],
+      why: "The syllabus names division by zero and two processes using one location." },
+    { set: "ex", q: "What is the name of the program that services an interrupt?",
+      a: "The interrupt service routine",
+      w: ["The bootloader in the firmware", "The interrupt queue in memory",
+        "The fetch-decode-execute cycle"],
+      why: "Also accepted: interrupt handler. November 2025 Paper 11 took either." },
+    { set: "ex", q: "How does the processor know which ISR to call?",
+      a: "It checks the source of the interrupt",
+      w: ["It calls them all and keeps the first that works",
+        "It uses whichever one is at the top of the stack",
+        "The operating system picks one at random"],
+      why: "“Checks the source of the interrupt” is a mark point in two schemes." },
+    { set: "seq", q: "What does the processor do before it checks the interrupt queue?",
+      a: "It finishes the current fetch-decode-execute cycle",
+      w: ["It stops the current instruction immediately",
+        "It stores the whole program in secondary storage",
+        "It asks every device whether it needs anything"],
+      why: "It finishes the cycle. Three schemes mark that separately." },
+    { set: "seq", q: "When is an interrupt given a priority?",
+      a: "Before it is placed in the queue",
+      w: ["After the ISR has finished with it", "Only if two interrupts arrive at once",
+        "When the processor fetches it from the stack"],
+      why: "Priority first, then the queue. Both are separate mark points." },
+    { set: "seq", q: "Where is the interrupted process stored while the ISR runs?",
+      a: "On the stack, with its registers",
+      w: ["In the interrupt queue beside the interrupt", "In secondary storage until it is needed",
+        "In the current instruction register"],
+      why: "The stack is in 3 mark schemes and no question paper. Nobody will remind you." },
+    { set: "seq", q: "What happens if the interrupt's priority is NOT higher than the current task?",
+      a: "The processor carries on and checks again next cycle",
+      w: ["The interrupt is deleted from the queue",
+        "The ISR runs anyway but more slowly",
+        "The current task is stored on the stack regardless"],
+      why: "A lower-priority interrupt simply waits. That is worth a mark in two schemes." },
+    { set: "seq", q: "What happens to the original program once the ISR has finished?",
+      a: "It is fetched off the stack and carries on from where it stopped",
+      w: ["It restarts from the beginning of the program",
+        "It is ended and has to be run again by the user",
+        "It continues, but without the registers it had before"],
+      why: "This is the “what happens as a result” mark, and it is free." }
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    answered = false;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, b, q); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b, q) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = t === q.a;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("drill-opts").children, function (x) {
+      x.disabled = true;
+      if (x.textContent === q.a) x.className = "opt right";
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+      q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 2000);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.1b How a web page is located and retrieved</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2A8E93; --topicbg:#E8F4F5;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.1b -------------------------------
+   * The journey is an ORDER, so it is drawn as a numbered chain with a
+   * connector between each step — the same shape the deck uses, because
+   * the thing being learned is the sequence and a bulleted list does not
+   * show that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .step .n{font-size:13px; color:var(--muted); display:block; margin-top:3px}
+  .step.lit{border-color:var(--topic); background:var(--topicbg)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* the two kinds of cookie, as matched pairs — the left column is the
+   * axis of comparison, so a claim cannot float free of what it compares */
+  .pairs{display:grid; gap:8px; margin:16px 0}
+  .pairhead{display:grid; grid-template-columns:150px 1fr 1fr; gap:10px;
+    font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none}
+  .pairhead span{padding:6px 12px; border-radius:6px; color:#fff; text-align:center}
+  .pairhead .ax{background:transparent}
+  .pairhead .s{background:var(--topic);color:var(--tfg)}
+  .pairhead .p{background:var(--des)}
+  .pair{display:grid; grid-template-columns:150px 1fr 1fr; gap:10px; align-items:stretch}
+  .pair .ax{font-family:var(--fd); font-size:13px; color:var(--ink);
+    display:flex; align-items:center}
+  .pair .s,.pair .p{border:1.5px solid var(--line); border-radius:9px; padding:10px 13px;
+    background:var(--white); font-size:14px}
+  .pair .s{border-color:var(--topic)} .pair .p{border-color:var(--des)}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the tally of how often each term is a correct answer */
+  .tally{display:grid; gap:7px; margin:16px 0}
+  .fn{display:grid; grid-template-columns:1fr 92px; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 13px; background:var(--white)}
+  .fn .nm{font-family:var(--fd); font-size:14.5px; color:var(--ink)}
+  .fn .ds{font-size:13px; color:var(--muted); display:block; font-family:inherit}
+  .fn .ct{font-family:var(--fm); font-size:13px; color:var(--topic-t);
+    border:1.2px solid var(--topic); border-radius:6px; padding:4px 0; text-align:center}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:150px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.sel{background:var(--topicbg); color:var(--ink); border-bottom-width:3px}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the matched-pair builder */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16.5px; color:var(--ink); margin:0; font-family:var(--fd)}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#227276;--q-on:#FFFFFF;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2A8E93;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#88C0C3;--tint:#203A49;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#203A49;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#88C0C3;--q-on:#25304A;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">5.1b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 5 The internet and its uses</p>
+    <h1>From the address bar to the page</h1>
+    <p class="lede">What happens in the second between pressing Enter and seeing the page &mdash;
+    and what a cookie is for.</p>
+    <div class="meta">
+      <span>Syllabus 5.1 objectives 5&ndash;6</span>
+      <span>2 hours</span>
+      <span>Cookies in 8 of the 25 Paper&nbsp;1 papers</span>
+      <span>Paper 1</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="160" cy="110" r="74" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M86 110h148M160 36c-52 44-52 104 0 148M160 36c52 44 52 104 0 148M98 72c40 18 84 18 124 0M98 148c40-18 84-18 124 0" fill="none" stroke="#25304A" stroke-width="4"/><path d="M96 60 44 34M226 74l50-34M228 150l48 34M98 158l-54 26" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="34" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="38" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and for how much</span></a></li><li><a href="#sec-players"><i></i><span>The five that do the work</span></a></li><li><a href="#sec-journey"><i></i><span>The journey, in six steps</span></a></li><li><a href="#sec-dns"><i></i><span>The role of the DNS</span></a></li><li><a href="#sec-cookie"><i></i><span>What a cookie is</span></a></li><li><a href="#sec-pairs"><i></i><span>Session against persistent</span></a></li><li><a href="#sec-uses"><i></i><span>What cookies are used for</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-loses"><i></i><span>Where this unit loses marks</span></a></li><li><a href="#sec-glossary"><i></i><span>The words this unit uses</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things. Two of them are a sequence and a pair, and both are marked
+  as wholes.</p>
+  <ol>
+    <li>Describe, <span class="term">in order</span>, how a web page is located, retrieved and
+      displayed when a user types a URL.</li>
+    <li>State the role of the <span class="term">web browser</span>, the
+      <span class="term">IP address</span>, the <span class="term">DNS</span>, the
+      <span class="term">web server</span> and <span class="term">HTML</span> in that sequence.</li>
+    <li>State what a <span class="term">cookie</span> is, and name four uses of one.</li>
+    <li>Explain the difference between <span class="term">session</span> and
+      <span class="term">persistent</span> cookies <strong>as a matched pair</strong> &mdash; and
+      state a similarity.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The two marking rules that decide this unit</span>
+    <p>June 2026 Paper&nbsp;11 printed the whole sequence as a cloze and paid
+    <strong>one mark for each correct term in the correct place</strong> &mdash; so the order is
+    the answer, not just the words. And November 2025 Paper&nbsp;13&rsquo;s scheme says, of the
+    cookie comparison, <strong>&ldquo;one mark for session, one mark for matching comparison to
+    persistent&rdquo;</strong> &mdash; so one side alone is half an answer.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and for how much</h2>
+  <p class="subtitle">Counted over 25 Paper&nbsp;1 question papers and 25 Paper&nbsp;1 mark
+  schemes, 2023 to 2026.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Term</th><th>In the papers</th><th>In the schemes</th><th>What that tells you</th></tr></thead>
+      <tbody>
+        <tr><td>web server</td><td>9 of 25</td><td>15 of 25</td>
+          <td>The most-wanted word in this unit, and you supply it far more often than you are given it.</td></tr>
+        <tr><td>IP address</td><td>7 of 25</td><td>15 of 25</td>
+          <td>Twice as often an answer as a question.</td></tr>
+        <tr><td>DNS</td><td>4 of 25</td><td>12 of 25</td>
+          <td>The widest gap of any term in topic 5. Nearly always recall.</td></tr>
+        <tr><td>HTML</td><td>6 of 25</td><td>11 of 25</td>
+          <td>And it earns in 5.1a as well — the browser renders it.</td></tr>
+        <tr><td>cookie</td><td>8 of 25</td><td>7 of 25</td>
+          <td>The one term here the paper usually names for you — because it is asking about them.</td></tr>
+        <tr><td>session cookie</td><td>3 of 25</td><td>4 of 25</td>
+          <td>Always paired with persistent, never alone.</td></tr>
+        <tr><td>persistent cookie</td><td>3 of 25</td><td>4 of 25</td>
+          <td>Same three papers. They are one topic, not two.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">Cookies are bigger than they look</span>
+    <p>&ldquo;Cookie&rdquo; appears in only 8 of the 25 papers, but when it appears it is
+    <em>expensive</em>: June 2023 Paper&nbsp;11 paid 4 marks for the session/persistent
+    difference, June 2023 Paper&nbsp;12 paid 6 for a cloze and 3 more for the uses, and November
+    2024 Paper&nbsp;13 paid <strong>7 marks for a single paragraph</strong>. Eight sessions have
+    examined cookies &mdash; more sessions than have examined the whole retrieval sequence.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-players">
+  <h2><span class="num">2</span> The five that do the work</h2>
+  <p class="subtitle">Objective 5. Learn the word and what it does &mdash; the papers ask for
+  both, in both directions.</p>
+
+  <p>November 2025 Paper&nbsp;12 printed a table with terms and descriptions missing and asked
+  candidates to complete it, for five marks. The descriptions below are that scheme&rsquo;s own.
+  The number beside each is how many of the 25 Paper&nbsp;1 mark schemes name that term &mdash;
+  that is, how often it has been a correct answer.</p>
+
+  <div class="tally" id="tally">
+    <div class="fn"><span class="nm">Web browser
+      <span class="ds">A piece of software that is used to display web pages.</span></span>
+      <span class="ct">14 of 25</span></div>
+    <div class="fn"><span class="nm">Domain name server (DNS)
+      <span class="ds">A system that stores URLs and their matching IP addresses.</span></span>
+      <span class="ct">12 of 25</span></div>
+    <div class="fn"><span class="nm">IP address
+      <span class="ds">A numerical address used to locate the web server.</span></span>
+      <span class="ct">15 of 25</span></div>
+    <div class="fn"><span class="nm">Web server
+      <span class="ds">The computer the web pages are stored on.</span></span>
+      <span class="ct">15 of 25</span></div>
+    <div class="fn"><span class="nm">HTML
+      <span class="ds">The language that is often used to write web pages.</span></span>
+      <span class="ct">11 of 25</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The same question also wanted SSL</span>
+    <p>November 2025 Paper&nbsp;12&rsquo;s fifth row was <strong>SSL / TLS / HTTPS</strong> &mdash;
+    &ldquo;a secure protocol that can be used to transmit data sent to and from a web
+    server&rdquo;. That is objective 3, from unit 5.1a, appearing inside an objective 5 question.
+    The two halves of 5.1 are not kept apart in the papers.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-journey">
+  <h2><span class="num">3</span> The journey, in six steps</h2>
+  <p class="subtitle">This is the answer to objective 5. The order is the answer.</p>
+
+  <p>The five highlighted terms are the five that June 2026 Paper&nbsp;11 blanked out, one mark
+  each. Notice that step&nbsp;3 carries two of them.</p>
+
+  <div class="chain" id="chain"></div>
+
+  <div class="note bad">
+    <span class="lab">The two that go wrong</span>
+    <p><strong>Step 2 sends the domain name, not the URL.</strong> The browser takes the domain
+    name <em>out of</em> the URL and sends that to the DNS.</p>
+    <p><strong>Step 3 goes back to the browser, not on to the server.</strong> The DNS returns
+    the IP address to the <em>web browser</em>, and the browser then makes the request. A student
+    who thinks the DNS forwards the request has two steps wrong, not one.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Step 6 earns twice</span>
+    <p>&ldquo;Renders the HTML to display the web page&rdquo; is step&nbsp;6 here, and it is also
+    the whole answer to &ldquo;what is the main purpose of a web browser?&rdquo; in unit 5.1a,
+    where it is worth two marks on its own. Learn it once, spend it twice.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-dns">
+  <h2><span class="num">4</span> The role of the DNS</h2>
+  <p class="subtitle">June 2025 Paper&nbsp;13 asked for it, for [2]. The scheme lists four
+  acceptable points.</p>
+
+  <div class="mps">
+    <div class="mp"><b>SCHEME</b><span>It stores a database of URLs and their matching IP
+      addresses.</span></div>
+    <div class="mp"><b>SCHEME</b><span>It searches its database for the matching IP
+      address.</span></div>
+    <div class="mp"><b>SCHEME</b><span>It sends the URL on to another DNS if the URL cannot be
+      found.</span></div>
+    <div class="mp"><b>SCHEME</b><span>It returns the IP address to the web browser.</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Two things almost nobody writes</span>
+    <p>The <strong>third point</strong> &mdash; passing the URL on to another DNS when the first
+    cannot find it &mdash; is a free mark that hardly any candidate takes.</p>
+    <p>And the first two points look like the same idea, but the scheme pays for them
+    <em>separately</em>: it <strong>stores</strong> the database, and it
+    <strong>searches</strong> the database. Write both and a two-mark question is finished.</p>
+  </div>
+
+  <div class="widget" id="w-cloze">
+    <h3>Practice &mdash; June 2026 Paper&nbsp;11, question 6(a)</h3>
+    <p class="cap">The real question, with the paper&rsquo;s own term list. Click a word, then
+    click the blank it belongs in. Seven of the twelve terms are not used. Nothing is stored as
+    an answer: the page checks each blank against the step of the sequence it sits in.</p>
+    <div class="controls">
+      <button class="btn primary" id="cz-check">Mark it</button>
+      <button class="btn ghost" id="cz-clear">Clear</button>
+    </div>
+    <p class="cloze" id="cz-text"></p>
+    <div class="bank" id="cz-bank"></div>
+    <div class="fb" id="cz-fb"></div>
+    <p class="scoreline" id="cz-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-cookie">
+  <h2><span class="num">5</span> What a cookie is</h2>
+  <p class="subtitle">Objective 6. Three words carry the first mark.</p>
+
+  <div class="codeblock"><span class="cap">The definition, and it is one mark</span>A cookie is a small text file.</div>
+
+  <p>March 2026 Paper&nbsp;12 asked &ldquo;State what is meant by a cookie&rdquo; for one mark.
+  June 2023 Paper&nbsp;12 went further and blanked out the word <strong>text</strong> on its own,
+  inside the sentence &ldquo;Cookies are small ___ files that are sent between a ___ and a
+  ___&rdquo; &mdash; answers: <em>text</em>, <em>web browser</em>, <em>web server</em>.</p>
+
+  <ol class="steps">
+    <li><strong>A small text file.</strong> Not a program. It cannot run, and it is not malware
+    &mdash; a misconception that costs marks here and again in 5.3.</li>
+    <li><strong>Stored and managed by the web browser.</strong> November 2025 Paper&nbsp;12
+    blanked exactly that word.</li>
+    <li><strong>Sent between the web browser and the web server.</strong> June 2023
+    Paper&nbsp;12 blanked both ends.</li>
+  </ol>
+
+  <div class="rw">
+    <div class="col ok">
+      <h4>Earns the mark</h4>
+      <p>A cookie is a small <strong>text file</strong>, stored by the web browser, that holds
+      data about the user.</p>
+    </div>
+    <div class="col no">
+      <h4>Earns nothing</h4>
+      <p>&ldquo;A cookie is a small file.&rdquo;<br>
+      &ldquo;A cookie is a program that tracks you.&rdquo;<br>
+      &ldquo;A cookie is a type of malware.&rdquo;</p>
+      <p class="cap">The first drops the word the paper pays for; the other two are wrong about
+      what a cookie is.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-pairs">
+  <h2><span class="num">6</span> Session against persistent</h2>
+  <p class="subtitle">And the marking rule that decides how you write it.</p>
+
+  <div class="pairhead">
+    <span class="ax"></span><span class="s">Session</span><span class="p">Persistent</span>
+  </div>
+  <div class="pairs" id="pairs"></div>
+
+  <div class="note key">
+    <span class="lab">One mark for session, one for the matching comparison</span>
+    <p>That is November 2025 Paper&nbsp;13&rsquo;s scheme, in its own words. So the sentence
+    frame is fixed:</p>
+    <p><strong>&ldquo;Session cookies are ______ <em>whereas</em> persistent cookies are
+    ______.&rdquo;</strong></p>
+    <p>The word <em>whereas</em> is what turns two facts into one marked pair. A sentence about
+    session cookies alone is half an answer, and June 2023 Paper&nbsp;11 paid
+    <strong>four</strong> marks for this comparison &mdash; so half an answer there costs two
+    marks.</p>
+  </div>
+
+  <h3>And one similarity</h3>
+  <p>November 2025 Paper&nbsp;13 asked for a similarity <em>before</em> it asked for a
+  difference, which throws candidates who have only drilled the contrast. Any one of these earns
+  the mark:</p>
+  <div class="mps">
+    <div class="mp"><b>SCHEME</b><span>They are both small text files.</span></div>
+    <div class="mp"><b>SCHEME</b><span>They both store data about the user.</span></div>
+    <div class="mp"><b>SCHEME</b><span>They are both stored and managed by the web
+      browser.</span></div>
+    <div class="mp"><b>SCHEME</b><span>They are both downloaded on to a user&rsquo;s
+      computer.</span></div>
+  </div>
+  <p>Two of those four are simply the definition from section&nbsp;5. You already know them.</p>
+
+  <div class="widget" id="w-pair">
+    <h3>Practice &mdash; build the matched pair</h3>
+    <p class="cap">Pick the session side and the persistent side of the same comparison. The
+    widget derives what counts: a pair scores only when both halves describe the
+    <strong>same axis</strong>, which is what the scheme means by &ldquo;matching
+    comparison&rdquo;.</p>
+    <div class="controls">
+      <button class="btn primary" id="pr-check">Mark it</button>
+      <button class="btn ghost" id="pr-next">Next axis</button>
+      <button class="btn ghost" id="pr-restart">Start again</button>
+    </div>
+    <div class="askcard">
+      <p class="ask" id="pr-ask">&nbsp;</p>
+    </div>
+    <div class="picks" id="pr-opts"></div>
+    <div class="fb" id="pr-fb"></div>
+    <span class="progress"><i id="pr-bar"></i></span>
+    <p class="scoreline" id="pr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-uses">
+  <h2><span class="num">7</span> What cookies are used for</h2>
+  <p class="subtitle">The syllabus names four, and one mark scheme is exactly those four.</p>
+
+  <div class="mps" id="uses">
+    <div class="mp"><b>USE 1</b><span>Saving personal details.</span></div>
+    <div class="mp"><b>USE 2</b><span>Tracking user preferences.</span></div>
+    <div class="mp"><b>USE 3</b><span>Holding items in an online shopping cart.</span></div>
+    <div class="mp"><b>USE 4</b><span>Storing login details.</span></div>
+  </div>
+
+  <p>June 2023 Paper&nbsp;12 asked &ldquo;Give three functions of a cookie&rdquo; for three
+  marks, and its scheme is those four word for word. That is as direct as the syllabus ever gets.</p>
+
+  <div class="note">
+    <span class="lab">The schemes accept more</span>
+    <p>November 2024 Paper&nbsp;13 also credited <em>payment details</em>, <em>a user&rsquo;s
+    personal details such as an address</em>, <em>contents of a shopping cart</em> and
+    <em>targeted advertising</em>. Learn the four; a sensible extra is usually taken, but never
+    rely on one instead of the four.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">When the question says &ldquo;to enhance the user&rsquo;s experience&rdquo;</span>
+    <p>March 2023 Paper&nbsp;12 asked for two ways cookies enhance the user&rsquo;s experience,
+    and its scheme pairs each use with its benefit: <strong>&ldquo;Storing preferences // so the
+    user does not have to select their preferences each time they visit the site&rdquo;</strong>,
+    <strong>&ldquo;Storing shopping basket // so when the user leaves the site the items are
+    still in their basket&rdquo;</strong>. When a question asks about the user&rsquo;s
+    experience, the <em>so that</em> half is where the mark is.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">These are pure recall</span>
+    <p>&ldquo;Login details&rdquo; appears in 0 of the 25 papers and 4 of the 25 schemes.
+    &ldquo;Preferences&rdquo; 0 and 5. &ldquo;Targeted advertising&rdquo; 0 and 3. The paper
+    never prints these; you supply them.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">8</span> Recall drill</h2>
+  <p class="subtitle">Everything in this unit, until it is automatic.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions on</label>
+      <select id="drill-mode">
+        <option value="all">everything</option>
+        <option value="journey">the journey</option>
+        <option value="cookie">cookies</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">9</span> Where this unit loses marks</h2>
+  <p class="subtitle">Six of them, and the first two are the expensive ones.</p>
+
+  <ol>
+    <li><strong>Writing one side of the comparison.</strong> &ldquo;Session cookies are stored in
+    RAM&rdquo; is half an answer. The mark needs &ldquo;<em>whereas</em> persistent cookies are
+    stored on secondary storage&rdquo;.</li>
+    <li><strong>Thinking the DNS passes the request on.</strong> It returns the IP address to the
+    <em>browser</em>; the browser then asks the web server. Getting this wrong costs two steps,
+    not one.</li>
+    <li><strong>&ldquo;A cookie is a small file.&rdquo;</strong> The word is <em>text</em> file,
+    and a paper has blanked that word on its own.</li>
+    <li><strong>Calling a cookie a program, or malware.</strong> It cannot run.</li>
+    <li><strong>Sending the whole URL to the DNS.</strong> The browser sends the
+    <em>domain name</em> out of the URL.</li>
+    <li><strong>Missing the &ldquo;so that&rdquo; half</strong> when a question asks how cookies
+    enhance the user&rsquo;s experience.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">GLOSSARY</span> The words this unit uses</h2>
+  <dl class="glossary">
+    <dt>domain name server (DNS)</dt><dd>A system that stores URLs and their matching IP
+      addresses, and returns the matching IP address to the web browser.</dd>
+    <dt>IP address</dt><dd>A numerical address used to locate the web server.</dd>
+    <dt>web server</dt><dd>The computer the web pages are stored on.</dd>
+    <dt>request</dt><dd>What the web browser sends to the web server to ask for a web page.</dd>
+    <dt>render</dt><dd>To turn HTML code into the page the user sees.</dd>
+    <dt>HTML</dt><dd>Hypertext markup language: the language that is often used to write web
+      pages.</dd>
+    <dt>cookie</dt><dd>A small text file, stored and managed by the web browser, holding data
+      about the user.</dd>
+    <dt>session cookie</dt><dd>A temporary cookie stored in memory, lost when the web browser is
+      closed.</dd>
+    <dt>persistent cookie</dt><dd>A permanent cookie stored on secondary storage, kept until the
+      user deletes it or it expires.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for examination from
+    2026, section 5.1 objectives 5 and 6. The roles of the browser, IP address, DNS, web server
+    and HTML, and the four uses of a cookie, are the syllabus&rsquo;s own.</li>
+    <li><strong>The counts.</strong> 25 Paper&nbsp;1 question papers and 25 Paper&nbsp;1 mark
+    schemes, papers 11, 12 and 13, 2023 to 2026 (the March session sits paper 12 only). A term is counted
+    once per document, on text with line breaks and dotted answer lines flattened.</li>
+    <li><strong>The sequence.</strong> June 2026 Paper&nbsp;11 question 6(a), and its mark
+    scheme, which gives the paragraph complete with its five answers.</li>
+    <li><strong>The terms and descriptions.</strong> November 2025 Paper&nbsp;12 question 6(c).
+    <strong>The role of the DNS:</strong> June 2025 Paper&nbsp;13 question 5(a).</li>
+    <li><strong>Cookies.</strong> June 2023 Paper&nbsp;11 10(e) and Paper&nbsp;12 6(a)&ndash;(b);
+    March 2023 Paper&nbsp;12 5(d)(ii); November 2024 Paper&nbsp;13 6(a)&ndash;(b); June 2025
+    Paper&nbsp;13 5(d); November 2025 Paper&nbsp;12 6(d) and Paper&nbsp;13 4(c); March 2026
+    Paper&nbsp;12 2(c).</li>
+  </ul>
+</section><div id="cs-wq" data-code="5.1b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a cookie.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>A small text file that a website stores, through the browser, on the user’s device&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by rendering a web page.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Converting the HTML code into the page that the user sees&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show what happens to a session cookie when the web browser is closed.</p><div class="o2"><label class="op"><b>A</b><span>It is deleted.</span><input type="checkbox"></label><label class="op"><b>B</b><span>It is encrypted.</span><input type="checkbox"></label><label class="op"><b>C</b><span>It is moved to the hard disk.</span><input type="checkbox"></label><label class="op"><b>D</b><span>It is sent to the DNS.</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about a session cookie or a persistent cookie.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Session</th><th class="c">Persistent</th></tr><tr><td>It is stored only in memory.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It remains until the user deletes it or it expires.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It can remember a user’s login details for next month.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It keeps the items in a shopping basket for one visit only.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: session, persistent, persistent, session. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write the numbers 1 to 6 in the table to put the steps in the correct order.</p><div class="scroll"><table class="od"><tr><th>Step</th><th class="c">Number</th></tr><tr><td>The browser sends the domain name to the domain name server (DNS).</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>The web server sends the HTML of the page to the browser.</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>The user types a URL into the address bar.</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr><tr><td>The browser renders the HTML.</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr><tr><td>The DNS returns the matching IP address.</td><td><input autocomplete="off" aria-label="Question 5, cell 5"></td></tr><tr><td>The browser sends a request to the web server at the IP address.</td><td><input autocomplete="off" aria-label="Question 5, cell 6"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: 2, 5, 1, 6, 3, 4. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A DNS does not have the IP address for the website that a user wants. Describe what happens next.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The request is passed to another DNS&nbsp;[1]</li><li>If the IP address is found, it is returned to the browser and stored for next time&nbsp;[1]</li><li>If no DNS has it, the browser shows an error message&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>An online bookshop uses persistent cookies.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Explain <b>two</b> ways in which the cookies help the customers.</p></div></div><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the customers. Any two from:</p><ul><li>They store login details&nbsp;[1], so customers do not have to type them on each visit&nbsp;[1]</li><li>They store preferences or past views&nbsp;[1], so the shop can suggest books that the customer may like&nbsp;[1]</li><li>They store the items in the basket&nbsp;[1], so the customer can finish the order later&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Give <b>one</b> reason why some customers do not want the cookies.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><p>The cookies can be used to track what they do online, which affects their privacy&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe the role of the domain name server (DNS) when a user opens a website.</p><p class="tm">[3]</p><b>Student’s answer: 0 marks out of 3</b><p class="sa">“The DNS finds the website and shows it on the screen.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>The DNS finds the IP address, not the website&nbsp;[1]</li><li>The web browser displays the page, not the DNS&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>It receives the domain name from the browser&nbsp;[1]</li><li>It searches for the matching IP address&nbsp;[1]</li><li>It returns the IP address to the browser&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="5.1b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 5.1b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="5.1a.html">Previous unit<strong>5.1a The internet and the web</strong></a><a class="nx" href="5.2a.html">Next unit<strong>5.2a Digital currency and blockchain</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse Kunhar Campus &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Unit 5.1b</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-51b-notes-widgets.js can drive them and know the answers.
+ * Students never type it.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ------------------------------------------------------------------
+ * THE SEQUENCE. This array is the single source of truth for section 3
+ * and for the cloze widget: the chain is drawn from it, and the cloze's
+ * answers are its `slots` flattened in order. Nothing anywhere stores a
+ * separate answer key, because an answer key beside a sequence is a
+ * second copy of the sequence, and the two drift.
+ *
+ * `slots` is a LIST per step, not a single term, because step 3 carries
+ * TWO of the paper's five blanks — "This searches for the matching IP
+ * ADDRESS and sends this back to the WEB BROWSER". Modelling one blank
+ * per step would have turned five marks into four.
+ * ---------------------------------------------------------------- */
+/* `text` is the teaching restatement the chain shows — "The DNS searches
+ * for the matching IP address" names the actor, which a diagram should.
+ * `paper` is JUNE 2026 PAPER 11'S OWN SENTENCE, which says "This searches
+ * for the matching…" and is what the cloze must print, because the cloze
+ * claims to be the real question. Keeping one string for both would have
+ * meant either an unclear chain or a misquoted question; keeping them in
+ * one array means they cannot fall out of step. */
+var JOURNEY = [
+  { text: "The user types the URL into the address bar.",
+    paper: "The user types the URL into the address bar.", slots: [] },
+  { text: "The web browser sends the domain name from the URL to the domain name server (DNS).",
+    paper: "The web browser sends the domain name from the URL to the domain name server (DNS).",
+    slots: ["domain name server (DNS)"] },
+  { text: "The DNS searches for the matching IP address and sends it back to the web browser.",
+    paper: "This searches for the matching IP address and sends this back to the web browser.",
+    slots: ["IP address", "web browser"] },
+  { text: "The web browser sends a request to the web server for the web page.",
+    paper: "The web browser sends a request to the web server for the web page.",
+    slots: ["request"] },
+  { text: "The web server sends the data for the web page back to the web browser.",
+    paper: "The web server then sends the data for the web page back to the web browser.",
+    slots: [] },
+  { text: "The web browser renders the HTML to display the web page.",
+    paper: "The web browser renders the hypertext markup language (HTML) to display the web page.",
+    slots: ["hypertext markup language (HTML)"] }
+];
+
+/* the five answers, derived — never typed */
+var BLANKS = JOURNEY.reduce(function (a, st) { return a.concat(st.slots); }, []);
+
+/* the paper's own term list, in the paper's own order */
+var BANK = [
+  "certificate", "database", "domain name server (DNS)", "encryption",
+  "hypertext markup language (HTML)", "internet protocol (IP) address",
+  "low-level language", "protocol", "request",
+  "uniform resource locator (URL)", "web browser", "web server"
+];
+
+/* ------------------------------------------------------------------
+ * Section 3 — the chain, drawn from JOURNEY.
+ * ---------------------------------------------------------------- */
+(function drawChain() {
+  var host = el("chain");
+  var html = "";
+  JOURNEY.forEach(function (st, i) {
+    if (i) html += '<div class="link"></div>';
+    var t = st.text;
+    st.slots.forEach(function (s) {
+      /* the term is shown in bold where the paper blanked it; matched on
+       * the short form so "HTML" marks the right words in the sentence */
+      var short = s === "hypertext markup language (HTML)" ? "HTML"
+        : (s === "domain name server (DNS)" ? "domain name server (DNS)" : s);
+      t = t.replace(short, "<strong>" + short + "</strong>");
+    });
+    html += '<div class="step' + (st.slots.length ? " lit" : "") + '">' +
+      "<b>" + (i + 1) + "</b><div><span class=\"t\">" + t + "</span>" +
+      (st.slots.length
+        ? '<span class="n">' + st.slots.length + " blank" +
+          (st.slots.length === 1 ? "" : "s") + " in June 2026 Paper 11</span>"
+        : "") +
+      "</div></div>";
+  });
+  host.innerHTML = html;
+}());
+
+/* ------------------------------------------------------------------
+ * Section 6 — the matched pairs, drawn from one array.
+ *
+ * Each row is an AXIS with two sides. The widget below derives its
+ * marking from this: a pair scores only when both halves come from the
+ * same axis, which is exactly what November 2025 Paper 13's scheme means
+ * by "one mark for session, one mark for matching comparison".
+ * ---------------------------------------------------------------- */
+var AXES = [
+  { axis: "Where it is stored",
+    session: "In memory (RAM).",
+    persistent: "On the hard drive — secondary storage." },
+  { axis: "What kind of file",
+    session: "A temporary file.",
+    persistent: "A permanent file." },
+  { axis: "When it is lost",
+    session: "When the web browser is closed.",
+    persistent: "When the user deletes it, or when it expires." }
+];
+
+(function drawPairs() {
+  el("pairs").innerHTML = AXES.map(function (r) {
+    return '<div class="pair"><span class="ax">' + r.axis + "</span>" +
+      '<span class="s">' + r.session + "</span>" +
+      '<span class="p">' + r.persistent + "</span></div>";
+  }).join("");
+}());
+
+/* ------------------------------------------------------------------
+ * WIDGET 1 — the cloze, June 2026 Paper 11 question 6(a).
+ *
+ * The paragraph is built from JOURNEY, with each slot replaced by a
+ * blank, so the five blanks ARE the five slots in sequence order. Marking
+ * compares each blank's word with BLANKS[i], which was derived from the
+ * same array — there is no second list to disagree with the first.
+ * ---------------------------------------------------------------- */
+var czSel = null;       /* the word currently picked up */
+var czFill = [];        /* what is in each blank */
+var czLocked = false;
+
+function czParagraph() {
+  var out = "", k = 0;
+  JOURNEY.forEach(function (st) {
+    var t = st.paper;
+    st.slots.forEach(function (s) {
+      t = t.replace(s, "\u0000" + (k++) + "\u0000");
+    });
+    out += t + " ";
+  });
+  return out.trim().replace(/\u0000(\d+)\u0000/g, function (m, i) {
+    return '<span class="blank" data-i="' + i + '">' +
+      (czFill[i] || "— " + (Number(i) + 1) + " —") + "</span>";
+  });
+}
+
+function czRender() {
+  el("cz-text").innerHTML = czParagraph();
+  el("cz-bank").innerHTML = BANK.map(function (w, i) {
+    var used = czFill.indexOf(w) >= 0;
+    return '<button class="word' + (used ? " used" : "") + (czSel === w ? " sel" : "") +
+      '" data-w="' + i + '">' + w + "</button>";
+  }).join("");
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    b.onclick = function () {
+      if (czLocked) return;
+      var i = +b.getAttribute("data-i");
+      if (czSel) { czFill[i] = czSel; czSel = null; }
+      else { czFill[i] = null; }
+      czRender();
+    };
+  });
+  el("cz-bank").querySelectorAll(".word").forEach(function (w) {
+    w.onclick = function () {
+      if (czLocked) return;
+      var t = BANK[+w.getAttribute("data-w")];
+      czSel = (czSel === t) ? null : t;
+      czRender();
+    };
+  });
+}
+
+el("cz-check").onclick = function () {
+  if (czLocked) return;
+  czLocked = true;
+  var got = 0, wrong = [];
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    var i = +b.getAttribute("data-i");
+    var want = BLANKS[i];
+    /* the paper writes the IP address as "internet protocol (IP) address"
+     * in its term list and "IP address" in the paragraph; both name the
+     * same thing, so both are taken */
+    var ok = czFill[i] === want ||
+      (want === "IP address" && czFill[i] === "internet protocol (IP) address");
+    b.className = "blank " + (ok ? "right" : "wrong");
+    b.textContent = czFill[i] || "(blank)";
+    if (ok) got += 1; else wrong.push({ n: i + 1, want: want, got: czFill[i] });
+  });
+  el("cz-fb").className = "fb show";
+  el("cz-fb").innerHTML = "<strong>" + got + " of " + BLANKS.length + ".</strong> " +
+    (wrong.length
+      ? "<br><br>" + wrong.map(function (w) {
+        return "Blank " + w.n + " should be <strong>" + w.want + "</strong>" +
+          (w.got ? ", not “" + w.got + "”" : " — you left it empty") + ".";
+      }).join("<br>")
+      : "Every term in the right place. The scheme pays one mark each.");
+  el("cz-score").textContent = "The seven terms never used: " +
+    BANK.filter(function (w) {
+      return BLANKS.indexOf(w) < 0 && w !== "internet protocol (IP) address";
+    }).join(", ") + ".";
+};
+
+el("cz-clear").onclick = function () {
+  czFill = []; czSel = null; czLocked = false;
+  el("cz-fb").className = "fb";
+  el("cz-score").innerHTML = "&nbsp;";
+  czRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 2 — build the matched pair.
+ *
+ * An axis is named; six statements are offered, two from each axis. The
+ * student picks the session half and the persistent half. The marking is
+ * DERIVED: a pick is right only if it is on the named axis AND on the
+ * side it is claimed for. That is the sidedness test units 4.2a and 4.2b
+ * needed, applied to the thing the schemes actually mark.
+ * ---------------------------------------------------------------- */
+var prOrder = shuffle(AXES.map(function (_, i) { return i; }));
+var prAt = 0, prRight = 0, prDone = 0;
+var prQ = null, prPicked = {}, prLocked = false;
+
+function prBuild() {
+  var ai = prOrder[prAt % prOrder.length];
+  var axis = AXES[ai];
+  var options = [];
+  AXES.forEach(function (r, i) {
+    options.push({ label: r.session, axis: i, side: "session" });
+    options.push({ label: r.persistent, axis: i, side: "persistent" });
+  });
+  prQ = { ai: ai, axis: axis, options: shuffle(options) };
+  prPicked = {};
+  prLocked = false;
+
+  el("pr-ask").textContent = "Axis: " + axis.axis + ". Pick the session side and the " +
+    "persistent side of THIS comparison — one of each.";
+  el("pr-opts").innerHTML = "";
+  prQ.options.forEach(function (o, i) {
+    var b = document.createElement("button");
+    b.className = "pick";
+    b.textContent = o.label;
+    b.setAttribute("data-axis", String(o.axis));
+    b.setAttribute("data-side", o.side);
+    b.onclick = function () {
+      if (prLocked) return;
+      prPicked[i] = !prPicked[i];
+      b.className = "pick" + (prPicked[i] ? " on" : "");
+      el("pr-fb").className = "fb";
+    };
+    el("pr-opts").appendChild(b);
+  });
+  el("pr-fb").className = "fb";
+  el("pr-fb").innerHTML = "";
+}
+
+el("pr-check").onclick = function () {
+  if (!prQ || prLocked) return;
+  prLocked = true;
+  prDone += 1;
+  var chosen = [];
+  prQ.options.forEach(function (o, i) {
+    var b = el("pr-opts").children[i];
+    if (!prPicked[i]) return;
+    chosen.push(o);
+    var ok = o.axis === prQ.ai;
+    b.className = "pick " + (ok ? "right" : "wrong");
+  });
+  var onAxis = chosen.filter(function (o) { return o.axis === prQ.ai; });
+  var sides = {};
+  onAxis.forEach(function (o) { sides[o.side] = true; });
+  var full = chosen.length === 2 && onAxis.length === 2 && sides.session && sides.persistent;
+  if (full) prRight += 1;
+
+  var msg = "<strong>" + (full ? "2 of 2" : (onAxis.length && sides.session && sides.persistent
+    ? "1 of 2" : (onAxis.length ? "1 of 2" : "0 of 2"))) + ".</strong> ";
+  if (full) {
+    msg += "Both halves are on the same axis and on opposite sides — that is what the " +
+      "scheme means by a matching comparison.";
+  } else {
+    var offAxis = chosen.filter(function (o) { return o.axis !== prQ.ai; });
+    if (offAxis.length) {
+      msg += "<br><br><strong>" + offAxis.map(function (o) { return o.label; }).join(" and ") +
+        "</strong> " + (offAxis.length === 1 ? "is" : "are") + " true, but about <em>" +
+        AXES[offAxis[0].axis].axis.toLowerCase() + "</em> — not <em>" +
+        prQ.axis.axis.toLowerCase() + "</em>. Two true statements about different things are " +
+        "not a comparison, and the scheme does not pay for them as one.";
+    }
+    if (onAxis.length === 2 && !(sides.session && sides.persistent)) {
+      msg += "<br><br>Both your picks are the same side. A pair needs one session and one " +
+        "persistent.";
+    }
+    if (chosen.length < 2) {
+      msg += "<br><br>You picked " + chosen.length + ". A matched pair is two: one session, " +
+        "one persistent.";
+    }
+    msg += "<br><br>The pair here is: <strong>" + prQ.axis.session + "</strong> whereas " +
+      "<strong>" + prQ.axis.persistent + "</strong>";
+  }
+  el("pr-fb").className = "fb show";
+  el("pr-fb").innerHTML = msg;
+  el("pr-score").textContent = "Full marks on " + prRight + " of " + prDone + " axes";
+  el("pr-bar").style.width = (prDone ? (prRight / prDone) * 100 : 0) + "%";
+};
+
+el("pr-next").onclick = function () { prAt += 1; prBuild(); };
+el("pr-restart").onclick = function () {
+  prAt = 0; prRight = 0; prDone = 0;
+  prOrder = shuffle(AXES.map(function (_, i) { return i; }));
+  prBuild();
+  el("pr-score").textContent = "Score: 0 / 0";
+  el("pr-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 3 — the recall drill.
+ * ---------------------------------------------------------------- */
+var DRILL = [
+  { tag: "journey", q: "What does the web browser send to the DNS?",
+    a: "The domain name from the URL", d: ["The whole URL", "The file name", "The IP address"] },
+  { tag: "journey", q: "What does the DNS search its database for?",
+    a: "The matching IP address", d: ["The matching domain name", "The HTML", "The web page"] },
+  { tag: "journey", q: "Where does the DNS send the IP address?",
+    a: "Back to the web browser", d: ["On to the web server", "To the user", "To another DNS"] },
+  { tag: "journey", q: "What does the web browser send to the web server?",
+    a: "A request", d: ["A protocol", "An IP address", "A certificate"] },
+  { tag: "journey", q: "What does the web browser do with the HTML?",
+    a: "Renders it to display the web page", d: ["Compiles it", "Encrypts it", "Stores it permanently"] },
+  { tag: "journey", q: "Which of these is a role of the DNS?",
+    a: "Passing the URL to another DNS if it cannot be found",
+    d: ["Storing the web pages", "Rendering the HTML", "Encrypting the data"] },
+  { tag: "journey", q: "What is an IP address?",
+    a: "A numerical address used to locate the web server",
+    d: ["The name of a web page", "A small text file", "A set of rules for transmitting data"] },
+  { tag: "journey", q: "How many steps are there from typing the URL to seeing the page?",
+    a: "Six", d: ["Three", "Four", "Eight"] },
+  { tag: "cookie", q: "What is a cookie?",
+    a: "A small text file", d: ["A small program", "A type of malware", "A web page"] },
+  { tag: "cookie", q: "What stores and manages cookies?",
+    a: "The web browser", d: ["The web server", "The operating system", "The DNS"] },
+  { tag: "cookie", q: "Where is a session cookie stored?",
+    a: "In memory (RAM)", d: ["On secondary storage", "On the web server", "In the DNS"] },
+  { tag: "cookie", q: "When is a session cookie lost?",
+    a: "When the web browser is closed",
+    d: ["When the user deletes it", "When it expires", "It is never lost"] },
+  { tag: "cookie", q: "When is a persistent cookie lost?",
+    a: "When the user deletes it, or it expires",
+    d: ["When the browser is closed", "When the computer restarts", "At the end of the session"] },
+  { tag: "cookie", q: "Which of these is one of the syllabus's four uses of a cookie?",
+    a: "Holding items in an online shopping cart",
+    d: ["Rendering the HTML", "Locating the web server", "Encrypting the data"] },
+  { tag: "cookie", q: "A question asks for a DIFFERENCE between session and persistent cookies. What must your answer contain?",
+    a: "Both sides of the same comparison",
+    d: ["One fact about session cookies", "One fact about persistent cookies", "A definition of a cookie"] },
+  { tag: "cookie", q: "Which is a SIMILARITY between session and persistent cookies?",
+    a: "They are both small text files",
+    d: ["They are both stored in RAM", "They are both permanent", "They both expire"] }
+];
+
+var drillPool = [], drillAt = 0, drillRight = 0, drillDone = 0, drillLocked = false;
+
+function drillStart() {
+  var mode = el("drill-mode").value;
+  drillPool = shuffle(DRILL.filter(function (q) { return mode === "all" || q.tag === mode; }).slice());
+  drillAt = 0; drillRight = 0; drillDone = 0;
+  el("drill-score").textContent = "Score: 0 / 0";
+  el("drill-bar").style.width = "0%";
+  drillRender();
+}
+
+function drillRender() {
+  if (!drillPool.length) return;
+  var q = drillPool[drillAt % drillPool.length];
+  drillLocked = false;
+  el("drill-q").textContent = q.q;
+  el("drill-opts").innerHTML = "";
+  shuffle([q.a].concat(q.d)).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (drillLocked) return;
+      drillLocked = true;
+      drillDone += 1;
+      var good = o === q.a;
+      if (good) drillRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("drill-feedback").className = "fb show";
+      el("drill-feedback").innerHTML = good
+        ? "<strong>Right.</strong>"
+        : "<strong>No.</strong> The answer is &ldquo;" + q.a + "&rdquo;.";
+      el("drill-score").textContent = "Score: " + drillRight + " / " + drillDone;
+      el("drill-bar").style.width = (drillDone ? (drillRight / drillDone) * 100 : 0) + "%";
+      setTimeout(function () {
+        drillAt += 1;
+        el("drill-feedback").className = "fb";
+        drillRender();
+      }, 1250);
+    };
+    el("drill-opts").appendChild(b);
+  });
+  el("drill-feedback").className = "fb";
+  el("drill-feedback").innerHTML = "";
+}
+
+el("drill-mode").onchange = drillStart;
+el("drill-restart").onclick = drillStart;
+
+/* ---- first paint ---- */
+czRender();
+prBuild();
+drillStart();
+
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

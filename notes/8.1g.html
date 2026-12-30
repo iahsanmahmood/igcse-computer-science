@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1g Procedures and functions</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+
+  /* ---------- unit 8.1g additions ---------- */
+  /* the two kinds, side by side */
+  .kinds{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); margin:16px 0}
+  .kinds .side{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .kinds .side.a{border-color:var(--topic)} .kinds .side.a h4{color:var(--topic-t)}
+  .kinds .side.b{border-color:var(--good)} .kinds .side.b h4{color:var(--good-t)}
+  .kinds h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .kinds p{margin:0 0 8px; font-size:14.5px}
+  .kinds p:last-child{margin-bottom:0}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:62px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:3px 0; text-align:center}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the signature widget */
+  .sigcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px; margin-bottom:14px; text-align:center}
+  .sigcard .sig{font-family:var(--fm); font-size:16px;
+    color:var(--ink); margin:0; word-break:break-word}
+  .sigcard .ask{font-size:13.5px; color:var(--muted); margin:10px 0 0}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:14.5px; text-align:center}
+
+  /* the call-builder widget */
+  .defbox{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:13px 16px;
+    font-family:var(--fm); font-size:13.5px; white-space:pre;
+    overflow-x:auto; margin:0 0 14px}
+  .builder{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px}
+  .builder .slot{min-width:92px; min-height:38px; border:1.5px dashed var(--line);
+    border-radius:8px; background:var(--white); display:flex; align-items:center;
+    justify-content:center; padding:6px 11px; font-family:var(--fm);
+    font-size:14px; color:var(--ink)}
+  .builder .slot.filled{border-style:solid; border-color:var(--topic); background:var(--topicbg)}
+  .builder .slot.right{border-style:solid; border-color:var(--good); background:var(--goodbg)}
+  .builder .slot.wrong{border-style:solid; border-color:var(--bad); background:var(--badbg)}
+  .tiles{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px}
+  .tiles button{font-family:var(--fm); font-size:14px}
+  .tiles button.used{opacity:.4}
+  .target{font-size:16px; color:var(--ink); font-family:var(--fd); margin:0 0 12px}
+  .target b{color:var(--topic-t)}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1g</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Procedures and functions</h1>
+    <p class="lede">A piece of program with a name you can call &mdash; and the one word that must
+    never appear in front of a function.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objective 6</span>
+      <span>2 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>A procedure does; a function gives back</span></a></li><li><a href="#sec-forms"><i></i><span>The four forms</span></a></li><li><a href="#sec-params"><i></i><span>Parameters, and the limit</span></a></li><li><a href="#sec-call"><i></i><span>Calling them</span></a></li><li><a href="#sec-syllabus"><i></i><span>The syllabus&rsquo;s own procedures</span></a></li><li><a href="#sec-writing"><i></i><span>Writing a function</span></a></li><li><a href="#sec-scope"><i></i><span>Local and global variables</span></a></li><li><a href="#sec-try"><i></i><span>Try it &mdash; procedure or function?</span></a></li><li><a href="#sec-build"><i></i><span>Try it &mdash; write the call</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">One objective in three parts &mdash; and one of them is worth more marks than
+  the other two together.</p>
+  <ol class="steps">
+    <li>Understand what is meant by <strong>procedures</strong>, <strong>functions</strong> and
+    <strong>parameters</strong>.</li>
+    <li>Define and use procedures and functions, with or without parameters.</li>
+    <li>Understand and use <strong>local</strong> and <strong>global</strong> variables.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <ul>
+      <li>The keyword <code>FUNCTION</code> is in <strong>3 of the 24</strong> Paper&nbsp;2 mark
+      schemes and in <strong>none</strong> of the 25 question papers &mdash; because you are the
+      one who writes it. Each of those three is a <strong>5 or 6 mark</strong> question.</li>
+      <li>The keyword <code>PROCEDURE</code> is in <strong>5</strong> mark schemes and
+      <strong>2</strong> question papers, and both of those two are gap-fills.</li>
+      <li>June 2024 Paper 21 question 2 is worth <strong>nine marks</strong> and asks for no
+      algorithm at all.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <span class="lab">The shape of the objective</span>
+    <p>Procedures are <em>completed</em> or <em>called</em>. Functions are <em>written</em>.
+    Local and global variables are <em>described</em>. Three different kinds of question for one
+    objective, and knowing which is which is half the preparation.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> A procedure does; a function gives back</h2>
+  <p class="subtitle">Both are subroutines: a named block of statements, written once.</p>
+
+  <p>A <span class="term">subroutine</span> is a block of statements with a name, written once and
+  used as often as you like. A <span class="term">procedure</span> and a
+  <span class="term">function</span> are both subroutines. The difference is the return.</p>
+
+  <div class="kinds">
+    <div class="side a">
+      <h4>Procedure</h4>
+      <p>Does something.</p>
+      <p>Called as a complete statement of its own, with <code>CALL</code>.</p>
+      <p>Gives nothing back.</p>
+    </div>
+    <div class="side b">
+      <h4>Function</h4>
+      <p>Gives back one value.</p>
+      <p>Used inside an expression, and <strong>never</strong> with <code>CALL</code>.</p>
+      <p>Its definition says what data type comes back.</p>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;Functions operate in a similar way to procedures, except that in addition they
+    return a <strong>single</strong> value to the point at which they are called. Their definition
+    includes the data type of the value returned.&rdquo;</em></p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Where they live</span>
+    <p><em>&ldquo;Procedures and functions are defined at the start of the code.&rdquo;</em></p>
+  </div>
+
+  <p>Why a program is broken up this way is itself examined, for three marks, with no code to
+  write: <strong>June 2024 Paper&nbsp;21 question 2(c)</strong>. Four points are published and any
+  three earn the marks.</p>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>divide the program into smaller manageable segments</span></div>
+    <div class="mp"><b>MP2</b><span>easier to read and debug</span></div>
+    <div class="mp"><b>MP3</b><span>meaningful names provide documentation and abstraction</span></div>
+    <div class="mp"><b>MP4</b><span>they can be re-used</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-forms">
+  <h2><span class="num">2</span> The four forms</h2>
+  <p class="subtitle">Two for procedures, two for functions. Learn the shape, not the example.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Procedure, no parameters</span>PROCEDURE &lt;identifier&gt;
+    &lt;statements&gt;
+ENDPROCEDURE</div>
+    <div class="codeblock"><span class="cap">Procedure, with parameters</span>PROCEDURE &lt;identifier&gt;(&lt;param1&gt;:&lt;datatype&gt;)
+    &lt;statements&gt;
+ENDPROCEDURE</div>
+  </div>
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Function, no parameters</span>FUNCTION &lt;identifier&gt; RETURNS &lt;data type&gt;
+    &lt;statements&gt;
+ENDFUNCTION</div>
+    <div class="codeblock"><span class="cap">Function, with parameters</span>FUNCTION &lt;identifier&gt;(&lt;param1&gt;:&lt;datatype&gt;)
+                      RETURNS &lt;data type&gt;
+    &lt;statements&gt;
+ENDFUNCTION</div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The three differences</span>
+    <p>A function&rsquo;s first line ends <code>RETURNS &lt;data type&gt;</code> &middot; its body
+    contains a <code>RETURN</code> statement &middot; it is closed by <code>ENDFUNCTION</code>.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The syllabus on RETURN</span>
+    <p><em>&ldquo;The keyword RETURN is used as one of the statements within the body of the
+    function to specify the value to be returned. Normally, this will be the last statement in the
+    function definition.&rdquo;</em></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-params">
+  <h2><span class="num">3</span> Parameters, and the limit</h2>
+  <p class="subtitle">A value the subroutine expects you to supply when it is called.</p>
+
+  <div class="note key">
+    <span class="lab">Syllabus page 28, objective 6(b)</span>
+    <p><em>&ldquo;Procedures and functions may have up to <strong>three</strong>
+    parameters.&rdquo;</em> The limit was two until June 2025, so questions in earlier papers use one or two. June 2025 Paper 22 question 10 needed functions with three, so every candidate was given full marks for it.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Where</th><th>What it is called</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>In the definition</td><td>the <strong>parameters</strong> &mdash; names, with their
+        data types</td><td><code>PROCEDURE Line(Size : INTEGER)</code></td></tr>
+      <tr><td>At the call</td><td>the <strong>arguments</strong> &mdash; the actual values</td>
+        <td><code>CALL Line(60)</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The data type is part of it</span>
+    <p>A parameter list written without data types loses the parameter mark in
+    <strong>all three</strong> published function mark schemes. Write
+    <code>Size : INTEGER</code>, not <code>Size</code>.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">The word they want</span>
+    <p>June 2024 Paper 21 question 2(a) gives the description <em>&ldquo;a value that a procedure
+    expects you to supply when it is called&rdquo;</em> and the published answer is
+    <strong>parameter</strong>. The published schemes also use &ldquo;parameters&rdquo; for the
+    values at the call. Use the examiner&rsquo;s word.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-call">
+  <h2><span class="num">4</span> Calling them</h2>
+  <p class="subtitle">One keyword, and one place it must never go.</p>
+
+  <div class="note">
+    <span class="lab">Procedures</span>
+    <p><em>&ldquo;Procedures should be called as follows: <code>CALL &lt;identifier&gt;</code>
+    &hellip; These calls are complete program statements.&rdquo;</em></p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Functions</span>
+    <p><em>&ldquo;Because a function returns a value that is used when the function is called,
+    function calls are <strong>not</strong> complete program statements. The keyword
+    <code>CALL</code> should not be used when calling a function. Functions should only be called
+    as part of an expression.&rdquo;</em></p>
+  </div>
+
+  <div class="rw">
+    <div class="col ok">
+      <h4>Right</h4>
+      <code>CALL Average(25, 50)</code>
+      <code>Value &larr; Power(A, B)</code>
+      <code>OUTPUT "Total: ", SumSquare(10, 20)</code>
+    </div>
+    <div class="col no">
+      <h4>Wrong</h4>
+      <code>CALL Power(A, B)</code>
+      <code>Power(A, B)</code>
+      <code>Average(25, 50)</code>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The test</span>
+    <p>Can the line stand on its own? A procedure call can. A function call cannot &mdash; the
+    value it hands back has to go somewhere, into a variable or into an
+    <code>OUTPUT</code>.</p>
+  </div>
+
+  <h3>The two-mark call question</h3>
+  <p><strong>June 2024 Paper 21 question 2(b)</strong>: <em>&ldquo;Write the pseudocode to use a
+  procedure named Average that passes the values 25 and 50 to the procedure.&rdquo;</em> [2]</p>
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>Correct key word &mdash; <code>CALL</code></span></div>
+    <div class="mp"><b>MP2</b><span>Procedure name with correct parameters &mdash;
+      <code>Average(25, 50)</code></span></div>
+  </div>
+  <p>The two halves are marked separately, so <code>Average(25, 50)</code> with no
+  <code>CALL</code> scores one, and <code>CALL Average</code> with no values scores one.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-syllabus">
+  <h2><span class="num">5</span> The syllabus&rsquo;s own procedures</h2>
+  <p class="subtitle">Printed in the pseudocode section, word for word. One procedure calls
+  another.</p>
+
+  <div class="codeblock"><span class="cap">Syllabus &mdash; use of procedures with and without parameters</span>PROCEDURE DefaultLine
+    CALL LINE(60)
+ENDPROCEDURE
+
+PROCEDURE Line(Size : INTEGER)
+    DECLARE Length : INTEGER
+    FOR Length &larr; 1 TO Size
+        OUTPUT '-'
+    NEXT Length
+ENDPROCEDURE
+
+IF MySize = Default
+   THEN
+      CALL DefaultLine
+   ELSE
+      CALL Line(MySize)
+ENDIF</div>
+
+  <ul>
+    <li><code>DefaultLine</code> takes no parameters and always draws the same line.</li>
+    <li><code>Line(Size : INTEGER)</code> uses its parameter as the <code>TO</code> value of a
+    <code>FOR</code> loop &mdash; unit&nbsp;8.1c arriving inside a procedure.</li>
+    <li><code>Length</code> is declared <em>inside</em> <code>Line</code>. That makes it a
+    <strong>local</strong> variable, which is section&nbsp;7.</li>
+  </ul>
+
+  <div class="note warn">
+    <span class="lab">Read published examples critically</span>
+    <p>The procedure is defined as <code>Line</code> but called as <code>LINE(60)</code>.
+    Identifiers should match exactly; the syllabus prints its own example this way. Meaningful,
+    consistent identifiers are objective&nbsp;8.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-writing">
+  <h2><span class="num">6</span> Writing a function</h2>
+  <p class="subtitle">A five or six mark question, and the same checklist every time.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Paper</th><th>Marks</th><th>The function</th></tr></thead>
+    <tbody>
+      <tr><td>March 2023 P22 Q10(b)</td><td>6</td>
+        <td><code>Same(A : INTEGER, B : REAL) RETURNS BOOLEAN</code></td></tr>
+      <tr><td>June 2025 P21 Q9(b)</td><td>6</td>
+        <td><code>Odds(X : INTEGER) RETURNS STRING</code></td></tr>
+      <tr><td>June 2026 P21 Q11</td><td>5</td>
+        <td><code>Power(FirstNumber : INTEGER, SecondNumber : INTEGER) RETURNS INTEGER</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The checklist &mdash; June 2025 Paper 21 question 9(b)</h3>
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>using <code>FUNCTION</code> and <code>ENDFUNCTION</code> and
+      <code>RETURNS STRING</code></span></div>
+    <div class="mp"><b>MP2</b><span>naming the function <code>Odds</code></span></div>
+    <div class="mp"><b>MP3</b><span>defining the parameter correctly</span></div>
+    <div class="mp"><b>MP4</b><span>determining if odd/even using MOD/DIV/ROUND using
+      parameter</span></div>
+    <div class="mp"><b>MP5</b><span>correctly returning &lsquo;Odd&rsquo; and
+      &lsquo;Even&rsquo;</span></div>
+    <div class="mp"><b>MP6</b><span>correct function call</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Five of the six are the shape</span>
+    <p>Only MP4 is about the problem itself. Write the shell correctly and you have five marks
+    before you have solved anything.</p>
+  </div>
+
+  <div class="codeblock"><span class="cap">The published answer</span>FUNCTION Odds(X : INTEGER) RETURNS STRING
+    IF MOD(X, 2) = 0
+      THEN
+        RETURN "Even"
+      ELSE
+        RETURN "Odd"
+    ENDIF
+ENDFUNCTION
+
+OUTPUT Odds(7)</div>
+
+  <div class="note bad">
+    <span class="lab">The forgotten mark</span>
+    <p>The call. The answer looks finished without it, and it is a mark of its own in every one of
+    the three published schemes.</p>
+  </div>
+
+  <h3>Write it in this order</h3>
+  <ol class="steps">
+    <li>The header, including <code>RETURNS</code> and its data type.</li>
+    <li><code>ENDFUNCTION</code>, straight away, on the line below.</li>
+    <li>The parameters, each with its data type.</li>
+    <li>Then the body.</li>
+    <li>Then the call, on a line of its own.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-scope">
+  <h2><span class="num">7</span> Local and global variables</h2>
+  <p class="subtitle">November 2023 Paper 23 question 7. [4] Described in words, never written.</p>
+
+  <div class="note warn">
+    <span class="lab">There is nothing to learn to write</span>
+    <p>Objective 6(c) asks you to understand and use local and global variables, and the pseudocode
+    section gives <strong>no form</strong> for them. What is examined is the description.</p>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>LOCAL</b><span>scope is a defined block of code / subroutine / procedure /
+      function</span></div>
+    <div class="mp"><b>GLOBAL</b><span>scope is the whole program</span></div>
+    <div class="mp"><b>LOCAL</b><span>value cannot be changed elsewhere in the program</span></div>
+    <div class="mp"><b>GLOBAL</b><span>value can be changed anywhere in the program</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">A difference is a pair</span>
+    <p>The published scheme reads <em>&ldquo;one mark for first description one mark for matching
+    difference&rdquo;</em>. Say what the local one does <strong>and</strong> what the global one
+    does. Half a difference earns half the marks &mdash; the same marking shape as the line number
+    and the correction in unit&nbsp;8.1f.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Where you have already met them</span>
+    <p>The 15-mark question&rsquo;s rubric says it for you: <em>&ldquo;You only need to declare any
+    local arrays and local variables that you use. You do not need to declare and initialise the
+    data in the global arrays&hellip;&rdquo;</em> &mdash; June 2023 Paper 22.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-try">
+  <h2><span class="num">8</span> Try it &mdash; procedure or function?</h2>
+  <p class="subtitle">Every answer here is read off the line itself, by the page, from the
+  keywords.</p>
+
+  <div class="widget" id="sigw">
+    <div class="sigcard">
+      <p class="sig" id="sg-line">&nbsp;</p>
+      <p class="ask" id="sg-ask">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="sg-opts"></div>
+    <div id="sg-fb" class="fb"></div>
+    <span class="progress"><i id="sg-bar"></i></span>
+    <p class="scoreline" id="sg-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="sg-next" class="primary">Next</button>
+      <button id="sg-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-build">
+  <h2><span class="num">9</span> Try it &mdash; write the call</h2>
+  <p class="subtitle">Build the call out of the pieces. The page works out what it should be from
+  the definition above it.</p>
+
+  <div class="widget" id="callw">
+    <div class="controls">
+      <label class="fieldlab" for="cb-task">Definition</label>
+      <select id="cb-task"></select>
+      <button id="cb-check" class="primary">Check</button>
+      <button id="cb-clear" class="ghost">Clear</button>
+    </div>
+    <p class="target" id="cb-target">&nbsp;</p>
+    <div class="defbox" id="cb-def">&nbsp;</div>
+    <div class="builder" id="cb-slots"></div>
+    <div class="tiles" id="cb-tiles"></div>
+    <div id="cb-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">The definitions, the CALL rule and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="wh">What they are</option>
+        <option value="ca">Calling them</option>
+        <option value="fn">Writing a function, and scope</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">11</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first is a whole mark on every function question.</p>
+  <ol class="steps">
+    <li><strong>Writing the function but not the call.</strong> It is a mark of its own in every
+    published scheme, and the answer looks finished without it.</li>
+    <li><strong>Putting <code>CALL</code> in front of a function.</strong> The syllabus says
+    plainly that it should not be used.</li>
+    <li><strong>Leaving <code>RETURNS</code> and its data type off the header.</strong></li>
+    <li><strong>Parameters without their data types.</strong></li>
+    <li><strong>Giving one half of a local-and-global difference</strong> instead of the
+    pair.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Write the header and <code>ENDFUNCTION</code> together, then the parameters with their
+    types, then the body, and finish by writing the call on a line of its own. Five of the six
+    marks are the shape.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Subroutine</dt><dd>A named block of statements, written once and used as often as you
+    like. Procedures and functions are both subroutines.</dd>
+    <dt>Procedure</dt><dd>A subroutine that does something and returns no value. Called with
+    <code>CALL</code>, as a complete statement.</dd>
+    <dt>Function</dt><dd>A subroutine that returns a single value. Its definition says what data
+    type comes back. Called inside an expression, never with <code>CALL</code>.</dd>
+    <dt>Parameter</dt><dd>A value a subroutine expects you to supply when it is called. Named,
+    with its data type, in the definition. Up to three.</dd>
+    <dt>Argument</dt><dd>The actual value passed at the call. The published schemes often call
+    these parameters too.</dd>
+    <dt>RETURN</dt><dd>The statement inside a function that says which value to give back.
+    Normally the last statement.</dd>
+    <dt>Local variable</dt><dd>Its scope is a defined block of code, subroutine, procedure or
+    function. Its value cannot be changed elsewhere in the program.</dd>
+    <dt>Global variable</dt><dd>Its scope is the whole program. Its value can be changed
+    anywhere.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1h &mdash; library routines.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>Objective&nbsp;6 and the sentence <em>&ldquo;Procedures and functions may have up to three
+    parameters&rdquo;</em> are from <strong>page 28</strong> of the 0478 syllabus for
+    2026&ndash;2028.</li>
+    <li>The four forms, the sentences about <code>CALL</code> and <code>RETURN</code>, and both
+    worked examples are from the pseudocode section of the same syllabus, pages
+    <strong>46</strong> and <strong>47</strong>. Objective 6(c), local and global variables, has
+    <strong>no entry</strong> in that section &mdash; which is why this unit describes them rather
+    than writing them.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count above is over those.</li>
+    <li>The three function questions are <strong>March 2023 Paper 22 question 10(b)</strong> [6],
+    <strong>June 2025 Paper 21 question 9(b)</strong> [6] and <strong>June 2026 Paper 21 question
+    11</strong> [5]. The six mark points quoted are June 2025&rsquo;s.</li>
+    <li>The nine-mark concept question, the two call mark points and the four maintenance points
+    are <strong>June 2024 Paper 21 question 2</strong>, parts (a) [4], (b) [2] and (c) [3].</li>
+    <li>The local and global descriptions and the marking instruction <em>&ldquo;one mark for
+    first description one mark for matching difference&rdquo;</em> are
+    <strong>November 2023 Paper 23 question 7</strong> [4].</li>
+    <li>The two procedure gap-fills are <strong>June 2025 Paper 23</strong>
+    (<code>PROCEDURE Swap</code>) and <strong>November 2025 Paper 22</strong>
+    (<code>PROCEDURE NewData</code>).</li>
+    <li>Counting note, and it matters more here than anywhere. The word &ldquo;local&rdquo; appears
+    in <strong>21 of the 25</strong> Paper&nbsp;2 question papers &mdash; but
+    <strong>16</strong> of those are the copyright line, <em>&ldquo;University of Cambridge Local
+    Examinations Syndicate&rdquo;</em>, and only 5 mention a local variable. The word
+    &ldquo;function&rdquo; appears in 15 of 25 in ordinary English, such as the function of a
+    router; the <strong>keyword</strong> <code>FUNCTION</code>, in upper case, appears in
+    <strong>none</strong> of them. Every figure above is counted case-sensitively, on the keyword,
+    and against the mark schemes, where the candidate&rsquo;s own answer is printed.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1g"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the difference between a procedure and a function.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>A function returns a value&nbsp;[1], whereas a procedure does not&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by a parameter.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A value that is passed to a procedure or a function when it is called&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which statement calls a procedure correctly.</p><div class="o2"><label class="op"><b>A</b><span><code>CALL ShowMenu(3)</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>OUTPUT ShowMenu(3)</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>PROCEDURE ShowMenu(3)</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>RETURN ShowMenu(3)</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Read this function.</p><pre class="cd">FUNCTION Bigger(A : INTEGER, B : INTEGER) RETURNS INTEGER
+    IF A &gt; B
+      THEN
+        RETURN A
+      ELSE
+        RETURN B
+    ENDIF
+ENDFUNCTION</pre><div class="pt"><div class="l"><span>(a)</span><div><p>State the output of <code>OUTPUT Bigger(4, 9)</code>.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 4(a): your answer"></textarea><details><summary aria-label="Question 4(a): show or hide the answer"></summary><div class="an"><p>9&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 4(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>State the value of X after <code>X ← Bigger(7, 2) + 1</code>.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 4(b): your answer"></textarea><details><summary aria-label="Question 4(b): show or hide the answer"></summary><div class="an"><p>8&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 4(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">5</b><div><p>Read this program.</p><pre class="cd">PROCEDURE ShowStars(Number : INTEGER)
+    DECLARE Index : INTEGER
+    FOR Index ← 1 TO Number
+        OUTPUT "*"
+    NEXT Index
+ENDPROCEDURE
+
+CALL ShowStars(5)</pre>Complete the table.<div class="scroll"><table class="nm"><tr><th>Item</th><th>Answer</th></tr><tr><td>The name of the procedure</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>The parameter</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>The local variable</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr><tr><td>The number of stars that are output</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: ShowStars; Number; Index; 5. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>To change a temperature from Celsius to Fahrenheit, multiply it by 1.8 and add 32. Write a function that takes the Celsius temperature as a parameter and returns the Fahrenheit temperature. Then write a statement that uses the function to output the value for 25 °C.</p><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">FUNCTION ToFahrenheit(Celsius : REAL) RETURNS REAL
+    RETURN Celsius * 1.8 + 32
+ENDFUNCTION
+
+OUTPUT ToFahrenheit(25)</pre><ul><li>Function header and ENDFUNCTION&nbsp;[1]</li><li>Parameter with a data type&nbsp;[1]</li><li>RETURNS REAL&nbsp;[1]</li><li>Correct value returned&nbsp;[1]</li><li>Function used correctly in an OUTPUT statement&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A program uses the same ten lines of code in six different places. Explain <b>two</b> benefits of putting these lines in a procedure.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for the reason. Any two from:</p><ul><li>The lines are written only once&nbsp;[1], so the program is shorter&nbsp;[1]</li><li>A change is made in only one place&nbsp;[1], so mistakes are less likely&nbsp;[1]</li><li>The procedure can be tested on its own&nbsp;[1], so errors are easier to find&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Write a function that takes two numbers as parameters and returns their average.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><pre class="cd">FUNCTION Average(A, B)
+    OUTPUT (A + B) / 2
+ENDFUNCTION</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>The value is output, not returned&nbsp;[1]</li><li>The parameters have no data types&nbsp;[1]</li><li>RETURNS and a data type are missing from the header&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct function.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><pre class="cd">FUNCTION Average(A : REAL, B : REAL) RETURNS REAL
+    RETURN (A + B) / 2
+ENDFUNCTION</pre><ul><li>Function header and ENDFUNCTION&nbsp;[1]</li><li>Both parameters with data types&nbsp;[1]</li><li>RETURNS REAL&nbsp;[1]</li><li>Correct value returned&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1g" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1g as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1f.html">Previous unit<strong>8.1f Nested statements</strong></a><a class="nx" href="8.1h.html">Next unit<strong>8.1h Library routines and maintainable programs</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1g &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: reading a subroutine's own first line.
+ *
+ * Everything both widgets claim about a subroutine is DERIVED from its
+ * definition — whether it is a procedure or a function, what it is
+ * called, how many parameters it takes, what it returns, and therefore
+ * what a correct call looks like. Nothing is stored beside the
+ * definition, so a definition and its answer cannot drift apart.
+ * ---------------------------------------------------------------- */
+var SUB = (function () {
+  "use strict";
+
+  /* PROCEDURE Name(P : TYPE, Q : TYPE)
+   * FUNCTION  Name(P : TYPE) RETURNS TYPE                            */
+  function parse(line) {
+    var t = String(line).replace(/\s+/g, " ").trim();
+    var m = t.match(/^(PROCEDURE|FUNCTION)\s+([A-Za-z]\w*)\s*(\(([^)]*)\))?\s*(RETURNS\s+(\w+))?$/);
+    if (!m) return null;
+    var params = (m[4] || "").split(",").map(function (p) { return p.trim(); })
+      .filter(function (p) { return p.length; })
+      .map(function (p) {
+        var q = p.split(":");
+        return { name: q[0].trim(), type: (q[1] || "").trim() };
+      });
+    return {
+      kind: m[1],
+      name: m[2],
+      params: params,
+      returns: m[6] || null,
+      typed: params.length > 0 && params.every(function (p) { return p.type.length > 0; }),
+    };
+  }
+
+  /* The call this definition requires, built from the definition and the
+   * values supplied. A procedure call is a complete statement and starts
+   * with CALL; a function call is an expression and must be assigned or
+   * output, and must NOT start with CALL. */
+  function callFor(def, values, into) {
+    var args = values.join(", ");
+    var tail = def.name + (def.params.length ? "(" + args + ")" : "");
+    if (def.kind === "PROCEDURE") return "CALL " + tail;
+    return (into || "Result") + " ← " + tail;
+  }
+
+  return { parse: parse, callFor: callFor };
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — procedure or function?
+ *
+ * Each question is generated from a first line: the page reads the
+ * keywords and decides the answer itself. Three kinds of question come
+ * out of the same data — which kind of subroutine it is, how many
+ * parameters it takes, and what a call to it must look like — so adding
+ * a definition adds three questions without anyone writing an answer.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var LINES = [
+    "PROCEDURE DefaultLine",
+    "PROCEDURE Line(Size : INTEGER)",
+    "PROCEDURE Grade(Mark : INTEGER, Name : STRING)",
+    "FUNCTION Odds(X : INTEGER) RETURNS STRING",
+    "FUNCTION Same(A : INTEGER, B : REAL) RETURNS BOOLEAN",
+    "FUNCTION SumSquare(Number1 : INTEGER, Number2 : INTEGER) RETURNS INTEGER",
+    "FUNCTION Today RETURNS STRING",
+    "PROCEDURE Swap(First : REAL, Second : REAL)",
+  ];
+
+  function questionsFor(line) {
+    var d = SUB.parse(line);
+    if (!d) return [];
+    var out = [];
+    out.push({
+      line: line, kind: "which",
+      ask: "Is this a procedure or a function?",
+      right: d.kind === "PROCEDURE" ? "a procedure" : "a function",
+      opts: ["a procedure", "a function"],
+      why: d.kind === "PROCEDURE"
+        ? "It opens with PROCEDURE and its first line does not end with RETURNS, so nothing " +
+          "comes back."
+        : "It opens with FUNCTION and its first line ends RETURNS " + d.returns +
+          ", so one value of that type comes back.",
+    });
+    out.push({
+      line: line, kind: "params",
+      ask: "How many parameters does it take?",
+      right: String(d.params.length),
+      opts: ["0", "1", "2", "3"],
+      why: d.params.length === 0
+        ? "There are no brackets after the name, so there is nothing to supply when you call it."
+        : "The brackets hold " + d.params.length + ": " +
+          d.params.map(function (p) { return p.name + " : " + p.type; }).join(" and ") +
+          ". The syllabus allows up to three.",
+    });
+    var good = SUB.callFor(d, d.params.map(function (_, i) { return String((i + 1) * 5); }));
+    var bad1 = d.kind === "PROCEDURE"
+      ? good.replace(/^CALL /, "")
+      : "CALL " + good.replace(/^\w+ ← /, "");
+    var bad2 = d.kind === "PROCEDURE"
+      ? "Answer ← " + good.replace(/^CALL /, "")
+      : good.replace(/^\w+ ← /, "");
+    out.push({
+      line: line, kind: "call",
+      ask: "Which of these is a correct call?",
+      right: good,
+      opts: [good, bad1, bad2],
+      why: d.kind === "PROCEDURE"
+        ? "A procedure call is a complete statement and starts with CALL. It returns nothing, so " +
+          "there is nothing to assign."
+        : "A function call is not a complete statement: the value has to go somewhere. And the " +
+          "syllabus is explicit that CALL should not be used when calling a function.",
+    });
+    return out;
+  }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    queue = [];
+    LINES.forEach(function (l) { queue = queue.concat(questionsFor(l)); });
+    queue = shuffle(queue);
+    pos = -1; score = 0; asked = 0;
+    el("sg-score").textContent = "Score: 0 / 0";
+    el("sg-bar").style.width = "0%";
+    el("sg-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("sg-line").textContent = "That is all " + queue.length + ".";
+      el("sg-ask").textContent = score + " out of " + asked + ".";
+      el("sg-opts").innerHTML = "";
+      el("sg-fb").className = "fb";
+      el("sg-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("sg-next").disabled = true;
+    el("sg-line").textContent = q.line;
+    el("sg-ask").textContent = q.ask;
+    el("sg-fb").className = "fb";
+    var box = el("sg-opts");
+    box.innerHTML = "";
+    shuffle(q.opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("sg-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + q.right + ".</strong> " + q.why;
+    el("sg-score").textContent = "Score: " + score + " / " + asked;
+    el("sg-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("sg-next").disabled = false;
+  }
+
+  el("sg-next").onclick = next;
+  el("sg-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — write the call.
+ *
+ * The showpiece, and it stores no answers. The correct call is BUILT
+ * from the definition by the same code that decides whether CALL
+ * belongs in front of it, so the tiles, the slots and the marking all
+ * come from one place. Change a definition from PROCEDURE to FUNCTION
+ * and the expected answer changes with it.
+ *
+ * This is what June 2024 Paper 21 question 2(b) pays two marks for, and
+ * what every published function scheme pays its last mark for.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { def: "PROCEDURE Average(First : INTEGER, Second : INTEGER)",
+      values: ["25", "50"],
+      note: "June 2024 Paper 21 question 2(b): “Write the pseudocode to use a procedure " +
+        "named Average that passes the values 25 and 50 to the procedure.” Two marks — " +
+        "one for CALL, one for the name with the right values." },
+    { def: "PROCEDURE DefaultLine", values: [],
+      note: "No parameters, so no brackets. The call is still a complete statement, so it still " +
+        "needs CALL." },
+    { def: "FUNCTION Odds(X : INTEGER) RETURNS STRING", values: ["7"], into: "Answer",
+      note: "June 2025 Paper 21 question 9(b). The sixth mark of six is for exactly this line." },
+    { def: "FUNCTION Power(FirstNumber : INTEGER, SecondNumber : INTEGER) RETURNS INTEGER",
+      values: ["A", "B"], into: "Value",
+      note: "June 2026 Paper 21 question 11. The published scheme prints the call as " +
+        "Value ← Power(A, B)." },
+    { def: "PROCEDURE Line(Size : INTEGER)", values: ["60"],
+      note: "The syllabus’s own example calls this one from inside another procedure." },
+    { def: "FUNCTION Same(A : INTEGER, B : REAL) RETURNS BOOLEAN", values: ["X", "Y"],
+      into: "Match",
+      note: "March 2023 Paper 22 question 10(b). A BOOLEAN comes back, so it goes into a " +
+        "variable just like any other value." },
+  ];
+
+  var task = TASKS[0], def = null, slots = [], chosen = [];
+
+  function expected() {
+    return SUB.callFor(def, task.values, task.into);
+  }
+
+  /* the call, cut into the pieces the student assembles */
+  function pieces() {
+    var out = [];
+    if (def.kind === "PROCEDURE") out.push("CALL");
+    else out.push((task.into || "Result") + " ←");
+    out.push(def.name + (def.params.length ? "(" + task.values.join(", ") + ")" : ""));
+    return out;
+  }
+
+  /* The wrong pieces are the mistakes the rules predict, not noise: the
+   * forbidden keyword for this kind of subroutine, the name with its values
+   * missing, and the name with only the first of them.
+   *
+   * Anything that collides with a RIGHT piece is dropped. Without that test
+   * a one-parameter procedure offered "Line(60)" twice — once as the answer
+   * and once as a distractor — which gave the answer away and left one of
+   * the two tiles dead. */
+  function distractors() {
+    var right = pieces();
+    var d = [];
+    if (def.kind === "PROCEDURE") {
+      d.push((task.into || "Result") + " ←");
+      d.push(def.name);
+      if (def.params.length > 1) d.push(def.name + "(" + task.values[0] + ")");
+      /* empty brackets where none are wanted, or where values are */
+      d.push(def.name + "()");
+    } else {
+      d.push("CALL");
+      d.push(def.name + (def.params.length ? "(" + task.values.join(", ") + ")" : "") + " ←");
+      d.push(def.name + (def.params.length > 1 ? "(" + task.values[0] + ")" : ""));
+    }
+    var seen = {};
+    return d.filter(function (x) {
+      if (!x || right.indexOf(x) >= 0 || seen[x]) return false;
+      seen[x] = 1;
+      return true;
+    });
+  }
+
+  function draw() {
+    var box = el("cb-slots");
+    box.innerHTML = "";
+    slots.forEach(function (s, i) {
+      var d = document.createElement("div");
+      d.className = "slot" + (s ? " filled" : "");
+      d.textContent = s || " ";
+      d.onclick = function () {
+        if (!slots[i]) return;
+        chosen.splice(chosen.indexOf(slots[i]), 1);
+        slots[i] = null;
+        el("cb-fb").className = "fb";
+        draw();
+      };
+      box.appendChild(d);
+    });
+    var tiles = el("cb-tiles");
+    Array.prototype.forEach.call(tiles.children, function (b) {
+      if (chosen.indexOf(b.textContent) >= 0) b.classList.add("used");
+      else b.classList.remove("used");
+    });
+  }
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function load() {
+    task = TASKS[Number(el("cb-task").value)];
+    def = SUB.parse(task.def);
+    slots = [null, null];
+    chosen = [];
+    el("cb-def").textContent = task.def;
+    el("cb-target").innerHTML = "Build a correct call to <b>" + def.name +
+      "</b>, passing " + (task.values.length
+        ? task.values.map(function (v) { return "<b>" + v + "</b>"; }).join(" and ")
+        : "<b>nothing</b>") + ".";
+    el("cb-fb").className = "fb";
+    var tiles = el("cb-tiles");
+    tiles.innerHTML = "";
+    shuffle(pieces().concat(distractors())).forEach(function (p) {
+      var b = document.createElement("button");
+      b.textContent = p;
+      b.onclick = function () {
+        if (chosen.indexOf(p) >= 0) return;
+        var free = slots.indexOf(null);
+        if (free < 0) return;
+        slots[free] = p;
+        chosen.push(p);
+        el("cb-fb").className = "fb";
+        draw();
+      };
+      tiles.appendChild(b);
+    });
+    draw();
+  }
+
+  function check() {
+    var fb = el("cb-fb");
+    fb.className = "fb show";
+    var built = slots.filter(Boolean).join(" ");
+    var want = expected();
+    var boxes = el("cb-slots").children;
+    if (slots.indexOf(null) >= 0) {
+      fb.innerHTML = "<strong>Both slots need filling.</strong> A call is the keyword or the " +
+        "assignment, then the name with its values.";
+      return;
+    }
+    if (built === want) {
+      Array.prototype.forEach.call(boxes, function (b) { b.className = "slot right"; });
+      fb.innerHTML = "<strong>Correct — " + want + "</strong>. " + task.note;
+      return;
+    }
+    Array.prototype.forEach.call(boxes, function (b, i) {
+      b.className = "slot " + (slots[i] === want.split(" ").slice(i ? 1 : 0, i ? undefined : 1)
+        .join(" ") ? "right" : "wrong");
+    });
+    var why;
+    if (def.kind === "FUNCTION" && /^CALL/.test(built)) {
+      why = "The syllabus is explicit: “The keyword CALL should not be used when calling a " +
+        "function.” A function call is part of an expression, so its value has somewhere " +
+        "to go.";
+    } else if (def.kind === "PROCEDURE" && /←/.test(built)) {
+      why = "A procedure returns nothing, so there is no value to assign. A procedure call is a " +
+        "complete statement on its own.";
+    } else if (def.params.length && built.indexOf(task.values.join(", ")) < 0) {
+      why = "The values go in brackets after the name, separated by a comma, in the order the " +
+        "definition lists its parameters — " + task.values.join(", ") + ".";
+    } else {
+      why = "The call this definition needs is " + want + ".";
+    }
+    fb.innerHTML = "<strong>You built " + built + ".</strong> " + why;
+  }
+
+  var sel = el("cb-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = SUB.parse(t.def).kind.charAt(0) + SUB.parse(t.def).kind.slice(1).toLowerCase() +
+      " " + SUB.parse(t.def).name;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("cb-check").onclick = check;
+  el("cb-clear").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: what they are, calling them, and writing a function with
+ * scope. Every "why" is a published mark-scheme line or a sentence from
+ * the syllabus.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- what they are ---- */
+    { t: "wh", q: "What is the difference between a procedure and a function?",
+      o: ["A function returns a value; a procedure does not",
+        "A procedure returns a value; a function does not",
+        "A function may have parameters; a procedure may not",
+        "There is no difference in pseudocode"],
+      a: 0, why: "The syllabus: functions “in addition return a single value to the point " +
+        "at which they are called”." },
+    { t: "wh", q: "“A subroutine that may not return a value” — which concept?",
+      o: ["procedure", "function", "parameter", "global variable"],
+      a: 0, why: "June 2024 Paper 21 question 2(a), one mark for each correct line." },
+    { t: "wh", q: "“A value that a procedure expects you to supply when it is called” " +
+        "— which concept?",
+      o: ["parameter", "local variable", "global variable", "function"],
+      a: 0, why: "The same question. The names in the definition are the parameters; the values " +
+        "at the call are the arguments." },
+    { t: "wh", q: "How many parameters may a procedure or function have?",
+      o: ["Up to three", "Up to two", "Exactly one", "Any number"],
+      a: 0, why: "Verbatim from the notes beside objective 6(b): “Procedures and functions " +
+        "may have up to three parameters.” The limit was two until June 2025." },
+    { t: "wh", q: "Where in the program are procedures and functions defined?",
+      o: ["At the start of the code", "At the end of the code",
+        "Wherever they are first used", "Inside the loop that uses them"],
+      a: 0, why: "Verbatim: “Procedures and functions are defined at the start of the " +
+        "code.”" },
+    { t: "wh", q: "What closes a function definition?",
+      o: ["ENDFUNCTION", "ENDPROCEDURE", "RETURN", "ENDIF"],
+      a: 0, why: "And a procedure is closed by ENDPROCEDURE. Different words for different " +
+        "things." },
+
+    /* ---- calling them ---- */
+    { t: "ca", q: "Which keyword calls a procedure?",
+      o: ["CALL", "RUN", "RETURN", "none — just its name"],
+      a: 0, why: "“Procedures should be called as follows: CALL <identifier>. These calls " +
+        "are complete program statements.”" },
+    { t: "ca", q: "Which keyword calls a function?",
+      o: ["None — it is used inside an expression", "CALL", "RETURNS", "RUN"],
+      a: 0, why: "“The keyword CALL should not be used when calling a function. Functions " +
+        "should only be called as part of an expression.”" },
+    { t: "ca", q: "Write the call: a procedure Average, passing 25 and 50.",
+      o: ["CALL Average(25, 50)", "Average(25, 50)", "CALL Average 25, 50",
+        "Answer ← Average(25, 50)"],
+      a: 0, why: "June 2024 Paper 21 question 2(b): one mark for the keyword CALL, one for the " +
+        "name with the correct parameters." },
+    { t: "ca", q: "Why is a function call not a complete program statement?",
+      o: ["Because it produces a value that has to go somewhere",
+        "Because it is too short", "Because it has brackets",
+        "Because it is defined at the start of the code"],
+      a: 0, why: "“When the RETURN statement is executed, the value returned replaces the " +
+        "function call in the expression and the expression is then evaluated.”" },
+    { t: "ca", q: "What happens when a procedure finishes?",
+      o: ["Control returns to the line after the call", "The program ends",
+        "Control returns to the start of the program", "The procedure runs again"],
+      a: 0, why: "“Control is then returned to the line that follows the procedure " +
+        "call.”" },
+    { t: "ca", q: "Which of these is wrong?",
+      o: ["CALL Power(A, B)", "CALL Average(25, 50)", "Value ← Power(A, B)",
+        "OUTPUT SumSquare(10, 20)"],
+      a: 0, why: "Power is a function, so CALL must not appear in front of it." },
+
+    /* ---- writing a function, and scope ---- */
+    { t: "fn", q: "What must the first line of a function definition end with?",
+      o: ["RETURNS and a data type", "RETURN and a value", "a colon", "ENDFUNCTION"],
+      a: 0, why: "“Their definition includes the data type of the value returned.” It " +
+        "is the first mark point of every published function question." },
+    { t: "fn", q: "In the six-mark function scheme, how many of the marks are for the shape " +
+        "rather than the problem?",
+      o: ["Five", "Two", "Three", "None"],
+      a: 0, why: "Header, name, parameters, return and call. Only one mark is for the " +
+        "calculation itself." },
+    { t: "fn", q: "Which mark is most often thrown away in a function question?",
+      o: ["The call", "The header", "The name", "ENDFUNCTION"],
+      a: 0, why: "“Correct function call” is a mark point of its own in all three " +
+        "published schemes, and the answer looks finished without it." },
+    { t: "fn", q: "What is the scope of a local variable?",
+      o: ["A defined block of code, subroutine, procedure or function",
+        "The whole program", "Only the line it is declared on",
+        "Every program that uses the same library"],
+      a: 0, why: "November 2023 Paper 23 question 7, verbatim. A global variable’s scope is " +
+        "the whole program." },
+    { t: "fn", q: "The question asks for two differences between local and global variables. " +
+        "What earns the marks?",
+      o: ["A pair each time — what the local does and what the global does",
+        "Two facts about local variables", "A definition of scope",
+        "An example of each in pseudocode"],
+      a: 0, why: "“One mark for first description one mark for matching difference.” " +
+        "Half a difference is half the marks." },
+    { t: "fn", q: "Why use procedures and functions at all?",
+      o: ["They divide the program into smaller manageable segments",
+        "They make the program run faster", "They use less memory",
+        "They are required by the syllabus"],
+      a: 0, why: "June 2024 Paper 21 question 2(c): smaller segments, easier to read and debug, " +
+        "meaningful names provide documentation and abstraction, and they can be re-used." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

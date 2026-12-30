@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.4a Network hardware</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --gold:#E8B54A; --golddk:#B9791B; --goldbg:#FDF6E6;
+    --nic:#7B5FA8; --nicbg:#F1ECF8;
+    --mac:#C25380; --macbg:#FBEDF2;
+    --ip:#3E6FB8;  --ipbg:#EBF1FA;
+    --rtr:#2A9D9A; --rtrbg:#E8F5F4;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+  .mono{font-family:var(--fm)}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--gold); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--gold-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--gold-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.92em;
+    background:var(--soft2); border-radius:4px; padding:1px 5px; color:var(--ink)}
+
+  .note{border-left:5px solid var(--ip); background:var(--ipbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--gold); background:var(--goldbg)}
+  .note.warn{border-color:var(--golddk); background:var(--goldbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--ip-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.nic{border-color:var(--nic)} .card.mac{border-color:var(--mac)}
+  .card.ip{border-color:var(--ip)} .card.rtr{border-color:var(--rtr)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.nic h4{color:var(--nic-t)} .card.mac h4{color:var(--mac-t)}
+  .card.ip h4{color:var(--ip-t)} .card.rtr h4{color:var(--rtr-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--nic-t:#C0B2D5;--mac-t:#DFA6BD;--ip-t:#A2BADD;--rtr-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--gold); color:#fff; font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* MAC anatomy strip */
+  .macstrip{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 6px}
+  .macstrip .cell{border:1.5px solid var(--mac); border-radius:6px; padding:9px 0; width:74px;
+    text-align:center; font-family:var(--fm); font-weight:700;
+    font-size:17px; color:var(--mac-t)}
+  .macstrip .cell.serial{border-color:var(--ip); color:var(--ip-t)}
+  .maclabels{display:flex; gap:8px; font-family:var(--fd); font-size:13px; font-weight:700}
+  .maclabels span{text-align:center}
+  .maclabels .m{width:238px; color:var(--mac-t)}
+  .maclabels .s{width:238px; color:var(--ip-t)}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--gold)}
+  button.primary{background:var(--gold); border-color:var(--gold); color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  input[type=text]{font:inherit; font-family:var(--fm); font-size:16px;
+    padding:10px 13px; border:1.5px solid var(--line); border-radius:8px; width:100%;
+    background:var(--white); color:var(--ink)}
+  input[type=text]:focus{outline:none; border-color:var(--gold)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .verdict{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-top:14px}
+  .verdict .kind{font-family:var(--fd); font-weight:700; font-size:19px; margin:0 0 4px}
+  .verdict .kind.mac{color:var(--mac-t)} .verdict .kind.ipv4{color:var(--ip-t)}
+  .verdict .kind.ipv6{color:var(--ip-t)} .verdict .kind.invalid{color:var(--bad-t)}
+  .verdict .why{font-size:14.5px; margin:0 0 12px}
+  .parts{display:flex; gap:7px; flex-wrap:wrap; margin-top:4px}
+  .parts .p{border:1.5px solid var(--line); border-radius:6px; padding:7px 11px;
+    font-family:var(--fm); font-size:14px; background:var(--soft)}
+  .parts .p.a{border-color:var(--mac); color:var(--mac-t)}
+  .parts .p.b{border-color:var(--ip); color:var(--ip-t)}
+  .partlab{font-size:13px; color:var(--muted); margin:10px 0 2px;
+    font-family:var(--fd); font-weight:600}
+
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortgrid{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+  @media(max-width:700px){ .sortgrid{grid-template-columns:1fr} }
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px; padding:12px; min-height:100px}
+  .bucket h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.m{border-color:var(--mac)} .bucket.m h4{color:var(--mac-t)}
+  .bucket.i{border-color:var(--ip)} .bucket.i h4{color:var(--ip-t)}
+  .bucket .item{font-size:13.5px; background:var(--soft); border:1px solid var(--line);
+    border-radius:7px; padding:8px 11px; margin-bottom:7px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--gold); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--nicbg:#F0EDF5;--macbg:#F8ECF1;--ipbg:#EAEFF7;--rtrbg:#E8F4F4;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--nic-t:#765BA1;--mac-t:#A3466C;--ip-t:#3966A9;--rtr-t:#1E716F;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--goldbg:#46423B;--nicbg:#31314E;--macbg:#3F2E46;--ipbg:#243451;--rtrbg:#203D4B;--goodbg:#21373E;--badbg:#3E2C35;--gold-t:#E8B54A;--golddk-t:#D5AF76;--nic-t:#C0B2D5;--mac-t:#DFA6BD;--ip-t:#A2BADD;--rtr-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--nicbg:#F0EDF5;--macbg:#F8ECF1;--ipbg:#EAEFF7;--rtrbg:#E8F4F4;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--nic-t:#765BA1;--mac-t:#A3466C;--ip-t:#3966A9;--rtr-t:#1E716F;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--nic-t:#C0B2D5;--mac-t:#DFA6BD;--ip-t:#A2BADD;--rtr-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.4a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 3 Hardware</p>
+    <h1>Network hardware</h1>
+    <p class="lede">One card, two addresses, and the box that decides where everything goes.</p>
+    <div class="meta">
+      <span>Syllabus 3.4, objectives 1–4</span>
+      <span>1.5 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Last unit of Topic 3</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-nic"><i></i><span>The network interface card</span></a></li><li><a href="#sec-mac"><i></i><span>The MAC address — who the device is</span></a></li><li><a href="#sec-macstructure"><i></i><span>How a MAC address is built</span></a></li><li><a href="#sec-ip"><i></i><span>The IP address — where the device is</span></a></li><li><a href="#sec-compare"><i></i><span>MAC address and IP address side by side</span></a></li><li><a href="#sec-router"><i></i><span>The router</span></a></li><li><a href="#sec-inspector"><i></i><span>Try it — the address inspector</span></a></li><li><a href="#sec-sorter"><i></i><span>MAC or IP?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four statements. Two of them carry most of the marks.</p>
+  <ol class="steps">
+    <li>Explain why a computer needs a network interface card (NIC) to access a network.</li>
+    <li>Explain what a MAC address is and what it is for, and describe how it is structured.</li>
+    <li>Explain what an IP address is and what it is for — including static and dynamic, and IPv4 and IPv6.</li>
+    <li>Describe the role of a router in a network.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">Two things worth knowing before you start</span>
+    <p>Across the 99 Cambridge question papers and mark schemes from 2023 to 2026,
+    <strong>&ldquo;IP address&rdquo; appears in 22 of them and &ldquo;router&rdquo; in 21</strong>,
+    against 7 for the network interface card. Objectives 3 and 4 are where the marks are.</p>
+    <p>But the phrases <strong>&ldquo;manufacturer code&rdquo; and &ldquo;serial code&rdquo; appear
+    zero times</strong>. The MAC-structure requirement has no past-paper precedent, so you cannot
+    practise it on past questions — which makes section 3 below the one to read twice.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-nic">
+  <h2><span class="num">1</span> The network interface card</h2>
+  <p class="subtitle">A computer cannot join a network without hardware to join it with.</p>
+
+  <p>A computer needs a <span class="term">network interface card (NIC)</span> in order to access a
+  network. It is the hardware that physically connects the computer to the network.</p>
+
+  <ul>
+    <li>It can be <strong>wired or wireless</strong> — a wireless one is sometimes called a WNIC.</li>
+    <li>In most modern computers it is <strong>built into the motherboard</strong> rather than being
+    a separate card you plug in.</li>
+  </ul>
+
+  <div class="note key">
+    <span class="lab">The bridge to everything else</span>
+    <p>Every NIC is given a <strong>MAC address at the point of manufacture</strong>. That address
+    is the rest of this unit.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-mac">
+  <h2><span class="num">2</span> The MAC address — who the device is</h2>
+  <p class="subtitle">Media Access Control. Given at the factory, and it does not change.</p>
+
+  <div class="cards">
+    <div class="card mac">
+      <h4>What a MAC address is</h4>
+      <ul>
+        <li><strong>Uniquely identifies a device</strong> on a network</li>
+        <li>Given to the network interface card <strong>at the point of manufacture</strong></li>
+        <li>It <strong>does not change</strong> — it stays with the device wherever it goes</li>
+        <li>Usually written in <strong>hexadecimal</strong></li>
+      </ul>
+    </div>
+    <div class="card mac">
+      <h4>What it is for</h4>
+      <ul>
+        <li>It answers the question <strong>&ldquo;which device is this?&rdquo;</strong></li>
+        <li>Not where it is. Not which network it is on. Which physical device.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The phrase to use</span>
+    <p><strong>&ldquo;Uniquely identifies a device.&rdquo;</strong> That wording runs right through
+    the published mark schemes, so it is the safest form of words to reach for.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-macstructure">
+  <h2><span class="num">3</span> How a MAC address is built</h2>
+  <p class="subtitle">Two halves: the manufacturer code, then the serial code.</p>
+
+  <p>MAC addresses are created using a <span class="term">manufacturer code</span> and a
+  <span class="term">serial code</span>, and are usually written as hexadecimal — six pairs of
+  hexadecimal digits.</p>
+
+  <div class="macstrip">
+    <div class="cell">4C</div><div class="cell">17</div><div class="cell">EB</div>
+    <div class="cell serial">A1</div><div class="cell serial">9F</div><div class="cell serial">2D</div>
+  </div>
+  <div class="maclabels"><span class="m">manufacturer code</span><span class="s">serial code</span></div>
+
+  <div class="cards">
+    <div class="card mac">
+      <h4>Manufacturer code</h4>
+      <ul>
+        <li>Identifies the company that made the network interface card</li>
+        <li>Every manufacturer is given its own block of codes</li>
+      </ul>
+    </div>
+    <div class="card ip">
+      <h4>Serial code</h4>
+      <ul>
+        <li>Identifies this particular card, made by that manufacturer</li>
+        <li>The manufacturer numbers its own cards within its block</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Why that split works</span>
+    <p>Each manufacturer numbers only its own cards, so every MAC address on earth can be unique
+    without anyone having to coordinate every single card ever made.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Read this twice</span>
+    <p>This is the one part of the unit with no past-paper questions to practise on. The terms
+    <em>manufacturer code</em> and <em>serial code</em> do not appear anywhere in the mark schemes
+    from 2023 to 2026 — so your only exposure to it is here.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ip">
+  <h2><span class="num">4</span> The IP address — where the device is</h2>
+  <p class="subtitle">Internet Protocol. Allocated by the network, and it can change.</p>
+
+  <div class="cards">
+    <div class="card ip">
+      <h4>What an IP address is</h4>
+      <ul>
+        <li><strong>Allocated by the network</strong>, not by the manufacturer</li>
+        <li>Identifies <strong>where a device is</strong> on a network, so data can be sent to it</li>
+        <li>It <strong>can change</strong> — a device joining a different network gets a different one</li>
+        <li>It can be <strong>static or dynamic</strong></li>
+      </ul>
+    </div>
+    <div class="card ip">
+      <h4>What it is for</h4>
+      <ul>
+        <li>It answers the question <strong>&ldquo;where should this data go?&rdquo;</strong></li>
+        <li>A MAC address says <em>which device</em>. An IP address says <em>where that device
+        currently is</em>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Static and dynamic</h3>
+  <div class="tablewrap">
+  <table id="tbl-staticdyn">
+    <thead><tr><th>&nbsp;</th><th>Static</th><th>Dynamic</th></tr></thead>
+    <tbody>
+      <tr><td>Does it change?</td><td>No — the same every time the device connects</td><td>Yes — allocated each time, and may be different</td></tr>
+      <tr><td>Suits</td><td>Something other machines need to find reliably, such as a web server</td><td>Devices joining and leaving a network, so addresses can be reused</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>IPv4 and IPv6</h3>
+  <p>There are two types of IP address. The second exists because the first ran out.</p>
+  <div class="tablewrap">
+  <table id="tbl-ipversions">
+    <thead><tr><th>&nbsp;</th><th>IPv4</th><th>IPv6</th></tr></thead>
+    <tbody>
+      <tr><td>Size</td><td>32 bits</td><td>128 bits</td></tr>
+      <tr><td>Written as</td><td>Four denary numbers, each 0 to 255</td><td>Eight groups of four hexadecimal digits</td></tr>
+      <tr><td>Separated by</td><td>Full stops</td><td>Colons</td></tr>
+      <tr><td>Example</td><td><code>192.168.1.14</code></td><td><code>2001:0db8:85a3:0000:0000:8a2e:0370:7334</code></td></tr>
+      <tr><td>How many addresses</td><td>About four billion — not enough</td><td>Vastly more</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">A shorthand you will see</span>
+    <p>A run of groups that are all zero in an IPv6 address can be replaced by a double colon, so
+    <code>2001:0db8:0000:0000:0000:0000:0370:7334</code> can be written
+    <code>2001:0db8::0370:7334</code>. That is why real IPv6 addresses often look shorter than eight
+    groups.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Be precise</span>
+    <p>A MAC address is <strong>always</strong> hexadecimal. An IP address is hexadecimal
+    <strong>only</strong> when it is IPv6. &ldquo;MAC is hex, IP is denary&rdquo; will catch you out.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-compare">
+  <h2><span class="num">5</span> MAC address and IP address side by side</h2>
+  <p class="subtitle">Learn this table. It is the single most useful thing in this unit.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-compare">
+    <thead><tr><th>&nbsp;</th><th>MAC address</th><th>IP address</th></tr></thead>
+    <tbody>
+      <tr><td>What it identifies</td><td>The device itself — uniquely</td><td>Where the device is on a network</td></tr>
+      <tr><td>Who gives it</td><td>The manufacturer, at the point of manufacture</td><td>The network</td></tr>
+      <tr><td>Does it change?</td><td>No — it stays with the device</td><td>Yes — it changes with the network</td></tr>
+      <tr><td>Types</td><td>One kind</td><td>Static or dynamic · IPv4 or IPv6</td></tr>
+      <tr><td>Made up of</td><td>A manufacturer code and a serial code</td><td>Four denary numbers (IPv4) or eight hex groups (IPv6)</td></tr>
+      <tr><td>Written as</td><td>Hexadecimal</td><td>Denary for IPv4, hexadecimal for IPv6</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The error examiners flag in writing</span>
+    <p>Writing <strong>MAC address</strong> where you mean <strong>IP address</strong>, or the other
+    way round. One published mark scheme carries exactly that note. Read your answer back and check
+    every one before you hand in.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Exam technique</span>
+    <p>A <strong>difference</strong> needs both halves. &ldquo;A MAC address is set at the
+    factory&rdquo; scores nothing on its own; &ldquo;a MAC address is set at the factory
+    <strong>whereas</strong> an IP address is allocated by the network&rdquo; scores.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-router">
+  <h2><span class="num">6</span> The router</h2>
+  <p class="subtitle">Three jobs, straight from the syllabus.</p>
+
+  <ol class="steps">
+    <li>A router <strong>sends data to a specific destination</strong> on a network.</li>
+    <li>A router <strong>can assign IP addresses</strong> to the devices on the network.</li>
+    <li>A router <strong>can connect a local network to the internet</strong>.</li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">Wording that mark schemes use</span>
+    <p>Both of these appear in published mark schemes and either will be recognised: <em>&ldquo;a
+    device that forwards packets to their correct destinations&rdquo;</em> and <em>&ldquo;the router
+    controls the route or path a packet takes&rdquo;</em>.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Not enough on its own</span>
+    <p>&ldquo;It connects you to the internet.&rdquo; That is one of the three jobs. A three-mark
+    question wants all three.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-inspector">
+  <h2><span class="num">7</span> Try it — the address inspector</h2>
+  <p class="subtitle">Type any address and find out what it is, and why.</p>
+
+  <p>Paste or type an address below. The inspector works out whether it is a MAC address, an IPv4
+  address, an IPv6 address or none of them — and tells you how it decided. For a MAC address it
+  splits it into the manufacturer code and the serial code.</p>
+
+  <div class="widget">
+    <h3>Address inspector</h3>
+    <div class="controls" style="display:block">
+      <label class="fieldlab" for="insp-input">Address</label>
+      <input type="text" id="insp-input" value="4C-17-EB-A1-9F-2D" spellcheck="false"
+             aria-label="Address to inspect">
+    </div>
+    <div class="controls">
+      <button id="insp-ex1" class="ghost">A MAC address</button>
+      <button id="insp-ex2" class="ghost">An IPv4 address</button>
+      <button id="insp-ex3" class="ghost">An IPv6 address</button>
+      <button id="insp-ex4" class="ghost">Something broken</button>
+    </div>
+    <div class="verdict">
+      <p class="kind" id="insp-kind">—</p>
+      <p class="why" id="insp-why"></p>
+      <div id="insp-parts"></div>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Now try this</span>
+    <p>Type <code>192.168.1.300</code>. It looks exactly like an IPv4 address, and it is not one.
+    Work out why before you read the explanation.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sorter">
+  <h2><span class="num">8</span> MAC or IP?</h2>
+  <p class="subtitle">Ten statements. Decide which address each one describes.</p>
+
+  <div class="widget">
+    <div class="statement">
+      <p id="sort-text">Loading…</p>
+      <div class="sortbtns">
+        <button id="sort-mac">MAC address</button>
+        <button id="sort-ip">IP address</button>
+        <button id="sort-restart" class="ghost">Restart</button>
+      </div>
+      <div class="fb" id="sort-fb"></div>
+      <span class="progress"><i id="sort-bar"></i></span>
+      <div class="scoreline" id="sort-score"></div>
+    </div>
+    <div class="sortgrid">
+      <div class="bucket m"><h4>MAC address</h4><div id="sort-bucket-mac"></div></div>
+      <div class="bucket i"><h4>IP address</h4><div id="sort-bucket-ip"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">No notes. Answer out loud before you click.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Mode</label>
+      <select id="drill-mode" style="font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)">
+        <option value="addr">NICs and addresses</option>
+        <option value="rtr">IP types and routers</option>
+        <option value="mixed">Mixed</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-question">Loading…</p>
+      <div class="opts" id="drill-options"></div>
+      <div class="fb" id="drill-feedback"></div>
+      <span class="progress"><i id="drill-bar"></i></span>
+      <div class="scoreline" id="drill-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">10</span> Where marks are lost</h2>
+  <p class="subtitle">Five habits that cost marks on this topic.</p>
+  <ol class="steps">
+    <li>Writing &ldquo;MAC address&rdquo; where you mean &ldquo;IP address&rdquo;. Examiners flag this one in writing.</li>
+    <li>Saying a MAC address is &ldquo;the address of a device&rdquo; — that does not separate it from an IP address.</li>
+    <li>Saying all IP addresses are denary. IPv6 is hexadecimal.</li>
+    <li>Giving one side of a difference when the question asked for a difference.</li>
+    <li>Answering &ldquo;describe the role of a router&rdquo; with only &ldquo;it connects you to the internet&rdquo;.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The fix</span>
+    <p>Read back every &ldquo;MAC&rdquo; and &ldquo;IP&rdquo; before you hand in. Say both halves of
+    every difference. Count the marks before you write.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Network interface card (NIC)</dt><dd>The hardware a computer needs in order to access a network. Can be wired or wireless.</dd>
+    <dt>MAC address</dt><dd>Media Access Control address. Uniquely identifies a device; given to the NIC at the point of manufacture; does not change.</dd>
+    <dt>Manufacturer code</dt><dd>The first half of a MAC address. Identifies the company that made the network interface card.</dd>
+    <dt>Serial code</dt><dd>The second half of a MAC address. Identifies that particular card.</dd>
+    <dt>IP address</dt><dd>Internet Protocol address. Allocated by the network; identifies where a device is, so data can be sent to it.</dd>
+    <dt>Static IP address</dt><dd>An IP address that stays the same every time the device connects.</dd>
+    <dt>Dynamic IP address</dt><dd>An IP address allocated each time the device connects, which may be different each time.</dd>
+    <dt>IPv4</dt><dd>32 bits, written as four denary numbers (0–255) separated by full stops.</dd>
+    <dt>IPv6</dt><dd>128 bits, written as eight groups of four hexadecimal digits separated by colons.</dd>
+    <dt>Router</dt><dd>Sends data to a specific destination on a network, can assign IP addresses, and can connect a local network to the internet.</dd>
+  </dl>
+</section><div id="cs-wq" data-code="3.4a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the purpose of a network interface card (NIC).</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>It allows a device to connect to a network&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>two</b> functions of a router.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It connects a local network to the internet&nbsp;[1]</li><li>It sends data to the correct destination on the network&nbsp;[1]</li><li>It can assign IP addresses to devices&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which value is a valid IPv4 address.</p><div class="o2"><label class="op"><b>A</b><span>192.168.0</span><input type="checkbox"></label><label class="op"><b>B</b><span>192.168.0.14</span><input type="checkbox"></label><label class="op"><b>C</b><span>192.168.300.14</span><input type="checkbox"></label><label class="op"><b>D</b><span>2001:DB8::14</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about a MAC address or an IP address.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">MAC address</th><th class="c">IP address</th></tr><tr><td>It is given to the device by the manufacturer.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It can change when the device joins a different network.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It can be static or dynamic.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It contains a serial code for the device.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: MAC address, IP address, IP address, MAC address. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write IPv4, IPv6, MAC or not valid for each value.</p><div class="scroll"><table class="nm"><tr><th>Value</th><th>Type</th></tr><tr><td>10.0.0.7</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>3C:52:82:1A:0F:9E</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>2A00:1450:4009:815:0:0:0:200E</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr><tr><td>172.16.260.4</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: IPv4; MAC; IPv6; not valid. One mark each. The last one is not valid because 260 is greater than 255.</p><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>The MAC address of a printer is 3C-52-82-1A-0F-9E. Write the manufacturer code and the serial code.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Manufacturer code: 3C-52-82&nbsp;[1]. Serial code: 1A-0F-9E&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A student uses a laptop at home and then connects it to the network in a café. Explain what happens to the laptop’s MAC address and to its IP address.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The MAC address stays the same&nbsp;[1], because it was given to the NIC by the manufacturer&nbsp;[1]</li><li>The IP address changes&nbsp;[1], because the network in the café assigns a new one&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>A company has one web server and 20 laptops. Explain why the web server has a static IP address, but the laptops have dynamic IP addresses.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><ul><li>A static address does not change&nbsp;[1], so customers can always find the web server&nbsp;[1]</li><li>A dynamic address is assigned each time a laptop connects&nbsp;[1], so it can be used by another laptop later and nobody has to set it&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe a MAC address.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p class="sa">“It is four numbers with dots between them. The router gives it to the device. It is unique.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the type of address that the first two sentences describe.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><p>IPv4 address, or IP address&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><p>Any three from:</p><ul><li>It is unique to the device&nbsp;[1]</li><li>It is given to the NIC by the manufacturer&nbsp;[1]</li><li>It is usually written in hexadecimal&nbsp;[1]</li><li>It has a manufacturer code and a serial code&nbsp;[1]</li><li>It does not normally change&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.4a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.4a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.3c.html">Previous unit<strong>3.3c Cloud storage</strong></a><a class="nx" href="4.1a.html">Next unit<strong>4.1a System and application software</strong></a></nav></div>
+
+<footer>
+  Unit 3.4a &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Beaconhouse Kunhar Campus<br>
+  This completes Topic 3 Hardware. Next: Topic 4 — Software.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* ============================================================
+   * Address inspector
+   * One classify() function decides everything the widget shows, so the
+   * verdict, the explanation and the parts can never disagree.
+   * ========================================================== */
+  var RE_MAC = /^([0-9A-Fa-f]{2})([-:])([0-9A-Fa-f]{2})\2([0-9A-Fa-f]{2})\2([0-9A-Fa-f]{2})\2([0-9A-Fa-f]{2})\2([0-9A-Fa-f]{2})$/;
+  var RE_DOTTED = /^\d{1,3}(\.\d{1,3}){3}$/;
+
+  function classify(raw) {
+    var s = String(raw).trim();
+    if (!s) return { kind: "invalid", why: "Type an address to inspect." };
+
+    if (RE_MAC.test(s)) {
+      var pairs = s.split(/[-:]/);
+      return {
+        kind: "mac",
+        why: "Six pairs of hexadecimal digits — that is a MAC address. It was given to the " +
+             "device's network interface card at the point of manufacture and does not change.",
+        parts: [
+          { label: "Manufacturer code", cls: "a", values: pairs.slice(0, 3) },
+          { label: "Serial code", cls: "b", values: pairs.slice(3) }
+        ]
+      };
+    }
+
+    if (RE_DOTTED.test(s)) {
+      var octets = s.split(".");
+      var bad = octets.filter(function (o) { return parseInt(o, 10) > 255; });
+      if (bad.length) {
+        return {
+          kind: "invalid",
+          why: "This has the shape of an IPv4 address, but " + bad.join(" and ") +
+               " is bigger than 255. Each of the four denary numbers in an IPv4 address " +
+               "must be between 0 and 255, because each one is stored in 8 bits."
+        };
+      }
+      return {
+        kind: "ipv4",
+        why: "Four denary numbers, each between 0 and 255, separated by full stops — that is an " +
+             "IPv4 address. It was allocated by the network, and it can change.",
+        parts: [{ label: "Four denary numbers, 0 to 255", cls: "b", values: octets }]
+      };
+    }
+
+    if (s.indexOf(":") !== -1) {
+      var dbl = s.split("::");
+      if (dbl.length > 2) {
+        return { kind: "invalid",
+          why: "An IPv6 address may contain the :: shorthand only once." };
+      }
+      var groups = s.replace("::", ":").split(":").filter(function (gp) { return gp !== ""; });
+      var badGroup = groups.filter(function (gp) { return !/^[0-9A-Fa-f]{1,4}$/.test(gp); });
+      if (badGroup.length) {
+        return { kind: "invalid",
+          why: "This looks like an IPv6 address, but “" + badGroup[0] + "” is not one " +
+               "to four hexadecimal digits. IPv6 groups use the digits 0 to 9 and the letters " +
+               "A to F only." };
+      }
+      if (dbl.length === 1 && groups.length !== 8) {
+        return { kind: "invalid",
+          why: "An IPv6 address written out in full has eight groups. This one has " +
+               groups.length + ". (A shorter one is allowed only if it uses the :: shorthand.)" };
+      }
+      if (dbl.length === 2 && groups.length > 7) {
+        return { kind: "invalid",
+          why: "The :: shorthand must stand for at least one group of zeros, so an address " +
+               "using it cannot already have eight groups." };
+      }
+      return {
+        kind: "ipv6",
+        why: "Groups of hexadecimal digits separated by colons — that is an IPv6 address. " +
+             (dbl.length === 2
+               ? "It uses the :: shorthand, which stands for a run of groups that are all zero."
+               : "All eight groups are written out.") +
+             " IPv6 is 128 bits, so there are vastly more possible addresses than IPv4.",
+        parts: [{ label: "Groups of up to four hexadecimal digits", cls: "b", values: groups }]
+      };
+    }
+
+    return {
+      kind: "invalid",
+      why: "That is not a MAC address, an IPv4 address or an IPv6 address. A MAC address is six " +
+           "pairs of hexadecimal digits; an IPv4 address is four denary numbers separated by " +
+           "full stops; an IPv6 address is groups of hexadecimal digits separated by colons."
+    };
+  }
+
+  var KINDNAME = { mac: "MAC address", ipv4: "IPv4 address", ipv6: "IPv6 address",
+    invalid: "Not a valid address" };
+
+  function inspect() {
+    var r = classify(el("insp-input").value);
+    var k = el("insp-kind");
+    k.className = "kind " + r.kind;
+    k.textContent = KINDNAME[r.kind];
+    el("insp-why").textContent = r.why;
+    var box = el("insp-parts");
+    box.innerHTML = "";
+    (r.parts || []).forEach(function (part) {
+      var lab = document.createElement("p");
+      lab.className = "partlab";
+      lab.textContent = part.label;
+      box.appendChild(lab);
+      var row = document.createElement("div");
+      row.className = "parts";
+      part.values.forEach(function (v) {
+        var d = document.createElement("span");
+        d.className = "p " + part.cls;
+        d.textContent = v;
+        row.appendChild(d);
+      });
+      box.appendChild(row);
+    });
+  }
+
+  el("insp-input").addEventListener("input", inspect);
+  [["insp-ex1", "4C-17-EB-A1-9F-2D"], ["insp-ex2", "192.168.1.14"],
+   ["insp-ex3", "2001:0db8:85a3:0000:0000:8a2e:0370:7334"], ["insp-ex4", "192.168.1.300"]]
+    .forEach(function (pair) {
+      el(pair[0]).addEventListener("click", function () {
+        el("insp-input").value = pair[1];
+        inspect();
+      });
+    });
+  inspect();
+
+  /* ============================================================
+   * MAC or IP sorter
+   * ========================================================== */
+  var STATEMENTS = [
+    { t: "It is given to the device at the point of manufacture.", mac: true },
+    { t: "It is allocated by the network.", mac: false },
+    { t: "It does not change, wherever the device is taken.", mac: true },
+    { t: "It changes when the device joins a different network.", mac: false },
+    { t: "It is made up of a manufacturer code and a serial code.", mac: true },
+    { t: "It can be static or dynamic.", mac: false },
+    { t: "It uniquely identifies the device itself.", mac: true },
+    { t: "It identifies where the device is on a network.", mac: false },
+    { t: "It is always written in hexadecimal.", mac: true },
+    { t: "There are two versions of it, one 32 bits and one 128 bits.", mac: false }
+  ];
+
+  var SORT = { list: [], i: 0, score: 0, locked: false };
+
+  function shuffle(a) {
+    var out = a.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function startSort() {
+    SORT.list = shuffle(STATEMENTS);
+    SORT.i = 0; SORT.score = 0; SORT.locked = false;
+    el("sort-bucket-mac").innerHTML = "";
+    el("sort-bucket-ip").innerHTML = "";
+    renderSort();
+  }
+
+  function renderSort() {
+    var fb = el("sort-fb");
+    fb.className = "fb"; fb.innerHTML = "";
+    SORT.locked = false;
+    el("sort-mac").disabled = false;
+    el("sort-ip").disabled = false;
+    if (SORT.i >= SORT.list.length) {
+      el("sort-text").textContent = "Done — " + SORT.score + " out of " + SORT.list.length + " correct.";
+      el("sort-mac").disabled = true;
+      el("sort-ip").disabled = true;
+      el("sort-bar").style.width = "100%";
+      el("sort-score").textContent = SORT.score === SORT.list.length
+        ? "All ten. You will not swap them in the exam."
+        : "Look again at the ones you placed wrongly — that swap is the error examiners flag.";
+      return;
+    }
+    el("sort-text").textContent = SORT.list[SORT.i].t;
+    el("sort-bar").style.width = Math.round((SORT.i / SORT.list.length) * 100) + "%";
+    el("sort-score").textContent = "Sorted: " + SORT.i + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  function sortAnswer(saidMac) {
+    if (SORT.locked || SORT.i >= SORT.list.length) return;
+    SORT.locked = true;
+    el("sort-mac").disabled = true;
+    el("sort-ip").disabled = true;
+    var item = SORT.list[SORT.i];
+    var correct = saidMac === item.mac;
+    if (correct) SORT.score += 1;
+
+    var bucket = el(item.mac ? "sort-bucket-mac" : "sort-bucket-ip");
+    var d = document.createElement("div");
+    d.className = "item";
+    d.textContent = item.t;
+    bucket.appendChild(d);
+
+    var fb = el("sort-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>That describes " +
+      (item.mac ? "a <strong>MAC address</strong>" : "an <strong>IP address</strong>") +
+      ".</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = SORT.i === SORT.list.length - 1 ? "See your score" : "Next statement";
+    next.addEventListener("click", function () { SORT.i += 1; renderSort(); });
+    fb.appendChild(next);
+    el("sort-score").textContent = "Sorted: " + (SORT.i + 1) + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  el("sort-mac").addEventListener("click", function () { sortAnswer(true); });
+  el("sort-ip").addEventListener("click", function () { sortAnswer(false); });
+  el("sort-restart").addEventListener("click", startSort);
+  startSort();
+
+  /* ============================================================
+   * Recall drill
+   * ========================================================== */
+  var BANK = {
+    addr: [
+      { q: "What does a computer need in order to access a network?",
+        o: ["A router", "A network interface card", "An IP address", "A MAC address"], a: 1,
+        why: "A network interface card (NIC) is the hardware that connects the computer to the network." },
+      { q: "When is a device given its MAC address?",
+        o: ["When it joins a network", "At the point of manufacture",
+            "Every time it is switched on", "When the router assigns one"], a: 1,
+        why: "The NIC is given its MAC address at the point of manufacture, and it does not change." },
+      { q: "A MAC address is made up of…",
+        o: ["a network part and a host part", "a manufacturer code and a serial code",
+            "four denary numbers", "eight hexadecimal groups"], a: 1,
+        why: "A manufacturer code followed by a serial code, usually written in hexadecimal." },
+      { q: "What does a MAC address identify?",
+        o: ["Where the device is on a network", "The device itself, uniquely",
+            "The network the device is on", "The manufacturer only"], a: 1,
+        why: "It uniquely identifies the device. An IP address is the one that says where it is." },
+      { q: "A MAC address is usually written in…",
+        o: ["denary", "binary", "hexadecimal", "octal"], a: 2,
+        why: "Hexadecimal — six pairs of hexadecimal digits." },
+      { q: "Which part of a MAC address identifies the company that made the card?",
+        o: ["the serial code", "the manufacturer code", "the last two pairs", "neither"], a: 1,
+        why: "The manufacturer code — the first half. The serial code identifies that particular card." }
+    ],
+    rtr: [
+      { q: "Who allocates a device its IP address?",
+        o: ["the manufacturer", "the network", "the user", "nobody — it is fixed"], a: 1,
+        why: "An IP address is allocated by the network, which is why it can change." },
+      { q: "A dynamic IP address is one that…",
+        o: ["never changes", "is allocated each time the device connects and may differ",
+            "is written in hexadecimal", "is assigned at the factory"], a: 1,
+        why: "Dynamic means allocated each time, and possibly different each time." },
+      { q: "An IPv4 address is written as…",
+        o: ["eight groups of hexadecimal digits", "six pairs of hexadecimal digits",
+            "four denary numbers separated by full stops", "a single denary number"], a: 2,
+        why: "Four denary numbers, each 0 to 255, separated by full stops." },
+      { q: "Why does IPv6 exist?",
+        o: ["IPv4 was too slow", "IPv4 addresses were running out",
+            "IPv4 was not secure", "IPv6 is easier to remember"], a: 1,
+        why: "IPv4 is 32 bits — about four billion addresses, which is not enough." },
+      { q: "Which of these is NOT a job of a router?",
+        o: ["Sending data to a specific destination", "Assigning IP addresses",
+            "Connecting a local network to the internet", "Giving devices their MAC addresses"], a: 3,
+        why: "MAC addresses come from the manufacturer, not the router." },
+      { q: "A three-mark question asks you to describe the role of a router. What is the safest answer?",
+        o: ["It connects you to the internet",
+            "It sends data to a specific destination, can assign IP addresses, and can connect the network to the internet",
+            "It stores data", "It gives each device a MAC address"], a: 1,
+        why: "Three marks, three jobs. One of them on its own earns one mark." }
+    ]
+  };
+  BANK.mixed = BANK.addr.concat(BANK.rtr);
+
+  var DRILL = { list: [], i: 0, score: 0, answered: false };
+
+  function startDrill() {
+    DRILL.list = shuffle(BANK[el("drill-mode").value]);
+    DRILL.i = 0; DRILL.score = 0; DRILL.answered = false;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb"; fb.innerHTML = "";
+    DRILL.answered = false;
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-question").textContent = "Done — " + DRILL.score + " out of " + DRILL.list.length + ".";
+      el("drill-options").innerHTML = "";
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "Go again";
+      again.addEventListener("click", startDrill);
+      el("drill-options").appendChild(again);
+      el("drill-bar").style.width = "100%";
+      el("drill-score").textContent = DRILL.score === DRILL.list.length
+        ? "Every one. Move on to the worksheet."
+        : "Look back at the ones you missed before the worksheet.";
+      return;
+    }
+    var item = DRILL.list[DRILL.i];
+    el("drill-question").textContent = (DRILL.i + 1) + ". " + item.q;
+    var box = el("drill-options");
+    box.innerHTML = "";
+    item.o.forEach(function (text, idx) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function () { answer(idx); });
+      box.appendChild(b);
+    });
+    el("drill-bar").style.width = Math.round((DRILL.i / DRILL.list.length) * 100) + "%";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  function answer(idx) {
+    if (DRILL.answered) return;
+    DRILL.answered = true;
+    var item = DRILL.list[DRILL.i];
+    var buttons = el("drill-options").querySelectorAll("button");
+    var correct = idx === item.a;
+    if (correct) DRILL.score += 1;
+    for (var k = 0; k < buttons.length; k++) {
+      if (k === item.a) buttons[k].className = "opt right";
+      else if (k === idx) buttons[k].className = "opt wrong";
+      buttons[k].disabled = true;
+    }
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

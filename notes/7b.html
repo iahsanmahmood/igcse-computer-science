@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7b Sub-systems and decomposition</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4F7FA8; --topicbg:#EDF2F7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--inp-t:#A2BADD;--prc-t:#C0B2D5;--out-t:#9BC1B0;--sto-t:#D8B166;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 7b additions ---------- */
+  :root{
+    --inp:#3E6FB8; --inpbg:#EBF1FA;
+    --prc:#7B5FA8; --prcbg:#F1ECF8;
+    --out:#2F7D5B; --outbg:#EAF5EF;
+    --sto:#C9922A; --stobg:#FDF6E6;
+  }
+  .parts{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .part{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .part.inp{border-color:var(--inp)} .part.prc{border-color:var(--prc)}
+  .part.out{border-color:var(--out)} .part.sto{border-color:var(--sto)}
+  .part h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .part.inp h4{color:var(--inp-t)} .part.prc h4{color:var(--prc-t)}
+  .part.out h4{color:var(--out-t)} .part.sto h4{color:var(--sto-t)}
+  .part .gloss{font-size:13px; color:var(--muted); margin:0 0 9px; font-style:italic}
+  .part ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .bucket.inp{border-color:var(--inp)} .bucket.inp h4{color:var(--inp-t)}
+  .bucket.prc{border-color:var(--prc)} .bucket.prc h4{color:var(--prc-t)}
+  .bucket.out{border-color:var(--out)} .bucket.out h4{color:var(--out-t)}
+  .bucket.sto{border-color:var(--sto)} .bucket.sto h4{color:var(--sto-t)}
+  button.b-inp{border-color:var(--inp); color:var(--inp-t)}
+  button.b-prc{border-color:var(--prc); color:var(--prc-t)}
+  button.b-out{border-color:var(--out); color:var(--out-t)}
+  button.b-sto{border-color:var(--sto); color:var(--sto-t)}
+
+  /* the structure-diagram builder */
+  .sd{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 14px; margin:14px 0; overflow-x:auto}
+  .sd .row{display:flex; justify-content:center; gap:10px; margin:0; flex-wrap:nowrap}
+  /* the connectors matter: the first of the four marks is for a suitable
+   * HIERARCHICAL structure, so the widget must look like a hierarchy and
+   * not like three rows of boxes. Slot width is fixed so the horizontal
+   * joiners land exactly on the outer slots' centres. */
+  .sd .stub{height:13px; width:0; border-left:1px solid var(--faint); margin:0 auto}
+  .sd .joiner{height:0; border-top:1px solid var(--faint); margin:0 auto}
+  .sd .joiner.n2{width:144px}
+  /* the top joiner spans the two MIDDLE boxes' centres, which are the
+   * midpoints of their own children, so it is twice as wide */
+  .sd .joiner.top{width:288px}
+  .sd .half{display:flex; justify-content:center}
+  /* the bottom row hangs from TWO parents, not one, so it needs two
+   * joiners side by side — a single wide bar would say that all four
+   * leaves belong to the same sub-system, which is the error the first
+   * mark is testing for */
+  .sd .pairrow{display:flex; justify-content:center; gap:10px}
+  .sd .pairrow > div{width:278px}
+  .sd .slot{position:relative}
+  .sd .slot::before{content:""; position:absolute; top:-13px; left:50%;
+    width:0; height:13px; border-left:1px solid var(--faint)}
+  .sd .root{background:var(--topic); color:var(--tfg); border-radius:7px; padding:10px 18px;
+    font-family:var(--fd); font-weight:700; font-size:14px; white-space:nowrap}
+  .sd .slot{width:134px; min-width:134px; min-height:42px; border:1.5px dashed var(--faint); border-radius:7px;
+    background:var(--soft); color:var(--muted); font-size:13px; font-family:var(--fd);
+    font-weight:600; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:6px 8px; cursor:pointer; transition:.12s}
+  .sd .slot:hover{border-color:var(--topic)}
+  .sd .slot.filled{border-style:solid; border-color:var(--topic); background:var(--white); color:var(--ink)}
+  .sd .slot.active{border-color:var(--topic); background:var(--topicbg); box-shadow:0 0 0 3px var(--topicbg)}
+  .sd .slot.right{border-color:var(--good); background:var(--goodbg); color:var(--good-t)}
+  .sd .slot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+  .bank button{font-size:13px; padding:7px 12px}
+  .bank button.used{opacity:.35; text-decoration:line-through}
+  .markline{display:grid; gap:7px; margin-top:12px}
+  .markline div{font-size:13.5px; padding:8px 11px; border-radius:7px; border:1px solid var(--line);
+    background:var(--white)}
+  .markline div.got{border-color:var(--good); background:var(--goodbg); color:var(--good-t)}
+  .markline div.miss{border-color:var(--bad); background:var(--badbg); color:var(--bad-t)}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--inpbg:#EAEFF7;--prcbg:#F0EDF5;--outbg:#E8F1ED;--stobg:#F9F3E8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--inp-t:#3966A9;--prc-t:#765BA1;--out-t:#2B7354;--sto-t:#815D1B;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#426B8D;--q-on:#FFFFFF;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9CB7CE;--tint:#28374E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#28374E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--inpbg:#243451;--prcbg:#31314E;--outbg:#21373E;--stobg:#403B34;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--inp-t:#A2BADD;--prc-t:#C0B2D5;--out-t:#9BC1B0;--sto-t:#D8B166;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9CB7CE;--q-on:#25304A;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--inpbg:#EAEFF7;--prcbg:#F0EDF5;--outbg:#E8F1ED;--stobg:#F9F3E8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--inp-t:#3966A9;--prc-t:#765BA1;--out-t:#2B7354;--sto-t:#815D1B;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--inp-t:#A2BADD;--prc-t:#C0B2D5;--out-t:#9BC1B0;--sto-t:#D8B166;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">7b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 7 Algorithm design and problem-solving</p>
+    <h1>Sub-systems and decomposition</h1>
+    <p class="lede">Every system is made of smaller systems, and every problem breaks into four named parts.</p>
+    <div class="meta">
+      <span>Syllabus 7, objectives 2(a) and 2(b)</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46v18M160 128v26M206 96h44v58M160 200v0" fill="none" stroke="#25304A" stroke-width="5"/><rect x="110" y="12" width="100" height="36" rx="18" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M160 62l50 34-50 34-50-34z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="110" y="154" width="100" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="224" y="154" width="56" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M110 96H56v80h54" fill="none" stroke="#25304A" stroke-width="5"/><text x="160" y="103" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">?</text><path d="M100 168l10 8-10 8M152 146l8 8 8-8M242 146l8 8 8-8" fill="none" stroke="#25304A" stroke-width="4"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-subsystems"><i></i><span>Every system is made of sub-systems</span></a></li><li><a href="#sec-parts"><i></i><span>The four component parts</span></a></li><li><a href="#sec-storage"><i></i><span>Storage is the part everyone forgets</span></a></li><li><a href="#sec-diagram"><i></i><span>The four-mark structure diagram</span></a></li><li><a href="#sec-sorter"><i></i><span>Try it &mdash; which component part?</span></a></li><li><a href="#sec-builder"><i></i><span>Try it &mdash; complete the structure diagram</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Two short syllabus statements, and four words that earn three marks.</p>
+  <ol class="steps">
+    <li>Explain that every computer system is made up of sub-systems, which are themselves made up of further sub-systems.</li>
+    <li>Decompose a problem into its component parts: inputs, processes, outputs and storage.</li>
+    <li>Draw a structure diagram showing a system and its sub-systems.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>More often than its one line of syllabus suggests, and nearly always in one of
+    <strong>two shapes</strong>. Across the 99 Cambridge question papers and mark schemes from 2023
+    to 2026:</p>
+    <ul>
+      <li><strong>&ldquo;Complete the structure diagram&rdquo; — 4 marks, asked twice.</strong>
+      March 2023 Paper 22 (a food ordering system) and November 2025 Paper 21 (a hotel booking
+      system). Same wording, same marks, same answer shape.</li>
+      <li><strong>&ldquo;Identify three of the component parts&rdquo; — 3 marks, asked twice.</strong>
+      June 2023 Paper 21 and November 2023 Paper 21.</li>
+      <li><strong>Match each component part to a description — 3 marks.</strong> June 2025 Paper 22,
+      about painting a fence.</li>
+    </ul>
+    <p>That is seventeen marks of near-identical questions in five papers. Learn the four words and
+    the diagram shape and you can take all of them.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-subsystems">
+  <h2><span class="num">1</span> Every system is made of sub-systems</h2>
+  <p class="subtitle">Objective 2(a), which is one sentence long and easy to say back wrongly.</p>
+
+  <p>A <span class="term">sub-system</span> is a part of a system that does one job. The important
+  half of the idea is the second half: a sub-system is <strong>itself a system</strong>, so it has
+  parts of its own. The syllabus says every computer system is made up of sub-systems
+  &ldquo;which are made up of further sub-systems&rdquo;.</p>
+
+  <p>Take a supermarket's computer system. One part of it handles the checkout. That checkout is
+  not one single thing &mdash; it has a barcode scanner, a card reader, a receipt printer and a
+  till display. And the barcode scanner is not one single thing either: something reads the bars,
+  something looks the code up, something sends the price to the till. You can keep going down.</p>
+
+  <div class="note">
+    <span class="lab">The test</span>
+    <p>Can you say what this part is <strong>for</strong> in one short phrase? If yes, it is a
+    sub-system. If your phrase needs the word &ldquo;and&rdquo;, you have probably found two
+    sub-systems rather than one.</p>
+  </div>
+
+  <h3>Two things a sub-system is not</h3>
+  <div class="cards">
+    <div class="card bad">
+      <h4>Not a step in a sequence</h4>
+      <p>&ldquo;First you scan the items, then you pay&rdquo; is an order of events. The checkout
+      and the stock control are not first and second &mdash; they are two parts of one system, and
+      both exist all the time.</p>
+    </div>
+    <div class="card bad">
+      <h4>Not a smaller copy of the whole thing</h4>
+      <p>A sub-system is a part that does <em>one</em> job. The checkout sub-system does not run a
+      small supermarket; it handles paying for goods and nothing else.</p>
+    </div>
+  </div>
+
+  <h3>How far down do you go?</h3>
+  <p>There is no natural bottom. You stop splitting when each part is <strong>small enough to write
+  the code for</strong>. That is the only rule, and it is the honest answer to &ldquo;how many
+  levels should my diagram have?&rdquo; &mdash; in the exam, three.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-parts">
+  <h2><span class="num">2</span> The four component parts</h2>
+  <p class="subtitle">Objective 2(b). These four words are the highest-value thing in the unit.</p>
+
+  <p>When you decompose a problem, you do not just chop it up anywhere. The syllabus names the
+  parts you chop it into: <strong>inputs, processes, outputs and storage</strong>.</p>
+
+  <div class="parts">
+    <div class="part inp">
+      <h4>Inputs</h4>
+      <p class="gloss">what is put into the system</p>
+      <ul><li>typed in by a user</li><li>read from a sensor or a scanner</li><li>chosen from a list</li></ul>
+    </div>
+    <div class="part prc">
+      <h4>Processes</h4>
+      <p class="gloss">actions taken to achieve a result</p>
+      <ul><li>calculating</li><li>checking or comparing</li><li>sorting or searching</li></ul>
+    </div>
+    <div class="part out">
+      <h4>Outputs</h4>
+      <p class="gloss">what is taken out of the system</p>
+      <ul><li>shown on a screen</li><li>printed</li><li>a device switched on or off</li></ul>
+    </div>
+    <div class="part sto">
+      <h4>Storage</h4>
+      <p class="gloss">what needs to be kept for future use</p>
+      <ul><li>records the system creates</li><li>data the system needs but nobody types in</li></ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">These are the examiner's own words</span>
+    <p>The four descriptions in italics above are printed in the <strong>June 2023 Paper 21 mark
+    scheme</strong>, which gives &ldquo;one mark for naming <em>or describing</em> each component
+    part&rdquo;. So either the word or the description earns the mark &mdash; but the word is
+    shorter, so learn the word.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Learn four, write three</span>
+    <p>Both times this has been asked, the question wanted <strong>three</strong> of the component
+    parts for three marks, and the syllabus gives you <strong>four</strong>. That is a spare answer,
+    which you almost never get in this subject. Make sure the spare is not the one you forgot.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-storage">
+  <h2><span class="num">3</span> Storage is the part everyone forgets</h2>
+  <p class="subtitle">And it is the easiest of the four to spot, once you know the question to ask.</p>
+
+  <div class="note key">
+    <span class="lab">The question to ask</span>
+    <p>What does this system still need to know <strong>tomorrow</strong>? Anything that has to
+    survive the program closing is storage.</p>
+  </div>
+
+  <p>There are two kinds of storage, and most answers only ever think of the first.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Kept because it was made</h4>
+      <ul>
+        <li>the order the customer placed</li>
+        <li>the booking, with its dates</li>
+        <li>today's attendance record</li>
+        <li>the new stock level after a sale</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Kept because it is needed</h4>
+      <ul>
+        <li>the price list</li>
+        <li>the room rates</li>
+        <li>how far one litre of paint goes</li>
+        <li>the list of valid PINs</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>The second kind is the one that marks well, because nobody ever types it in &mdash; the system
+  simply has to know it. A vending machine is never told what a drink costs; it already knows. That
+  price list is storage.</p>
+
+  <div class="note">
+    <span class="lab">Output or storage?</span>
+    <p>An output is <strong>shown</strong>. A storage item is <strong>kept</strong>. The receipt on
+    the screen is an output; the sale written to the file is storage. The same information can be
+    both &mdash; just be clear which one you mean.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-diagram">
+  <h2><span class="num">4</span> The four-mark structure diagram</h2>
+  <p class="subtitle">The question Cambridge has now set twice, in almost identical words.</p>
+
+  <p>Both times, the question gave a system described in <strong>two bullet points</strong>, printed
+  the top box with the system's name in it, and said &ldquo;complete the structure diagram&rdquo;.
+  Here is the November 2025 answer, as the mark scheme prints it:</p>
+
+  <div class="sd" id="sd-example">
+    <div class="row"><div class="root">Hotel booking system</div></div>
+    <div class="stub"></div>
+    <div class="joiner top"></div>
+    <div class="pairrow">
+      <div class="half"><div class="slot filled">Input</div></div>
+      <div class="half"><div class="slot filled">Output</div></div>
+    </div>
+    <div class="pairrow">
+      <div><div class="stub"></div><div class="joiner n2"></div></div>
+      <div><div class="stub"></div><div class="joiner n2"></div></div>
+    </div>
+    <div class="row">
+      <div class="slot filled">Room type</div>
+      <div class="slot filled">Number of nights</div>
+      <div class="slot filled">Pictures</div>
+      <div class="slot filled">List</div>
+    </div>
+  </div>
+
+  <h3>Where the four marks go</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Mark</th><th>What it is for</th><th>How it is lost</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>A suitable hierarchical structure</td>
+          <td>Writing a flat list of boxes instead of levels joined by lines</td></tr>
+        <tr><td>2</td><td>Suitable names for the sub-systems &mdash; one for what the user puts in,
+          one for what is displayed</td>
+          <td>Jumping straight to the details and leaving the middle row blank</td></tr>
+        <tr><td>3</td><td>The sub-systems under the input: what the user actually enters</td>
+          <td>Writing something the question never mentioned</td></tr>
+        <tr><td>4</td><td>The sub-systems under the output: the ways it can be displayed</td>
+          <td>Giving one way when the question lists two</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Two of the four marks need no knowledge at all</span>
+    <p>Marks 1 and 2 are for the <em>shape</em> and the <em>labels</em>. You can earn them without
+    knowing anything about hotels. Most students who lose marks here lose those two.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Count the bullet points</span>
+    <p>Both past questions gave exactly two bullets, and each bullet became one middle box with its
+    own children. One bullet was the user putting something <em>in</em>; the other was the system
+    showing something. The question hands you the structure if you read it properly.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>A structure diagram is not a flowchart. It shows the <b>parts</b> of the system. It has no arrows, no order and no decisions.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sorter">
+  <h2><span class="num">5</span> Try it &mdash; which component part?</h2>
+  <p class="subtitle">Pick a scenario, then sort each detail into one of the four parts.</p>
+
+  <div class="widget" id="sorter">
+    <div class="controls">
+      <label class="fieldlab" for="sort-scenario">Scenario</label>
+      <select id="sort-scenario" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="fence">Painting a fence (June 2025 Paper 22)</option>
+        <option value="vending">A vending machine</option>
+        <option value="library">A school library</option>
+      </select>
+      <button id="sort-restart" class="ghost">Start again</button>
+    </div>
+
+    <p id="sort-brief" class="subtitle" style="margin-bottom:14px"></p>
+
+    <div class="statement">
+      <p id="sort-item">&nbsp;</p>
+      <div class="sortbtns">
+        <button class="b-inp" data-part="inputs">Input</button>
+        <button class="b-prc" data-part="processes">Process</button>
+        <button class="b-out" data-part="outputs">Output</button>
+        <button class="b-sto" data-part="storage">Storage</button>
+      </div>
+      <div id="sort-feedback" class="fb"></div>
+    </div>
+
+    <div class="buckets">
+      <div class="bucket inp"><h4>Inputs</h4><div id="bk-inputs"></div></div>
+      <div class="bucket prc"><h4>Processes</h4><div id="bk-processes"></div></div>
+      <div class="bucket out"><h4>Outputs</h4><div id="bk-outputs"></div></div>
+      <div class="bucket sto"><h4>Storage</h4><div id="bk-storage"></div></div>
+    </div>
+
+    <span class="progress"><i id="sort-bar"></i></span>
+    <p class="scoreline" id="sort-score">Not started.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-builder">
+  <h2><span class="num">6</span> Try it &mdash; complete the structure diagram</h2>
+  <p class="subtitle">The real four-mark question. Click an empty box, then click the label that belongs in it.</p>
+
+  <div class="widget" id="builder">
+    <div class="controls">
+      <label class="fieldlab" for="sd-scenario">Question</label>
+      <select id="sd-scenario" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="food">Food ordering system (March 2023 Paper 22)</option>
+        <option value="hotel">Hotel booking system (November 2025 Paper 21)</option>
+        <option value="library">School library system</option>
+      </select>
+      <button id="sd-check" class="primary">Check my answer</button>
+      <button id="sd-reset" class="ghost">Clear</button>
+    </div>
+
+    <p id="sd-brief" class="subtitle" style="margin-bottom:6px"></p>
+    <ul id="sd-bullets" style="margin-bottom:14px"></ul>
+
+    <div class="sd" id="sd-canvas">
+      <div class="row"><div class="root" id="sd-root">&nbsp;</div></div>
+      <div class="stub"></div>
+      <div class="joiner top"></div>
+      <div class="pairrow">
+        <div class="half"><div class="slot" id="sd-m0" data-slot="m0">empty</div></div>
+        <div class="half"><div class="slot" id="sd-m1" data-slot="m1">empty</div></div>
+      </div>
+      <div class="pairrow">
+        <div><div class="stub"></div><div class="joiner n2"></div></div>
+        <div><div class="stub"></div><div class="joiner n2"></div></div>
+      </div>
+      <div class="row">
+        <div class="slot" id="sd-l0" data-slot="l0">empty</div>
+        <div class="slot" id="sd-l1" data-slot="l1">empty</div>
+        <div class="slot" id="sd-l2" data-slot="l2">empty</div>
+        <div class="slot" id="sd-l3" data-slot="l3">empty</div>
+      </div>
+    </div>
+
+    <div class="bank" id="sd-bank"></div>
+    <div class="markline" id="sd-marks"></div>
+    <div id="sd-feedback" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">7</span> Recall drill</h2>
+  <p class="subtitle">Four marks a question, roughly. Keep going until you get them all first time.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Focus</label>
+      <select id="drill-mode" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="all">Everything</option>
+        <option value="parts">The four component parts</option>
+        <option value="sub">Sub-systems and diagrams</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">8</span> Where marks are lost</h2>
+  <p class="subtitle">Four of them, and three are about the shape of your answer rather than what you know.</p>
+  <ol class="steps">
+    <li><strong>Drawing a flat list instead of a hierarchy.</strong> One mark gone before the
+    examiner reads a word of it. Three rows, joined by lines.</li>
+    <li><strong>Leaving the middle level unnamed</strong>, or writing the details there. Another
+    mark gone. Name it &mdash; &ldquo;Input&rdquo; and &ldquo;Output&rdquo; will do.</li>
+    <li><strong>Forgetting storage.</strong> The syllabus names four component parts and most
+    answers give three.</li>
+    <li><strong>Writing a process from the user's side</strong> &mdash; &ldquo;the customer chooses
+    a drink&rdquo;. A process is something the <em>system</em> does. &ldquo;Check the drink is in
+    stock&rdquo; is a process; choosing it is an input.</li>
+  </ol>
+
+  <div class="note bad">
+    <span class="lab">The one Cambridge set as a trap</span>
+    <p>June 2025 Paper 22 asked what abstraction means, and offered &ldquo;defining the sub-systems
+    that make up the problem&rdquo; as one of the wrong answers. That is a good description &mdash;
+    of <em>decomposition</em>. The examiners expect you to confuse the two, so learn the one-line
+    difference: <strong>abstraction throws away, decomposition splits up</strong>. Nothing is thrown
+    away when you decompose, and nothing is split when you abstract.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Before you hand the paper in</span>
+    <p>Three rows joined by lines. The middle row named. Something in the storage column.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Sub-system</dt><dd>A part of a system that does one job, and which is itself made up of
+    further sub-systems.</dd>
+    <dt>Decomposition</dt><dd>Breaking a problem down into its component parts so that each part can
+    be solved separately.</dd>
+    <dt>Component parts</dt><dd>The parts a problem is decomposed into: inputs, processes, outputs
+    and storage.</dd>
+    <dt>Inputs</dt><dd>What is put into the system.</dd>
+    <dt>Processes</dt><dd>Actions taken to achieve a result.</dd>
+    <dt>Outputs</dt><dd>What is taken out of the system.</dd>
+    <dt>Storage</dt><dd>What needs to be kept for future use.</dd>
+    <dt>Structure diagram</dt><dd>A diagram that shows a system broken into its sub-systems as a
+    hierarchy, with the whole system at the top.</dd>
+    <dt>Abstraction</dt><dd>Removing unnecessary detail, keeping only what is needed to solve the
+    problem. Not the same as decomposition.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 7c &mdash; designing the solution with
+  structure diagrams, flowcharts and pseudocode.</p>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/flowchart-creator/" target="_blank" rel="noopener"><strong>Flowchart creator &#8599;</strong><span>Draw one of the flowcharts in this unit yourself.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="7b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by decomposition.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>Breaking a problem down into smaller parts&nbsp;[1]</li><li>that are easier to understand and solve&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show what a structure diagram shows.</p><label class="op"><b>A</b><span>How a system is divided into sub-systems</span><input type="checkbox"></label><label class="op"><b>B</b><span>The order in which statements are executed</span><input type="checkbox"></label><label class="op"><b>C</b><span>The values of the variables</span><input type="checkbox"></label><label class="op"><b>D</b><span>Which test data is used</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box in each row to show the component part of a bus ticket machine to which each item belongs.</p><div class="scroll"><table><tr><th>Item</th><th class="c">Input</th><th class="c">Process</th><th class="c">Output</th><th class="c">Storage</th></tr><tr><td>The destination that the passenger chooses</td><td class="c"><input type="checkbox" aria-label="Question 3, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 2"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 4"></td></tr><tr><td>Working out the fare</td><td class="c"><input type="checkbox" aria-label="Question 3, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 6"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 8"></td></tr><tr><td>The list of fares for all the destinations</td><td class="c"><input type="checkbox" aria-label="Question 3, box 9"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 10"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 11"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 12"></td></tr><tr><td>The printed ticket</td><td class="c"><input type="checkbox" aria-label="Question 3, box 13"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 14"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 15"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 16"></td></tr><tr><td>The coins that the passenger puts in</td><td class="c"><input type="checkbox" aria-label="Question 3, box 17"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 18"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 19"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 20"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: input, process, storage, output, input. One mark for each correct row.</p><div class="self" data-m="5" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">4</b><div><p>A quiz program lets a user log in, plays the quiz, and shows the results. Playing the quiz has two parts: ask a question and check the answer. Draw a structure diagram for the program.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><svg viewBox="0 0 568 158" width="568"><path d="M284.0,30 V46 M71.0,46 H497.0" fill="none" stroke="#4A566B" stroke-width="1.4"/><path d="M71.0,46 V62" fill="none" stroke="#4A566B" stroke-width="1.4"/><path d="M284.0,46 V62" fill="none" stroke="#4A566B" stroke-width="1.4"/><path d="M497.0,46 V62" fill="none" stroke="#4A566B" stroke-width="1.4"/><rect x="218.0" y="0" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="284.0" y="19.5" text-anchor="middle" font-size="12" fill="#141B2B">Quiz program</text><rect x="5.0" y="62" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="71.0" y="81.5" text-anchor="middle" font-size="12" fill="#141B2B">Log in</text><rect x="218.0" y="62" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="284.0" y="81.5" text-anchor="middle" font-size="12" fill="#141B2B">Play quiz</text><path d="M284.0,92 V108" fill="none" stroke="#4A566B" stroke-width="1.4"/><path d="M213.0,108 H355.0" fill="none" stroke="#4A566B" stroke-width="1.4"/><path d="M213.0,108 V124" fill="none" stroke="#4A566B" stroke-width="1.4"/><rect x="147.0" y="124" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="213.0" y="143.5" text-anchor="middle" font-size="12" fill="#141B2B">Ask question</text><path d="M355.0,108 V124" fill="none" stroke="#4A566B" stroke-width="1.4"/><rect x="289.0" y="124" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="355.0" y="143.5" text-anchor="middle" font-size="12" fill="#141B2B">Check answer</text><rect x="431.0" y="62" width="132" height="30" fill="#F5F7FB" stroke="#4A566B" stroke-width="1.4"/><text x="497.0" y="81.5" text-anchor="middle" font-size="12" fill="#141B2B">Show results</text></svg><ul><li>Quiz program at the top&nbsp;[1]</li><li>Three sub-systems on the second level&nbsp;[1]</li><li>Two parts below Play quiz&nbsp;[1]</li><li>Correct lines between the levels&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Parents use a system to pay for school trips. Identify <b>one</b> input, <b>one</b> process, <b>one</b> output and <b>one</b> item of storage for the system.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>For example:</p><ul><li>Input: the student’s name or the amount to pay&nbsp;[1]</li><li>Process: calculate the amount that is still owed&nbsp;[1]</li><li>Output: a receipt or a confirmation message&nbsp;[1]</li><li>Storage: a record of all the payments&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A team of four programmers divides a large program into sub-systems. Explain <b>two</b> benefits of this.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>Each programmer can work on a different sub-system at the same time&nbsp;[1], so the program is finished sooner&nbsp;[1]</li><li>Each sub-system can be tested on its own&nbsp;[1], so errors are easier to find&nbsp;[1]</li><li>A sub-system can be used again&nbsp;[1], so the same code does not have to be written twice&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>State what a structure diagram shows.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It shows the steps of the program in order, with diamonds for the decisions.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the type of diagram that the student has described.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>A flowchart&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><ul><li>It shows how a system is divided into sub-systems&nbsp;[1]</li><li>in levels, from the complete system at the top to the smallest parts at the bottom&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="7b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 7b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="7a.html">Previous unit<strong>7a The program development life cycle</strong></a><a class="nx" href="7c.html">Next unit<strong>7c Designing the solution</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 7b &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — sort the details of a scenario into the four component
+ * parts. Every item carries the reason it belongs where it does, so a
+ * wrong click teaches rather than just scoring.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var SCENARIOS = {
+    fence: {
+      brief: "A fence 2 metres high and 20 metres long needs painting. The area must be " +
+        "calculated so that enough paint is bought.",
+      items: [
+        { t: "the height of the fence", p: "inputs",
+          w: "It is a measurement given to the program, so it is put into the system." },
+        { t: "the length of the fence", p: "inputs",
+          w: "The second measurement the program is given." },
+        { t: "the area of the fence is calculated", p: "processes",
+          w: "Calculating is an action taken to achieve a result. The word 'calculated' is the " +
+             "giveaway, even though the answer is a number." },
+        { t: "the amount of paint required", p: "outputs",
+          w: "It is the answer the program gives back, so it is taken out of the system." },
+        { t: "how many square metres one litre covers", p: "storage",
+          w: "The program needs this to work out the paint, and nobody types it in each time. " +
+             "Data the system must simply know is storage." },
+        { t: "the colour of the paint", p: "none",
+          w: "This is the trap. In the real June 2025 question the colour was the description " +
+             "nobody should use — it is true about the fence and useless to the problem, so " +
+             "abstraction removes it before decomposition starts." }
+      ]
+    },
+    vending: {
+      brief: "A vending machine sells drinks. The customer chooses a drink and puts in coins. If " +
+        "enough has been paid the machine releases the drink and gives change. It also keeps " +
+        "count of how many of each drink are left.",
+      items: [
+        { t: "the drink the customer chooses", p: "inputs",
+          w: "The customer's choice is put into the machine." },
+        { t: "the coins put into the slot", p: "inputs",
+          w: "Money going in is data going in — the machine has to read its value." },
+        { t: "adding up the value of the coins", p: "processes",
+          w: "An action the machine takes to get a result." },
+        { t: "checking the drink is in stock", p: "processes",
+          w: "Checking and comparing are processes." },
+        { t: "the drink released into the tray", p: "outputs",
+          w: "Something the system does to the outside world is an output, even when it is not " +
+             "on a screen." },
+        { t: "a 'sold out' message on the display", p: "outputs",
+          w: "Shown to the user, so taken out of the system." },
+        { t: "how many of each drink are left", p: "storage",
+          w: "It must still be right tomorrow, so it has to survive the sale." },
+        { t: "the price of each drink", p: "storage",
+          w: "Nobody types the prices in. The machine simply has to know them — needed for " +
+             "future use." }
+      ]
+    },
+    library: {
+      brief: "A school library records loans. The librarian scans the code of a book being " +
+        "borrowed and the member's card. The system works out the due date, shows it, and can " +
+        "print a list of a member's loans or an overdue notice.",
+      items: [
+        { t: "the code scanned from the book", p: "inputs",
+          w: "Read into the system by the scanner." },
+        { t: "the member's card", p: "inputs",
+          w: "Also read in — it tells the system who is borrowing." },
+        { t: "working out the date the book is due back", p: "processes",
+          w: "A calculation, so an action to achieve a result." },
+        { t: "checking the member is allowed to borrow", p: "processes",
+          w: "A comparison against the rules, which is a process." },
+        { t: "the due date shown on the screen", p: "outputs",
+          w: "Displayed to the librarian, so taken out of the system." },
+        { t: "a printed overdue notice", p: "outputs",
+          w: "Printing is an output just as much as a screen is." },
+        { t: "which books are currently on loan", p: "storage",
+          w: "The library still needs to know this next week, so it must be kept." },
+        { t: "how long a loan lasts", p: "storage",
+          w: "A rule the system needs and nobody re-enters — kept for future use." }
+      ]
+    }
+  };
+
+  var SORT = { key: "fence", i: 0, score: 0, list: [] };
+
+  function startSort() {
+    SORT.key = el("sort-scenario").value;
+    SORT.i = 0;
+    SORT.score = 0;
+    SORT.list = SCENARIOS[SORT.key].items.slice();
+    el("sort-brief").textContent = SCENARIOS[SORT.key].brief;
+    ["inputs", "processes", "outputs", "storage"].forEach(function (k) {
+      el("bk-" + k).innerHTML = "";
+    });
+    el("sort-feedback").className = "fb";
+    renderItem();
+  }
+
+  function renderItem() {
+    var done = SORT.i >= SORT.list.length;
+    var pct = SORT.list.length ? Math.round((SORT.i / SORT.list.length) * 100) : 0;
+    el("sort-bar").style.width = pct + "%";
+    el("sort-score").textContent = done
+      ? "Finished. " + SORT.score + " of " + SORT.list.length + " first time."
+      : "Item " + (SORT.i + 1) + " of " + SORT.list.length +
+        " · " + SORT.score + " right so far.";
+    document.querySelectorAll("#sorter .sortbtns button").forEach(function (b) {
+      b.disabled = done;
+    });
+    el("sort-item").textContent = done
+      ? "That is the whole scenario sorted. Try another one, or start again."
+      : SORT.list[SORT.i].t;
+  }
+
+  function answer(part) {
+    if (SORT.i >= SORT.list.length) return;
+    var item = SORT.list[SORT.i];
+    var right = item.p === part;
+    if (right) SORT.score += 1;
+    if (item.p !== "none") {
+      var d = document.createElement("div");
+      d.className = "item";
+      d.textContent = item.t;
+      el("bk-" + item.p).appendChild(d);
+    }
+    var fb = el("sort-feedback");
+    fb.className = "fb show";
+    var headline = right ? "Correct"
+      : (item.p === "none" ? "Careful — this one belongs nowhere"
+        : "Not quite — it is " + item.p.replace(/s$/, ""));
+    fb.innerHTML = "<div class='note " + (right ? "good" : "bad") + "'><span class='lab'>" +
+      headline + "</span><p>" + item.w + "</p></div>";
+    SORT.i += 1;
+    renderItem();
+  }
+
+  document.querySelectorAll("#sorter .sortbtns button").forEach(function (b) {
+    b.addEventListener("click", function () { answer(b.getAttribute("data-part")); });
+  });
+  el("sort-scenario").addEventListener("change", startSort);
+  el("sort-restart").addEventListener("click", startSort);
+  startSort();
+})();
+
+/* ------------------------------------------------------------------
+ * Widget 2 — complete the structure diagram. Click a slot, then click
+ * a label. Marked against the published mark points: the middle row is
+ * one mark, the input children one, the output children one. The
+ * fourth mark, for drawing a hierarchy, can only be earned on paper
+ * and the widget says so.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var QUESTIONS = {
+    food: {
+      root: "Food ordering system",
+      bullets: [
+        "allows the user to enter the details of the food they want to order and to pay for the order",
+        "displays food available as pictures or as a list"
+      ],
+      middle: ["Input", "Output"],
+      left: ["Food order", "Payment"],
+      right: ["Pictures", "List"],
+      decoys: ["Food ordering system", "Price"]
+    },
+    hotel: {
+      root: "Hotel booking system",
+      bullets: [
+        "allows the user to select the room type and the number of nights required",
+        "displays the types of rooms available to the user as pictures or as a list"
+      ],
+      middle: ["Input", "Output"],
+      left: ["Room type", "Number of nights"],
+      right: ["Pictures", "List"],
+      decoys: ["Hotel booking system", "Price per night"]
+    },
+    library: {
+      root: "Library system",
+      bullets: [
+        "allows a librarian to enter the code of a book being borrowed and the member's card",
+        "displays the loans for a member as a list or as an overdue notice"
+      ],
+      middle: ["Input", "Output"],
+      left: ["Book code", "Member card"],
+      right: ["List of loans", "Overdue notice"],
+      decoys: ["Library system", "Due date"]
+    }
+  };
+
+  var SLOTS = ["m0", "m1", "l0", "l1", "l2", "l3"];
+  var B = { key: "food", placed: {}, active: null, bank: [] };
+
+  function shuffle(list, seed) {
+    var out = list.slice(), s = seed || 7;
+    for (var i = out.length - 1; i > 0; i--) {
+      s = (s * 1103515245 + 12345) % 2147483648;
+      var j = s % (i + 1);
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function startBuilder() {
+    B.key = el("sd-scenario").value;
+    var q = QUESTIONS[B.key];
+    B.placed = {};
+    B.active = null;
+    B.bank = shuffle(q.middle.concat(q.left, q.right, q.decoys), q.root.length);
+    el("sd-root").textContent = q.root;
+    el("sd-brief").textContent = "The system:";
+    el("sd-bullets").innerHTML = q.bullets.map(function (b) {
+      return "<li>" + b + "</li>";
+    }).join("");
+    el("sd-marks").innerHTML = "";
+    el("sd-feedback").className = "fb";
+    draw();
+  }
+
+  function draw() {
+    SLOTS.forEach(function (k) {
+      var node = el("sd-" + k);
+      var v = B.placed[k];
+      node.className = "slot" + (v ? " filled" : "") + (B.active === k ? " active" : "");
+      node.textContent = v || "empty";
+    });
+    el("sd-bank").innerHTML = "";
+    B.bank.forEach(function (label) {
+      var used = SLOTS.some(function (k) { return B.placed[k] === label; });
+      var b = document.createElement("button");
+      b.textContent = label;
+      b.className = used ? "used" : "";
+      b.setAttribute("data-label", label);
+      b.addEventListener("click", function () { place(label); });
+      el("sd-bank").appendChild(b);
+    });
+  }
+
+  function place(label) {
+    if (!B.active) {
+      var fb = el("sd-feedback");
+      fb.className = "fb show";
+      fb.innerHTML = "<div class='note'><span class='lab'>Pick a box first</span>" +
+        "<p>Click an empty box in the diagram, then click the label that belongs in it.</p></div>";
+      return;
+    }
+    SLOTS.forEach(function (k) { if (B.placed[k] === label) delete B.placed[k]; });
+    B.placed[B.active] = label;
+    B.active = null;
+    el("sd-feedback").className = "fb";
+    draw();
+  }
+
+  SLOTS.forEach(function (k) {
+    el("sd-" + k).addEventListener("click", function () {
+      if (B.placed[k]) { delete B.placed[k]; B.active = k; }
+      else { B.active = B.active === k ? null : k; }
+      draw();
+    });
+  });
+
+  /* the mark scheme, as three awardable points plus the one you can
+   * only earn with a pencil */
+  function markIt() {
+    var q = QUESTIONS[B.key];
+    var midOK = (B.placed.m0 === q.middle[0] && B.placed.m1 === q.middle[1]);
+    var leftSet = [B.placed.l0, B.placed.l1].sort().join("|");
+    var rightSet = [B.placed.l2, B.placed.l3].sort().join("|");
+    var wantLeft = q.left.slice().sort().join("|");
+    var wantRight = q.right.slice().sort().join("|");
+    /* if the student has put Output on the left and Input on the right,
+     * their children are consistent with that and should still count */
+    var swapped = (B.placed.m0 === q.middle[1] && B.placed.m1 === q.middle[0]);
+    var leftOK = swapped ? leftSet === wantRight : leftSet === wantLeft;
+    var rightOK = swapped ? rightSet === wantLeft : rightSet === wantRight;
+    if (swapped) midOK = true;
+
+    var marks = [
+      { got: midOK,
+        txt: "Suitable names for the sub-systems — one for what the user puts in, one for " +
+             "what is displayed." },
+      { got: leftOK,
+        txt: "The sub-systems under the input: what the user actually enters." },
+      { got: rightOK,
+        txt: "The sub-systems under the output: the ways it can be displayed." }
+    ];
+    el("sd-marks").innerHTML = marks.map(function (m) {
+      return "<div class='" + (m.got ? "got" : "miss") + "'>" +
+        (m.got ? "✓ 1 mark — " : "✗ 0 — ") + m.txt + "</div>";
+    }).join("") +
+      "<div>— The fourth mark is for a suitable hierarchical structure. The frame was drawn " +
+      "for you here, so you cannot earn it in this exercise. In the exam you draw it yourself, " +
+      "and it is the mark most often thrown away.</div>";
+
+    SLOTS.forEach(function (k) {
+      var node = el("sd-" + k);
+      if (!B.placed[k]) return;
+      var ok = (k === "m0" || k === "m1") ? midOK
+        : (k === "l0" || k === "l1") ? leftOK : rightOK;
+      node.className = "slot filled " + (ok ? "right" : "wrong");
+    });
+
+    var total = marks.filter(function (m) { return m.got; }).length;
+    var fb = el("sd-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (total === 3 ? "good" : "key") + "'><span class='lab'>" +
+      total + " of the 3 marks available here</span><p>" +
+      (total === 3
+        ? "That is the whole answer. In the exam you would also take the structure mark for " +
+          "drawing three rows joined by lines — four out of four."
+        : "Look at which row is marked wrong. Read the two bullet points again: the first says " +
+          "what the user puts in, the second says how things are displayed.") +
+      "</p></div>";
+  }
+
+  el("sd-check").addEventListener("click", markIt);
+  el("sd-reset").addEventListener("click", startBuilder);
+  el("sd-scenario").addEventListener("change", startBuilder);
+  startBuilder();
+})();
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { tag: "parts", q: "A problem is decomposed into its component parts. Which four?",
+      opts: ["Inputs, processes, outputs, storage",
+        "Analysis, design, coding, testing",
+        "Inputs, outputs, variables, constants",
+        "Abstraction, decomposition, flowcharts, pseudocode"],
+      a: 0,
+      why: "Inputs, processes, outputs and storage. Analysis, design, coding and testing are the stages of " +
+           "the program development life cycle, which is unit 7a." },
+    { tag: "parts", q: "What is meant by the inputs of a problem?",
+      opts: ["What is put into the system", "What is taken out of the system",
+        "Actions taken to achieve a result", "What needs to be kept for future use"],
+      a: 0,
+      why: "That wording is the mark scheme's own description of inputs." },
+    { tag: "parts", q: "What is meant by storage?",
+      opts: ["What needs to be kept for future use", "What is shown on the screen",
+        "The size of the hard disk", "Actions taken to achieve a result"],
+      a: 0,
+      why: "Storage is about what must survive the program closing, not about how big the disk " +
+           "is." },
+    { tag: "parts", q: "A machine knows the price of every drink it sells. Nobody types the " +
+        "prices in. Which component part is the price list?",
+      opts: ["Storage", "An input", "A process", "An output"],
+      a: 0,
+      why: "The machine needs it and nobody enters it, so it is data kept for future use." },
+    { tag: "parts", q: "Which of these is a process?",
+      opts: ["Working out the change", "The coins put into the slot",
+        "The drink released", "How many drinks are left"],
+      a: 0,
+      why: "A process is an action taken to achieve a result. The others are an input, an output " +
+           "and storage — one of each." },
+    { tag: "parts", q: "A student writes “the customer chooses a drink” as a process. " +
+        "Why does that lose the mark?",
+      opts: ["A process is something the system does, not the user",
+        "Choosing is not part of the problem",
+        "It should say “the customer selects a drink”",
+        "Processes must always be calculations"],
+      a: 0,
+      why: "The customer's choice is an input. The process is what the machine then does with " +
+           "it — checking the stock, adding up the coins." },
+    { tag: "sub", q: "What is a sub-system?",
+      opts: ["A part of a system that does one job, and which has parts of its own",
+        "A smaller copy of the whole system",
+        "A step in the order the system runs",
+        "A system that has no parts inside it"],
+      a: 0,
+      why: "The syllabus says sub-systems are themselves made up of further sub-systems, so " +
+           "having parts of its own is the half that matters." },
+    { tag: "sub", q: "How many levels should a structure diagram in this exam normally have?",
+      opts: ["Three", "One", "Two", "As many as you can fit"],
+      a: 0,
+      why: "Both past questions wanted the system, its sub-systems, and their sub-systems — " +
+           "three rows." },
+    { tag: "sub", q: "In the four-mark structure-diagram question, what is the first mark for?",
+      opts: ["A suitable hierarchical structure",
+        "Naming the system correctly",
+        "Using the right number of boxes",
+        "Neat handwriting"],
+      a: 0,
+      why: "It is awarded for levels joined by lines, whatever words are in the boxes. A flat " +
+           "list loses it." },
+    { tag: "sub", q: "A candidate writes six boxes in a row with all the right words in them, " +
+        "and no joining lines. What happens?",
+      opts: ["They lose the mark for a suitable hierarchical structure",
+        "They lose all four marks",
+        "They lose nothing, because the words are right",
+        "They lose the marks for the sub-systems"],
+      a: 0,
+      why: "The content marks are still there, but the structure mark needs a hierarchy." },
+    { tag: "sub", q: "Abstraction and decomposition are not the same. Which line is right?",
+      opts: ["Abstraction throws away; decomposition splits up",
+        "Abstraction splits up; decomposition throws away",
+        "Both of them remove detail",
+        "Both of them break the problem into parts"],
+      a: 0,
+      why: "Nothing is thrown away when you decompose, and nothing is split when you abstract. " +
+           "Cambridge used “defining the sub-systems” as a wrong answer in an " +
+           "abstraction question, so they expect this confusion." },
+    { tag: "parts", q: "A question asks you to identify three of the component parts, for three " +
+        "marks. How many do you need to have learned?",
+      opts: ["Four, so that one is spare", "Three", "Two", "All of them, there are seven"],
+      a: 0,
+      why: "The syllabus gives four and the question wants three. Learning all four gives you " +
+           "a spare — and storage is the one most people drop." }
+  ];
+
+  var DRILL = { list: [], i: 0, score: 0 };
+
+  function startDrill() {
+    var mode = el("drill-mode").value;
+    DRILL.list = BANK.filter(function (b) { return mode === "all" || b.tag === mode; });
+    DRILL.i = 0;
+    DRILL.score = 0;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb";
+    fb.innerHTML = "";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-q").textContent = "Done — " + DRILL.score + " out of " +
+        DRILL.list.length + ". Change the focus or restart to go again.";
+      el("drill-opts").innerHTML = "";
+      return;
+    }
+    var item = DRILL.list[DRILL.i];
+    el("drill-q").textContent = (DRILL.i + 1) + ". " + item.q;
+    el("drill-opts").innerHTML = "";
+    /* The keyed answer is written first in the source of every question,
+     * so the options MUST be reordered before they are drawn — otherwise
+     * the drill teaches 'pick the top one'. The order is derived from the
+     * question text, so it is stable between renders but different from
+     * question to question. */
+    DRILL.order = rotate(item.opts.length, item.q.length);
+    DRILL.order.forEach(function (src, pos) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = item.opts[src];
+      b.setAttribute("data-src", String(src));
+      b.addEventListener("click", function () { choose(src, pos); });
+      el("drill-opts").appendChild(b);
+    });
+  }
+
+  /* a deterministic reordering of 0..n-1 */
+  function rotate(n, seed) {
+    var out = [], i;
+    for (i = 0; i < n; i++) out.push(i);
+    var shift = seed % n;
+    var step = (seed % 2) ? 1 : -1;
+    var res = [];
+    for (i = 0; i < n; i++) res.push(out[((shift + step * i) % n + n) % n]);
+    return res;
+  }
+
+  function choose(src, pos) {
+    var item = DRILL.list[DRILL.i];
+    var correct = src === item.a;
+    if (correct) DRILL.score += 1;
+    var nodes = el("drill-opts").querySelectorAll("button");
+    nodes.forEach(function (b, i) {
+      b.disabled = true;
+      if (parseInt(b.getAttribute("data-src"), 10) === item.a) b.className = "opt right";
+      else if (i === pos) b.className = "opt wrong";
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

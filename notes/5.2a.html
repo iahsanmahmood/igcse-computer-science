@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.2a Digital currency and blockchain</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2A8E93; --topicbg:#E8F4F5;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#227276;--q-on:#FFFFFF;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2A8E93;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#88C0C3;--tint:#203A49;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#203A49;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#88C0C3;--q-on:#25304A;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">5.2a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 5 The internet and its uses</p>
+    <h1>Digital currency and blockchain</h1>
+    <p class="lede">The smallest topic on the syllabus &mdash; four questions in four years, and one
+    word that answers three of them.</p>
+    <div class="meta">
+      <span>Syllabus 5.2 objectives 1&ndash;2</span>
+      <span>1 hour</span>
+      <span>13 marks in 25 Paper&nbsp;1 papers</span>
+      <span>Paper 1</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="160" cy="110" r="74" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M86 110h148M160 36c-52 44-52 104 0 148M160 36c52 44 52 104 0 148M98 72c40 18 84 18 124 0M98 148c40-18 84-18 124 0" fill="none" stroke="#25304A" stroke-width="4"/><path d="M96 60 44 34M226 74l50-34M228 150l48 34M98 158l-54 26" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="34" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="38" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>Every question this subtopic has ever been set</span></a></li><li><a href="#sec-dc"><i></i><span>What a digital currency is</span></a></li><li><a href="#sec-bc"><i></i><span>What blockchain is</span></a></li><li><a href="#sec-trigger"><i></i><span>The description that means one word</span></a></li><li><a href="#sec-cloze"><i></i><span>Practice &mdash; March 2024 Paper&nbsp;12, question 5</span></a></li><li><a href="#sec-payment"><i></i><span>How a payment is made</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-glossary"><i></i><span>The words this unit uses</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things, and the third is worth more than the other three together.</p>
+  <ol>
+    <li>State what is meant by a <span class="term">digital currency</span>, and give its
+      features.</li>
+    <li>State what <span class="term">blockchain</span> is, in the syllabus&rsquo;s own words.</li>
+    <li><strong>Recognise the description of a blockchain in a question and name it in one
+      word.</strong></li>
+    <li>Describe how a payment is made using digital currency and blockchain.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">Be told the size of this honestly</span>
+    <p>In the 25 Paper&nbsp;1 papers from 2023 to 2026, this subtopic has been examined
+    <strong>four times, for thirteen marks in total</strong> &mdash; about half a mark per paper.
+    That is not a reason to skip it. It is a reason to learn it completely in an hour and never
+    think about it again: thirteen marks is thirteen marks, and this is the cheapest hour on the
+    syllabus.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> Every question this subtopic has ever been set</h2>
+  <p class="subtitle">All four of them, from the 25 Paper&nbsp;1 question papers, 2023 to 2026.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>What it asked</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>June 2025 Paper 11</td><td>State what is meant by a digital currency; then name
+          the process that uses a digital ledger of time-stamped transactions that cannot be
+          altered</td><td>1 + 1</td></tr>
+        <tr><td>March 2024 Paper 12</td><td>Complete a description of digital currencies, using
+          terms from a list of fourteen</td><td>4</td></tr>
+        <tr><td>November 2023 Paper 12</td><td>Give two other features of digital currency; then
+          identify the process that uses a digital ledger</td><td>2 + 1</td></tr>
+        <tr><td>November 2024 Paper 11</td><td>Draw and annotate a diagram showing how a payment
+          is made using digital currency and blockchain</td><td>4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Term</th><th>In the papers</th><th>In the schemes</th><th>What that tells you</th></tr></thead>
+      <tbody>
+        <tr><td>digital currency</td><td>4 of 25</td><td>1 of 25</td>
+          <td>The paper names it; you rarely have to.</td></tr>
+        <tr><td>blockchain</td><td>2 of 25</td><td>4 of 25</td>
+          <td>The other way round — twice as often an answer as a question.</td></tr>
+        <tr><td>digital ledger</td><td>3 of 25</td><td>2 of 25</td>
+          <td>Usually in the question, describing what you must name.</td></tr>
+        <tr><td>time-stamp</td><td>2 of 25</td><td>1 of 25</td>
+          <td>A trigger word. When you see it, think blockchain.</td></tr>
+        <tr><td>cryptocurrency</td><td>0 of 25</td><td>0 of 25</td>
+          <td>Never. Cambridge says “digital currency” every single time.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-dc">
+  <h2><span class="num">2</span> What a digital currency is</h2>
+  <p class="subtitle">Objective 1. The syllabus writes the sentence for you.</p>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own sentence</span>A digital currency is one that only exists electronically.</div>
+
+  <p>June 2025 Paper&nbsp;11 asked &ldquo;State what is meant by a digital currency&rdquo; for one
+  mark, and its scheme is <strong>&ldquo;A currency that only exists
+  electronically/virtually&rdquo;</strong>. Either word earns it.</p>
+
+  <h3>Its features</h3>
+  <p>November 2023 Paper&nbsp;12 asked for two <em>other</em> features of digital currency, for
+  two marks. Its scheme, in full:</p>
+  <div class="mps" id="features"></div>
+
+  <div class="note warn">
+    <span class="lab">The scheme accepts both</span>
+    <p>Look at the middle two. A digital currency <strong>can be decentralised and it can be
+    centralised</strong> &mdash; the scheme credits either. Students who have heard that digital
+    currency is &ldquo;decentralised by definition&rdquo; write that as though it were the whole
+    truth. It is not, and the mark scheme says so.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">A word that is never the answer</span>
+    <p>&ldquo;Cryptocurrency&rdquo; appears in <strong>none</strong> of the 25 Paper&nbsp;1 papers
+    and <strong>none</strong> of the 25 mark schemes. Cambridge says <em>digital currency</em>
+    every time, and so should you.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-bc">
+  <h2><span class="num">3</span> What blockchain is</h2>
+  <p class="subtitle">Objective 2. One sentence, in three parts &mdash; and each part is a
+  trigger word.</p>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own sentence</span>Blockchain, in its basic form, is a digital ledger, that is a
+time-stamped series of records that cannot be altered.</div>
+
+  <div class="mps">
+    <div class="mp"><b>A DIGITAL LEDGER</b><span>A record of transactions, kept electronically
+      &mdash; who paid whom.</span></div>
+    <div class="mp"><b>TIME-STAMPED</b><span>Every record carries the time it was made.</span></div>
+    <div class="mp"><b>CANNOT BE ALTERED</b><span>Records can be added, never changed &mdash;
+      each one is linked to the one before it.</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Why it cannot be altered</span>
+    <p>Every record is linked to the one before it, so changing an old record would break every
+    link after it. March 2024 Paper&nbsp;12 puts it as <strong>&ldquo;linked to the previous set
+    of data&rdquo;</strong>, and November 2024 Paper&nbsp;11 adds the other half: a finished
+    block is sent to <em>every</em> device that holds the chain, so changing your own copy
+    changes nothing.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Where this unit stops</span>
+    <p>Mining, proof of work, wallets and Bitcoin are <strong>not on this syllabus</strong> and
+    have never been asked. Three parts of one sentence is the whole of objective 2.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-trigger">
+  <h2><span class="num">4</span> The description that means one word</h2>
+  <p class="subtitle">This single recognition answers three of the six parts this subtopic has
+  ever been set.</p>
+
+  <p>Two of the four questions <em>describe</em> a blockchain without naming it and then ask for
+  the name. A third blanks the word out of a sentence. All three want the same answer:</p>
+
+  <div class="codeblock"><span class="cap">The answer, all three times</span>Blockchain</div>
+
+  <div class="mps">
+    <div class="mp"><b>JUNE 2025</b><span>&ldquo;The digital currency uses a process that
+      involves a digital ledger. The ledger has time stamped transactions that cannot be altered.
+      Give the name of this process.&rdquo; [1]</span></div>
+    <div class="mp"><b>NOV 2023</b><span>&ldquo;Identify the process that uses a digital ledger
+      to track the use of digital currency.&rdquo; [1]</span></div>
+    <div class="mp"><b>MARCH 2024</b><span>&ldquo;Some digital currencies have digital ledgers
+      called ______.&rdquo; [1 of 4]</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The three trigger words</span>
+    <p><strong>DIGITAL LEDGER. TIME-STAMPED. CANNOT BE ALTERED.</strong> Any of those in a
+    question about digital currency and the answer is one word, on one line.</p>
+    <p>And <strong>do not explain it</strong>. Both of those questions are worth one mark. A
+    paragraph earns exactly the same mark and costs you a minute you need in topics 1 and 3.</p>
+  </div>
+
+  <div class="widget" id="w-trigger">
+    <h3>Practice &mdash; name it in one word</h3>
+    <p class="cap">A description is shown. Decide what it is. Nothing is stored as an answer: the
+    page looks for the trigger words in the description and works the answer out the same way you
+    are being taught to.</p>
+    <div class="controls">
+      <button class="btn primary" id="tg-next">Next description</button>
+      <button class="btn ghost" id="tg-restart">Start again</button>
+    </div>
+    <div class="askcard">
+      <p class="ask" id="tg-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="tg-opts"></div>
+    <div class="fb" id="tg-fb"></div>
+    <span class="progress"><i id="tg-bar"></i></span>
+    <p class="scoreline" id="tg-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-cloze">
+  <h2><span class="num">5</span> Practice &mdash; March 2024 Paper&nbsp;12, question 5</h2>
+  <p class="subtitle">The real question, with the paper&rsquo;s own list of fourteen terms. Ten
+  of them are never used.</p>
+
+  <div class="widget" id="w-cloze">
+    <p class="cap">Click a term, then click the blank it belongs in. The highest ratio of decoys
+    of any cloze in the corpus &mdash; and two of the decoys are invented words.</p>
+    <div class="controls">
+      <button class="btn primary" id="cz-check">Mark it</button>
+      <button class="btn ghost" id="cz-clear">Clear</button>
+    </div>
+    <p class="cloze" id="cz-text"></p>
+    <div class="bank" id="cz-bank"></div>
+    <div class="fb" id="cz-fb"></div>
+    <p class="scoreline" id="cz-score">&nbsp;</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Read blank ① with its &ldquo;not&rdquo;</span>
+    <p>&ldquo;Virtually&rdquo; is in the list, and it is <em>true</em> of a digital currency
+    &mdash; the June 2025 scheme accepts it in a different question. But this sentence says the
+    currency does <strong>not</strong> exist ______. The answer is the opposite word. A true term
+    in the wrong polarity is the commonest way to lose this mark.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Why &ldquo;decentralised&rdquo; is not an answer</span>
+    <p>It is in the term list, and it is already printed in the paragraph &mdash; &ldquo;These are
+    decentralised databases&rdquo;. <strong>A term the paragraph gives you is never the term it
+    wants back.</strong> You met that rule in 5.1b, where &ldquo;web server&rdquo; and
+    &ldquo;URL&rdquo; sat in a term list for the same reason.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-payment">
+  <h2><span class="num">6</span> How a payment is made</h2>
+  <p class="subtitle">November 2024 Paper&nbsp;11 asked for this as a drawn, annotated diagram,
+  for [4]. Its scheme lists seven points.</p>
+
+  <div class="chain" id="chain"></div>
+
+  <div class="note good">
+    <span class="lab">Seven points, four marks</span>
+    <p>One mark for each correct part of the diagram. You can miss three of the seven and still
+    take full marks &mdash; so label everything you draw.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The free mark almost nobody writes</span>
+    <p><strong>&ldquo;Block hash&rdquo;</strong> appears in exactly one of the 25 mark schemes
+    &mdash; this one &mdash; and in none of the 25 papers. Nobody meets the phrase unless they are
+    taught it, which is exactly why it is worth writing.</p>
+  </div>
+
+  <div class="widget" id="w-order">
+    <h3>Practice &mdash; put the seven in order</h3>
+    <p class="cap">The points are shuffled. Click them in the order a payment actually happens.
+    The widget checks your order against the scheme&rsquo;s.</p>
+    <div class="controls">
+      <button class="btn primary" id="or-check">Mark it</button>
+      <button class="btn ghost" id="or-clear">Clear</button>
+    </div>
+    <div class="picks" id="or-opts"></div>
+    <div id="or-built"></div>
+    <div class="fb" id="or-fb"></div>
+    <p class="scoreline" id="or-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">7</span> Recall drill</h2>
+  <p class="subtitle">The whole topic, until it is automatic. It will not take long.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">8</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and every one is cheap to fix.</p>
+
+  <ol>
+    <li><strong>Not recognising the description.</strong> &ldquo;Digital ledger&rdquo;,
+    &ldquo;time-stamped&rdquo;, &ldquo;cannot be altered&rdquo; &mdash; any of those means the
+    answer is <em>blockchain</em>. This is the easiest mark in topic 5.</li>
+    <li><strong>Writing &ldquo;cryptocurrency&rdquo;.</strong> It is in none of the 25 papers and
+    none of the 25 schemes.</li>
+    <li><strong>Repeating a feature the question already gave you.</strong> November 2023 asks
+    for two <em>other</em> features, and its stem has already spent one.</li>
+    <li><strong>Saying a digital currency does not exist &ldquo;virtually&rdquo;.</strong> It
+    does. What it does not do is exist <em>physically</em>.</li>
+    <li><strong>Explaining a one-mark question.</strong> Two of the six parts ever set want a
+    single word.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">GLOSSARY</span> The words this unit uses</h2>
+  <dl class="glossary">
+    <dt>digital currency</dt><dd>A currency that only exists electronically.</dd>
+    <dt>blockchain</dt><dd>A digital ledger &mdash; a time-stamped series of records that cannot
+      be altered.</dd>
+    <dt>digital ledger</dt><dd>A record of transactions kept electronically: who paid whom.</dd>
+    <dt>time-stamp</dt><dd>The record of when a transaction was made, stored with it.</dd>
+    <dt>block</dt><dd>A group of transactions stored together. When it is full it is added to
+      the blockchain.</dd>
+    <dt>block hash</dt><dd>The unique identifier each block carries.</dd>
+    <dt>decentralised</dt><dd>Held on many devices rather than one. A digital currency
+      <em>can</em> be decentralised; it can also be centralised.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for examination from
+    2026, section 5.2 objectives 1 and 2. Both definitions are quoted from it.</li>
+    <li><strong>The counts.</strong> 25 Paper&nbsp;1 question papers and 25 Paper&nbsp;1 mark
+    schemes, papers 11, 12 and 13, 2023 to 2026 (the March session sits paper 12 only). A term is counted
+    once per document, on text with line breaks and dotted answer lines flattened.</li>
+    <li><strong>The four questions and their schemes.</strong> June 2025 Paper&nbsp;11 question
+    9(c); March 2024 Paper&nbsp;12 question 5; November 2023 Paper&nbsp;12 question 12; November
+    2024 Paper&nbsp;11 question 8.</li>
+  </ul>
+</section><div id="cs-wq" data-code="5.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 24 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a digital currency.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>A currency that only exists electronically&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by a digital ledger.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>An electronic record of all the transactions&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show what is added to each new record in a blockchain.</p><div class="o2"><label class="op"><b>A</b><span>A password</span><input type="checkbox"></label><label class="op"><b>B</b><span>A photograph</span><input type="checkbox"></label><label class="op"><b>C</b><span>A time-stamp</span><input type="checkbox"></label><label class="op"><b>D</b><span>A web address</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the numbers 1 to 5 in the table to put the steps in the correct order.</p><div class="scroll"><table class="od"><tr><th>Step</th><th class="c">Number</th></tr><tr><td>The computers check that the transaction is valid.</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>A new block is created that contains the data of the transaction.</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>The block is added to the chain.</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>A user requests a transaction.</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>The block is sent to every computer in the network.</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: 4, 2, 5, 1, 3. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is true or false.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">True</th><th class="c">False</th></tr><tr><td>A digital currency can be kept as notes and coins.</td><td class="c"><input type="checkbox" aria-label="Question 5, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 5, box 2"></td></tr><tr><td>A blockchain is a series of records.</td><td class="c"><input type="checkbox" aria-label="Question 5, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 5, box 4"></td></tr><tr><td>Records in a blockchain can be changed later.</td><td class="c"><input type="checkbox" aria-label="Question 5, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 5, box 6"></td></tr><tr><td>Every transaction of the currency is recorded.</td><td class="c"><input type="checkbox" aria-label="Question 5, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 5, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: false, true, false, true. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A worker in one country uses a digital currency to send money to a friend in another country. Explain <b>one</b> advantage and <b>one</b> disadvantage.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for each point and one for each reason. For example:</p><ul><li>Advantage: the money can arrive quickly&nbsp;[1], because it does not have to pass through several banks&nbsp;[1]</li><li>Disadvantage: the value of the currency can change quickly&nbsp;[1], so the friend may receive less than expected&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A criminal tries to change an old transaction in a blockchain. Explain why this is very difficult.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>Every computer in the network has a copy of the blockchain&nbsp;[1]</li><li>Each block is linked to the block before it, so all the later blocks would also have to change&nbsp;[1]</li><li>The changed copy would not match the other copies, so it would be rejected&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain how a blockchain is used to track digital currency transactions.</p><p class="tm">[3]</p><b>Student’s answer: 0 marks out of 3</b><p class="sa">“It is an app that keeps your coins. Hackers cannot get in.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why <b>two</b> parts of the answer are wrong.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>A blockchain is a digital ledger, not an app that keeps coins&nbsp;[1]</li><li>It does not stop all hacking. It makes the records very difficult to change&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>Each transaction is recorded in a digital ledger&nbsp;[1]</li><li>Each new record is given a time-stamp and added to the chain&nbsp;[1]</li><li>The records cannot be altered&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="5.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 5.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="5.1b.html">Previous unit<strong>5.1b How a web page is located and retrieved</strong></a><a class="nx" href="5.3a.html">Next unit<strong>5.3a Cyber security: the threats</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse Kunhar Campus &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Unit 5.2a</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-52a-notes-widgets.js can drive them and know the answers.
+ * Students never type it.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ------------------------------------------------------------------
+ * THE THREE TRIGGER WORDS, and the rule the whole unit turns on.
+ *
+ * This is the engine. Nothing on this page stores "the answer is
+ * blockchain" beside a description: the widget READS the description for
+ * the trigger phrases and works the answer out, which is exactly the
+ * procedure the student is being taught. A description that gains or
+ * loses a trigger changes the answer, as it should.
+ * ---------------------------------------------------------------- */
+var TRIGGERS = [
+  { word: "digital ledger", re: /digital ledger/i },
+  { word: "time-stamped", re: /time.?stamp/i },
+  { word: "cannot be altered", re: /cannot be (altered|changed)/i }
+];
+
+function triggersIn(text) {
+  return TRIGGERS.filter(function (t) { return t.re.test(text); });
+}
+
+/* The three possible answers. "Digital ledger" is offered as an option
+ * because it is the thing a blockchain IS — a student who answers with
+ * it has understood the definition and still lost the mark, and the
+ * widget has to say so rather than just marking it wrong. */
+var ANSWERS = ["Blockchain", "Digital currency", "Digital ledger"];
+
+function answerFor(d) {
+  /* a description carrying any trigger, in a digital-currency context, is
+   * a blockchain; otherwise the subject of the sentence decides */
+  if (triggersIn(d.text).length) return "Blockchain";
+  return d.about;
+}
+
+/* The descriptions. Two are real exam questions, printed as they
+ * appeared; the rest are built to vary which triggers are present. Each
+ * carries `about` for the cases with no trigger at all, and `src` where
+ * it is a real one. */
+var DESCRIPTIONS = [
+  { text: "The digital currency uses a process that involves a digital ledger. The ledger has " +
+      "time stamped transactions that cannot be altered. Give the name of this process.",
+    about: "Blockchain", src: "June 2025 Paper 11, question 9(c)(ii)" },
+  { text: "Identify the process that uses a digital ledger to track the use of digital currency.",
+    about: "Blockchain", src: "November 2023 Paper 12, question 12(b)" },
+  { text: "A currency that only exists electronically.", about: "Digital currency" },
+  { text: "A record of transactions kept electronically: who paid whom.",
+    about: "Digital ledger" },
+  { text: "A series of records, each carrying the time it was made, which cannot be altered.",
+    about: "Blockchain" },
+  { text: "Money that has no coins or notes and can only be accessed on a computer.",
+    about: "Digital currency" }
+];
+
+var tgOrder = shuffle(DESCRIPTIONS.map(function (_, i) { return i; }));
+var tgAt = 0, tgRight = 0, tgDone = 0, tgLocked = false;
+
+function tgRender() {
+  var d = DESCRIPTIONS[tgOrder[tgAt % tgOrder.length]];
+  tgLocked = false;
+  el("tg-ask").textContent = d.text;
+  el("tg-opts").innerHTML = "";
+  shuffle(ANSWERS.slice()).forEach(function (optText) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = optText;
+    b.setAttribute("data-a", optText);
+    b.onclick = function () { tgAnswer(d, optText, b); };
+    el("tg-opts").appendChild(b);
+  });
+  el("tg-fb").className = "fb";
+  el("tg-fb").innerHTML = "";
+}
+
+function tgAnswer(d, chosen, b) {
+  if (tgLocked) return;
+  tgLocked = true;
+  tgDone += 1;
+  var want = answerFor(d);
+  var found = triggersIn(d.text);
+  var good = chosen === want;
+  if (good) tgRight += 1;
+  b.className = "opt " + (good ? "right" : "wrong");
+
+  var msg = good ? "<strong>Right.</strong> " : "<strong>No.</strong> The answer is <strong>" +
+    want + "</strong>. ";
+  if (found.length) {
+    msg += "The description carries " + (found.length === 1 ? "the trigger " : "these triggers: ") +
+      found.map(function (t) { return "<strong>" + t.word + "</strong>"; }).join(", ") +
+      " — so it is describing a blockchain.";
+  } else {
+    msg += "There is no trigger word here — no digital ledger, no time-stamp, nothing " +
+      "about records that cannot be altered — so this is not a blockchain.";
+  }
+  if (!good && chosen === "Digital ledger" && want === "Blockchain") {
+    msg += "<br><br>“Digital ledger” is what a blockchain IS, so you have understood " +
+      "the definition. But the question asks for the name of the PROCESS, and the mark scheme " +
+      "wants the one word: blockchain.";
+  }
+  if (!good && chosen === "Digital currency" && want === "Blockchain") {
+    msg += "<br><br>The digital currency is what the question is ABOUT. What it asks you to " +
+      "name is the process that tracks it.";
+  }
+  if (d.src) {
+    msg += "<br><br><em>This is a real question: " + d.src + ".</em>";
+  }
+  el("tg-fb").className = "fb show";
+  el("tg-fb").innerHTML = msg;
+  el("tg-score").textContent = "Score: " + tgRight + " / " + tgDone;
+  el("tg-bar").style.width = (tgDone ? (tgRight / tgDone) * 100 : 0) + "%";
+}
+
+el("tg-next").onclick = function () { tgAt += 1; tgRender(); };
+el("tg-restart").onclick = function () {
+  tgAt = 0; tgRight = 0; tgDone = 0;
+  tgOrder = shuffle(DESCRIPTIONS.map(function (_, i) { return i; }));
+  tgRender();
+  el("tg-score").textContent = "Score: 0 / 0";
+  el("tg-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * Section 2 — the features, from November 2023 Paper 12's scheme.
+ * ---------------------------------------------------------------- */
+var FEATURES = [
+  "Only exists electronically",
+  "Can be a decentralised system",
+  "Can be a centralised system",
+  "Usually encrypted"
+];
+el("features").innerHTML = FEATURES.map(function (f) {
+  return '<div class="mp"><b>SCHEME</b><span>' + f + "</span></div>";
+}).join("");
+
+/* ------------------------------------------------------------------
+ * WIDGET 2 — the cloze, March 2024 Paper 12 question 5.
+ *
+ * `paper` is the paper's own sentence and `slot` is what the scheme puts
+ * in it, so the four answers ARE the four slots in order. There is no
+ * second list to disagree with the first.
+ * ---------------------------------------------------------------- */
+var CLOZE = [
+  { paper: "A digital currency does not exist physically, it can only be accessed electronically.",
+    slot: "physically" },
+  { paper: "Some digital currencies have digital ledgers called blockchains.",
+    slot: "blockchains" },
+  { paper: "These are decentralised databases where each transaction is stored as a new set of " +
+      "data with a time-stamp and is linked to the previous set of data.",
+    slot: "time-stamp" },
+  { paper: "This means that transactions cannot be altered, only new transactions added, which " +
+      "allows the location of the data to be traced.", slot: "traced" }
+];
+var BLANKS = CLOZE.map(function (c) { return c.slot; });
+
+/* the paper's own fourteen terms, in the paper's own order */
+var BANK = ["blockchains", "changed", "datachains", "decentralised", "deleted", "encryption",
+  "passport", "physical address", "physically", "records", "time-stamp", "traced",
+  "transaction-chains", "virtually"];
+
+var czSel = null, czFill = [], czLocked = false;
+
+function czParagraph() {
+  return CLOZE.map(function (c, i) {
+    return c.paper.replace(c.slot, "\u0000" + i + "\u0000");
+  }).join(" ").replace(/\u0000(\d+)\u0000/g, function (m, i) {
+    return '<span class="blank" data-i="' + i + '">' +
+      (czFill[i] || "— " + (Number(i) + 1) + " —") + "</span>";
+  });
+}
+
+function czRender() {
+  el("cz-text").innerHTML = czParagraph();
+  el("cz-bank").innerHTML = BANK.map(function (w, i) {
+    var used = czFill.indexOf(w) >= 0;
+    return '<button class="word' + (used ? " used" : "") + (czSel === w ? " sel" : "") +
+      '" data-w="' + i + '">' + w + "</button>";
+  }).join("");
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    b.onclick = function () {
+      if (czLocked) return;
+      var i = +b.getAttribute("data-i");
+      if (czSel) { czFill[i] = czSel; czSel = null; } else { czFill[i] = null; }
+      czRender();
+    };
+  });
+  el("cz-bank").querySelectorAll(".word").forEach(function (w) {
+    w.onclick = function () {
+      if (czLocked) return;
+      var t = BANK[+w.getAttribute("data-w")];
+      czSel = (czSel === t) ? null : t;
+      czRender();
+    };
+  });
+}
+
+el("cz-check").onclick = function () {
+  if (czLocked) return;
+  czLocked = true;
+  var got = 0, wrong = [];
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    var i = +b.getAttribute("data-i");
+    var ok = czFill[i] === BLANKS[i];
+    b.className = "blank " + (ok ? "right" : "wrong");
+    b.textContent = czFill[i] || "(blank)";
+    if (ok) got += 1; else wrong.push({ n: i + 1, want: BLANKS[i], got: czFill[i] });
+  });
+  el("cz-fb").className = "fb show";
+  el("cz-fb").innerHTML = "<strong>" + got + " of " + BLANKS.length + ".</strong> " +
+    (wrong.length
+      ? "<br><br>" + wrong.map(function (w) {
+        var line = "Blank " + w.n + " should be <strong>" + w.want + "</strong>" +
+          (w.got ? ", not “" + w.got + "”" : " — you left it empty") + ".";
+        if (w.n === 1 && w.got === "virtually") {
+          line += " “Virtually” is true of a digital currency, but the sentence says " +
+            "it does NOT exist ______.";
+        }
+        return line;
+      }).join("<br>")
+      : "One mark for each term in the correct place.");
+  el("cz-score").textContent = "The ten terms never used: " +
+    BANK.filter(function (w) { return BLANKS.indexOf(w) < 0; }).join(", ") + ".";
+};
+
+el("cz-clear").onclick = function () {
+  czFill = []; czSel = null; czLocked = false;
+  el("cz-fb").className = "fb";
+  el("cz-score").innerHTML = "&nbsp;";
+  czRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 3 — the payment, in order.
+ *
+ * November 2024 Paper 11's scheme, seven points. The chain in section 6
+ * is drawn from this array and the ordering widget marks against the same
+ * one, so the diagram a student copies and the order they are tested on
+ * cannot differ.
+ * ---------------------------------------------------------------- */
+var PAYMENT = [
+  "A digital ledger is used.",
+  "The device encrypts the data.",
+  "The device sends the data to the digital ledger.",
+  "The payment is recorded on the digital ledger, including details such as a digital " +
+    "signature or a time and date stamp.",
+  "The transaction is stored in a block, in multiples.",
+  "Each block has a block hash — a unique identifier.",
+  "When the block is full it is added to the blockchain, on every device that has it."
+];
+
+el("chain").innerHTML = PAYMENT.map(function (t, i) {
+  return (i ? '<div class="link"></div>' : "") +
+    '<div class="step"><b>' + (i + 1) + '</b><div><span class="t">' + t + "</span></div></div>";
+}).join("");
+
+var orOrder = shuffle(PAYMENT.map(function (_, i) { return i; }));
+var orPicked = [], orLocked = false;
+
+function orRender() {
+  el("or-opts").innerHTML = "";
+  orOrder.forEach(function (idx) {
+    var b = document.createElement("button");
+    var at = orPicked.indexOf(idx);
+    b.className = "pick" + (at >= 0 ? " on" : "");
+    b.textContent = (at >= 0 ? (at + 1) + ".  " : "") + PAYMENT[idx];
+    b.setAttribute("data-idx", String(idx));
+    b.onclick = function () {
+      if (orLocked) return;
+      var k = orPicked.indexOf(idx);
+      if (k >= 0) orPicked.splice(k, 1); else orPicked.push(idx);
+      orRender();
+      el("or-fb").className = "fb";
+    };
+    el("or-opts").appendChild(b);
+  });
+}
+
+el("or-check").onclick = function () {
+  if (orLocked) return;
+  orLocked = true;
+  var right = 0;
+  orPicked.forEach(function (idx, pos) { if (idx === pos) right += 1; });
+  el("or-opts").querySelectorAll(".pick").forEach(function (b) {
+    var idx = +b.getAttribute("data-idx");
+    var pos = orPicked.indexOf(idx);
+    if (pos < 0) { b.className = "pick"; return; }
+    b.className = "pick " + (idx === pos ? "right" : "wrong");
+  });
+  var msg = "<strong>" + right + " of " + PAYMENT.length + " in the right place.</strong> ";
+  if (right === PAYMENT.length) {
+    msg += "That is the scheme's order exactly.";
+  } else {
+    msg += "<br><br>The scheme's order is:<br>" + PAYMENT.map(function (t, i) {
+      return (i + 1) + ". " + t;
+    }).join("<br>");
+  }
+  el("or-fb").className = "fb show";
+  el("or-fb").innerHTML = msg;
+  el("or-score").textContent = "You placed " + orPicked.length + " of " + PAYMENT.length +
+    " points. The question is worth four marks, so four correct points is full marks.";
+};
+
+el("or-clear").onclick = function () {
+  orPicked = []; orLocked = false;
+  el("or-fb").className = "fb";
+  el("or-score").innerHTML = "&nbsp;";
+  orRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 4 — the recall drill.
+ * ---------------------------------------------------------------- */
+var DRILL = [
+  { q: "What is a digital currency?",
+    a: "A currency that only exists electronically",
+    d: ["A currency backed by a government", "A record of transactions", "A type of encryption"] },
+  { q: "What is blockchain?",
+    a: "A digital ledger of time-stamped records that cannot be altered",
+    d: ["A currency that only exists electronically", "A decentralised web browser",
+      "A method of encrypting a payment"] },
+  { q: "A digital ledger holds time-stamped transactions that cannot be altered. Name the process.",
+    a: "Blockchain", d: ["Digital currency", "Encryption", "Pharming"] },
+  { q: "A digital currency does not exist ______.",
+    a: "physically", d: ["virtually", "electronically", "decentralised"] },
+  { q: "Which word does Cambridge NEVER use in these questions?",
+    a: "Cryptocurrency", d: ["Digital currency", "Blockchain", "Digital ledger"] },
+  { q: "Can a digital currency be centralised?",
+    a: "Yes — the mark scheme credits centralised and decentralised",
+    d: ["No, it is decentralised by definition", "Only if it uses blockchain",
+      "Only if it is encrypted"] },
+  { q: "What does each block carry that identifies it uniquely?",
+    a: "A block hash", d: ["A time-stamp", "A digital signature", "A public key"] },
+  { q: "What does the device do to the payment data before sending it?",
+    a: "Encrypts it", d: ["Compresses it", "Time-stamps it", "Hashes it"] },
+  { q: "When a block is full, what happens to it?",
+    a: "It is added to the blockchain on every device that has it",
+    d: ["It is deleted", "It is sent back to the customer", "It is encrypted again"] }
+];
+
+var drillPool = [], drillAt = 0, drillRight = 0, drillDone = 0, drillLocked = false;
+
+function drillStart() {
+  drillPool = shuffle(DRILL.slice());
+  drillAt = 0; drillRight = 0; drillDone = 0;
+  el("drill-score").textContent = "Score: 0 / 0";
+  el("drill-bar").style.width = "0%";
+  drillRender();
+}
+
+function drillRender() {
+  if (!drillPool.length) return;
+  var q = drillPool[drillAt % drillPool.length];
+  drillLocked = false;
+  el("drill-q").textContent = q.q;
+  el("drill-opts").innerHTML = "";
+  shuffle([q.a].concat(q.d)).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (drillLocked) return;
+      drillLocked = true;
+      drillDone += 1;
+      var good = o === q.a;
+      if (good) drillRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("drill-feedback").className = "fb show";
+      el("drill-feedback").innerHTML = good
+        ? "<strong>Right.</strong>"
+        : "<strong>No.</strong> The answer is &ldquo;" + q.a + "&rdquo;.";
+      el("drill-score").textContent = "Score: " + drillRight + " / " + drillDone;
+      el("drill-bar").style.width = (drillDone ? (drillRight / drillDone) * 100 : 0) + "%";
+      setTimeout(function () {
+        drillAt += 1;
+        el("drill-feedback").className = "fb";
+        drillRender();
+      }, 1250);
+    };
+    el("drill-opts").appendChild(b);
+  });
+  el("drill-feedback").className = "fb";
+  el("drill-feedback").innerHTML = "";
+}
+
+el("drill-restart").onclick = drillStart;
+
+/* ---- first paint ---- */
+tgRender();
+czRender();
+orRender();
+drillStart();
+
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

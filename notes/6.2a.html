@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.2a Robotics</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4A5C78; --topicbg:#EDF0F6;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+
+  /* --- unit 5.3b ---------------------------------------------------- */
+  .pairgrid{display:grid; grid-template-columns:minmax(150px,1fr) 2fr; gap:8px; margin:12px 0 0}
+  .pairgrid .pname{display:flex; align-items:center; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--soft); font-weight:600; color:var(--ink);
+    font-size:14px}
+  .pairgrid .pslot{padding:8px 12px; border:1px dashed var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; min-height:40px; cursor:pointer;
+    color:var(--muted)}
+  .pairgrid .pslot.filled{border-style:solid; color:var(--body)}
+  .pairgrid .pslot.right{border-color:var(--good); background:var(--goodbg); color:var(--body)}
+  .pairgrid .pslot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--body)}
+  .descbank{display:flex; flex-direction:column; gap:6px; margin:12px 0 0}
+  .descbank .d{padding:8px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; cursor:pointer; text-align:left;
+    font-family:inherit}
+  .descbank .d.sel{border-color:var(--topic); background:var(--topicbg)}
+  .descbank .d.used{opacity:.42; cursor:default}
+  .marksheet{border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:12px 0 0}
+  .marksheet > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--ink); background:var(--soft2)}
+  .marksheet .ans{padding:12px 16px; font-size:14.5px; font-style:italic; color:var(--body)}
+  .scorerow{display:flex; gap:10px; flex-wrap:wrap; padding:0 16px 14px}
+  .scorerow .sb{padding:7px 16px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:14px; cursor:pointer}
+  .scorerow .sb.right{border-color:var(--good); background:var(--goodbg)}
+  .scorerow .sb.wrong{border-color:var(--bad); background:var(--badbg)}
+  .axes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0}
+  .axes .ax{border:1px solid var(--line); border-radius:8px; padding:9px 12px;
+    font-size:13.5px; background:var(--white)}
+  .axes .ax.p{border-left:4px solid var(--topic)}
+  .axes .ax.f{border-left:4px solid var(--golddk)}
+  .sortrow{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0}
+  .sortrow .sb{padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:13.5px; cursor:pointer}
+  .claim{padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--topic);
+    border-radius:8px; background:var(--white); font-size:14.5px; margin:10px 0 0}
+  .never{opacity:.62}
+  td.never{opacity:.62}
+
+
+  /* --- unit 6.2a ---------------------------------------------------- */
+  .traits{display:grid; gap:7px; margin:12px 0 0}
+  .trait{display:grid; grid-template-columns:30px 1fr auto; gap:12px;
+    align-items:center; border:1.5px solid var(--line); border-radius:9px;
+    padding:9px 13px; background:var(--white); font-size:14px}
+  .trait .mk{font-family:var(--fd); font-size:15px;
+    text-align:center; color:var(--faint)}
+  .trait.has{border-color:var(--good); background:var(--goodbg)}
+  .trait.has .mk{color:var(--good-t)}
+  .trait.lacks{border-color:var(--bad); background:var(--badbg)}
+  .trait.lacks .mk{color:var(--bad-t)}
+  .trait .cite{font-size:13px; color:var(--muted)}
+  .verdict{margin-top:14px; padding:12px 16px; border-radius:9px;
+    border:1.5px solid var(--line); background:var(--white); font-size:15px;
+    color:var(--ink)}
+  .verdict.yes{border-color:var(--good); background:var(--goodbg)}
+  .verdict.no{border-color:var(--bad); background:var(--badbg)}
+  .partyrow{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0 0}
+  .party{border:1.5px solid var(--line); border-radius:10px; padding:12px 14px;
+    background:var(--white)}
+  .party h4{margin:0 0 8px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--topic-t)}
+  .party ul{margin:0; padding-left:17px; font-size:13.5px}
+
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#4A5C78;--q-on:#FFFFFF;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4A5C78;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#AFB7C4;--tint:#273044;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#273044;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#AFB7C4;--q-on:#25304A;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">6.2a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 6 Automated and emerging technologies</p>
+    <h1>Robotics</h1>
+    <p class="lede">Four characteristics, and a published question about something that fails the test.</p>
+    <div class="meta"><span>Syllabus 6.2 objectives 1 to 3</span><span>90 minutes</span><span>40 marks in 25 Paper&nbsp;1 papers</span><span>Paper 1</span></div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46V24" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="160" cy="18" r="10" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="88" y="46" width="144" height="112" rx="26" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="108" y="72" width="104" height="40" rx="20" fill="#25304A"/><circle cx="138" cy="92" r="9" fill="#F1DFAE"/><circle cx="182" cy="92" r="9" fill="#F1DFAE"/><path d="M136 134h48" fill="none" stroke="#25304A" stroke-width="5"/><path d="M62 78c-12 16-12 34 0 50M40 64c-22 24-22 54 0 78M258 78c12 16 12 34 0 50M280 64c22 24 22 54 0 78" fill="none" stroke="#25304A" stroke-width="5"/><path d="M124 158v24M196 158v24M104 200h112" fill="none" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and in what shape</span></a></li><li><a href="#sec-robotics"><i></i><span>What robotics is</span></a></li><li><a href="#sec-four"><i></i><span>The four characteristics</span></a></li><li><a href="#sec-test"><i></i><span>The list is a test</span></a></li><li><a href="#sec-areas"><i></i><span>The six areas</span></a></li><li><a href="#sec-party"><i></i><span>The question always names WHO</span></a></li><li><a href="#sec-pairs"><i></i><span>A disadvantage is marked as a pair</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where every number on this page comes from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things, and the second is the one that pays.</p>
+  <ol>
+    <li>Say what <span class="term">robotics</span> is &mdash; the design,
+      construction and operation of robots.</li>
+    <li>Name the <strong>four characteristics</strong> of a robot, and
+      <strong>use them as a test</strong> on something that is not one.</li>
+    <li>Give the advantages and disadvantages of robots in the six areas the
+      syllabus names.</li>
+    <li>Answer for <strong>the party the question names</strong> &mdash; the
+      worker, the owner, the patient or the customer.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The one sentence to take away</span>
+    <p>The characteristic list is not something to recite. It is a
+    <strong>test</strong>: November&nbsp;2025 Paper&nbsp;12 asks why a smart
+    speaker is <em>not</em> a robot, and the scheme answers by naming the two
+    characteristics it lacks and what follows from lacking them.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and in what shape</h2>
+  <p class="subtitle">Counted over the 25 Paper&nbsp;1 question papers and the 25
+  mark schemes, 2023&ndash;2026.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the syllabus</th><th>Papers</th><th>Parts</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>All of topic 6</td><td>25 of 25</td><td>82</td><td>219</td></tr>
+        <tr><td>6.1 automated systems</td><td>14 of 25</td><td>27</td><td>75</td></tr>
+        <tr><td>6.2 robotics (this page)</td><td>10 of 25</td><td>20</td><td>40</td></tr>
+        <tr><td>6.3 artificial intelligence</td><td>21 of 25</td><td>35</td><td>104</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The cheapest marks in topic 6</span>
+    <p>Seven of this subtopic's twenty parts ask you to name characteristics of a
+    robot. Four words &mdash; <strong>structure, components, programmable,
+    moves</strong> &mdash; answer every one of them, and the same four words answer
+    the hardest question in the subtopic as well.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-robotics">
+  <h2><span class="num">2</span> What robotics is</h2>
+  <p class="subtitle">March&nbsp;2023 Paper&nbsp;12 6(b), worth [2] &mdash; and
+  only one paper has ever asked.</p>
+  <div class="codeblock"><span class="cap">March 2023 Paper 12 6(b) &nbsp;[2] &mdash; any two</span>The design of robots (to perform tasks/operations/functions)
+The construction of robots (to perform tasks/operations/functions)
+The operation of robots (to perform tasks/operations/functions)</div>
+  <p>Three words: <strong>design</strong>, <strong>construction</strong>,
+  <strong>operation</strong>. Robotics is the branch of computer science; a robot
+  is the thing. An answer that begins &ldquo;robotics is a robot that&hellip;&rdquo;
+  has not answered the question.</p>
+
+  <div class="note warn">
+    <span class="lab">The sentence this unit shares with 6.1</span>
+    <p>June&nbsp;2024 Paper&nbsp;11 8(a) asks &ldquo;State what is meant by the
+    robot being automated&rdquo;. Its scheme: <strong>&ldquo;The robot can perform
+    actions without human intervention&rdquo;</strong> &mdash; the same answer as
+    &ldquo;State what is meant by an automated system&rdquo;, about a robot.</p>
+  </div>
+
+<h3>Three examples of robots</h3><div class="tablewrap"><table><thead><tr><th>Example</th><th>What it is</th><th>What it may be used for</th></tr></thead><tbody><tr><td>Factory equipment</td><td>a robot arm fixed beside a production line</td><td>welding, painting and lifting parts</td></tr><tr><td>Domestic robot</td><td>a small robot that works in the home</td><td>vacuuming a floor or cutting grass</td></tr><tr><td>Drone</td><td>a flying robot with no pilot on board</td><td>photographing land, checking crops or delivering parcels</td></tr></tbody></table></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-four">
+  <h2><span class="num">3</span> The four characteristics</h2>
+  <p class="subtitle">November&nbsp;2025 Paper&nbsp;11 5(a), worth [3] &mdash; the
+  fullest published list.</p>
+  <div id="fourlist"></div>
+
+  <div class="note good">
+    <span class="lab">The components are 6.1's three</span>
+    <p>Six schemes accept “electrical components”. Only one gives examples: <strong>sensors, microprocessors and actuators</strong>. A robot is an
+    automated system that can move.</p>
+  </div>
+
+  <h3>Seven papers, one list</h3>
+  <p>Each scheme accepts a different subset, because each question has already
+  given one characteristic away. Learn all four and you cover every one.</p>
+  <div id="lists"></div>
+  <div class="note bad">
+    <span class="lab">A characteristic the question gives you is not an answer</span>
+    <p>Four of the seven ask for “other” characteristics, because the question has already given one.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Artificial intelligence is <b>not</b> a characteristic of every robot. Many robots only follow a fixed program.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-test">
+  <h2><span class="num">4</span> The list is a test</h2>
+  <p class="subtitle">November&nbsp;2025 Paper&nbsp;12 7(a): &ldquo;Explain why the
+  smart speaker is not a robot.&rdquo; [3]</p>
+  <div class="codeblock"><span class="cap">November 2025 Paper 12 7(a) &nbsp;[3]</span>It does not have a mechanical structure
+It does not have any actuators
+... so it cannot move itself</div>
+  <p>The shape of the answer is <strong>absence, absence, consequence</strong>:
+  two characteristics the device lacks, and what follows from lacking them.
+  &ldquo;It cannot move&rdquo; on its own is the consequence without either reason,
+  which is one mark of three.</p>
+
+  <div class="widget">
+    <h3>Practice &mdash; robot, or not?</h3>
+    <p class="subtitle">Pick a device. The page reads its description against the
+    four published characteristics and works the verdict out; nothing here stores
+    an answer.</p>
+    <div class="controls">
+      <label class="fieldlab" for="dev-pick">Device</label>
+      <select id="dev-pick"></select>
+      <button class="btn primary" id="dev-yes">It IS a robot</button>
+      <button class="btn primary" id="dev-no">It is NOT a robot</button>
+    </div>
+    <div class="askcard"><p class="ask" id="dev-desc">&nbsp;</p></div>
+    <div class="traits" id="dev-traits"></div>
+    <div class="verdict" id="dev-verdict" style="display:none">&nbsp;</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-areas">
+  <h2><span class="num">5</span> The six areas</h2>
+  <p class="subtitle">Syllabus 6.2 objective 3. Every one of them has been set in a
+  Paper&nbsp;1 question &mdash; unlike 6.1, where two of seven never have.</p>
+  <ul id="areas"></ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-party">
+  <h2><span class="num">6</span> The question always names WHO</h2>
+  <p class="subtitle">Seven published questions, and the party each one asks about.</p>
+  <div id="partytable"></div>
+
+  <div class="note bad">
+    <span class="lab">A good answer about the wrong party earns nothing</span>
+    <p>November&nbsp;2025 Paper&nbsp;11 asks for a benefit <em>to the
+    supermarket</em> in part (b) and a drawback <em>to the elderly customers</em> in
+    part (c). The same robot, the same delivery, and nothing in one scheme would
+    earn a mark in the other. Underline the party before you write a word.</p>
+  </div>
+
+  <div class="widget">
+    <h3>Practice &mdash; whose advantage is it?</h3>
+    <p class="subtitle">An answer is shown. Say which published question it
+    belongs to. The page finds it by searching the schemes.</p>
+    <div class="askcard"><p class="ask" id="who-text">&nbsp;</p></div>
+    <div class="picks" id="who-opts"></div>
+    <div class="fb" id="who-fb"></div>
+    <p class="scoreline" id="who-score">Answer 1</p>
+    <div class="controls">
+      <button class="btn" id="who-next">Next answer</button>
+      <button class="btn ghost" id="who-restart">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-pairs">
+  <h2><span class="num">7</span> A disadvantage is marked as a pair</h2>
+  <p class="subtitle">June&nbsp;2025 Paper&nbsp;12 5(b)(iii): &ldquo;Two from (one
+  for a point and one for the matching expansion)&rdquo;. [2]</p>
+  <div id="surgery"></div>
+  <p>This is the same rule as the paired benefits in unit&nbsp;6.1 and the security
+  solutions in unit&nbsp;5.3b. A two-mark question asking for <em>one</em>
+  disadvantage wants the disadvantage and what follows from it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">8</span> Where this topic loses marks</h2>
+  <ol id="loses"></ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">No notes. Keep going until you get a clean run.</p>
+  <div class="widget">
+    <div class="askcard"><p class="drillq" id="drill-q">&nbsp;</p></div>
+    <div class="opts" id="drill-opts"></div>
+    <div class="fb" id="drill-feedback"></div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+    <div class="controls"><button class="btn ghost" id="drill-restart">Start again</button></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">10</span> Glossary</h2>
+  <div class="glossary">
+    <p><span class="term">actuator</span> &mdash; the component that moves part of
+    the robot. A device with no actuators cannot move itself, which is the heart of
+    November&nbsp;2025 Paper&nbsp;12's answer.</p>
+    <p><span class="term">automated</span> &mdash; able to perform actions without
+    human intervention.</p>
+    <p><span class="term">electrical components</span> &mdash; sensors,
+    microprocessors and actuators. The same three that make an automated system.</p>
+    <p><span class="term">mechanical structure</span> &mdash; the robot's frame or
+    body: the thing the actuators move.</p>
+    <p><span class="term">programmable</span> &mdash; its instructions can be
+    changed, so it can be made to do a different job.</p>
+    <p><span class="term">robot</span> &mdash; a machine with a mechanical
+    structure, electrical components and the ability to move, which can be
+    programmed to perform tasks.</p>
+    <p><span class="term">robotics</span> &mdash; the branch of computer science
+    concerned with the design, construction and operation of robots.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where every number on this page comes from</h2>
+  <p class="subtitle">The 25 Paper&nbsp;1 question papers and 25 mark schemes for
+  2023&ndash;2026 (papers 11, 12 and 13; the March series sits paper 12 only).</p>
+  <ul>
+    <li><strong>The inventory</strong> &mdash; every part of every paper whose own
+      question asks about a robot, an automated system or artificial intelligence,
+      counted at its full mark allocation.</li>
+    <li><strong>The four characteristics</strong> &mdash; November 2025 Paper 11
+      5(a) [3]; the other six lists are cited beside them in section 3.</li>
+    <li><strong>What robotics is</strong> &mdash; March 2023 Paper 12 6(b) [2].</li>
+    <li><strong>The test</strong> &mdash; November 2025 Paper 12 7(a) [3].</li>
+    <li><strong>The electrical components</strong> &mdash; June 2025 Paper 12
+      5(b)(i) [2].</li>
+    <li><strong>The parties</strong> &mdash; the seven questions listed in section
+      6, each with its own paper and question number.</li>
+    <li><strong>The paired disadvantage</strong> &mdash; June 2025 Paper 12
+      5(b)(iii) [2].</li>
+  </ul>
+</section><div id="cs-wq" data-code="6.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 24 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by robotics.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A branch of computer science&nbsp;[1]</li><li>that deals with the design, construction and operation of robots&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which part of a robot is an electrical component.</p><div class="o2"><label class="op"><b>A</b><span>A metal frame</span><input type="checkbox"></label><label class="op"><b>B</b><span>A plastic case</span><input type="checkbox"></label><label class="op"><b>C</b><span>A rubber wheel</span><input type="checkbox"></label><label class="op"><b>D</b><span>A microprocessor</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>D</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>A robot arm works in a car factory. Write the characteristic of a robot that matches each fact. Use the list.</p><p class="wl">electrical components &nbsp;·&nbsp; mechanical structure &nbsp;·&nbsp; programmable</p><div class="scroll"><table class="nm"><tr><th>Fact about the robot arm</th><th>Characteristic</th></tr><tr><td>It has a metal frame with joints.</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>It has sensors, a microprocessor and motors.</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>It can be given new instructions to weld a different part.</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: mechanical structure; electrical components; programmable. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Write the area in which each robot is used. Use the list. Not all of the areas are needed.</p><p class="wl">agriculture &nbsp;·&nbsp; domestic &nbsp;·&nbsp; entertainment &nbsp;·&nbsp; industry &nbsp;·&nbsp; medicine &nbsp;·&nbsp; transport</p><div class="scroll"><table class="nm"><tr><th>What the robot does</th><th>Area</th></tr><tr><td>Paints the doors of cars</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>Picks ripe fruit</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>Helps a surgeon in an operation</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>Cleans the floor of a house</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>Drives passengers with no driver</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: industry; agriculture; medicine; domestic; transport. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A farmer buys a robot to pick strawberries. Explain <b>two</b> advantages and <b>one</b> disadvantage to the farmer.</p><span class="mk">[6]</span><textarea rows="8" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>One mark for each point and one for each reason. For example:</p><ul><li>Advantage: it can work all night&nbsp;[1], so the fruit is picked before it is too ripe&nbsp;[1]</li><li>Advantage: it does not get tired&nbsp;[1], so the quality of the work is the same all day&nbsp;[1]</li><li>Disadvantage: it is expensive to buy and repair&nbsp;[1], so it may take years to save money&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A pipe on the bottom of the sea must be repaired. Explain why a robot is more suitable than a person.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The place is dangerous for a person, because of the depth and the pressure&nbsp;[1]</li><li>The robot can stay under water for longer, and no life is at risk if there is an accident&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A warehouse uses robots to move boxes. Explain <b>one</b> disadvantage to the employees.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>The robots do work that people did before&nbsp;[1], so some employees may lose their jobs or need new training&nbsp;[1].</p><p class="no"><b>Not enough:</b> “It is expensive”. This is a disadvantage to the owner, not to the employees.</p><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain why a chatbot on a website is not a robot.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“Because it does not have artificial intelligence.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer is wrong.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Artificial intelligence is not needed for a machine to be a robot, and many chatbots do use it&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>A chatbot is only software, so it has no mechanical structure or framework&nbsp;[1]</li><li>It has no electrical components of its own, such as sensors or actuators, so it cannot move&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="6.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 6.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="6.1a.html">Previous unit<strong>6.1a Automated systems</strong></a><a class="nx" href="6.3a.html">Next unit<strong>6.3a Artificial intelligence: what it is</strong></a></nav></div>
+
+</div>
+
+<script>
+
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+  return out;
+}());
+/* THE #fixed=1 HOOK. With it the page never shuffles, so a checker can drive
+ * every widget deterministically. Without it each student gets a different
+ * order. The hook is read once, here, and nowhere else. */
+function shuffle(x) {
+  if (HASH.fixed) return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function low(s) { return String(s).toLowerCase(); }
+
+
+/* ------------------------------------------------------------------
+ * THE FOUR PUBLISHED CHARACTERISTICS, each with the words the schemes
+ * and the papers use for it.
+ * ---------------------------------------------------------------- */
+var TRAITS = [
+  { id: "structure",
+    name: "A mechanical structure or framework",
+    cite: "November 2025 Paper 11 5(a)",
+    rx: /mechanical structure|framework|chassis|body|arm|wheels/i },
+  { id: "components",
+    name: "Electrical components \\u2014 sensors, microprocessors, actuators",
+    cite: "June 2025 Paper 12 5(b)(i)",
+    rx: /electrical component|sensor|microprocessor|actuator|camera|microphone|motor/i },
+  { id: "programmable",
+    name: "Programmable",
+    cite: "June 2024 Paper 11 8(b)",
+    rx: /programm|can be set up|follows? instructions|\bapp\b|set to|coded|taught/i },
+  { id: "moves",
+    name: "Has the ability to move",
+    cite: "June 2026 Paper 11 7(c)(i)",
+    rx: /\bmoves?\b|\bmoving\b|drives?|flies|fly|travels?|walks?|navigat|turns?\b|lifts?\b/i }
+];
+
+/* Devices described in the papers' own vocabulary. No verdict is stored
+ * against any of them. */
+var DEVICES = [
+  { id: "speaker",
+    name: "A smart speaker",
+    desc: "It has a microphone and a microprocessor in a plastic case. It can be programmed from an app to play music and answer questions. It has no mechanical structure and no actuators.",
+    paper: "November 2025 Paper 12 7(a)" },
+  { id: "vacuum",
+    name: "A robot vacuum cleaner",
+    desc: "It has a mechanical structure on wheels, with sensors, a microprocessor and actuators. It is programmable, and it moves around the room avoiding obstacles.",
+    paper: "November 2024 Paper 12 8" },
+  { id: "drone",
+    name: "A drone",
+    desc: "It has a mechanical framework with rotors driven by actuators, sensors and a microprocessor. A pilot programmes a route and it flies along it.",
+    paper: "March 2026 Paper 12 3(a)" },
+  { id: "tractor",
+    name: "A self-driving tractor",
+    desc: "It has a mechanical structure that includes wheels, an engine and a framework. It carries an infra-red sensor, a microprocessor and actuators, it is programmable, and it drives itself across the field.",
+    paper: "March 2024 Paper 12 6(a)" },
+  { id: "station",
+    name: "A weather station",
+    desc: "It has a temperature sensor and a microprocessor in a fixed housing. It can be programmed to raise an alert, but it has no actuators and nothing on it moves.",
+    paper: "June 2025 Paper 13 6" }
+];
+
+/* ------------------------------------------------------------------
+ * THE ENGINE: the list used as a test.
+ *
+ * November 2025 Paper 12 7(a) marks "why is this not a robot" by naming
+ * the characteristics the device LACKS. So the page reads a device's
+ * description for each of the four and reports what it finds. Change a
+ * description and the verdict moves; nothing here looks an answer up.
+ * ---------------------------------------------------------------- */
+/* A NEGATED MENTION IS NOT A CHARACTERISTIC. November 2025 Paper 12's own
+ * answer is "it does not have a mechanical structure", and a recogniser that
+ * simply looked for the phrase found it there and declared the smart speaker
+ * had one. The description is therefore read CLAUSE BY CLAUSE, and a clause
+ * that denies the characteristic does not count as having it. */
+var NEG = /\b(no|not|without|nothing|never|cannot|can't|lacks?)\b/i;
+function clauses(text) {
+  return String(text).split(/[.;,]|\band\b|\bbut\b/i)
+    .map(function (c) { return c.trim(); })
+    .filter(function (c) { return c.length > 0; });
+}
+function traitsOf(device) {
+  var parts = clauses(device.desc);
+  return TRAITS.map(function (t) {
+    var has = parts.some(function (c) { return t.rx.test(c) && !NEG.test(c); });
+    return { id: t.id, name: t.name, cite: t.cite, has: has };
+  });
+}
+function isRobot(device) {
+  return traitsOf(device).every(function (t) { return t.has; });
+}
+
+/* ------------------------------------------------------------------ 3 */
+var FULL = [
+  "A mechanical structure/framework",
+  "Electrical components",
+  "... such as sensors/microprocessor/actuators",
+  "Programmable",
+  "Has the ability to move"
+];
+el("fourlist").innerHTML = '<div class="mps">' + FULL.map(function (t, i) {
+  var tag = ["STRUCTURE", "COMPONENTS", "\u2026 WHICH", "PROGRAMMABLE", "MOVES"][i];
+  return '<div class="mp"><b>' + esc(tag) + "</b><span>" + esc(t) + "</span></div>";
+}).join("") + "</div>";
+
+var LISTS = [
+  ["June 2023 Paper 11 9(a)", 2, "mechanical structure/framework \u00b7 electrical components"],
+  ["June 2024 Paper 11 8(b)", 3, "mechanical structure/framework \u00b7 electrical components \u00b7 programmable \u00b7 can move"],
+  ["June 2025 Paper 11 8(a)", 1, "electrical components \u00b7 programmable \u00b7 can move"],
+  ["June 2026 Paper 11 7(c)(i)", 1, "mechanical structure/framework \u00b7 programmable \u00b7 ability to move"],
+  ["March 2024 Paper 12 6(a)", 1, "electrical components \u00b7 programmable"],
+  ["November 2025 Paper 11 5(a)", 3, "all four, and the only scheme that gives examples of the electrical components"],
+  ["March 2026 Paper 12 3(a)", 2, "mechanical structure/framework \u00b7 electrical components \u00b7 programmable \u00b7 can move"]
+];
+el("lists").innerHTML = '<div class="tablewrap"><table>' +
+  "<thead><tr><th>Paper</th><th>Marks</th><th>What the scheme accepted</th></tr></thead><tbody>" +
+  LISTS.map(function (r) {
+    return "<tr><td>" + esc(r[0]) + "</td><td>" + r[1] + "</td><td>" + esc(r[2]) +
+      "</td></tr>";
+  }).join("") + "</tbody></table></div>";
+
+/* ------------------------------------------------------------------ 4 */
+(function deviceWidget() {
+  var sel = el("dev-pick");
+  sel.innerHTML = DEVICES.map(function (d, i) {
+    return '<option value="' + i + '">' + esc(d.name) + "</option>";
+  }).join("");
+
+  function current() { return DEVICES[+sel.value || 0]; }
+
+  function draw() {
+    var d = current();
+    el("dev-desc").textContent = d.desc;
+    el("dev-verdict").style.display = "none";
+    el("dev-traits").innerHTML = TRAITS.map(function (t) {
+      return '<div class="trait" data-id="' + t.id + '"><span class="mk">\u00b7</span>' +
+        "<span>" + esc(t.name) + '</span><span class="cite">' + esc(t.cite) +
+        "</span></div>";
+    }).join("");
+  }
+
+  function answer(said) {
+    var d = current();
+    var found = traitsOf(d);
+    var yes = isRobot(d);
+    el("dev-traits").innerHTML = found.map(function (t) {
+      return '<div class="trait ' + (t.has ? "has" : "lacks") + '"><span class="mk">' +
+        (t.has ? "\u2713" : "\u2715") + "</span><span>" + esc(t.name) +
+        '</span><span class="cite">' + esc(t.cite) + "</span></div>";
+    }).join("");
+    var missing = found.filter(function (t) { return !t.has; });
+    var v = el("dev-verdict");
+    v.style.display = "";
+    v.className = "verdict " + (said === yes ? "yes" : "no");
+    v.innerHTML = (said === yes ? "<strong>Correct.</strong> " : "<strong>No.</strong> ") +
+      esc(d.name) + (yes
+        ? " has all four characteristics, so it is a robot."
+        : " lacks " + missing.map(function (t) {
+            return "<strong>" + esc(t.name.toLowerCase()) + "</strong>";
+          }).join(" and ") + ", so it is not a robot.") +
+      ' <span class="cite">' + esc(d.paper) + "</span>";
+  }
+
+  el("dev-yes").addEventListener("click", function () { answer(true); });
+  el("dev-no").addEventListener("click", function () { answer(false); });
+  sel.addEventListener("change", draw);
+  draw();
+}());
+
+/* ------------------------------------------------------------------ 5 */
+var AREAS = ["industry", "transport", "agriculture", "medicine",
+  "domestic settings", "entertainment"];
+el("areas").innerHTML = AREAS.map(function (t) {
+  return "<li><strong>" + esc(t) + "</strong></li>";
+}).join("");
+
+/* ------------------------------------------------------------------ 6 */
+var PARTIES = [
+  { who: "company employees",
+    paper: "June 2023 Paper 11 9(b)",
+    marks: 2,
+    kind: "advantage",
+    scene: "robots making large pieces of furniture",
+    points: ["Employees don't need to lift heavy furniture", "Employees can be protected from dangerous tasks", "Employees can utilise their skills in other tasks", "Employees don't need to perform repetitive/mundane tasks"] },
+  { who: "the farmer",
+    paper: "June 2024 Paper 11 8(d)",
+    marks: 2,
+    kind: "advantage",
+    scene: "a robot planting seeds",
+    points: ["The robot is more accurate when planting seeds", "The robot does not need to take breaks // works 24/7", "The robot will not get bored of performing a repetitive task", "The farmer can perform other tasks whilst the robot is planting the seeds", "The robot may be faster/more efficient (at planting seeds)"] },
+  { who: "the farmer",
+    paper: "June 2024 Paper 11 8(e)",
+    marks: 2,
+    kind: "disadvantage",
+    scene: "a robot planting seeds",
+    points: ["The robot may have been expensive to purchase", "The robot may need maintenance and this may be costly", "The robot may take away jobs from humans that previously planted the seeds", "Farmer/workers may be deskilled", "Cannot adapt to a new/unexpected event"] },
+  { who: "the workers in the factory",
+    paper: "June 2025 Paper 11 8(d)",
+    marks: 2,
+    kind: "advantage",
+    scene: "robots moving car parts",
+    points: ["Workers don't need to lift heavy machinery", "The workers are less likely to injure themselves", "The workers don't need to be in any dangerous environments in the factory", "Workers can focus on having higher expertise skills", "Create new jobs for workers to maintain the robots."] },
+  { who: "the patient and the doctor",
+    paper: "June 2025 Paper 12 5(b)(ii)",
+    marks: 4,
+    kind: "advantage",
+    scene: "a robot performing surgery",
+    points: ["a doctor doesn't need to travel to the hospital to do the surgery.", "... so it can be done by any specialist/doctor in the world.", "Surgery with robots enhances precision/accuracy.", "... so a smaller incision can be made.", "... so the recovery time may be shorter."] },
+  { who: "the supermarket",
+    paper: "November 2025 Paper 11 5(b)",
+    marks: 2,
+    kind: "advantage",
+    scene: "robots delivering groceries",
+    points: ["Supermarket may gain more customers", "... as elderly people who could not previously make it to the store can now shop there", "... which will increase their sales/profits", "Supermarket can serve customers more efficiently", "... as multiple orders can be delivered at the same time"] },
+  { who: "the elderly customers",
+    paper: "November 2025 Paper 11 5(c)",
+    marks: 2,
+    kind: "drawback",
+    scene: "robots delivering groceries",
+    points: ["They may get less exercise", "... as they no longer need to walk to/round the store to get their shopping", "... that could negatively affect their health", "They may struggle to use technology // may mistrust technology // would prefer an employee/person to deliver it", "... and this may cause additional stress/anxiety"] }
+];
+el("partytable").innerHTML = '<div class="tablewrap"><table>' +
+  "<thead><tr><th>Paper</th><th>Marks</th><th>Asks for</th><th>About whom</th></tr></thead><tbody>" +
+  PARTIES.map(function (q) {
+    return "<tr><td>" + esc(q.paper) + "</td><td>" + q.marks + "</td><td>" +
+      esc(({ "June 2023 Paper 11 9(b)": "two " + q.kind + "s", "June 2024 Paper 11 8(d)": "two " + q.kind + "s",
+        "June 2024 Paper 11 8(e)": "two " + q.kind + "s", "June 2025 Paper 11 8(d)": "two " + q.kind + "s",
+        "June 2025 Paper 12 5(b)(ii)": "the " + q.kind + "s" }[q.paper] || "one " + q.kind) + " of " + q.scene) + "</td><td><strong>" + esc(q.who) +
+      "</strong></td></tr>";
+  }).join("") + "</tbody></table></div>";
+
+/* THE WHOSE-ADVANTAGE WIDGET. The answer is found by SEARCHING the
+ * published schemes, so an answer that appears in two of them comes back
+ * as both — which is what the examiner would do with it. */
+(function whose() {
+  var CLAIMS = shuffle(PARTIES.map(function (q) {
+    return { text: q.points[0], paper: q.paper };
+  }));
+  var at = 0;
+
+  function ownersOf(text) {
+    return PARTIES.filter(function (q) {
+      return q.points.some(function (p) { return low(p) === low(text); });
+    }).map(function (q) { return q.paper; });
+  }
+
+  function draw() {
+    var c = CLAIMS[at];
+    el("who-text").textContent = "\u201c" + c.text + "\u201d";
+    el("who-opts").innerHTML = PARTIES.map(function (q) {
+      return '<button class="pick" data-paper="' + esc(q.paper) + '">' +
+        esc(q.who) + ' <span class="cite">' + esc(q.paper) + "</span></button>";
+    }).join("");
+    el("who-fb").className = "fb";
+    el("who-score").textContent = "Answer " + (at + 1) + " of " + CLAIMS.length;
+  }
+
+  el("who-opts").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".pick");
+    if (!b) return;
+    var c = CLAIMS[at];
+    var want = ownersOf(c.text);
+    var got = b.getAttribute("data-paper");
+    el("who-opts").querySelectorAll(".pick").forEach(function (x) {
+      var pp = x.getAttribute("data-paper");
+      if (want.indexOf(pp) >= 0) x.classList.add("right");
+      else if (pp === got) x.classList.add("wrong");
+    });
+    var fb = el("who-fb");
+    fb.className = "fb show";
+    var party = PARTIES.filter(function (q) { return want.indexOf(q.paper) >= 0; })
+      .map(function (q) { return q.who; });
+    fb.innerHTML = want.indexOf(got) >= 0
+      ? '<div class="note good"><span class="lab">Yes</span><p>That point is in ' +
+        esc(want.join(" and ")) + ", which asks about <strong>" +
+        esc(party.join(" and ")) + "</strong>.</p></div>"
+      : '<div class="note bad"><span class="lab">Not that one</span><p>It belongs to ' +
+        esc(want.join(" and ")) + ", about <strong>" + esc(party.join(" and ")) +
+        "</strong>.</p></div>";
+  });
+  el("who-next").addEventListener("click", function () {
+    at = (at + 1) % CLAIMS.length; draw();
+  });
+  el("who-restart").addEventListener("click", function () { at = 0; draw(); });
+  draw();
+}());
+
+/* ------------------------------------------------------------------ 7 */
+var SURGERY = [
+  ["The internet connection could be lost/delayed",
+    "... so the surgery may not be able to continue."],
+  ["The robot will be expensive to buy/maintain",
+    "... this money could have been spent on other causes."],
+  ["The robot could be hacked",
+    "... and endanger the patient's life."],
+  ["Data could be corrupted in transmission",
+    "... changing the nature of the instruction for the robot."],
+  ["The robot's hardware could malfunction",
+    "... so the surgery cannot continue"]
+];
+el("surgery").innerHTML = '<div class="mps">' + SURGERY.map(function (q) {
+  return '<div class="mp"><b>' + esc(q[0].split(" ").slice(0, 2).join(" ").toUpperCase()) +
+    "</b><span>&ldquo;" + esc(q[0]) + "&rdquo; &nbsp;&middot;&nbsp; " + esc(q[1]) +
+    "</span></div>";
+}).join("") + "</div>";
+
+/* ------------------------------------------------------------------ 8 */
+var LOSES = [
+  "Answering for the wrong party. The question always names one \u2014 employees, " +
+    "the owner, the patient, the customer.",
+  "Giving the consequence without the reason. \u201cIt cannot move\u201d is one mark of " +
+    "three; the other two are the characteristics it lacks.",
+  "Repeating a characteristic the question has already given you. Four of the " +
+    "seven ask for \u201cother\u201d characteristics.",
+  "Saying what a device HAS when the question asks why it is not a robot. The " +
+    "marks are for what is missing.",
+  "Giving half a pair. A two-mark \u201cexplain one disadvantage\u201d wants the " +
+    "disadvantage and what follows from it."
+];
+el("loses").innerHTML = LOSES.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+
+/* ------------------------------------------------------------------ 9 */
+var DRILL = [
+  { q: "Which characteristic does a smart speaker have?",
+    a: "Electrical components",
+    wrong: ["A mechanical structure", "Actuators", "The ability to move"] },
+  { q: "What three words define robotics?",
+    a: "Design, construction and operation",
+    wrong: ["Sense, compare and act", "Input, process and output",
+      "Collect, reason and adapt"] },
+  { q: "Which electrical components does the November 2025 Paper 11 scheme name?",
+    a: "Sensors, microprocessors and actuators",
+    wrong: ["Motors, wires and batteries", "Cameras, speakers and screens",
+      "Memory, storage and a CPU"] },
+  { q: "\u201cExplain why the smart speaker is not a robot.\u201d What shape is the answer?",
+    a: "Two characteristics it lacks, and what follows from lacking them",
+    wrong: ["Three characteristics it has",
+      "One characteristic it lacks, repeated three ways",
+      "A definition of a robot"] },
+  { q: "State what is meant by the robot being automated.",
+    a: "The robot can perform actions without human intervention",
+    wrong: ["The robot is programmable",
+      "The robot has sensors and actuators",
+      "The robot can move by itself"] },
+  { q: "A question asks for an advantage \u201cto the workers\u201d. What earns nothing?",
+    a: "An advantage to the company",
+    wrong: ["An advantage about safety", "An advantage about repetitive tasks",
+      "An advantage about skills"] },
+  { q: "How many of the syllabus's six areas for robots have been examined?",
+    a: "All six",
+    wrong: ["Four", "Five", "Three"] }
+];
+(function drill() {
+  var order = [], at = 0, score = 0, asked = 0;
+  function start() {
+    order = shuffle(DRILL.map(function (_, i) { return i; }));
+    at = 0; score = 0; asked = 0; draw();
+  }
+  function draw() {
+    var d = DRILL[order[at]];
+    el("drill-q").textContent = d.q;
+    var opts = shuffle([d.a].concat(d.wrong));
+    el("drill-opts").innerHTML = opts.map(function (t) {
+      return '<button class="opt">' + esc(t) + "</button>";
+    }).join("");
+    el("drill-feedback").className = "fb";
+    el("drill-bar").style.width = (at / DRILL.length * 100) + "%";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+  }
+  el("drill-opts").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".opt");
+    if (!b || el("drill-feedback").classList.contains("show")) return;
+    var d = DRILL[order[at]];
+    asked += 1;
+    var okk = b.textContent === d.a;
+    if (okk) score += 1;
+    el("drill-opts").querySelectorAll(".opt").forEach(function (x) {
+      if (x.textContent === d.a) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = okk
+      ? '<div class="note good"><span class="lab">Yes</span><p>Next one coming.</p></div>'
+      : '<div class="note bad"><span class="lab">No</span><p>The answer is <strong>' +
+        esc(d.a) + "</strong>.</p></div>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    setTimeout(function () {
+      at = (at + 1) % DRILL.length;
+      if (at === 0) order = shuffle(order);
+      draw();
+    }, okk ? 700 : 1700);
+  });
+  el("drill-restart").addEventListener("click", start);
+  start();
+}());
+
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

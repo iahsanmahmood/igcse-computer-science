@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1a Variables, constants, data types, input and output</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+
+  /* Restored: this rule was missing and every pseudocode listing in the file
+   * rendered as a single paragraph of proportional text with the newlines
+   * collapsed away. Same definition as unit 7d, which kept it. */
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.1a additions ---------- */
+  .types{display:grid; gap:13px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:16px 0}
+  .type{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:13px 15px; background:var(--white)}
+  .type h4{margin:0 0 4px; font-size:15px; font-family:var(--fm);
+    letter-spacing:0}
+  .type .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .type code{display:block; font-size:13px; color:var(--ink)}
+  .type.t1{border-color:#6E6AA8} .type.t1 h4{color:var(--h6E6AA8)}
+  .type.t2{border-color:#7B5FA8} .type.t2 h4{color:var(--h7B5FA8)}
+  .type.t3{border-color:#2A9D9A} .type.t3 h4{color:var(--h2A9D9A)}
+  .type.t4{border-color:#3E6FB8} .type.t4 h4{color:var(--h3E6FB8)}
+  .type.t5{border-color:var(--golddk)} .type.t5 h4{color:var(--golddk-t)}
+
+  /* the identifier rule list */
+  .rules{display:grid; gap:9px; margin:16px 0}
+  .rule{display:grid; grid-template-columns:150px 1fr; gap:14px; align-items:start;
+    border:1px solid var(--line); border-left:5px solid var(--topic); border-radius:8px;
+    padding:11px 14px; background:var(--white)}
+  .rule b{font-family:var(--fd); font-size:13.5px; color:var(--topic-t)}
+  @media (max-width:560px){ .rule{grid-template-columns:1fr} }
+
+  /* the band grid */
+  .bands{display:grid; gap:9px; margin:16px 0}
+  .bandrow{display:grid; grid-template-columns:70px 1fr; gap:14px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .bandrow .n{font-family:var(--fd); font-weight:700; font-size:14px;
+    text-align:center; color:#fff; border-radius:6px; padding:5px 0}
+  .bandrow.b1{border-color:var(--golddk)} .bandrow.b1 .n{background:var(--golddk);color:#fff}
+  .bandrow.b2{border-color:#7B5FA8} .bandrow.b2 .n{background:#7B5FA8}
+  .bandrow.b3{border-color:var(--good)} .bandrow.b3 .n{background:var(--good);color:#fff}
+
+  /* widget: the type chooser */
+  .datacard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .datacard .what{font-size:16px; color:var(--ink); font-family:var(--fd);
+    margin:0 0 10px}
+  .datacard .eg{font-family:var(--fm); font-size:17px;
+    background:var(--soft); border:1px solid var(--line); border-radius:7px;
+    padding:8px 13px; display:inline-block; margin:0; color:var(--ink)}
+  .fivebtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .fivebtns .opt{font-family:var(--fm); font-size:13.5px}
+
+  /* widget: the declaration builder */
+  .decrow{display:grid; grid-template-columns:1fr auto; gap:12px; align-items:start;
+    margin-bottom:10px}
+  .decrow .need{font-size:13.5px; color:var(--muted); margin:0 0 5px}
+  .decrow .need b{color:var(--ink)}
+  .decrow input{font:inherit; font-family:var(--fm); font-size:14.5px;
+    padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); width:100%}
+  .decrow input:focus{outline:none; border-color:var(--topic)}
+  .decrow .verdict{font-size:13px; font-family:var(--fd); font-weight:600;
+    min-width:150px; padding-top:30px}
+  .decrow .verdict.ok{color:var(--good-t)} .decrow .verdict.no{color:var(--bad-t)}
+  @media (max-width:620px){ .decrow{grid-template-columns:1fr} .decrow .verdict{padding-top:0} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Variables, constants, data types, input and output</h1>
+    <p class="lede">The first three objectives of the biggest topic on the course &mdash; and the four lines of pseudocode every Paper 2 question is built from.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objectives 1, 2 and 3</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-variables"><i></i><span>Variables and constants</span></a></li><li><a href="#sec-identifiers"><i></i><span>Identifiers</span></a></li><li><a href="#sec-types"><i></i><span>The five basic data types</span></a></li><li><a href="#sec-chooser"><i></i><span>Try it &mdash; which type?</span></a></li><li><a href="#sec-io"><i></i><span>Declaring, input and output</span></a></li><li><a href="#sec-builder"><i></i><span>Try it &mdash; write the declarations</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three objectives. They look like vocabulary; they are four lines of syntax.</p>
+  <ol class="steps">
+    <li>Declare and use <strong>variables and constants</strong>.</li>
+    <li>Understand and use the basic <strong>data types</strong>: integer, real, char, string and
+    Boolean.</li>
+    <li>Understand and use <strong>input and output</strong>.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Topic 8.1 carries about a third of the marks on Paper 2 — the largest single block on the course. Across the 25 Paper&nbsp;2 question papers from 2023 to 2026:</p>
+    <ul>
+      <li><code>DECLARE</code> is printed as pseudocode in <strong>17 of the 25</strong>, often as the first lines of a “find the errors” question.</li>
+      <li>&ldquo;Write pseudocode statements to declare the variables&hellip;&rdquo; is part (a) of a
+      question in <strong>6</strong> of them.</li>
+      <li>A one-mark data-type multiple choice appears in <strong>at least 3</strong>.</li>
+      <li>&ldquo;Describe how variables and constants are used&rdquo; has a published three-mark
+      scheme, <strong>twice</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="note good">
+    <span class="lab">And one place it is marked without being asked</span>
+    <p>The 15-mark question at the end of Paper&nbsp;2 is marked against band descriptors, and one of
+    them is about your variable names. More on that in section 2.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-variables">
+  <h2><span class="num">1</span> Variables and constants</h2>
+  <p class="subtitle">Named stores, and one difference between them.</p>
+
+  <p>A <span class="term">variable</span> has three parts: a <strong>name</strong> (its identifier),
+  a <strong>type</strong> (what kind of thing it can hold) and a <strong>value</strong> (what it
+  holds right now). The name and the type are fixed when you declare it. The value is the only part
+  that changes.</p>
+
+  <div class="codeblock">DECLARE Count : INTEGER
+Count &larr; 0
+Count &larr; Count + 1</div>
+
+  <div class="note">
+    <span class="lab">The picture to keep</span>
+    <p>Memory is a very long row of numbered boxes. Declaring a variable claims one of them and gives
+    it a name you can use instead of the number. A variable is a name for a place.</p>
+  </div>
+
+  <h3>The published answer, in Cambridge&rsquo;s words</h3>
+  <p>March 2023 Paper 22 and November 2023 Paper 22 both set this, and both are worth three marks.
+  Between them the mark points are:</p>
+  <ol class="steps">
+    <li>Variables and constants are used to <strong>store items of data</strong>.</li>
+    <li>The data stored in them is <strong>accessed by an identifier</strong> &mdash; they are named
+    data stores.</li>
+    <li>The value of a <strong>variable may change</strong> during the execution of a program.</li>
+    <li>The value of a <strong>constant will remain the same</strong> during the execution of a
+    program.</li>
+    <li>They should have <strong>meaningful identifiers</strong>, so that programmers can understand
+    their purpose. (November 2023 prints this as mark point&nbsp;1, before either definition.)</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The phrase doing the work</span>
+    <p>&ldquo;During the execution of a program.&rdquo; A constant is not a value that happens never
+    to change &mdash; it is one the program is not allowed to change. Leave that phrase out and the
+    two definitions become the same sentence.</p>
+  </div>
+
+  <h3>Constants</h3>
+  <div class="codeblock">CONSTANT HourlyRate &larr; 6.50
+CONSTANT DefaultText &larr; "N/A"</div>
+  <p>No colon and no data type &mdash; the type comes from the value. And the value must be a
+  <strong>literal</strong>: never a variable, never another constant, never a calculation.
+  <code>CONSTANT Tax &larr; Rate * 2</code> is not legal pseudocode.</p>
+
+  <div class="note warn">
+    <span class="lab">An honest word about the exam</span>
+    <p>In the 25 Paper&nbsp;2 papers from 2023 to 2026, <code>CONSTANT</code> has <strong>never</strong>
+    been asked for as pseudocode. Constants are examined in prose, every time. Learn the syntax
+    because the syllabus lists it &mdash; and spend your revision minutes on the five sentences
+    above.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Why constants exist</span>
+    <p>If the tax rate appears in forty places and it changes, you edit forty lines and miss one. If
+    it is a constant, you edit one line.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-identifiers">
+  <h2><span class="num">2</span> Identifiers</h2>
+  <p class="subtitle">Cambridge has rules for how names are written, and marks for what they mean.</p>
+
+  <div class="rules">
+    <div class="rule"><b>Pascal case</b><div>Mixed case, starting with a capital letter &mdash;
+      <code>FirstName</code>, <code>TotalToPay</code>, <code>GameOver</code>.</div></div>
+    <div class="rule"><b>Characters</b><div>Letters A&ndash;Z, a&ndash;z and digits 0&ndash;9 only.
+      No underscore, no accented letters, nothing else.</div></div>
+    <div class="rule"><b>Starts with</b><div>A letter, never a digit.</div></div>
+    <div class="rule"><b>Never a keyword</b><div><code>INPUT</code>, <code>REAL</code> and
+      <code>DECLARE</code> are not available as names.</div></div>
+    <div class="rule"><b>Case blind</b><div><code>Countdown</code> and <code>CountDown</code> are the
+      same identifier &mdash; do not use both as separate variables.</div></div>
+    <div class="rule"><b>Single letters</b><div>Allowed only where they are conventional:
+      <code>i</code> and <code>j</code> for array indices, <code>X</code> and <code>Y</code> for
+      coordinates. The syllabus says so in those words. Nowhere else.</div></div>
+  </div>
+
+  <h3>A real question about bad names</h3>
+  <p>June 2024 Paper 23 gave an algorithm whose four variables were called <code>L</code>,
+  <code>S</code>, <code>T</code> and <code>A</code>, and asked why that is poor practice. Three
+  marks, published:</p>
+  <ul>
+    <li>The identifiers L, S, T and A are <strong>single letters</strong> &hellip;</li>
+    <li>&hellip; so they <strong>do not give any indication of what values they hold</strong>
+    &hellip;</li>
+    <li>&hellip; and for programs to be <strong>maintainable</strong>, identifiers should have
+    meaningful names.</li>
+  </ul>
+  <p>The next part was worth two marks for four better names &mdash; &ldquo;one mark for every two
+  appropriate identifiers&rdquo;: L&nbsp;&rarr;&nbsp;<code>Largest</code> or <code>Maximum</code>,
+  S&nbsp;&rarr;&nbsp;<code>Smallest</code>, T&nbsp;&rarr;&nbsp;<code>Total</code>,
+  A&nbsp;&rarr;&nbsp;<code>Average</code>.</p>
+
+  <h3>Where this is marked without being asked</h3>
+  <p>The 15-mark scenario question at the end of Paper&nbsp;2 is marked against AO3 band descriptors.
+  One line of that grid is about identifiers:</p>
+
+  <div class="bands">
+    <div class="bandrow b1"><span class="n">1&ndash;2</span>
+      <span>Some identifier names used are appropriate.</span></div>
+    <div class="bandrow b2"><span class="n">3&ndash;4</span>
+      <span>The majority of identifiers used are appropriately named.</span></div>
+    <div class="bandrow b3"><span class="n">5&ndash;6</span>
+      <span>Suitable identifiers with names meaningful to their purpose have been used
+      throughout.</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Read the top and bottom bands again</span>
+    <p>The difference between them is whether your variables are called <code>Total</code> and
+    <code>Count</code> or <code>T</code> and <code>C</code>. Nothing else about the program has to
+    change.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-types">
+  <h2><span class="num">3</span> The five basic data types</h2>
+  <p class="subtitle">The glosses below are the syllabus&rsquo;s own words. Learn them as they stand.</p>
+
+  <div class="types">
+    <div class="type t1"><h4>INTEGER</h4><p class="gloss">a whole number</p>
+      <code>27&nbsp;&nbsp;&nbsp;&minus;3</code></div>
+    <div class="type t2"><h4>REAL</h4><p class="gloss">a number capable of containing a fractional
+      part</p><code>4.7&nbsp;&nbsp;&nbsp;0.3&nbsp;&nbsp;&nbsp;&minus;4.0</code></div>
+    <div class="type t3"><h4>CHAR</h4><p class="gloss">a single character</p>
+      <code>'x'&nbsp;&nbsp;&nbsp;'@'</code></div>
+    <div class="type t4"><h4>STRING</h4><p class="gloss">a sequence of zero or more characters</p>
+      <code>"Cambridge2024"&nbsp;&nbsp;&nbsp;""</code></div>
+    <div class="type t5"><h4>BOOLEAN</h4><p class="gloss">the logical values TRUE and FALSE</p>
+      <code>TRUE&nbsp;&nbsp;&nbsp;FALSE</code></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Three details that are examined</span>
+    <ul>
+      <li>A <strong>REAL</strong> literal always has a digit on <em>either</em> side of the point
+      &mdash; <code>4.0</code> and <code>0.3</code>, never <code>4.</code> or <code>.3</code>.</li>
+      <li><strong>CHAR</strong> uses single quotes; <strong>STRING</strong> uses double quotes.
+      <code>'x'</code> and <code>"x"</code> are different data types, in the same way that 5 and 5.0
+      are.</li>
+      <li>&ldquo;Zero or more&rdquo; means the empty string <code>""</code> is a valid STRING.</li>
+    </ul>
+  </div>
+
+  <h3>Half the marks are for the example</h3>
+  <p>Two published four-mark questions ask you to state what a pair of data types means, and both are
+  marked the same way: <em>&ldquo;One mark for a correct statement about each data type &hellip; one
+  mark for a correct example of data for each data type.&rdquo;</em></p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Type</th><th>The statement [1 each]</th><th>The example [1 each]</th></tr></thead>
+    <tbody>
+      <tr><td>Integer</td><td>A whole number</td><td><code>27</code></td></tr>
+      <tr><td>Real</td><td>A number that contains a fractional part</td><td><code>18.75</code></td></tr>
+      <tr><td>String</td><td>A group of characters consisting of letters, numbers and special
+        characters</td><td><code>Cambridge2024</code></td></tr>
+      <tr><td>Char</td><td>A single character</td><td><code>X</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">What this costs</span>
+    <p>Two perfect definitions and no examples scores <strong>two out of four</strong>. So: every
+    definition gets an example, whether or not the question asks for one.</p>
+  </div>
+
+  <h3>Choosing the type &mdash; and the telephone number</h3>
+  <p>The exam question is almost never &ldquo;what is this?&rdquo;. It is &ldquo;what should this be
+  <em>stored as</em>?&rdquo; One question decides it:</p>
+
+  <div class="note key">
+    <span class="lab">The question to ask</span>
+    <p>Would you ever do <strong>arithmetic</strong> on it? You add ages, average marks and total
+    prices. You never add two telephone numbers together. If arithmetic is meaningless, it is not a
+    number &mdash; whatever it looks like.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The data</th><th>Example</th><th>Type</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>A telephone number</td><td><code>+44 7846398573</code></td><td>STRING</td>
+        <td>the + and any leading zero would be lost, and you never add them up</td></tr>
+      <tr><td>A price or a measurement</td><td><code>18.75</code></td><td>REAL</td>
+        <td>it has a fractional part</td></tr>
+      <tr><td>A count of anything</td><td><code>27</code></td><td>INTEGER</td>
+        <td>whole numbers only</td></tr>
+      <tr><td>A single letter code</td><td><code>'M'</code></td><td>CHAR</td>
+        <td>one character, in single quotes</td></tr>
+      <tr><td>A yes / no answer</td><td><code>TRUE</code></td><td>BOOLEAN</td>
+        <td>only two possible values</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The published trap</span>
+    <p>June 2026 Paper 21 gives the data type of a telephone number as <strong>string</strong>. A
+    postcode, a product code, a student ID and a bank account number are all strings for the same
+    reason. The word &ldquo;number&rdquo; in the name is not evidence.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-chooser">
+  <h2><span class="num">4</span> Try it &mdash; which type?</h2>
+  <p class="subtitle">Sixteen pieces of data, in random order. Pick the type the exam would accept.</p>
+
+  <div class="widget" id="chooser">
+    <div class="datacard">
+      <p class="what" id="ch-what">&nbsp;</p>
+      <p class="eg" id="ch-eg">&nbsp;</p>
+    </div>
+    <div class="fivebtns" id="ch-opts"></div>
+    <div id="ch-fb" class="fb"></div>
+    <span class="progress"><i id="ch-bar"></i></span>
+    <p class="scoreline" id="ch-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="ch-next" class="primary">Next</button>
+      <button id="ch-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-io">
+  <h2><span class="num">5</span> Declaring, input and output</h2>
+  <p class="subtitle">Three statements. The syllabus gives the exact form of each.</p>
+
+  <div class="codeblock">DECLARE &lt;identifier&gt; : &lt;data type&gt;
+INPUT    &lt;identifier&gt;
+OUTPUT   &lt;value(s)&gt;</div>
+
+  <div class="codeblock">DECLARE Counter : INTEGER
+DECLARE TotalToPay : REAL
+DECLARE GameOver : BOOLEAN
+
+INPUT Answer
+OUTPUT Score
+OUTPUT "You have ", Lives, " lives left"</div>
+
+  <ul>
+    <li><code>INPUT</code> takes a <strong>variable</strong>. You cannot input into a constant or
+    into an expression.</li>
+    <li><code>OUTPUT</code> takes several values separated by commas, in one command. That is how a
+    message with a value in the middle of it is written.</li>
+    <li>The spaces <em>inside</em> the quotation marks are part of the output. Without them the last
+    line reads <code>You have3lives left</code>.</li>
+  </ul>
+
+  <div class="note good">
+    <span class="lab">The prompt habit</span>
+    <p>An <code>INPUT</code> with no <code>OUTPUT</code> before it leaves the user staring at a blank
+    screen. The 15-mark question&rsquo;s own instructions say &ldquo;your program must include
+    appropriate prompts for the entry of data&rdquo;.</p>
+  </div>
+
+  <h3>Six real exam questions</h3>
+  <p>&ldquo;Write pseudocode statements to declare the variables&hellip;&rdquo; is part (a) of a
+  question in six of the papers. These are their published answers:</p>
+  <div class="codeblock">DECLARE Seconds : INTEGER        DECLARE P : STRING
+DECLARE Minutes : INTEGER        DECLARE Q : CHAR
+                                 P &larr; "The world"
+DECLARE Saying : STRING          Q &larr; 'W'
+
+DECLARE A : INTEGER              DECLARE Name : STRING
+DECLARE B : STRING               DECLARE Age : INTEGER
+                                 DECLARE Found : BOOLEAN</div>
+
+  <div class="note key">
+    <span class="lab">Look at P and Q</span>
+    <p>&ldquo;The world&rdquo; is a STRING in double quotes. &lsquo;W&rsquo; is a CHAR in single
+    quotes. Write &lsquo;The world&rsquo; and you have claimed it is one character; write
+    &ldquo;W&rdquo; and you have claimed a one-character string, which is a different type again.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">And look at Name, Age, Found</span>
+    <p>A STRING for a name, an INTEGER for a number, a BOOLEAN for a flag. Nearly every algorithm on
+    Paper&nbsp;2 declares some version of those three.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-builder">
+  <h2><span class="num">6</span> Try it &mdash; write the declarations</h2>
+  <p class="subtitle">Type the pseudocode. It is checked the way a mark scheme would check it &mdash;
+  the keyword, the identifier, the colon and the type.</p>
+
+  <div class="widget" id="builder">
+    <div class="controls">
+      <label class="fieldlab" for="bd-set">Scenario</label>
+      <select id="bd-set" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="0">A sports club member</option>
+        <option value="1">A shop till</option>
+        <option value="2">A quiz game</option>
+      </select>
+      <button id="bd-check" class="primary">Mark my answers</button>
+      <button id="bd-clear" class="ghost">Clear</button>
+    </div>
+    <p class="subtitle" id="bd-scenario" style="margin:0 0 12px"></p>
+    <div id="bd-rows"></div>
+    <div id="bd-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">7</span> Recall drill</h2>
+  <p class="subtitle">The definitions, the rules and the syntax.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="all">All of it</option>
+        <option value="vc">Variables and constants</option>
+        <option value="dt">Data types</option>
+        <option value="sy">Syntax and identifiers</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">8</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first one costs two marks every time it happens.</p>
+  <ol class="steps">
+    <li><strong>A definition with no example.</strong> The four-mark data-type question gives half
+    its marks for examples.</li>
+    <li><strong>Storing a telephone number, postcode or product code as a number.</strong> If you
+    would never do arithmetic on it, it is a STRING.</li>
+    <li><strong>Single quotes round a string, or double quotes round a char.</strong>
+    <code>'x'</code> and <code>"x"</code> are different data types.</li>
+    <li><strong>A constant whose value is a variable or a calculation.</strong> Only a literal is
+    allowed.</li>
+    <li><strong>Single-letter variable names</strong> &mdash; which also costs marks in the 15-mark
+    question, where meaningful identifiers are a band descriptor.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Every definition gets an example. If you would never add two of them together, it is a string.
+    Name it so the next person knows what it holds.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Variable</dt><dd>A named data store whose value may change during the execution of a
+    program.</dd>
+    <dt>Constant</dt><dd>A named data store whose value will remain the same during the execution of
+    a program.</dd>
+    <dt>Identifier</dt><dd>The name given to a variable, constant, procedure or function.</dd>
+    <dt>Declaration</dt><dd>The statement that creates a variable and fixes its name and data type:
+    <code>DECLARE &lt;identifier&gt; : &lt;data type&gt;</code>.</dd>
+    <dt>Integer</dt><dd>A whole number.</dd>
+    <dt>Real</dt><dd>A number capable of containing a fractional part.</dd>
+    <dt>Char</dt><dd>A single character, written in single quotes.</dd>
+    <dt>String</dt><dd>A sequence of zero or more characters, written in double quotes.</dd>
+    <dt>Boolean</dt><dd>The logical values TRUE and FALSE.</dd>
+    <dt>Literal</dt><dd>A value written out in full, such as <code>6.50</code> or <code>"N/A"</code>
+    &mdash; the only thing a constant may be set to.</dd>
+    <dt>Prompt</dt><dd>An output written before an input, telling the user what to enter.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1b &mdash; sequence and selection.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>The data-type glosses, the literal rules, the identifier rules and the forms of
+    <code>DECLARE</code>, <code>CONSTANT</code>, <code>INPUT</code> and <code>OUTPUT</code> are from
+    the <strong>0478 syllabus for 2026&ndash;2028</strong>, section 4, &ldquo;Variables, constants
+    and data types&rdquo; and &ldquo;Input and output&rdquo;.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers are
+    Paper&nbsp;2, and the figures above are counted over those.</li>
+    <li>The variable-and-constant mark points are from <strong>March 2023 Paper 22 question 4</strong>
+    [3] and <strong>November 2023 Paper 22 question 5</strong> [3].</li>
+    <li>The four-mark data-type questions are <strong>June 2024 Paper 21 question 3</strong>
+    (integer and real) and <strong>June 2024 Paper 23 question 3</strong> (string and char).</li>
+    <li>The bad-identifier question is <strong>June 2024 Paper 23 question 5(c) and 5(d)</strong>.</li>
+    <li>The data-type table is <strong>June 2026 Paper 21</strong> [3]; the multiple choices are
+    <strong>November 2025 Paper 21</strong> and two in <strong>June 2026</strong>.</li>
+    <li>The AO3 band descriptors are from the 15-mark question&rsquo;s marking grid, quoted here from
+    the <strong>June 2023 Paper 21 mark scheme</strong>.</li>
+  </ul>
+  <div class="note bad">
+    <span class="lab">A word that proves nothing</span>
+    <p>A plain text search for <code>PRINT</code> matches 24 of the 24 Paper&nbsp;2 mark schemes
+    &mdash; because every one of them ends &ldquo;This document consists of <em>n</em> printed
+    pages&rdquo;. Searching for <code>CHAR</code> and <code>REAL</code> as bare words is just as
+    useless: they match &ldquo;character&rdquo;, &ldquo;chart&rdquo; and &ldquo;really&rdquo;. The
+    counts above use the forms the types actually appear in, such as <code>: INTEGER</code> and
+    <code>OF STRING</code>.</p>
+  </div>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 28 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the difference between a variable and a constant.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>The value of a variable can change while the program runs&nbsp;[1], whereas the value of a constant does not change&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>two</b> reasons for using a constant.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>The value has to be changed in only one place in the code&nbsp;[1]</li><li>The value cannot be changed by mistake while the program runs&nbsp;[1]</li><li>The name makes the code easier to understand&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which statement outputs a message and the value of <code>Total</code>.</p><div class="o2"><label class="op"><b>A</b><span><code>OUTPUT "Total"</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>OUTPUT "The total is ", Total</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>OUTPUT "The total is , Total"</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>PRINT Total</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the pseudocode data type of each value.</p><div class="scroll"><table class="nm"><tr><th>Value</th><th>Data type</th></tr><tr><td><code>'Q'</code></td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td><code>"0300123"</code></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td><code>17</code></td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td><code>FALSE</code></td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td><code>8.25</code></td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: CHAR; STRING; INTEGER; BOOLEAN; REAL. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>This algorithm adds 20% tax to a price. Write the text that is missing from (1) to (4).</p><pre class="cd">DECLARE Price : <b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 5, gap 1">
+DECLARE Cost : REAL
+<b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 5, gap 2"> TaxRate ← 0.2
+OUTPUT "Enter the price"
+<b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 5, gap 3"> Price
+Cost ← Price * (1 + TaxRate)
+<b>(4)</b><input class="gp" autocomplete="off" aria-label="Question 5, gap 4"> "The cost is ", Cost</pre><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>(1) REAL&nbsp;[1]</li><li>(2) CONSTANT&nbsp;[1]</li><li>(3) INPUT&nbsp;[1]</li><li>(4) OUTPUT&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A builder needs a program that calculates the cost of a floor. The program inputs the length and the width in metres. Each square metre costs $12.50. Write the algorithm in pseudocode. Declare all the variables and constants.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">CONSTANT PricePerMetre ← 12.50
+DECLARE Length : REAL
+DECLARE Width : REAL
+DECLARE Cost : REAL
+OUTPUT "Enter the length in metres"
+INPUT Length
+OUTPUT "Enter the width in metres"
+INPUT Width
+Cost ← Length * Width * PricePerMetre
+OUTPUT "The cost is $", Cost</pre><ul><li>Constant declared for 12.50&nbsp;[1]</li><li>Variables declared as REAL&nbsp;[1]</li><li>Both inputs&nbsp;[1]</li><li>Messages for the inputs&nbsp;[1]</li><li>Correct calculation that uses the constant&nbsp;[1]</li><li>Cost output with a message&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A phone number is stored as a string and not as an integer. Explain why.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>An integer would lose the zero at the start&nbsp;[1]</li><li>No calculations are done with a phone number&nbsp;[1]</li><li>It may contain spaces or a plus sign&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Write pseudocode that declares a variable for a weight in kilograms, inputs the weight and outputs it. Include messages.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><pre class="cd">DECLARE Weight : FLOAT
+INPUT Weight
+PRINT Weight</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Identify <b>two</b> words that are not used in the syllabus pseudocode. Write the correct words.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>FLOAT should be REAL&nbsp;[1]</li><li>PRINT should be OUTPUT&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all four marks.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Weight : REAL
+OUTPUT "Enter the weight in kilograms"
+INPUT Weight
+OUTPUT "The weight is ", Weight</pre><p>One mark for each correct line.</p><div class="self" data-m="4" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="7f.html">Previous unit<strong>7f Trace tables, finding errors and amending algorithms</strong></a><a class="nx" href="8.1b.html">Next unit<strong>8.1b Sequence and selection</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1a &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — which data type?
+ *
+ * The exam question is "what should this be stored as", not "what is
+ * this", so every item carries the description AND an example value —
+ * which is how the June 2026 table gave itself away. The three items
+ * taken from real papers are marked as such in their feedback.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TYPES = ["INTEGER", "REAL", "CHAR", "STRING", "BOOLEAN"];
+
+  var ITEMS = [
+    { what: "The age of a student.", eg: "16", a: "INTEGER",
+      why: "A whole number, and you do arithmetic on ages.", real: "June 2026 Paper 21" },
+    { what: "The telephone number of a student.", eg: "+44 7846398573", a: "STRING",
+      why: "The + sign and any leading zero are not part of a number and would be lost — " +
+        "and you never add two telephone numbers together.", real: "June 2026 Paper 21" },
+    { what: "Whether a student is a teenager or not.", eg: "TRUE", a: "BOOLEAN",
+      why: "Only two possible values.", real: "June 2026 Paper 21" },
+    { what: "A single letter marking the contents of a sack.", eg: "'C'", a: "CHAR",
+      why: "One character, in single quotes." },
+    { what: "The price of an item in dollars and cents.", eg: "18.75", a: "REAL",
+      why: "It has a fractional part." },
+    { what: "The number of books a member has borrowed.", eg: "3", a: "INTEGER",
+      why: "A count is always a whole number." },
+    { what: "A person's full name.", eg: "\"Ahsan Mahmood\"", a: "STRING",
+      why: "A sequence of characters, in double quotes." },
+    { what: "Whether a search found what it was looking for.", eg: "FALSE", a: "BOOLEAN",
+      why: "A flag has only two values. This is the classic Found variable." },
+    { what: "A UK postcode.", eg: "\"AB12 3CD\"", a: "STRING",
+      why: "Letters, digits and a space, and no arithmetic is ever done on it." },
+    { what: "A temperature in degrees, measured to one decimal place.", eg: "-4.5", a: "REAL",
+      why: "A fractional part, and negative values are fine in a REAL." },
+    { what: "The grade awarded for a test.", eg: "'A'", a: "CHAR",
+      why: "A single letter, in single quotes." },
+    { what: "The total of fifty whole-number marks.", eg: "2847", a: "INTEGER",
+      why: "Whole numbers added together give a whole number." },
+    { what: "A membership number that always begins with a letter.", eg: "\"M4471\"", a: "STRING",
+      why: "It is a code, not a quantity. The word “number” in the name is not evidence." },
+    { what: "The average of a set of marks.", eg: "62.4", a: "REAL",
+      why: "An average has a fractional part even when the values do not." },
+    { what: "The answer to “do you want another go?”, stored as Y or N.", eg: "'Y'",
+      a: "CHAR", why: "One character. If it were stored as TRUE or FALSE it would be BOOLEAN — " +
+        "read the example data." },
+    { what: "A sentence typed in by the user.", eg: "\"The world\"", a: "STRING",
+      why: "Double quotes, any number of characters." },
+  ];
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    order = shuffle(ITEMS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("ch-score").textContent = "Score: 0 / 0";
+    el("ch-bar").style.width = "0%";
+    el("ch-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("ch-what").textContent = "That is all sixteen.";
+      el("ch-eg").textContent = score + " / " + asked;
+      el("ch-opts").innerHTML = "";
+      el("ch-fb").className = "fb";
+      el("ch-next").disabled = true;
+      return;
+    }
+    var it = ITEMS[order[pos]];
+    answered = false;
+    el("ch-next").disabled = true;
+    el("ch-what").textContent = it.what;
+    el("ch-eg").textContent = "Example data:  " + it.eg;
+    el("ch-fb").className = "fb";
+    var box = el("ch-opts");
+    box.innerHTML = "";
+    TYPES.forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = choice === it.a;
+    if (right) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === it.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("ch-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (right ? "Yes — " : "") + it.a + ".</strong> " + it.why +
+      (it.real ? " <em>(" + it.real + ".)</em>" : "");
+    el("ch-score").textContent = "Score: " + score + " / " + asked;
+    el("ch-bar").style.width = Math.round(asked / ITEMS.length * 100) + "%";
+    el("ch-next").disabled = false;
+  }
+
+  el("ch-next").onclick = next;
+  el("ch-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — write the declarations.
+ *
+ * Marked the way a mark scheme marks one: the keyword, the identifier,
+ * the colon and the data type, each checked separately so the feedback
+ * says WHICH part is wrong. The identifier is also checked against the
+ * syllabus's own rules — Pascal case, letters and digits only — because
+ * those rules are examinable and nothing else in the unit tests them.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var SETS = [
+    { name: "A sports club program stores these four things about each member.",
+      rows: [
+        { need: "the member's name", id: "MemberName", type: "STRING" },
+        { need: "the membership number, which always begins with a letter",
+          id: "MembershipNumber", type: "STRING" },
+        { need: "the member's age in whole years", id: "Age", type: "INTEGER" },
+        { need: "the fee they pay, in dollars and cents", id: "Fee", type: "REAL" },
+      ] },
+    { name: "A shop till program stores these four things about a sale.",
+      rows: [
+        { need: "the product code, such as AB12", id: "ProductCode", type: "STRING" },
+        { need: "how many of the item were bought", id: "Quantity", type: "INTEGER" },
+        { need: "the total price in dollars and cents", id: "TotalPrice", type: "REAL" },
+        { need: "whether the customer is a member", id: "IsMember", type: "BOOLEAN" },
+      ] },
+    { name: "A quiz game stores these four things while it runs.",
+      rows: [
+        { need: "the question currently being asked", id: "Question", type: "STRING" },
+        { need: "the player's answer, a single letter A to D", id: "Answer", type: "CHAR" },
+        { need: "the number of questions answered correctly", id: "Score", type: "INTEGER" },
+        { need: "whether the game has finished", id: "GameOver", type: "BOOLEAN" },
+      ] },
+  ];
+
+  var TYPES = ["INTEGER", "REAL", "CHAR", "STRING", "BOOLEAN"];
+  var SET = null;
+
+  function load() {
+    SET = SETS[parseInt(el("bd-set").value, 10)];
+    el("bd-scenario").textContent = SET.name +
+      " Write one DECLARE statement for each.";
+    el("bd-rows").innerHTML = SET.rows.map(function (r, i) {
+      return '<div class="decrow"><div>' +
+        '<p class="need">Store <b>' + r.need + '</b></p>' +
+        '<input id="bd-i' + i + '" type="text" spellcheck="false" ' +
+        'placeholder="DECLARE … : …"></div>' +
+        '<span class="verdict" id="bd-v' + i + '"></span></div>';
+    }).join("");
+    el("bd-fb").className = "fb";
+  }
+
+  /* parse a DECLARE line into its parts, or say which part is missing */
+  function parse(src) {
+    var s = String(src).trim().replace(/\s+/g, " ");
+    if (!s) return { err: "nothing entered" };
+    var m = s.match(/^DECLARE\s+([A-Za-z][A-Za-z0-9]*)\s*:\s*([A-Za-z]+)$/i);
+    if (!m) {
+      if (!/^DECLARE\b/i.test(s)) return { err: "it must start with DECLARE" };
+      if (s.indexOf(":") === -1) return { err: "there is no colon" };
+      var after = s.split(":")[1].trim();
+      if (!after) return { err: "no data type after the colon" };
+      var before = s.replace(/^DECLARE\s*/i, "").split(":")[0].trim();
+      if (/[^A-Za-z0-9]/.test(before)) {
+        return { err: "an identifier may only contain letters and digits" };
+      }
+      if (/^\d/.test(before)) return { err: "an identifier may not start with a digit" };
+      return { err: "that is not the form DECLARE <identifier> : <data type>" };
+    }
+    return { id: m[1], type: m[2].toUpperCase(), raw: s };
+  }
+
+  function mark() {
+    var got = 0, notes = [];
+    SET.rows.forEach(function (r, i) {
+      var v = el("bd-v" + i);
+      var p = parse(el("bd-i" + i).value);
+      if (p.err) {
+        v.className = "verdict no"; v.textContent = "✗ " + p.err;
+        return;
+      }
+      if (TYPES.indexOf(p.type) === -1) {
+        v.className = "verdict no";
+        v.textContent = "✗ " + p.type + " is not one of the five types";
+        return;
+      }
+      if (p.id.toLowerCase() !== r.id.toLowerCase()) {
+        v.className = "verdict no";
+        v.textContent = "✗ call it " + r.id;
+        return;
+      }
+      if (p.type !== r.type) {
+        v.className = "verdict no";
+        v.textContent = "✗ " + p.type + " — should be " + r.type;
+        if (r.type === "STRING" && (p.type === "INTEGER" || p.type === "REAL")) {
+          notes.push("“" + r.need + "” is a code, not a quantity: you would never " +
+            "do arithmetic on it, so it is a STRING.");
+        }
+        return;
+      }
+      if (p.id !== r.id) {
+        got += 1;
+        v.className = "verdict ok";
+        v.textContent = "✓ — but write it in Pascal case: " + r.id;
+        notes.push("Identifiers are written in Pascal case, starting with a capital letter.");
+        return;
+      }
+      got += 1;
+      v.className = "verdict ok";
+      v.textContent = "✓ correct";
+    });
+    var fb = el("bd-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + got + " / " + SET.rows.length + ".</strong> " +
+      (notes.length ? notes.join(" ")
+        : (got === SET.rows.length ? "All four would be credited."
+          : "Check the data type against the description, not against the name."));
+  }
+
+  function clear() {
+    SET.rows.forEach(function (_, i) {
+      el("bd-i" + i).value = "";
+      el("bd-v" + i).textContent = ""; el("bd-v" + i).className = "verdict";
+    });
+    el("bd-fb").className = "fb";
+  }
+
+  el("bd-check").onclick = mark;
+  el("bd-clear").onclick = clear;
+  el("bd-set").onchange = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { g: "vc", q: "What is a variable?",
+      opts: ["A named data store whose value may change during the execution of a program",
+             "A named data store whose value never changes",
+             "A statement that gets data from the user",
+             "The name given to a data type"], a: 0 },
+    { g: "vc", q: "What is a constant?",
+      opts: ["A named data store whose value will remain the same during the execution of a program",
+             "A value that is never used twice",
+             "A variable that is declared first",
+             "A value that cannot be output"], a: 0 },
+    { g: "vc", q: "Which phrase separates a variable from a constant in the published mark scheme?",
+      opts: ["During the execution of a program", "In the computer's memory",
+             "When the program is written", "After the program has run"], a: 0 },
+    { g: "vc", q: "What may the value of a constant be?",
+      opts: ["Only a literal", "A variable", "Another constant", "A calculation"], a: 0 },
+    { g: "vc", q: "Why do constants make a program easier to update?",
+      opts: ["The value is written in one place, so one edit changes it everywhere",
+             "They run faster than variables",
+             "They use less memory",
+             "They do not need an identifier"], a: 0 },
+    { g: "dt", q: "What is the INTEGER data type?",
+      opts: ["A whole number", "A number with a fractional part",
+             "A single character", "Any combination of letters and numbers"], a: 0 },
+    { g: "dt", q: "What is the REAL data type?",
+      opts: ["A number capable of containing a fractional part", "A whole number",
+             "A true or false value", "A sequence of characters"], a: 0 },
+    { g: "dt", q: "What is the CHAR data type?",
+      opts: ["A single character", "A sequence of zero or more characters",
+             "A whole number", "A true or false value"], a: 0 },
+    { g: "dt", q: "What is the STRING data type?",
+      opts: ["A sequence of zero or more characters", "A single character",
+             "A whole number", "A true or false value"], a: 0 },
+    { g: "dt", q: "What is the BOOLEAN data type?",
+      opts: ["The logical values TRUE and FALSE", "A single character",
+             "A number with a fractional part", "A whole number"], a: 0 },
+    { g: "dt", q: "A four-mark question asks what two data types mean. How are the marks split?",
+      opts: ["One for each statement and one for each example",
+             "Two for each statement", "Two for each example",
+             "Four for the two statements"], a: 0 },
+    { g: "dt", q: "What data type should a telephone number be stored as?",
+      opts: ["String", "Integer", "Real", "Char"], a: 0 },
+    { g: "dt", q: "What question decides whether something should be stored as a number?",
+      opts: ["Would you ever do arithmetic on it?",
+             "Does it contain any digits?",
+             "Is it shorter than ten characters?",
+             "Does its name contain the word number?"], a: 0 },
+    { g: "sy", q: "Which is the correct form of a declaration?",
+      opts: ["DECLARE <identifier> : <data type>", "DECLARE <data type> : <identifier>",
+             "<identifier> DECLARE <data type>", "DECLARE <identifier> ← <data type>"], a: 0 },
+    { g: "sy", q: "Which is the correct form of a constant declaration?",
+      opts: ["CONSTANT <identifier> ← <value>",
+             "CONSTANT <identifier> : <data type>",
+             "DECLARE CONSTANT <identifier>",
+             "<identifier> CONSTANT <value>"], a: 0 },
+    { g: "sy", q: "How is 'x' different from \"x\"?",
+      opts: ["'x' is a CHAR and \"x\" is a STRING",
+             "They are the same", "'x' is a STRING and \"x\" is a CHAR",
+             "\"x\" is not valid pseudocode"], a: 0 },
+    { g: "sy", q: "How must a REAL literal be written?",
+      opts: ["With at least one digit on either side of the decimal point",
+             "With no decimal point", "Always to two decimal places",
+             "In double quotes"], a: 0 },
+    { g: "sy", q: "Which identifier follows the syllabus rules?",
+      opts: ["TotalToPay", "total_to_pay", "2ndTotal", "INPUT"], a: 0 },
+    { g: "sy", q: "Are Countdown and CountDown two different identifiers?",
+      opts: ["No — identifiers are case insensitive, so they must not both be used",
+             "Yes — the capital letter makes them different",
+             "Yes, but only inside a loop",
+             "Only if they hold different data types"], a: 0 },
+    { g: "sy", q: "Why should an INPUT have an OUTPUT before it?",
+      opts: ["To prompt the user, so they know what to enter",
+             "Because INPUT does not work otherwise",
+             "To clear the screen",
+             "To declare the variable"], a: 0 },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var m = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return m === "all" || q.g === m; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    answered = false;
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var opts = q.opts.map(function (t, i) { return { t: t, right: i === q.a }; });
+    shuffle(opts);
+    opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o.t;
+      b.onclick = function () { pick(o, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(chosen, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    if (chosen.right) score += 1;
+    var keyed = pool[pos].opts[pool[pos].a];
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === keyed) b.className = "opt right";
+      else if (b.textContent === chosen.t) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = chosen.right ? "<strong>Correct.</strong>"
+      : "<strong>The answer is: " + keyed + "</strong>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 1100);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7d The standard methods</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4F7FA8; --topicbg:#EDF2F7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* Restored: the step log was used in two widgets with no rule at all, so it
+   * printed as plain body text with no card around it. Same look as unit 7f,
+   * which carried the identical styling inline. */
+  .steplog{background:var(--white); border:1px solid var(--line); border-radius:8px;
+    padding:11px 14px; font-size:14px; margin:12px 0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 7d additions ---------- */
+  .arr{display:flex; gap:7px; flex-wrap:wrap; margin:14px 0; align-items:flex-start}
+  .cell{min-width:58px; text-align:center}
+  .cell .box{border:1.5px solid var(--line); border-radius:7px; padding:11px 6px;
+    font-family:var(--fm); font-size:15px; font-weight:600;
+    color:var(--ink); background:var(--white); transition:.14s}
+  .cell .idx{font-size:13px; color:var(--faint); margin-top:4px}
+  .cell.cmp .box{background:var(--tstbg); border-color:var(--golddk)}
+  .cell.swap .box{background:var(--goodbg); border-color:var(--good)}
+  .cell.found .box{background:#EBF1FA; border-color:#3E6FB8; color:var(--h3E6FB8)}
+  .cell.done .box{background:var(--soft2); border-color:var(--faint); color:var(--muted)}
+  .cell.miss .box{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .counters{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0}
+  .counter{border:1px solid var(--line); border-radius:8px; padding:8px 13px; background:var(--white);
+    font-size:13px; color:var(--muted)}
+  .counter b{display:block; font-size:19px; color:var(--ink);
+    font-family:var(--fm)}
+
+  .codeblock{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+
+  .methodgrid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); margin:16px 0}
+  .method{border:1.5px solid var(--line); border-left-width:5px; border-radius:9px;
+    padding:14px 16px; background:var(--white)}
+  .method h4{margin:0 0 6px; font-size:15px}
+  .method p{margin:0 0 8px; font-size:13.5px; color:var(--muted)}
+  .method code{font-size:13px}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#426B8D;--q-on:#FFFFFF;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9CB7CE;--tint:#28374E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#28374E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9CB7CE;--q-on:#25304A;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">7d</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 7 Algorithm design and problem-solving</p>
+    <h1>The standard methods of solution</h1>
+    <p class="lede">Five algorithms the syllabus says you must know by name &mdash; and the published mark points you can learn them against.</p>
+    <div class="meta">
+      <span>Syllabus 7, objective 4</span>
+      <span>4 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46v18M160 128v26M206 96h44v58M160 200v0" fill="none" stroke="#25304A" stroke-width="5"/><rect x="110" y="12" width="100" height="36" rx="18" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M160 62l50 34-50 34-50-34z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="110" y="154" width="100" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="224" y="154" width="56" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M110 96H56v80h54" fill="none" stroke="#25304A" stroke-width="5"/><text x="160" y="103" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">?</text><path d="M100 168l10 8-10 8M152 146l8 8 8-8M242 146l8 8 8-8" fill="none" stroke="#25304A" stroke-width="4"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-shape"><i></i><span>All five have the same three parts</span></a></li><li><a href="#sec-total"><i></i><span>Totalling and counting</span></a></li><li><a href="#sec-maxmin"><i></i><span>Maximum, minimum and average</span></a></li><li><a href="#sec-search"><i></i><span>Linear search</span></a></li><li><a href="#sec-sortdemo"><i></i><span>Try it &mdash; watch a bubble sort work</span></a></li><li><a href="#sec-sortcode"><i></i><span>The bubble sort algorithm</span></a></li><li><a href="#sec-searchdemo"><i></i><span>Try it &mdash; run a linear search</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">One objective, and it is a list of five.</p>
+  <div class="note bad">
+    <span class="lab">The words to notice</span>
+    <p>The syllabus says: <em>understand standard methods of solution,</em>
+    <strong>limited to</strong> &mdash; linear search, bubble sort, totalling, counting, and
+    finding maximum, minimum and average values.</p>
+    <p><strong>Limited to those five.</strong> Binary search, insertion sort and selection sort
+    are all real algorithms and none of them is on this course. Writing one is answering a question
+    nobody asked.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Why this unit is worth more than it looks</span>
+    <ul>
+      <li>&ldquo;Standard method of solution&rdquo; is <strong>Cambridge's own phrase</strong>. It
+      has twice been a one-mark multiple choice: March 2025 Paper 22 and June 2026 Paper 23.</li>
+      <li>November 2025 Paper 23 showed a flowchart and asked students to <em>identify the standard
+      method</em>. The published answer was &ldquo;(Linear) search&rdquo;.</li>
+      <li>Linear search and bubble sort have each been a <strong>four-mark</strong> &ldquo;write the
+      algorithm in pseudocode&rdquo; question (March 2024 Paper 22), and so have totalling and
+      counting (June 2024 Paper 22).</li>
+      <li>And the <strong>15-mark scenario question</strong> that ends Paper 2 is marked against a
+      printed list of required techniques. One year that list read: <em>&ldquo;range check,
+      totalling, iteration and bubble sort&rdquo;</em>.</li>
+    </ul>
+    <p>So a student who cannot write a totalling loop is not losing one small mark. They are losing
+    part of the biggest question on the paper.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-shape">
+  <h2><span class="num">1</span> All five have the same three parts</h2>
+  <p class="subtitle">Before the loop, inside the loop, after the loop.</p>
+
+  <p>Learn this shape and you can rebuild any of the five from scratch under exam pressure.</p>
+
+  <div class="methodgrid">
+    <div class="method" style="border-left-color:#3E6FB8">
+      <h4 style="color:var(--h3E6FB8)">Before the loop</h4>
+      <p>Set up whatever you are going to change. A total starts at 0. A counter starts at 0. A
+      &ldquo;biggest so far&rdquo; starts at something every real value will beat.</p>
+    </div>
+    <div class="method" style="border-left-color:#7B5FA8">
+      <h4 style="color:var(--h7B5FA8)">Inside the loop</h4>
+      <p>Take one value and do the one thing: add it on, add one to the counter, or compare it with
+      what you are holding.</p>
+    </div>
+    <div class="method" style="border-left-color:#2F7D5B">
+      <h4 style="color:var(--h2F7D5B)">After the loop</h4>
+      <p>Report the answer. Output it &mdash; and for an average, do the division here, never
+      inside the loop.</p>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The examiner is marking the shape</span>
+    <p>The published mark points for the totalling question in June 2024 Paper 22 are:
+    <em>&ldquo;setting total to zero before loop&rdquo;</em>, <em>&ldquo;correct use of loop
+    including terminal condition&rdquo;</em>, <em>&ldquo;output total after loop&rdquo;</em>.
+    Three mark points &mdash; and they are these three bands.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-total">
+  <h2><span class="num">2</span> Totalling and counting</h2>
+  <p class="subtitle">The two that everything else is built from.</p>
+
+  <h3>Totalling</h3>
+  <p>Adding a set of values together as you go round a loop.</p>
+  <div class="codeblock">Total &larr; 0
+INPUT Value
+WHILE Value &lt;&gt; 9999.9 DO
+  Total &larr; Total + Value
+  INPUT Value
+ENDWHILE
+OUTPUT Total</div>
+
+  <div class="note bad">
+    <span class="lab">The line everybody forgets</span>
+    <p><code>Total &larr; 0</code> before the loop. Without it the total starts at nothing useful,
+    and in the exam it is a mark gone &mdash; the mark scheme prints &ldquo;setting total to zero
+    before loop&rdquo; as a point on its own.</p>
+  </div>
+
+  <h3>Counting</h3>
+  <p>Counting is totalling with two changes: it adds <strong>one</strong> instead of the value, and
+  it only adds when a condition is met.</p>
+  <div class="codeblock">Count &larr; 0
+FOR Index &larr; 1 TO 20
+  INPUT Value
+  IF Value &gt; 100
+    THEN
+      Count &larr; Count + 1
+  ENDIF
+NEXT Index
+OUTPUT Count</div>
+
+  <div class="note warn">
+    <span class="lab">The slip to avoid</span>
+    <p>Writing <code>Count &larr; Count + Value</code> in a counting algorithm. &ldquo;Adding one to
+    counter&rdquo; is a printed mark point in its own right, and this is the commonest way to lose
+    it &mdash; especially straight after writing a totalling algorithm.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-maxmin">
+  <h2><span class="num">3</span> Maximum, minimum and average</h2>
+  <p class="subtitle">Keep one variable. Replace it whenever something beats it.</p>
+
+  <div class="codeblock">Biggest &larr; 0
+FOR Index &larr; 1 TO 10
+  INPUT Number
+  IF Number &gt; Biggest
+    THEN
+      Biggest &larr; Number
+  ENDIF
+NEXT Index
+OUTPUT Biggest</div>
+
+  <p>Minimum is the same algorithm with the comparison reversed and a different starting value.
+  Do not learn them as two separate things.</p>
+
+  <div class="note bad">
+    <span class="lab">The starting value is a trap</span>
+    <p><code>Biggest &larr; 0</code> only works if every value is positive. Run it on last night's
+    temperatures &mdash; &minus;3, &minus;7, &minus;1, &minus;5, &minus;9, &minus;2 &mdash; and it
+    outputs <strong>0</strong>, a temperature that was never recorded. Nothing in the data could
+    ever beat the starting value.</p>
+    <p>There are two fixes. Start from a value nothing can beat &mdash; a very large number for a
+    minimum, a very small one for a maximum. Or, better, <strong>set the variable to the first
+    value in the data</strong> and loop over the rest. That cannot fail, whatever the numbers turn
+    out to be.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">The words they use</span>
+    <p>The syllabus says maximum and minimum. Past questions also say largest, smallest, highest and
+    lowest. They all mean the same thing &mdash; do not be thrown by the word.</p>
+  </div>
+
+  <h3>Average</h3>
+  <p>An average is a totalling algorithm and a counting algorithm running together, plus one
+  division <strong>after</strong> the loop.</p>
+  <div class="codeblock">Total &larr; 0
+Count &larr; 0
+INPUT Value
+WHILE Value &lt;&gt; -1 DO
+  Total &larr; Total + Value
+  Count &larr; Count + 1
+  INPUT Value
+ENDWHILE
+OUTPUT Total / Count</div>
+  <p>If the question tells you how many values there are, you do not need a counter at all &mdash;
+  divide by that number. And if you divide <em>inside</em> the loop you get a running answer that is
+  wrong every time except the last.</p>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Calculate and round the average <b>after</b> the loop. If you round inside the loop, the final answer can be wrong.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-search">
+  <h2><span class="num">4</span> Linear search</h2>
+  <p class="subtitle">Start at the first. Check each one. Stop when you find it, or run out.</p>
+
+  <p><em>Linear</em> means in a line, one after another, from one end. The data does
+  <strong>not</strong> have to be in order &mdash; that is binary search, which is not on this
+  syllabus.</p>
+
+  <p>This is the model answer printed in the March 2024 Paper 22 mark scheme, for an array of
+  fifty numbers:</p>
+  <div class="codeblock">INPUT MyNumber
+Location &larr; 0
+FOR Index &larr; 1 TO 50
+  IF Values[Index] = MyNumber
+    THEN
+      Location &larr; Index
+  ENDIF
+NEXT Index
+IF Location = 0
+  THEN
+    OUTPUT "Not found"
+  ELSE
+    OUTPUT Location
+ENDIF</div>
+
+  <div class="note key">
+    <span class="lab">The flag pattern</span>
+    <p><code>Location</code> starts at <strong>0</strong> &mdash; a position that cannot exist,
+    because the array starts at 1. If it is still 0 after the loop, nothing was ever found. A
+    variable set to an impossible value and checked after the loop is a pattern worth recognising:
+    it comes back in validation and again in topic 8.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The published mark points</span>
+    <ul>
+      <li>input value, outside the loop</li>
+      <li>correct use of loop</li>
+      <li>checking the value input against the contents of the array &hellip;</li>
+      <li>&hellip; appropriate action</li>
+      <li>correct outputs</li>
+    </ul>
+    <p>Notice the first one. <code>INPUT MyNumber</code> goes <em>before</em> the loop &mdash; a
+    student who puts it inside asks for a new number on every pass, which is a different
+    algorithm.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Output the “not found” message <b>after</b> the loop. Inside the loop, it appears once for every element that does not match.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortdemo">
+  <h2><span class="num">5</span> Try it &mdash; watch a bubble sort work</h2>
+  <p class="subtitle">Step through one comparison at a time, or run a whole pass. The counters tell
+  you what the algorithm is doing.</p>
+
+  <div class="widget" id="sorter">
+    <div class="controls">
+      <label class="fieldlab" for="bs-data">Array</label>
+      <select id="bs-data" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="a">7, 3, 9, 2, 8</option>
+        <option value="b">4, 6, 1, 9, 2</option>
+        <option value="c">52, 31, 77, 45, 68</option>
+        <option value="d">1, 2, 3, 4, 5  (already sorted)</option>
+      </select>
+      <button id="bs-step" class="primary">Step</button>
+      <button id="bs-pass" class="ghost">Finish this pass</button>
+      <button id="bs-run" class="ghost">Run to the end</button>
+      <button id="bs-reset" class="ghost">Reset</button>
+    </div>
+
+    <div class="arr" id="bs-arr"></div>
+
+    <div class="counters">
+      <div class="counter">Pass<b id="bs-pass-n">1</b></div>
+      <div class="counter">Comparisons<b id="bs-cmp">0</b></div>
+      <div class="counter">Swaps<b id="bs-swaps">0</b></div>
+      <div class="counter">Swapped this pass?<b id="bs-flag">no</b></div>
+    </div>
+
+    <div class="steplog" id="bs-log">Press <b>Step</b> to compare the first pair.</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortcode">
+  <h2><span class="num">6</span> The bubble sort algorithm</h2>
+  <p class="subtitle">The model answer from the March 2024 Paper 22 mark scheme.</p>
+
+  <div class="codeblock">Last &larr; 50
+REPEAT
+  Swap &larr; FALSE
+  FOR Index &larr; 1 TO Last - 1
+    IF Values[Index] &gt; Values[Index + 1]
+      THEN
+        Temp &larr; Values[Index]
+        Values[Index] &larr; Values[Index + 1]
+        Values[Index + 1] &larr; Temp
+        Swap &larr; TRUE
+  ENDIF
+  NEXT Index
+  Last &larr; Last - 1
+UNTIL NOT Swap OR Last = 1</div>
+
+  <div class="methodgrid">
+    <div class="method" style="border-left-color:#C9922A">
+      <h4>Last</h4>
+      <p>How far along the array this pass has to go. One shorter every time, because one more
+      value is now in its final place.</p>
+    </div>
+    <div class="method" style="border-left-color:#2A9D9A">
+      <h4>Swap</h4>
+      <p>A flag: did anything move this pass? If nothing did, the array is already in order and the
+      algorithm can stop.</p>
+    </div>
+    <div class="method" style="border-left-color:#7B5FA8">
+      <h4>Temp</h4>
+      <p>Somewhere to put the value you are about to overwrite. Without it, one of the two values is
+      lost.</p>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Swapping needs three lines</span>
+    <p>Writing <code>Values[1] &larr; Values[2]</code> then <code>Values[2] &larr; Values[1]</code>
+    does not swap them. The first line overwrites the first value before anything has saved it, so
+    you end up with two copies of the second and the first is gone. The swap is always three lines,
+    always in this order:</p>
+    <div class="codeblock" style="margin-top:10px">Temp &larr; Values[Index]
+Values[Index] &larr; Values[Index + 1]
+Values[Index + 1] &larr; Temp</div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The published mark points</span>
+    <ul>
+      <li>use of inner and outer loop</li>
+      <li>correct use of loops</li>
+      <li>checking adjacent values in array &hellip;</li>
+      <li>&hellip; swap if required</li>
+      <li>correct stopping condition</li>
+    </ul>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>If two arrays belong together, such as names and marks, swap the matching data in the <b>other</b> array too. If you do not, each name gets the wrong mark.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-searchdemo">
+  <h2><span class="num">7</span> Try it &mdash; run a linear search</h2>
+  <p class="subtitle">Pick something to look for, then step through the array the way the algorithm
+  does.</p>
+
+  <div class="widget" id="searcher">
+    <div class="controls">
+      <label class="fieldlab" for="ls-target">Looking for</label>
+      <select id="ls-target" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="23">23 &mdash; it is in the array</option>
+        <option value="14">14 &mdash; the very first one</option>
+        <option value="17">17 &mdash; the very last one</option>
+        <option value="50">50 &mdash; it is not there at all</option>
+      </select>
+      <button id="ls-step" class="primary">Step</button>
+      <button id="ls-run" class="ghost">Run to the end</button>
+      <button id="ls-reset" class="ghost">Reset</button>
+    </div>
+
+    <div class="arr" id="ls-arr"></div>
+
+    <div class="counters">
+      <div class="counter">Index<b id="ls-index">&mdash;</b></div>
+      <div class="counter">Comparisons<b id="ls-cmp">0</b></div>
+      <div class="counter">Location<b id="ls-loc">0</b></div>
+    </div>
+
+    <div class="steplog" id="ls-log">Press <b>Step</b> to compare the first element.</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">8</span> Recall drill</h2>
+  <p class="subtitle">Keep going until you get a clean run.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Focus</label>
+      <select id="drill-mode" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="all">Everything</option>
+        <option value="count">Totalling, counting and averages</option>
+        <option value="maxmin">Maximum and minimum</option>
+        <option value="sortsearch">Searching and sorting</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">9</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and four of them are a single missing or wrong line.</p>
+  <ol class="steps">
+    <li><strong>No before-the-loop line.</strong> <code>Total &larr; 0</code> and
+    <code>Count &larr; 0</code> are each printed as mark points on their own.</li>
+    <li><strong><code>Count &larr; Count + Value</code> in a counting algorithm.</strong> It should
+    add one.</li>
+    <li><strong>A swap without a Temp variable.</strong> You end up with two copies of one value and
+    the other is gone.</li>
+    <li><strong>The output written inside the loop</strong>, so it prints on every pass instead of
+    once at the end.</li>
+    <li><strong>Writing a method that is not on the syllabus.</strong> Binary search, insertion sort
+    and selection sort are all real, and all answers to a different question.</li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Three bands, every time: set it up, change it, report it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">10</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Standard method of solution</dt><dd>Cambridge's name for one of the five algorithms this
+    objective is limited to.</dd>
+    <dt>Totalling</dt><dd>Adding a set of values together during iteration.</dd>
+    <dt>Counting</dt><dd>Adding one to a counter each time a condition is met.</dd>
+    <dt>Linear search</dt><dd>Checking each item of a list in turn, from one end, until the wanted
+    item is found or the list runs out.</dd>
+    <dt>Bubble sort</dt><dd>Repeatedly comparing adjacent items and swapping them if they are in the
+    wrong order, until a pass makes no swaps.</dd>
+    <dt>Pass</dt><dd>One complete run through the array during a sort.</dd>
+    <dt>Swap</dt><dd>Exchanging two values, which needs a third variable to hold one of them.</dd>
+    <dt>Flag</dt><dd>A variable that records whether something happened &mdash; such as whether any
+    swap was made this pass.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 7e &mdash; validation, verification and
+  test data.</p>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="7d"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 28 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Describe how a linear search works.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>It compares the first item with the value that is needed&nbsp;[1]</li><li>If they are different, it moves to the next item and compares again&nbsp;[1]</li><li>It stops when the value is found or the end of the list is reached&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show when a bubble sort can stop.</p><label class="op"><b>A</b><span>After one pass</span><input type="checkbox"></label><label class="op"><b>B</b><span>When a pass makes no swaps</span><input type="checkbox"></label><label class="op"><b>C</b><span>When the first item is the smallest</span><input type="checkbox"></label><label class="op"><b>D</b><span>When the last two items are swapped</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>A bubble sort puts this list into ascending order. Write the list after each of the first three passes.<br><code>7 &nbsp; 2 &nbsp; 9 &nbsp; 4 &nbsp; 1</code></p><div class="scroll"><table class="sm"><tr><th>Pass</th><th>List after the pass</th></tr><tr><td>1</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>2</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>3</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><ul><li>After pass 1: 2 7 4 1 9&nbsp;[1]</li><li>After pass 2: 2 4 1 7 9&nbsp;[1]</li><li>After pass 3: 2 1 4 7 9&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>This linear search looks for <code>SearchName</code> in the array <code>Names[1:40]</code>. Write the text that is missing from (1) to (4).</p><pre class="cd">INPUT SearchName
+Found ← <b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 1">
+Index ← 1
+REPEAT
+    IF Names[Index] = <b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 2">
+      THEN
+        Found ← <b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 3">
+    ENDIF
+    Index ← Index + 1
+UNTIL Found = TRUE OR Index &gt; <b>(4)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 4"></pre><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><ul><li>(1) FALSE&nbsp;[1]</li><li>(2) SearchName&nbsp;[1]</li><li>(3) TRUE&nbsp;[1]</li><li>(4) 40&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Write an algorithm in pseudocode that inputs the times of 25 runners. It must output the fastest time and the average time.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">Total ← 0
+Fastest ← 1000
+FOR Runner ← 1 TO 25
+    OUTPUT "Enter the time in seconds"
+    INPUT Time
+    Total ← Total + Time
+    IF Time &lt; Fastest
+      THEN
+        Fastest ← Time
+    ENDIF
+NEXT Runner
+Average ← Total / 25
+OUTPUT "The fastest time is ", Fastest
+OUTPUT "The average time is ", Average</pre><ul><li>Total set to 0, and Fastest set to a high value or to the first time&nbsp;[1]</li><li>Loop that repeats 25 times&nbsp;[1]</li><li>Time input and added to Total&nbsp;[1]</li><li>Time compared with Fastest, and Fastest updated&nbsp;[1]</li><li>Average calculated after the loop&nbsp;[1]</li><li>Both results output after the loop with messages&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> Starting Fastest at 0. No time would be less than 0, so the result would always be 0.</p><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>The array <code>Score[1:30]</code> is sorted with a bubble sort.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Write the pseudocode that swaps <code>Score[Index]</code> and <code>Score[Index + 1]</code>.</p></div></div><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><pre class="cd">Temp ← Score[Index]
+Score[Index] ← Score[Index + 1]
+Score[Index + 1] ← Temp</pre><p>One mark for each correct line.</p><div class="self" data-m="3" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>The array <code>Name[1:30]</code> stores the name of the player who has each score. Explain what else must happen when two scores are swapped.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><ul><li>The names in the same two positions must be swapped too&nbsp;[1]</li><li>so that each name stays with the correct score&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>The array <code>Num[1:100]</code> stores 100 numbers. Write pseudocode that counts how many of them are greater than 50, and outputs the count.</p><p class="tm">[4]</p><b>Student’s answer: 2 marks out of 4</b><pre class="cd">FOR Index ← 1 TO 100
+    Count ← 0
+    IF Num[Index] &gt; 50
+      THEN
+        Count ← Count + 1
+    ENDIF
+    OUTPUT Count
+NEXT Index</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> errors.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>Count is set to 0 inside the loop, so it starts again each time&nbsp;[1]</li><li>Count is output inside the loop, so 100 values are output&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct algorithm.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">Count ← 0
+FOR Index ← 1 TO 100
+    IF Num[Index] &gt; 50
+      THEN
+        Count ← Count + 1
+    ENDIF
+NEXT Index
+OUTPUT Count</pre><ul><li>Count set to 0 before the loop&nbsp;[1]</li><li>Loop from 1 to 100&nbsp;[1]</li><li>Correct condition, with 1 added to Count&nbsp;[1]</li><li>Count output after the loop&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="7d" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 7d as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="7c.html">Previous unit<strong>7c Designing the solution</strong></a><a class="nx" href="7e.html">Next unit<strong>7e Validation, verification and test data</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 7d &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — the bubble sort visualiser.
+ *
+ * The engine is the published algorithm, stepped one comparison at a
+ * time: an outer REPEAT with a Swap flag, an inner FOR up to Last - 1,
+ * and Last shrinking by one after each pass. The counters expose exactly
+ * the things the mark points ask about.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var DATA = {
+    a: [7, 3, 9, 2, 8],
+    b: [4, 6, 1, 9, 2],
+    c: [52, 31, 77, 45, 68],
+    d: [1, 2, 3, 4, 5],
+  };
+
+  var B = {};
+
+  function start() {
+    var src = DATA[el("bs-data").value];
+    B = {
+      arr: src.slice(),
+      last: src.length,     /* the inner loop runs to last - 1 */
+      index: 1,             /* 1-based, as the pseudocode has it */
+      pass: 1,
+      cmp: 0,
+      swaps: 0,
+      swapped: false,
+      done: false,
+      sortedFrom: src.length + 1,   /* positions from here on are final */
+      highlight: null,
+    };
+    el("bs-step").disabled = false;
+    el("bs-pass").disabled = false;
+    el("bs-run").disabled = false;
+    el("bs-log").innerHTML = "Press <b>Step</b> to compare the first pair.";
+    render();
+  }
+
+  function render() {
+    var html = B.arr.map(function (v, i) {
+      var pos = i + 1;
+      var cls = "";
+      if (pos >= B.sortedFrom) cls = "done";
+      else if (B.highlight && B.highlight.kind && B.highlight.pos.indexOf(pos) !== -1) {
+        cls = B.highlight.kind;
+      }
+      return "<div class='cell " + cls + "'><div class='box'>" + v +
+        "</div><div class='idx'>" + pos + "</div></div>";
+    }).join("");
+    el("bs-arr").innerHTML = html;
+    el("bs-pass-n").textContent = B.done ? "—" : B.pass;
+    el("bs-cmp").textContent = B.cmp;
+    el("bs-swaps").textContent = B.swaps;
+    el("bs-flag").textContent = B.swapped ? "yes" : "no";
+  }
+
+  function step() {
+    if (B.done) return;
+    /* end of a pass? */
+    if (B.index > B.last - 1) {
+      B.sortedFrom = B.last;
+      B.last -= 1;
+      if (!B.swapped || B.last === 1) {
+        B.done = true;
+        B.highlight = null;
+        B.sortedFrom = 1;
+        el("bs-step").disabled = true;
+        el("bs-pass").disabled = true;
+        el("bs-run").disabled = true;
+        el("bs-log").innerHTML = "<b>Sorted.</b> " +
+          (B.swapped
+            ? "Only one position is left to consider, so the algorithm stops."
+            : "That pass made no swaps at all, so the flag is still FALSE and the " +
+              "algorithm stops early — the array was already in order.") +
+          " Total: " + B.cmp + " comparisons and " + B.swaps + " swaps.";
+        render();
+        return;
+      }
+      B.pass += 1;
+      B.index = 1;
+      B.swapped = false;
+      B.highlight = null;
+      el("bs-log").innerHTML = "<b>End of pass " + (B.pass - 1) + ".</b> The largest " +
+        "value left has reached its place, so the next pass stops one position earlier " +
+        "— that is <code>Last ← Last - 1</code>.";
+      render();
+      return;
+    }
+
+    var i = B.index;
+    var left = B.arr[i - 1], right = B.arr[i];
+    B.cmp += 1;
+    if (left > right) {
+      /* the three-line swap, with a temporary */
+      var temp = B.arr[i - 1];
+      B.arr[i - 1] = B.arr[i];
+      B.arr[i] = temp;
+      B.swaps += 1;
+      B.swapped = true;
+      B.highlight = { kind: "swap", pos: [i, i + 1] };
+      el("bs-log").innerHTML = "<b>" + left + " &gt; " + right + "</b> — the pair is " +
+        "the wrong way round, so swap them.";
+    } else {
+      B.highlight = { kind: "cmp", pos: [i, i + 1] };
+      el("bs-log").innerHTML = "<b>" + left + " &gt; " + right + "?</b> No — they are " +
+        "already in order, so leave them and move on.";
+    }
+    B.index += 1;
+    render();
+  }
+
+  function finishPass() {
+    var guard = 0;
+    var startPass = B.pass;
+    while (!B.done && B.pass === startPass && guard < 200) { step(); guard += 1; }
+  }
+
+  function runAll() {
+    var guard = 0;
+    while (!B.done && guard < 2000) { step(); guard += 1; }
+  }
+
+  el("bs-step").addEventListener("click", step);
+  el("bs-pass").addEventListener("click", finishPass);
+  el("bs-run").addEventListener("click", runAll);
+  el("bs-reset").addEventListener("click", start);
+  el("bs-data").addEventListener("change", start);
+  start();
+})();
+
+/* ------------------------------------------------------------------
+ * Widget 2 — the linear search visualiser.
+ * Follows the published model answer: a flag variable starting at 0, a
+ * loop over every position, and the decision made after the loop.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var VALUES = [14, 9, 23, 41, 8, 17];
+  var L = {};
+
+  function start() {
+    L = {
+      target: parseInt(el("ls-target").value, 10),
+      index: 1,
+      cmp: 0,
+      location: 0,
+      done: false,
+    };
+    el("ls-step").disabled = false;
+    el("ls-run").disabled = false;
+    el("ls-log").innerHTML = "Press <b>Step</b> to compare the first element.";
+    render();
+  }
+
+  function render() {
+    el("ls-arr").innerHTML = VALUES.map(function (v, i) {
+      var pos = i + 1;
+      var cls = "";
+      if (L.done && L.location === pos) cls = "found";
+      else if (!L.done && pos === L.index) cls = "cmp";
+      else if (pos < L.index) cls = (L.location === pos) ? "found" : "done";
+      return "<div class='cell " + cls + "'><div class='box'>" + v +
+        "</div><div class='idx'>" + pos + "</div></div>";
+    }).join("");
+    el("ls-index").textContent = L.done ? "—" : L.index;
+    el("ls-cmp").textContent = L.cmp;
+    el("ls-loc").textContent = L.location;
+  }
+
+  function step() {
+    if (L.done) return;
+    if (L.index > VALUES.length) {
+      L.done = true;
+      el("ls-step").disabled = true;
+      el("ls-run").disabled = true;
+      el("ls-log").innerHTML = L.location === 0
+        ? "<b>End of the array, and Location is still 0.</b> Nothing matched, so the " +
+          "algorithm outputs “Not found” after " + L.cmp + " comparisons."
+        : "<b>End of the array.</b> Location holds " + L.location + ", so the algorithm " +
+          "outputs " + L.location + " after " + L.cmp + " comparisons.";
+      render();
+      return;
+    }
+    var v = VALUES[L.index - 1];
+    L.cmp += 1;
+    if (v === L.target) {
+      L.location = L.index;
+      el("ls-log").innerHTML = "<b>Values[" + L.index + "] = " + v + "</b> — that " +
+        "matches, so Location becomes " + L.index + ". The loop still runs to the end: " +
+        "this version does not stop early.";
+    } else {
+      el("ls-log").innerHTML = "<b>Values[" + L.index + "] = " + v + "</b>, which is not " +
+        L.target + ". Move on.";
+    }
+    L.index += 1;
+    render();
+  }
+
+  function runAll() {
+    var guard = 0;
+    while (!L.done && guard < 100) { step(); guard += 1; }
+  }
+
+  el("ls-step").addEventListener("click", step);
+  el("ls-run").addEventListener("click", runAll);
+  el("ls-reset").addEventListener("click", start);
+  el("ls-target").addEventListener("change", start);
+  start();
+})();
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { tag: "count", q: "A standard method of solution used for adding together a set of " +
+        "values during iteration is…",
+      opts: ["totalling.", "counting.", "searching.", "sorting."], a: 0,
+      why: "This is June 2026 Paper 23 question 1, word for word. The phrase that decides " +
+           "it is “adding together a set of values”." },
+    { tag: "count", q: "Which line must come before a totalling loop?",
+      opts: ["Total ← 0", "OUTPUT Total", "Total ← Total + Value",
+        "INPUT Total"], a: 0,
+      why: "“Setting total to zero before loop” is printed as a mark point on its " +
+           "own. It is the most commonly dropped mark in this unit." },
+    { tag: "count", q: "In a counting algorithm, what goes on the right of the arrow?",
+      opts: ["Count + 1", "Count + Value", "Value", "Count − 1"], a: 0,
+      why: "Counting adds ONE each time the condition is met. Adding the value is totalling, " +
+           "and it is an easy slip to make straight after writing one." },
+    { tag: "count", q: "Where does the division go in an algorithm that finds an average?",
+      opts: ["After the loop", "Inside the loop", "Before the loop",
+        "It does not matter"], a: 0,
+      why: "Dividing inside the loop gives a running answer that is wrong every time except " +
+           "the last." },
+    { tag: "maxmin", q: "Why is Biggest ← 0 a risky way to start a maximum algorithm?",
+      opts: ["If every value is negative, nothing can beat 0",
+        "0 is not a valid number", "It makes the loop run twice",
+        "The syllabus forbids it"], a: 0,
+      why: "Run it on temperatures of −3, −7 and −1 and it outputs 0 — a " +
+           "value that was never in the data." },
+    { tag: "maxmin", q: "What is the safest way to set the starting value for a maximum or " +
+        "minimum?",
+      opts: ["Set it to the first value in the data, then loop over the rest",
+        "Set it to zero", "Set it to 1000", "Set it to the last value in the data"], a: 0,
+      why: "Whether a guessed starting value works depends on the data you happen to get. " +
+           "Starting from the data itself cannot fail." },
+    { tag: "maxmin", q: "An algorithm must output the lowest of 20 numbers. Which comparison " +
+        "goes inside the loop?",
+      opts: ["IF Number < Smallest", "IF Number > Smallest", "IF Number = Smallest",
+        "IF Smallest < 0"], a: 0,
+      why: "Minimum is maximum with the comparison reversed. Everything else is the same " +
+           "algorithm." },
+    { tag: "sortsearch", q: "A standard method of solution used to find a piece of data in an " +
+        "array is a…",
+      opts: ["linear search.", "bubble sort.", "counting routine.", "selection search."], a: 0,
+      why: "This is March 2025 Paper 22 question 1. “Selection search” is not a " +
+           "real method — it is there to catch people who half-remember something else." },
+    { tag: "sortsearch", q: "Does a linear search need the data to be in order?",
+      opts: ["No", "Yes, always", "Only for numbers", "Only for more than ten items"], a: 0,
+      why: "Linear means in a line, from one end. Binary search is the one that needs sorted " +
+           "data, and it is not on this syllabus." },
+    { tag: "sortsearch", q: "In the published linear-search answer, why does Location start " +
+        "at 0?",
+      opts: ["Because 0 cannot be a real array position, so it means “not found yet”",
+        "Because arrays start at 0", "To make the loop run faster",
+        "Because the first value is always 0"], a: 0,
+      why: "The array positions start at 1, so 0 is impossible. If Location is still 0 after " +
+           "the loop, nothing matched." },
+    { tag: "sortsearch", q: "Why does a swap need a third variable?",
+      opts: ["Otherwise the first value is overwritten before it has been saved",
+        "To make the algorithm faster", "Because the syllabus says so",
+        "To count how many swaps happened"], a: 0,
+      why: "Values[1] ← Values[2] destroys the first value immediately. Temp holds it " +
+           "until the second cell is ready for it." },
+    { tag: "sortsearch", q: "After one complete pass of a bubble sort, what is guaranteed?",
+      opts: ["The largest value is in its final position",
+        "The array is fully sorted", "The smallest value is at the front",
+        "Nothing is guaranteed"], a: 0,
+      why: "The largest value is swapped along until it reaches the end — which is why " +
+           "the next pass can stop one position earlier." },
+    { tag: "sortsearch", q: "What is the Swap flag in a bubble sort for?",
+      opts: ["So the algorithm can stop early if a pass makes no swaps",
+        "To count the total number of swaps", "To hold a value during a swap",
+        "To remember where the largest value is"], a: 0,
+      why: "If nothing moved during a whole pass, the array must already be in order, so " +
+           "there is no point doing another one." },
+    { tag: "sortsearch", q: "Which of these is NOT a standard method of solution on this " +
+        "syllabus?",
+      opts: ["Binary search", "Linear search", "Bubble sort", "Counting"], a: 0,
+      why: "Objective 4 says limited to linear search, bubble sort, totalling, counting and " +
+           "finding maximum, minimum and average values. Binary search is real, and it is " +
+           "not on this course." },
+  ];
+
+  var DRILL = { list: [], i: 0, score: 0 };
+
+  function rotate(n, seed) {
+    var out = [], i;
+    for (i = 0; i < n; i++) out.push(i);
+    var shift = seed % n;
+    var step = (seed % 2) ? 1 : -1;
+    var res = [];
+    for (i = 0; i < n; i++) res.push(out[((shift + step * i) % n + n) % n]);
+    return res;
+  }
+
+  function startDrill() {
+    var mode = el("drill-mode").value;
+    DRILL.list = BANK.filter(function (b) { return mode === "all" || b.tag === mode; });
+    DRILL.i = 0;
+    DRILL.score = 0;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb";
+    fb.innerHTML = "";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-q").textContent = "Done — " + DRILL.score + " out of " +
+        DRILL.list.length + ". Change the focus or restart to go again.";
+      el("drill-opts").innerHTML = "";
+      return;
+    }
+    var item = DRILL.list[DRILL.i];
+    el("drill-q").textContent = (DRILL.i + 1) + ". " + item.q;
+    el("drill-opts").innerHTML = "";
+    /* the keyed answer is written first in every question, so the options
+     * must be reordered before they are drawn */
+    rotate(item.opts.length, item.q.length).forEach(function (src, pos) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = item.opts[src];
+      b.setAttribute("data-src", String(src));
+      b.addEventListener("click", function () { choose(src, pos); });
+      el("drill-opts").appendChild(b);
+    });
+  }
+
+  function choose(src, pos) {
+    var item = DRILL.list[DRILL.i];
+    var correct = src === item.a;
+    if (correct) DRILL.score += 1;
+    var nodes = el("drill-opts").querySelectorAll("button");
+    nodes.forEach(function (b, i) {
+      b.disabled = true;
+      if (parseInt(b.getAttribute("data-src"), 10) === item.a) b.className = "opt right";
+      else if (i === pos) b.className = "opt wrong";
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

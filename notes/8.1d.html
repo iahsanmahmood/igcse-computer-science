@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1d Totalling, counting and operators</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.1d additions ---------- */
+  /* operator rows */
+  .ops{display:grid; gap:9px; margin:16px 0}
+  .op{display:grid; grid-template-columns:78px 1fr; gap:14px; align-items:center;
+    border:1px solid var(--line); border-left:5px solid var(--topic); border-radius:8px;
+    padding:9px 14px; background:var(--white); font-size:14px}
+  .op b{font-family:var(--fm); font-size:17px; color:var(--topic-t);
+    text-align:center}
+  @media (max-width:560px){ .op{grid-template-columns:52px 1fr} }
+
+  /* the two naming panels */
+  .naming{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); margin:16px 0}
+  .naming .side{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .naming .side.a{border-color:var(--topic)} .naming .side.a h4{color:var(--topic-t)}
+  .naming .side.b{border-color:var(--golddk)} .naming .side.b h4{color:var(--golddk-t)}
+  .naming h4{margin:0 0 10px; font-size:13px; letter-spacing:0; text-transform:none}
+  .naming dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:14px}
+  .naming dt{font-weight:700; color:var(--ink)}
+  .naming dd{margin:0; font-family:var(--fm); font-size:13.5px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:52px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:3px 0; text-align:center}
+  .mp.star{border-color:var(--good); background:var(--goodbg)}
+
+  /* widget 1: the expression card */
+  .exprcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px; margin-bottom:14px; text-align:center}
+  .exprcard .frag{font-family:var(--fm); font-size:24px;
+    color:var(--ink); margin:0}
+  .exprcard .ask{font-size:13.5px; color:var(--muted); margin:10px 0 0}
+  .numbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+  .numbtns .opt{font-family:var(--fm); font-size:16px; text-align:center}
+
+  /* widget 2: the builder */
+  .buildrow{display:grid; grid-template-columns:1fr auto; gap:12px; align-items:start; margin-bottom:10px}
+  .buildrow .need{font-size:13.5px; color:var(--muted); margin:0 0 5px}
+  .buildrow .need b{color:var(--ink)}
+  .buildrow input{font:inherit; font-family:var(--fm); font-size:14.5px;
+    padding:9px 12px; border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); width:100%}
+  .buildrow input:focus{outline:none; border-color:var(--topic)}
+  .buildrow .verdict{font-size:13px; font-family:var(--fd); font-weight:600;
+    min-width:168px; padding-top:30px}
+  .buildrow .verdict.ok{color:var(--good-t)} .buildrow .verdict.no{color:var(--bad-t)}
+  @media (max-width:620px){ .buildrow{grid-template-columns:1fr} .buildrow .verdict{padding-top:0} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1d</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Totalling, counting and operators</h1>
+    <p class="lede">Two techniques that are marked in every paper, and the symbols that do the
+    arithmetic.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objectives 4(d) and 4(f)</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-totalling"><i></i><span>Totalling</span></a></li><li><a href="#sec-counting"><i></i><span>Counting</span></a></li><li><a href="#sec-marks"><i></i><span>Where these two actually earn marks</span></a></li><li><a href="#sec-arith"><i></i><span>Arithmetic operators</span></a></li><li><a href="#sec-divmod"><i></i><span>DIV and MOD</span></a></li><li><a href="#sec-naming"><i></i><span>The three families of operators</span></a></li><li><a href="#sec-boolean"><i></i><span>AND, OR and NOT</span></a></li><li><a href="#sec-examandor"><i></i><span>&ldquo;Line 14 OR should be AND&rdquo;</span></a></li><li><a href="#sec-calc"><i></i><span>Try it &mdash; work out the value</span></a></li><li><a href="#sec-build"><i></i><span>Try it &mdash; write the condition</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Two objectives. The first is three lines of pseudocode that earn marks in
+  every paper.</p>
+  <ol class="steps">
+    <li>Understand and use the concepts of <strong>totalling</strong> and
+    <strong>counting</strong>. <em>(objective 4(d))</em></li>
+    <li>Understand and use <strong>arithmetic</strong>, <strong>relational</strong> and
+    <strong>logical</strong> operators. <em>(objective 4(f))</em></li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <ul>
+      <li>Totalling and counting appear in the 15-mark question&rsquo;s band descriptor in
+      <strong>all 24</strong> Paper&nbsp;2 mark schemes, and as named mark points in
+      <strong>20</strong> of them.</li>
+      <li>June 2025 Paper&nbsp;22 gives <strong>a separate mark for each</strong>.</li>
+      <li>In pseudocode conditions: <code>AND</code> in <strong>5</strong> of the 25 question
+      papers, <code>OR</code> in <strong>7</strong>, <code>NOT</code> in <strong>5</strong>.</li>
+      <li><code>MOD</code> and <code>DIV</code> in <strong>3</strong> papers each;
+      <code>^</code> in <strong>1</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <span class="lab">What those numbers mean</span>
+    <p>Totalling and counting you will use in every paper whether a question names them or not.
+    The operators are examined in ones and twos &mdash; and usually by being <strong>wrong</strong>
+    in somebody else&rsquo;s algorithm, which is why half this unit is about reading rather than
+    writing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-totalling">
+  <h2><span class="num">1</span> Totalling</h2>
+  <p class="subtitle">Three lines, and one of them is not inside the loop.</p>
+
+  <p><span class="term">Totalling</span> means keeping a running total as values arrive. It is
+  always the same shape, and the shape is the thing to learn:</p>
+
+  <div class="codeblock"><span class="cap">The shape</span>Total &larr; 0
+FOR Count &larr; 1 TO 5
+    OUTPUT "Enter a number"
+    INPUT Number
+    Total &larr; Total + Number
+NEXT Count
+OUTPUT "The total is ", Total</div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The line</th><th>Where it goes</th><th>What happens if it is somewhere else</th></tr></thead>
+    <tbody>
+      <tr><td><code>Total &larr; 0</code></td><td>before the loop</td>
+        <td>inside, the total is wiped on every pass and you end up with the last number only;
+        after, you wipe the answer</td></tr>
+      <tr><td><code>Total &larr; Total + Number</code></td><td>inside the loop</td>
+        <td>outside, it runs once and totals one number</td></tr>
+      <tr><td><code>OUTPUT Total</code></td><td>after the loop</td>
+        <td>inside, you print a running total instead of a result</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Say it out loud</span>
+    <p><code>Total &larr; Total + Number</code> reads badly as mathematics &mdash; it looks like an
+    equation with no solution. It is not an equation. Read it as an instruction: <strong>the new
+    total is the old total plus the number</strong>. The arrow is doing, not claiming.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-counting">
+  <h2><span class="num">2</span> Counting</h2>
+  <p class="subtitle">The same shape. One line is different, and that line is the whole
+  distinction.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Counting everything</span>Count &larr; 0
+FOR Index &larr; 1 TO 10
+    INPUT Value
+    Count &larr; Count + 1
+NEXT Index</div>
+    <div class="codeblock"><span class="cap">Counting the ones that pass a test</span>Count &larr; 0
+FOR Index &larr; 1 TO 10
+    INPUT Value
+    IF Value &gt; 5
+        THEN Count &larr; Count + 1
+    ENDIF
+NEXT Index</div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The difference in one line</span>
+    <p><strong>Counting adds ONE. Totalling adds the VALUE.</strong> <code>Total &larr; Total +
+    1</code> is a count wearing a total&rsquo;s name &mdash; and it is a published error in June
+    2026 Paper&nbsp;21, where line 11 reads <code>Total &larr; Total + 1</code> and should read
+    <code>Total &larr; Total + Number</code>.</p>
+  </div>
+
+  <p>Counting usually lives <strong>inside a selection</strong>, because you are rarely counting
+  everything &mdash; you are counting the ones that pass a test. In the right-hand version above
+  the counting line is two levels in: inside the <code>IF</code>, inside the loop. Move it out of
+  the <code>IF</code> and it counts all ten.</p>
+
+  <div class="note">
+    <span class="lab">An average needs both</span>
+    <p>A total divided by a count. And the division goes <strong>after</strong> the loop &mdash;
+    inside it you compute an average on every pass and all but the last are wrong.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-marks">
+  <h2><span class="num">3</span> Where these two actually earn marks</h2>
+  <p class="subtitle">A separate mark for the totalling, and another for the counting.</p>
+
+  <p>June 2025 Paper&nbsp;22 question 7(a) asks for a completed flowchart that inputs 50 numbers,
+  rejects any that are out of range, and outputs the total and the average. Six marks, published
+  as:</p>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>input Value</span></div>
+    <div class="mp"><b>MP2</b><span>correct check that Value is between &minus;20 and 50, exclusive</span></div>
+    <div class="mp star"><b>MP3</b><span>totalling values</span></div>
+    <div class="mp star"><b>MP4</b><span>counting number of values</span></div>
+    <div class="mp"><b>MP5</b><span>checking Count = 50 / &gt;= 50</span></div>
+    <div class="mp"><b>MP6</b><span>output of total and average</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Two marks, two lines</span>
+    <p>MP3 and MP4 are <strong>separate marks</strong>, so doing one does not earn the other. Two
+    of the six marks on that question are the two lines in sections&nbsp;1 and&nbsp;2.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">And in every single paper</span>
+    <p>The first AO2 band of the 15-mark question reads: <em>&ldquo;Any use of selection,
+    iteration, counting, totalling, input and output.&rdquo;</em> That sentence is in all 24
+    Paper&nbsp;2 mark schemes. You cannot avoid these two techniques &mdash; you can only do them
+    well or badly.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-arith">
+  <h2><span class="num">4</span> Arithmetic operators</h2>
+  <p class="subtitle">Five symbols, two functions, and one rule about brackets.</p>
+
+  <div class="ops">
+    <div class="op"><b>+</b><div>addition</div></div>
+    <div class="op"><b>&ndash;</b><div>subtraction</div></div>
+    <div class="op"><b>*</b><div>multiplication</div></div>
+    <div class="op"><b>/</b><div>division</div></div>
+    <div class="op"><b>^</b><div>raised to the power of</div></div>
+  </div>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own examples</span>Answer &larr; Score * 100 / MaxMark
+
+Answer &larr; Pi * Radius ^ 2</div>
+
+  <div class="note key">
+    <span class="lab">Worth a whole mark</span>
+    <p>November 2025 Paper&nbsp;22 question&nbsp;1 is a one-mark multiple choice: <em>&ldquo;The
+    result of the arithmetic operation 4 ^ 2 is&rdquo;</em> &mdash; A&nbsp;2, B&nbsp;8, C&nbsp;16,
+    D&nbsp;42. The answer is <strong>C</strong>. B is 4&nbsp;&times;&nbsp;2 and D is the two digits
+    written next to each other, so both distractors belong to a candidate who has never met the
+    symbol.</p>
+  </div>
+
+  <h3>Precedence</h3>
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;Multiplication and division have higher precedence over addition and subtraction
+    (this is the normal mathematical convention). However, it is good practice to make the order of
+    operations in complex expressions explicit by using parentheses.&rdquo;</em></p>
+  </div>
+
+  <p><code>2 + 3 * 4</code> is <strong>14</strong>, not 20, because the multiplication binds
+  tighter. <code>(2 + 3) * 4</code> is <strong>20</strong>, because the brackets say otherwise.
+  Same four symbols, same order, different answers &mdash; which is exactly why the second sentence
+  of that quotation exists. <strong>When in doubt, bracket it.</strong> Nobody has ever lost a mark
+  for a bracket that turned out not to be needed.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-divmod">
+  <h2><span class="num">5</span> DIV and MOD</h2>
+  <p class="subtitle">One gives the answer, the other gives what is left over.</p>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><code>DIV(&lt;identifier1&gt;, &lt;identifier2&gt;)</code> &mdash; <em>&ldquo;Returns the
+    quotient of identifier1 divided by identifier2 with the fractional part discarded.&rdquo;</em></p>
+    <p><code>MOD(&lt;identifier1&gt;, &lt;identifier2&gt;)</code> &mdash; <em>&ldquo;Returns the
+    remainder of identifier1 divided by identifier2.&rdquo;</em> <em>&ldquo;The identifiers are of
+    data type integer.&rdquo;</em></p>
+  </div>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own examples</span>DIV(10, 3) returns 3
+MOD(10, 3) returns 1</div>
+
+  <div class="note bad">
+    <span class="lab">The form matters</span>
+    <p>It is <code>DIV(10, 3)</code>, written like a function with brackets and a comma &mdash;
+    <strong>not</strong> <code>10 DIV 3</code>. Other languages use the second form. This one does
+    not.</p>
+  </div>
+
+  <h3>The pair, for converting units</h3>
+  <p>Any &ldquo;turn this into bigger units&rdquo; job is <code>DIV</code> for the big unit and
+  <code>MOD</code> for the remainder. 185 seconds:</p>
+
+  <div class="codeblock"><span class="cap">185 seconds as minutes and seconds</span>Minutes &larr; DIV(185, 60)      <span class="dim">&rarr; 3</span>
+Seconds &larr; MOD(185, 60)      <span class="dim">&rarr; 5</span></div>
+
+  <p>Seconds to minutes, minutes to hours, pence to pounds, items to full boxes &mdash; all the
+  same two lines.</p>
+
+  <h3>Three things MOD is always used for</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The idiom</th><th>What it tests</th><th>Why it works</th></tr></thead>
+    <tbody>
+      <tr><td><code>IF MOD(X, 2) = 0</code></td><td>X is even</td>
+        <td>dividing by 2 leaves nothing over. Use <code>&lt;&gt; 0</code> for odd.</td></tr>
+      <tr><td><code>MOD(Denary, 2)</code></td><td>the next binary digit</td>
+        <td>that is unit 1.1a arriving as pseudocode</td></tr>
+      <tr><td><code>IF MOD(N, 1) &lt;&gt; 0</code></td><td>N is not a whole number</td>
+        <td>dividing by 1 leaves a remainder only if there was a fractional part</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">All three are published</span>
+    <p>None of those is an invention &mdash; each is taken from a published mark scheme. If you can
+    read them on sight, you can read the algorithm they are in.</p>
+  </div>
+
+  <h3>How DIV and MOD are actually examined</h3>
+  <p>June 2026 Paper&nbsp;23 question 4(a) prints an algorithm that should output a runner&rsquo;s
+  time as minutes and seconds. Two of its lines are identical and should not be:</p>
+
+  <div class="codeblock"><span class="cap">June 2026 Paper 23 question 4(a), as an extract</span>INPUT RunName
+INPUT RunTime
+RunMins &larr; DIV(RunTime, 60)
+<span class="hl">RunSecs &larr; DIV(RunTime, 60)</span>
+OUTPUT "Runner's Name: ", RunName
+OUTPUT "Time: ", RunMins, " Minutes ", RunSecs, " Seconds"</div>
+
+  <div class="note good">
+    <span class="lab">The published correction</span>
+    <p><em>&ldquo;Line 13 / RunSecs &larr; DIV(RunTime, 60) should be RunSecs &larr; MOD(RunTime,
+    60) // RunTime &ndash; RunMins * 60.&rdquo;</em></p>
+    <p>(Line 13 of the full eighteen-line algorithm is the highlighted line above.) The accepted
+    alternative is what you would write if you did not know <code>MOD</code> existed &mdash; it
+    earns the same mark, in two lines instead of one.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Why it is hard to spot</span>
+    <p>With 185 seconds the broken version prints &ldquo;3 Minutes 3 Seconds&rdquo;. It looks
+    plausible. That is why an algorithm has to be read rather than glanced at.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Listed twice</span>
+    <p><code>MOD</code> and <code>DIV</code> appear again under objective&nbsp;7 as
+    <strong>library routines</strong>, alongside <code>ROUND</code> and <code>RANDOM</code>. Same
+    two things, listed in two places in the syllabus.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-naming">
+  <h2><span class="num">6</span> The three families of operators</h2>
+  <p class="subtitle">Learn the name of each family, and what it gives back.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Family</th><th>Operators</th><th>What it gives</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Arithmetic</strong></td><td><code>+ &ndash; * / ^ MOD DIV</code></td><td>a number</td></tr>
+      <tr><td><strong>Relational</strong></td><td><code>= &lt; &lt;= &gt; &gt;= &lt;&gt;</code></td><td><code>TRUE</code> or <code>FALSE</code></td></tr>
+      <tr><td><strong>Logical</strong></td><td><code>AND OR NOT</code></td><td><code>TRUE</code> or <code>FALSE</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note good">
+    <span class="lab">One condition, three families</span>
+    <p><code>(Total / 5) &gt;= 50 AND Attendance &gt; 90</code></p>
+    <p><code>Total / 5</code> is <strong>arithmetic</strong>: it gives a number. <code>&gt;= 50</code>
+    and <code>&gt; 90</code> are <strong>relational</strong>: each one gives TRUE or FALSE.
+    <code>AND</code> is <strong>logical</strong>: it joins the two answers into one.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Older names</span>
+    <p>Until June 2025, the pseudocode section of the syllabus called the comparisons
+    &ldquo;logical operators&rdquo;, and it called AND, OR and NOT &ldquo;Boolean operators&rdquo;.
+    You may still meet the older names in books and older papers. The symbols and their meanings are
+    the same.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Use the pseudocode of the syllabus: <code>&lt;&gt;</code> and not <code>!=</code>, <code>OUTPUT</code> and not <code>PRINT</code>, <code>REAL</code> and not <code>FLOAT</code>.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-boolean">
+  <h2><span class="num">7</span> AND, OR and NOT</h2>
+  <p class="subtitle">They join conditions together &mdash; and their answer is TRUE or FALSE
+  too.</p>
+
+  <div class="ops">
+    <div class="op"><b>AND</b><div>true only when <strong>both</strong> sides are true</div></div>
+    <div class="op"><b>OR</b><div>true when <strong>at least one</strong> side is true</div></div>
+    <div class="op"><b>NOT</b><div>flips it: <code>NOT TRUE</code> is <code>FALSE</code></div></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;The only logical operations used are AND, OR and NOT. The operands and results of
+    these operations are always of data type BOOLEAN.&rdquo;</em></p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Say the variable twice</span>
+    <p>Read that quotation again: the <strong>operands</strong> are Boolean too. So what sits on
+    each side of an <code>AND</code> must itself be a complete condition.</p>
+    <p><code>IF Temperature &gt;= 35 AND &lt;= 38</code> is not pseudocode.<br>
+    <code>IF Temperature &gt;= 35 AND Temperature &lt;= 38</code> is.</p>
+    <p>Mathematics lets you write 35&nbsp;&le;&nbsp;T&nbsp;&le;&nbsp;38. This does not.</p>
+  </div>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own example</span>IF Answer &lt; 0 OR Answer &gt; 100
+  THEN
+    Correct &larr; FALSE
+  ELSE
+    Correct &larr; TRUE
+ENDIF</div>
+
+  <h3>AND or OR? Read the English twice</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The rule in English</th><th>Which</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Normal is 35 to 38 inclusive</td><td>AND</td><td>both must hold at once</td></tr>
+      <tr><td>Reject under 1 or over 3600</td><td>OR</td><td>either one is enough to reject</td></tr>
+      <tr><td>A member <em>and</em> over 18 gets a discount</td><td>AND</td>
+        <td>two different variables, both true</td></tr>
+      <tr><td>Reject under 35 <em>and</em> over 38</td><td>OR</td>
+        <td>despite the word &ldquo;and&rdquo; &mdash; nothing is both</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The test</span>
+    <p>Ask what the condition must say <strong>no</strong> to. If one failure is enough, it is
+    <code>OR</code>. If it takes both, it is <code>AND</code>. Then read the English again &mdash;
+    the last row above says &ldquo;and&rdquo; and means <code>OR</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-examandor">
+  <h2><span class="num">8</span> &ldquo;Line 14 OR should be AND&rdquo;</h2>
+  <p class="subtitle">November 2024 Paper 21 question 9(a). Four errors, and one of them is a single
+  word.</p>
+
+  <p>The algorithm reads temperatures until 999 is entered and reports each one as too high, too
+  low or normal.</p>
+
+  <div class="codeblock"><span class="cap">November 2024 Paper 21 question 9(a)</span>01  REPEAT
+02      OUTPUT "Please enter temperature "
+<span class="hl">03      INPUT Temp</span>
+<span class="hl">04      IF Temperature = 999</span>
+05        THEN
+06          IF Temperature &gt; 38.0
+07            THEN
+08              OUTPUT "Temperature too high"
+09          ENDIF
+10          IF Temperature &lt; 35.0
+11            THEN
+12              OUTPUT "Temperature too low"
+13          ENDIF
+<span class="hl">14          IF Temperature &gt;= 35.0 OR Temperature &lt;= 38.0</span>
+15            THEN
+16              OUTPUT "Temperature normal"
+17          ENDIF
+18      ENDIF
+<span class="hl">19  WHILE Temperature = 999</span></div>
+
+  <div class="note good">
+    <span class="lab">The four published corrections</span>
+    <ul>
+      <li><strong>Line 03</strong> &mdash; <code>Temp</code> should be <code>Temperature</code>.</li>
+      <li><strong>Line 04</strong> &mdash; <code>=</code> should be <code>&lt;&gt;</code>.</li>
+      <li><strong>Line 14</strong> &mdash; <code>OR</code> should be <code>AND</code>.</li>
+      <li><strong>Line 19</strong> &mdash; <code>WHILE</code> should be <code>UNTIL</code>.</li>
+    </ul>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Why line 14 is fatal</span>
+    <p><code>&gt;= 35.0 OR &lt;= 38.0</code> is true for <strong>every number there is</strong>.
+    Take 50: is 50 at least 35? Yes &mdash; so the <code>OR</code> is satisfied and the program
+    prints &ldquo;Temperature normal&rdquo;, immediately after printing &ldquo;Temperature too
+    high&rdquo;. With <code>AND</code>, 50 fails the second half and nothing is printed.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The method, worth writing down</span>
+    <p>To check a logical operator, pick a value that <strong>should fail</strong> and put it
+    through. If it passes, the operator is wrong. <strong>One number is enough.</strong></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-calc">
+  <h2><span class="num">9</span> Try it &mdash; work out the value</h2>
+  <p class="subtitle">Sixteen expressions. Precedence, powers, DIV and MOD.</p>
+
+  <div class="widget" id="calcw">
+    <div class="exprcard">
+      <p class="frag" id="cw-frag">&nbsp;</p>
+      <p class="ask" id="cw-ask">What is the value?</p>
+    </div>
+    <div class="numbtns" id="cw-opts"></div>
+    <div id="cw-fb" class="fb"></div>
+    <span class="progress"><i id="cw-bar"></i></span>
+    <p class="scoreline" id="cw-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="cw-next" class="primary">Next</button>
+      <button id="cw-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-build">
+  <h2><span class="num">10</span> Try it &mdash; write the condition</h2>
+  <p class="subtitle">Type the pseudocode. It is checked the way a mark scheme checks one &mdash;
+  the operator, and whether you named the variable on both sides.</p>
+
+  <div class="widget" id="buildw">
+    <div class="controls">
+      <label class="fieldlab" for="bw-set">Scenario</label>
+      <select id="bw-set"></select>
+      <button id="bw-check" class="primary">Mark my answers</button>
+      <button id="bw-clear" class="ghost">Clear</button>
+    </div>
+    <p class="subtitle" id="bw-scenario" style="margin:0 0 12px"></p>
+    <div id="bw-rows"></div>
+    <div id="bw-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">The shapes, the symbols and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="tc">Totalling and counting</option>
+        <option value="ar">Arithmetic, DIV and MOD</option>
+        <option value="bo">Conditions and AND/OR/NOT</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">12</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first is worth a mark in almost every paper.</p>
+  <ol class="steps">
+    <li><strong><code>Total &larr; 0</code> in the wrong place, or missing.</strong> Before the
+    loop, every time.</li>
+    <li><strong><code>Total &larr; Total + 1</code> where <code>Total &larr; Total + Number</code>
+    belongs</strong> &mdash; counting when you meant to total. A published error in June 2026
+    Paper&nbsp;21.</li>
+    <li><strong>Dividing inside the loop</strong>, so the average is computed thirty times and
+    twenty-nine of them are wrong.</li>
+    <li><strong>A condition with the variable named once.</strong> <code>IF Mark &gt;= 0 AND &lt;=
+    50</code> is not pseudocode.</li>
+    <li><strong><code>OR</code> where <code>AND</code> belongs</strong>, which makes a condition
+    that is true for everything.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Set it to zero before the loop. Add the <strong>value</strong> to a total and
+    <strong>one</strong> to a count. Divide after. Name the variable on both sides of an
+    <code>AND</code>. And test every logical operator with a value that should fail.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">13</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Totalling</dt><dd>Keeping a running total by adding each value to a variable as it
+    arrives.</dd>
+    <dt>Counting</dt><dd>Keeping a running count by adding one to a variable each time something
+    happens.</dd>
+    <dt>Arithmetic operators</dt><dd><code>+</code> <code>&ndash;</code> <code>*</code>
+    <code>/</code> <code>^</code>, and the two integer-division routines <code>MOD</code> and
+    <code>DIV</code>.</dd>
+    <dt>DIV</dt><dd>Returns the quotient of one integer divided by another, with the fractional
+    part discarded.</dd>
+    <dt>MOD</dt><dd>Returns the remainder of one integer divided by another.</dd>
+    <dt>Relational operators</dt><dd><code>=</code> <code>&lt;</code> <code>&lt;=</code>
+    <code>&gt;</code> <code>&gt;=</code> <code>&lt;&gt;</code>. Each one compares two
+    values and gives TRUE or FALSE.</dd>
+    <dt>Logical operators</dt><dd><code>AND</code>, <code>OR</code> and <code>NOT</code>. Older
+    papers and books may call these the <em>Boolean</em> operators.</dd>
+    <dt>Precedence</dt><dd>The order operations happen in: multiplication and division before
+    addition and subtraction, unless brackets say otherwise.</dd>
+    <dt>Operand</dt><dd>The thing an operator works on. The operands of <code>AND</code>,
+    <code>OR</code> and <code>NOT</code> are always Boolean &mdash; which is why each side of an
+    <code>AND</code> must be a complete condition.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1e &mdash; string handling.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>The operator lists, the <code>DIV</code> and <code>MOD</code> definitions and examples, the
+    precedence sentence and the sentence about logical operations are from the <strong>0478 syllabus for
+    2026&ndash;2028</strong> &mdash; the lists on page 28 under objective 4(f), and the quotations
+    from the pseudocode section on pages 39&ndash;40.</li>
+    <li>The three family names are from page 28 and pages 39&ndash;40 of the current syllabus,
+    <strong>version 6, published September 2026</strong>. The older names are from version 3.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count above is over those.</li>
+    <li>The six mark points for totalling and counting are <strong>June 2025 Paper 22 question
+    7(a)</strong> [6].</li>
+    <li>The <code>DIV</code>-where-<code>MOD</code>-belongs error and its published correction are
+    <strong>June 2026 Paper 23 question 4(a)</strong> [4].</li>
+    <li>The <code>4 ^ 2</code> multiple choice is <strong>November 2025 Paper 22 question 1</strong>
+    [1].</li>
+    <li>The four-error algorithm and &ldquo;Line 14 OR should be AND&rdquo; are <strong>November
+    2024 Paper 21 question 9(a)</strong> [4]. A second <code>OR</code>-should-be-<code>AND</code>
+    correction appears in <strong>November 2024 Paper 22</strong>.</li>
+    <li>The <code>Total &larr; Total + 1</code> error is <strong>June 2026 Paper 21 question
+    7</strong> [4].</li>
+    <li>Counting note &mdash; <strong>three traps</strong>, and all three would have given wrong
+    figures. A raw count of the uppercase words <code>AND</code>, <code>OR</code> and
+    <code>NOT</code> gives 15, 17 and 24 of the 25 papers. <code>NOT</code> is inflated by
+    &ldquo;DO NOT WRITE IN THIS MARGIN&rdquo;, which is printed 1113 times across 15 of these
+    papers; and all three are inflated by Topic&nbsp;10 logic expressions such as
+    <code>X = (A AND B) XOR (B OR NOT C)</code>, which are gates rather than programming. Counted
+    only inside pseudocode conditions, the figures are 5, 7 and 5. Separately, a raw count says
+    <code>^</code> is in 8 papers &mdash; seven of those are the scanned barcode rows, so the real
+    figure is 1. Every figure above is counted on the pseudocode shape, never on the bare
+    word.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1d"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the difference between totalling and counting.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Totalling adds a value to a running total each time&nbsp;[1], whereas counting adds 1 each time&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which condition is true when <code>Temp</code> is lower than 2 or higher than 8.</p><div class="o2"><label class="op"><b>A</b><span><code>Temp &lt; 2 AND Temp &gt; 8</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>Temp &lt; 2 OR Temp &gt; 8</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>Temp &lt; 2 OR &gt; 8</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>Temp &gt; 2 OR Temp &lt; 8</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the value of each expression.</p><div class="scroll"><table class="nm"><tr><th>Expression</th><th>Value</th></tr><tr><td><code>7 + 3 * 2</code></td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td><code>(7 + 3) * 2</code></td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td><code>2 ^ 3</code></td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td><code>DIV(50, 8)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr><tr><td><code>MOD(50, 8)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 13; 20; 8; 6; 2. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p><code>A</code> is 6 and <code>B</code> is 10. Write TRUE or FALSE for each expression.</p><div class="scroll"><table class="nm"><tr><th>Expression</th><th>Value</th></tr><tr><td><code>(A &lt; B) AND (B &lt;= 10)</code></td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td><code>(A = 10) OR NOT (B = 10)</code></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td><code>A &lt;&gt; B</code></td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: TRUE; FALSE; TRUE. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Eggs are packed in boxes of 12. Write an algorithm that inputs the number of eggs. It must output the number of full boxes and the number of eggs that are left.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT "Enter the number of eggs"
+INPUT Eggs
+Boxes ← DIV(Eggs, 12)
+Left ← MOD(Eggs, 12)
+OUTPUT "Full boxes: ", Boxes
+OUTPUT "Eggs left: ", Left</pre><ul><li>Eggs input&nbsp;[1]</li><li>DIV used correctly&nbsp;[1]</li><li>MOD used correctly&nbsp;[1]</li><li>Both results output with messages&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write an algorithm that inputs the rainfall for each of the 31 days of a month. It must output the total rainfall and the number of days with no rain.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">Total ← 0
+DryDays ← 0
+FOR Day ← 1 TO 31
+    OUTPUT "Enter the rainfall for day ", Day
+    INPUT Rainfall
+    Total ← Total + Rainfall
+    IF Rainfall = 0
+      THEN
+        DryDays ← DryDays + 1
+    ENDIF
+NEXT Day
+OUTPUT "Total rainfall: ", Total
+OUTPUT "Days with no rain: ", DryDays</pre><ul><li>Total and DryDays set to 0 before the loop&nbsp;[1]</li><li>Loop that repeats 31 times&nbsp;[1]</li><li>Rainfall input inside the loop&nbsp;[1]</li><li>Rainfall added to Total&nbsp;[1]</li><li>DryDays increased only when Rainfall is 0&nbsp;[1]</li><li>Both results output after the loop&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>A bag is accepted if its weight is more than 0 and not more than 20. Write the condition for this <code>IF</code> statement.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><pre class="cd">IF Weight &gt; 0 OR &lt;= 20</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>The variable name is missing from the second part&nbsp;[1]</li><li>OR should be AND, because both parts must be true&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct condition.</p></div></div><span class="mk">[2]</span><textarea rows="4" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">IF Weight &gt; 0 AND Weight &lt;= 20</pre><p>One mark for each comparison, joined with AND.</p><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1d" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1d as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1c.html">Previous unit<strong>8.1c Iteration</strong></a><a class="nx" href="8.1e.html">Next unit<strong>8.1e String handling</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1d &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — work out the value.
+ *
+ * The answers are not stored as data: each expression is EVALUATED by
+ * the tiny evaluator below, which implements the syllabus's own rules
+ * (precedence, ^, DIV and MOD). So the feedback cannot drift away from
+ * the expression it is explaining, and the distractors are generated
+ * from the mistakes the rules predict — ignoring precedence, swapping
+ * DIV for MOD, and reading ^ as multiplication.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* --- the evaluator: numbers, + - * / ^, brackets, DIV(a,b), MOD(a,b) --- */
+  function evaluate(src) {
+    var s = String(src).replace(/\s+/g, "");
+    var i = 0;
+    function peek() { return s[i]; }
+    function expr() {
+      var v = term();
+      while (peek() === "+" || peek() === "-") {
+        var op = s[i]; i += 1;
+        var r = term();
+        v = op === "+" ? v + r : v - r;
+      }
+      return v;
+    }
+    function term() {
+      var v = power();
+      while (peek() === "*" || peek() === "/") {
+        var op = s[i]; i += 1;
+        var r = power();
+        v = op === "*" ? v * r : v / r;
+      }
+      return v;
+    }
+    function power() {
+      var v = atom();
+      if (peek() === "^") { i += 1; return Math.pow(v, power()); }
+      return v;
+    }
+    function atom() {
+      if (peek() === "(") { i += 1; var v = expr(); i += 1; return v; }
+      if (s.substr(i, 4) === "DIV(" || s.substr(i, 4) === "MOD(") {
+        var fn = s.substr(i, 3); i += 4;
+        var a = expr(); i += 1;            /* skip the comma */
+        var b = expr(); i += 1;            /* skip the bracket */
+        if (fn === "DIV") return Math.floor(a / b);
+        return a % b;
+      }
+      var j = i;
+      if (peek() === "-") i += 1;
+      while (i < s.length && /[0-9.]/.test(s[i])) i += 1;
+      return Number(s.slice(j, i));
+    }
+    return expr();
+  }
+
+  var EXPRS = [
+    { frag: "DIV(17, 5)", why: "17 divided by 5 is 3 with 2 left over. DIV keeps the 3." },
+    { frag: "MOD(17, 5)", why: "MOD keeps what is left over." },
+    { frag: "DIV(9, 3)", why: "3 goes into 9 exactly three times." },
+    { frag: "MOD(9, 3)", why: "Nothing is left over, and zero is a real answer — it is " +
+      "what the even test relies on." },
+    { frag: "DIV(100, 7)", why: "7 goes into 100 fourteen times, with 2 left over." },
+    { frag: "MOD(100, 7)", why: "14 sevens are 98, so 2 remain." },
+    { frag: "3 ^ 3", why: "Three threes multiplied: 3 × 3 × 3." },
+    { frag: "2 ^ 4", why: "2 × 2 × 2 × 2. The ^ symbol is “raised to the " +
+      "power of”, not multiplication." },
+    { frag: "4 ^ 2", why: "This is November 2025 Paper 22 question 1, for one mark. Not 8, and " +
+      "not 42." },
+    { frag: "2 + 3 * 4", why: "Multiplication binds tighter than addition, so the 3 * 4 happens " +
+      "first." },
+    { frag: "(2 + 3) * 4", why: "The brackets say otherwise. Same four symbols as the last one, " +
+      "different answer — which is why the syllabus asks you to bracket complex " +
+      "expressions." },
+    { frag: "10 - 2 * 3", why: "The multiplication happens first, so it is 10 − 6." },
+    { frag: "(10 - 2) * 3", why: "Brackets first: 8 × 3." },
+    { frag: "100 / 10 / 2", why: "Same precedence, so it runs left to right: 100 / 10 is 10, " +
+      "then 10 / 2." },
+    { frag: "2 * 3 ^ 2", why: "The power binds tighter than the multiplication: 3 ^ 2 is 9, " +
+      "then 2 × 9." },
+    { frag: "MOD(143, 60)", why: "Two sixties are 120, so 23 minutes are left over — the " +
+      "seconds-to-minutes pair." },
+  ];
+
+  /* distractors: the answers the predictable mistakes would give */
+  function optionsFor(it) {
+    var right = evaluate(it.frag);
+    var wrong = [];
+    var f = it.frag;
+    var m;
+    if ((m = f.match(/^(DIV|MOD)\((\d+), *(\d+)\)$/))) {
+      var a = +m[2], b = +m[3];
+      wrong.push(m[1] === "DIV" ? a % b : Math.floor(a / b));   /* the other one */
+      wrong.push(Math.round(a / b));                            /* rounded, not floored */
+      wrong.push(a - b);
+    } else if ((m = f.match(/^(\d+) \^ (\d+)$/))) {
+      wrong.push(+m[1] * +m[2]);                                /* read ^ as times */
+      wrong.push(+m[1] + +m[2]);
+      wrong.push(Number(m[1] + m[2]));                          /* digits written together */
+    } else {
+      /* ignore precedence: evaluate strictly left to right */
+      var flat = f.replace(/[()]/g, "");
+      var toks = flat.match(/\d+|[-+*/^]/g) || [];
+      var v = Number(toks[0]);
+      for (var k = 1; k < toks.length; k += 2) {
+        var r = Number(toks[k + 1]);
+        v = toks[k] === "+" ? v + r : toks[k] === "-" ? v - r
+          : toks[k] === "*" ? v * r : toks[k] === "^" ? Math.pow(v, r) : v / r;
+      }
+      wrong.push(v);
+      wrong.push(right + 1);
+      wrong.push(right - 1);
+    }
+    var opts = [right];
+    wrong.forEach(function (w) {
+      if (opts.indexOf(w) < 0 && w === Math.round(w) && w > -100 && w < 10000) opts.push(w);
+    });
+    var pad = 1;
+    while (opts.length < 4) { if (opts.indexOf(right + pad) < 0) opts.push(right + pad); pad += 1; }
+    return { right: right, opts: opts.slice(0, 4) };
+  }
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    order = shuffle(EXPRS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("cw-score").textContent = "Score: 0 / 0";
+    el("cw-bar").style.width = "0%";
+    el("cw-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("cw-frag").textContent = "That is all " + EXPRS.length + ".";
+      el("cw-ask").textContent = score + " out of " + asked + ".";
+      el("cw-opts").innerHTML = "";
+      el("cw-fb").className = "fb";
+      el("cw-next").disabled = true;
+      return;
+    }
+    var it = EXPRS[order[pos]];
+    var o = optionsFor(it);
+    answered = false;
+    el("cw-next").disabled = true;
+    el("cw-frag").textContent = it.frag;
+    el("cw-ask").textContent = "What is the value?";
+    el("cw-fb").className = "fb";
+    var box = el("cw-opts");
+    box.innerHTML = "";
+    shuffle(o.opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = String(v);
+      b.onclick = function () { pick(v, o.right, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(right)) b.className = "opt right";
+      else if (b.textContent === String(choice)) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("cw-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Yes — " : "") + it.frag + " is " + right +
+      ".</strong> " + it.why;
+    el("cw-score").textContent = "Score: " + score + " / " + asked;
+    el("cw-bar").style.width = Math.round(asked / EXPRS.length * 100) + "%";
+    el("cw-next").disabled = false;
+  }
+
+  el("cw-next").onclick = next;
+  el("cw-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — write the condition.
+ *
+ * Marked the way a mark scheme marks one: the operator, the two
+ * comparisons, and whether the variable was named on BOTH sides. The
+ * last of those is checked separately because "IF Mark >= 0 AND <= 50"
+ * is the commonest wrong answer in the whole unit, and a checker that
+ * only looked for AND would pass it.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var SETS = [
+    { name: "A test is marked out of 50.",
+      rows: [
+        { need: "a mark is valid if it is from 0 to 50 inclusive", v: "Mark",
+          ops: [">=", "<="], join: "AND", a: "Mark >= 0 AND Mark <= 50" },
+        { need: "a mark is invalid if it is below 0 or above 50", v: "Mark",
+          ops: ["<", ">"], join: "OR", a: "Mark < 0 OR Mark > 50" },
+        { need: "a mark of 25 or more but under 40 is a near miss", v: "Mark",
+          ops: [">=", "<"], join: "AND", a: "Mark >= 25 AND Mark < 40" },
+      ] },
+    { name: "A sensor reports a temperature in degrees.",
+      rows: [
+        { need: "normal is 35 to 38 inclusive", v: "Temperature",
+          ops: [">=", "<="], join: "AND", a: "Temperature >= 35 AND Temperature <= 38" },
+        { need: "reject a reading below 30 or above 45", v: "Temperature",
+          ops: ["<", ">"], join: "OR", a: "Temperature < 30 OR Temperature > 45" },
+        { need: "a reading over 38 but no more than 40 is a warning", v: "Temperature",
+          ops: [">", "<="], join: "AND", a: "Temperature > 38 AND Temperature <= 40" },
+      ] },
+    { name: "A race time is entered in seconds.",
+      rows: [
+        { need: "a time must be at least 1 and no greater than 3600", v: "RunTime",
+          ops: [">=", "<="], join: "AND", a: "RunTime >= 1 AND RunTime <= 3600" },
+        { need: "reject a time under 1 or over 3600", v: "RunTime",
+          ops: ["<", ">"], join: "OR", a: "RunTime < 1 OR RunTime > 3600" },
+        { need: "a time from 600 up to but not including 1200 is “middle”", v: "RunTime",
+          ops: [">=", "<"], join: "AND", a: "RunTime >= 600 AND RunTime < 1200" },
+      ] },
+  ];
+
+  var SET = null;
+
+  function load() {
+    SET = SETS[parseInt(el("bw-set").value, 10)];
+    el("bw-scenario").textContent = SET.name +
+      " Write each condition as it would appear after IF — without the word IF.";
+    el("bw-rows").innerHTML = SET.rows.map(function (r, i) {
+      return '<div class="buildrow"><div>' +
+        '<p class="need">Write the condition for <b>' + r.need + "</b></p>" +
+        '<input id="bw-i' + i + '" type="text" spellcheck="false" ' +
+        'placeholder="' + r.v + ' … AND/OR …"></div>' +
+        '<span class="verdict" id="bw-v' + i + '"></span></div>';
+    }).join("");
+    el("bw-fb").className = "fb";
+  }
+
+  function norm(s) {
+    return String(s).replace(/\s+/g, " ").trim().toLowerCase()
+      .replace(/^if\s+/, "").replace(/\s*(>=|<=|<>|=|<|>)\s*/g, " $1 ")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  function mark() {
+    var got = 0, total = 0;
+    SET.rows.forEach(function (r, i) {
+      var raw = el("bw-i" + i).value;
+      var got1 = norm(raw);
+      var want = norm(r.a);
+      var v = el("bw-v" + i);
+      total += 3;
+      var notes = [];
+      var score = 0;
+      /* 1: the joining operator */
+      var joinRe = new RegExp("(^| )" + r.join.toLowerCase() + "( |$)");
+      if (joinRe.test(got1)) { score += 1; } else { notes.push("the joining operator should be " + r.join); }
+      /* 2: both comparisons present, with the right operators */
+      var opsOk = r.ops.every(function (op) { return got1.indexOf(" " + op + " ") >= 0; });
+      if (opsOk) { score += 1; } else { notes.push("the comparison operators should be " + r.ops.join(" and ")); }
+      /* 3: the variable named on both sides */
+      var times = got1.split(r.v.toLowerCase()).length - 1;
+      if (times >= 2) { score += 1; } else {
+        notes.push("name " + r.v + " on BOTH sides of the " + r.join +
+          " — each side must be a complete condition");
+      }
+      if (got1 === want) { score = 3; notes = []; }
+      got += score;
+      v.className = "verdict " + (score === 3 ? "ok" : "no");
+      v.textContent = score === 3 ? "3 / 3 — correct"
+        : score + " / 3 — " + notes[0];
+    });
+    var fb = el("bw-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + got + " out of " + total + ".</strong> One mark for the joining " +
+      "operator, one for the two comparisons, one for naming the variable on both sides. " +
+      "Model answers: " + SET.rows.map(function (r) { return "<code>" + r.a + "</code>"; })
+        .join(" · ");
+  }
+
+  el("bw-set").innerHTML = SETS.map(function (s, i) {
+    return '<option value="' + i + '">' + s.name + "</option>";
+  }).join("");
+  el("bw-set").onchange = load;
+  el("bw-check").onclick = mark;
+  el("bw-clear").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Every answer is a sentence the syllabus or a published mark scheme
+ * uses, so what gets rehearsed is the wording that earns the mark.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    { t: "tc", q: "Where does Total &larr; 0 go?",
+      o: ["Before the loop", "Inside the loop", "After the loop", "It does not matter"],
+      a: 0, why: "Inside, the total is wiped on every pass; after, you wipe the answer." },
+    { t: "tc", q: "What is the difference between counting and totalling?",
+      o: ["Counting adds one; totalling adds the value",
+        "Counting adds the value; totalling adds one",
+        "They are the same thing", "Counting needs a loop; totalling does not"],
+      a: 0, why: "Total &larr; Total + 1 is a count wearing a total's name — and a " +
+        "published error in June 2026 Paper 21." },
+    { t: "tc", q: "You are counting only the values over 100. Where does the counting line go?",
+      o: ["Inside the IF, inside the loop", "Inside the loop, outside the IF",
+        "Before the loop", "After the loop"],
+      a: 0, why: "Outside the IF it counts everything, which answers a different question." },
+    { t: "tc", q: "An average is computed from a total and a count. Where does the division go?",
+      o: ["After the loop", "Inside the loop", "Before the loop", "Inside the IF"],
+      a: 0, why: "Inside the loop you compute an average on every pass, and all but the last " +
+        "are wrong." },
+    { t: "tc", q: "How many of the 24 Paper 2 mark schemes mention counting and totalling in the " +
+        "15-mark question's band descriptor?",
+      o: ["All 24", "About half", "Six", "None — it is never named"],
+      a: 0, why: "“Any use of selection, iteration, counting, totalling, input and " +
+        "output” is the first AO2 band in every paper." },
+    { t: "ar", q: "What does ^ mean?",
+      o: ["Raised to the power of", "Multiply", "Divide and discard the remainder",
+        "The remainder"],
+      a: 0, why: "4 ^ 2 is 16. November 2025 Paper 22 asks exactly that, for one mark." },
+    { t: "ar", q: "DIV(10, 3) returns…",
+      o: ["3", "1", "3.33", "30"],
+      a: 0, why: "The quotient with the fractional part discarded — the syllabus's own " +
+        "example." },
+    { t: "ar", q: "MOD(10, 3) returns…",
+      o: ["1", "3", "0", "3.33"],
+      a: 0, why: "The remainder — the syllabus's own example." },
+    { t: "ar", q: "How is DIV written in 0478 pseudocode?",
+      o: ["DIV(10, 3)", "10 DIV 3", "10 // 3", "DIV 10, 3"],
+      a: 0, why: "Like a function, with brackets and a comma. Other languages use the second " +
+        "form; this one does not." },
+    { t: "ar", q: "What is 2 + 3 * 4?",
+      o: ["14", "20", "24", "9"],
+      a: 0, why: "Multiplication binds tighter than addition. (2 + 3) * 4 is 20." },
+    { t: "ar", q: "IF MOD(X, 2) = 0 tests whether…",
+      o: ["X is even", "X is odd", "X is a whole number", "X is zero"],
+      a: 0, why: "Dividing by 2 leaves nothing over. Use <> 0 for odd." },
+    { t: "ar", q: "You need 143 minutes as hours and minutes. Which pair?",
+      o: ["DIV(143, 60) and MOD(143, 60)", "MOD(143, 60) and DIV(143, 60)",
+        "DIV(143, 60) and DIV(143, 60)", "143 / 60 and 143 * 60"],
+      a: 0, why: "DIV gives the 2 hours, MOD gives the 23 minutes left over. The wrong way round " +
+        "gives 23 hours and 2 minutes." },
+    { t: "bo", q: "The operands and results of AND, OR and NOT are always of which data type?",
+      o: ["BOOLEAN", "INTEGER", "It depends on the operands", "CHAR"],
+      a: 0, why: "The syllabus says so in those words — which is why each side of an AND " +
+        "must be a complete condition." },
+    { t: "bo", q: "Which is correct pseudocode for “Mark is from 0 to 50 inclusive”?",
+      o: ["Mark >= 0 AND Mark <= 50", "Mark >= 0 AND <= 50", "0 <= Mark <= 50",
+        "Mark >= 0 OR Mark <= 50"],
+      a: 0, why: "The variable must be named on both sides. 0 <= Mark <= 50 is mathematics, " +
+        "not pseudocode, and the version with OR is true for every number there is." },
+    { t: "bo", q: "“Reject a reading under 35 and over 38.” Which operator?",
+      o: ["OR", "AND", "NOT", "Either works"],
+      a: 0, why: "Despite the word “and”, nothing is both under 35 and over 38. One " +
+        "failure is enough to reject, so it is OR." },
+    { t: "bo", q: "Why is IF Temperature >= 35.0 OR Temperature <= 38.0 wrong?",
+      o: ["It is true for every possible number", "It is never true",
+        "OR is not valid pseudocode", "The variable is named twice"],
+      a: 0, why: "November 2024 Paper 21: “Line 14 OR should be AND”. Take 50 — " +
+        "it is at least 35, so the OR is satisfied and the program calls it normal." },
+    { t: "bo", q: "How do you check that a logical operator is the right one?",
+      o: ["Put a value through that should fail", "Read it aloud",
+        "Count the brackets", "Check it compiles"],
+      a: 0, why: "If a value that should fail passes, the operator is wrong. One number is " +
+        "enough." },
+    { t: "bo", q: "Which family do the operators = < <= > >= <> belong to?",
+      o: ["Relational operators", "Logical operators", "Arithmetic operators",
+        "Integer operators"],
+      a: 0, why: "They compare two values and give TRUE or FALSE. AND, OR and NOT are the logical " +
+        "operators." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.onclick = function () { pick(text, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1700);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

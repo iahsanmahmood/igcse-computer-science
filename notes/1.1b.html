@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1b Addition, Overflow, Shifts and Two’s Complement — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8615A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8615A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#A74641;--tint:#FCEAEA;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6C3C0;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#A74641;--q-on:#FFFFFF;--q-fill:#E8615A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F1A09C;--q-on:#25304A;--q-fill:#E8615A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F1A09C;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">1.1b</b><div>
+  <div class="kick">Topic 1 · Data representation · Unit 1.1b</div>
+  <h1>Addition, Overflow, Shifts and Two’s Complement</h1>
+  <p class="lede">What a register does when you add to it, shift it, or ask it to hold a negative number. This page covers syllabus 1.1 objectives 4 to 6 — and assumes you can already convert between binary and denary.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · these four skills usually appear inside one structured question</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="88" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="208" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><text x="272" y="31" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3C</text><text x="272" y="55" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">7E</text><text x="272" y="79" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">DB</text><text x="272" y="103" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="127" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="151" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">66</text><text x="272" y="175" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">C3</text><text x="272" y="199" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">42</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#add"><i></i><span>Binary addition</span></a></li><li><a href="#overflow"><i></i><span>Overflow</span></a></li><li><a href="#shift"><i></i><span>Logical binary shifts</span></a></li><li><a href="#twos"><i></i><span>Two’s complement</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ============================================================= ADD -->
+<section id="add">
+  <div class="sechead"><span class="n">01</span><h2>Binary addition</h2><span class="obj">Objective 4(a)</span></div>
+
+  <p>Four rules, and that is the whole of it. A column overflows as soon as it reaches <strong>two</strong>, because the largest binary digit is 1.</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Sum</th><th>Write</th><th>Carry</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="k">0 + 0</td><td class="k">0</td><td class="k">—</td><td>Zero.</td></tr>
+        <tr><td class="k">0 + 1</td><td class="k">1</td><td class="k">—</td><td>One.</td></tr>
+        <tr><td class="k">1 + 1</td><td class="k">0</td><td class="k">1</td><td>Two is written 10, so write 0 and carry 1.</td></tr>
+        <tr><td class="k">1 + 1 + 1</td><td class="k">1</td><td class="k">1</td><td>Three is written 11, so write 1 and carry 1.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel g">
+    <h4>The third rule is the one people forget</h4>
+    <p>1 + 1 + 1 happens whenever both bits are 1 <em>and</em> a carry arrives from the column on the right. Miss it once and every column to the left is wrong.</p>
+  </div>
+
+  <p>Work <strong>right to left</strong>, one column at a time, writing each carry above the next column before you add it.</p>
+  <pre class="work">Add 01110110 and 00110000
+
+        <b>1 1 1</b>        &lt;-- carries
+      0 1 1 1 0 1 1 0
+    + 0 0 1 1 0 0 0 0
+    ───────────────────
+      <u>1 0 1 0 0 1 1 0</u>
+
+<i>  Check:  118 + 48 = 166,  and 166 = 10100110</i></pre>
+
+  <div class="panel r">
+    <h4>The carries are worth a mark on their own</h4>
+    <p>A 3-mark addition in a real 0478 paper is marked: <strong>one mark for evidence of working</strong> (the carries), then <strong>one mark for each correct nibble</strong>, maximum two. A perfect answer with no carries shown scores 2 out of 3. Write them down even if you can add in your head.</p>
+  </div>
+</section>
+
+<!-- ======================================================== OVERFLOW -->
+<section id="overflow">
+  <div class="sechead"><span class="n">02</span><h2>Overflow</h2><span class="obj">Objective 4(b)</span></div>
+
+  <p>A computer or device has a <strong>predefined limit</strong> on the value it can represent or store — 8-bit, 16-bit, and so on. An <strong>overflow error</strong> occurs when a value outside that limit should be returned.</p>
+
+  <div class="reg" aria-label="An 8-bit register holding 11111111">
+    <div class="c"><div class="hd">128</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">64</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">32</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">16</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">8</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">4</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">2</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">1</div><div class="bit on">1</div></div>
+  </div>
+  <p>That is 255 — every column full, and the largest value 8 bits can hold. Add 1 and the answer needs nine bits. The register has eight.</p>
+
+  <pre class="work">Add 10011101 and 11110000
+
+        <b>1 1 1</b>
+      1 0 0 1 1 1 0 1
+    + 1 1 1 1 0 0 0 0
+    ───────────────────
+    <b>1</b> <u>1 0 0 0 1 1 0 1</u>
+    ↑
+    the ninth bit — the overflow
+
+<i>  157 + 240 = 397.  397 &gt; 255, so it will not fit in 8 bits.
+  The register would hold 10001101, which is 141 — not 397.</i></pre>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The sentence to learn</h4>
+      <p>An overflow error occurs when the result of a calculation is <strong>greater than the largest value the register can store</strong>. “The number is too big for the computer” is not precise enough to score.</p>
+    </div>
+    <div class="panel o">
+      <h4>Overflow does not crash anything</h4>
+      <p>The computer stores a wrong value and carries on. Nothing warns the user — which is exactly what makes overflow dangerous rather than merely untidy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== SHIFT -->
+<section id="shift">
+  <div class="sechead"><span class="n">03</span><h2>Logical binary shifts</h2><span class="obj">Objective 5</span></div>
+
+  <p>Every bit moves the same number of places, left or right. Two rules cover everything:</p>
+  <div class="panel g">
+    <h4>The two rules</h4>
+    <ul>
+      <li>Bits shifted off the end of the register are <strong>lost</strong>.</li>
+      <li><strong>Zeros</strong> are shifted in at the opposite end.</li>
+    </ul>
+  </div>
+
+  <h3 style="font-size:17px;margin:22px 0 10px">Left shift — multiplies by 2 each place</h3>
+  <pre class="work">Logical LEFT shift of two places on 00110101
+
+  before   0 0 1 1 0 1 0 1     =   53
+  after    <b>1 1 0 1 0 1 0 0</b>     =  212      <i>(two new zeros enter on the right)</i>
+
+<i>  53 x 2 x 2 = 212</i></pre>
+
+  <h3 style="font-size:17px;margin:22px 0 10px">Right shift — divides by 2 each place</h3>
+  <pre class="work">Logical RIGHT shift of two places on 10100100
+
+  before   1 0 1 0 0 1 0 0     =  164
+  after    <b>0 0 1 0 1 0 0 1</b>     =   41      <i>(two new zeros enter on the left)</i>
+
+<i>  164 ÷ 2 ÷ 2 = 41</i></pre>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>Why the value doubles or halves</h4>
+      <p>Every column is worth twice the one to its right. Moving a bit one column left doubles what it contributes; one column right halves it.</p>
+    </div>
+    <div class="panel o">
+      <h4>When the arithmetic stops being exact</h4>
+      <p>Shift <span class="mono">01101011</span> (107) right one place and you get <span class="mono">00110101</span> (53), not 53.5. The 1 that fell off the right-hand end <em>was</em> the half. Shift <span class="mono">11000001</span> (193) left two places and you get 4 — the significant bits fell off the left and the answer is meaningless.</p>
+    </div>
+  </div>
+
+  <div class="panel t">
+    <h4>Exam wording</h4>
+    <p>The syllabus says <strong>“the most significant bit(s) or least significant bit(s) are lost”</strong>. Use those words. And note that 0478 examines <strong>logical</strong> shifts only — zeros always come in, whatever was there before.</p>
+  </div>
+
+<h3 style='margin:28px 0 10px'>One shift after another</h3><p>The register holds <span class='mono'>00010110</span>, which is 22. Shift it <strong>left two</strong> places, then shift the result <strong>right three</strong> places.</p><div class="tblwrap"><table><thead><tr><th>Step</th><th>Register</th><th>Denary</th><th>Effect</th></tr></thead><tbody><tr><td>Start</td><td><span class='mono'>00010110</span></td><td>22</td><td></td></tr><tr><td>Left two places</td><td><span class='mono'>01011000</span></td><td>88</td><td>22 × 2 × 2 = 88</td></tr><tr><td>Right three places</td><td><span class='mono'>00001011</span></td><td>11</td><td>88 ÷ 2 ÷ 2 ÷ 2 = 11</td></tr></tbody></table></div><p>Do one shift at a time, and start the second shift from the <strong>result</strong> of the first. Here only zeros were lost, so the answer is exact.</p>
+</section>
+
+<!-- ============================================================ TWOS -->
+<section id="twos">
+  <div class="sechead"><span class="n">04</span><h2>Two’s complement</h2><span class="obj">Objective 6</span></div>
+
+  <p>Everything works as before, with one change: the <strong>most significant bit is worth −128</strong> instead of +128.</p>
+
+  <div class="reg" aria-label="Two's complement place values, register holding 11110010">
+    <div class="c"><div class="hd">−128</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">64</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">32</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">16</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">8</div><div class="bit">0</div></div>
+    <div class="c"><div class="hd">4</div><div class="bit">0</div></div>
+    <div class="c"><div class="hd">2</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">1</div><div class="bit">0</div></div>
+  </div>
+  <p class="mono" style="color:var(--green-t)">−128 + 64 + 32 + 16 + 2 = −14</p>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>Reading the sign straight off</h4>
+      <ul>
+        <li>MSB is <strong>0</strong> → the number is positive.</li>
+        <li>MSB is <strong>1</strong> → the number is negative.</li>
+        <li>The range in 8 bits is <strong>−128 to +127</strong>.</li>
+      </ul>
+    </div>
+    <div class="panel t">
+      <h4>Still base 2</h4>
+      <p>Two’s complement is not a separate number system. It is ordinary binary with one column redefined. A 2026 paper asked candidates to tick whether it was base 2, 8, 10 or 16 — the answer is <strong>base 2</strong>.</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:17px;margin:22px 0 10px">Denary → two’s complement</h3>
+  <pre class="work">Give the two’s complement 8-bit integer for −14
+
+  1.  Write +14 in 8-bit binary        00001110
+  2.  Invert every bit                 11110001
+  3.  Add 1                            <b>11110010</b>
+
+<i>  Check: −128 + 64 + 32 + 16 + 2 = −14</i>
+
+
+Give the two’s complement 8-bit integer for +32
+
+<i>  Nothing to do — a positive number is written exactly as before.</i>
+                                       <b>00100000</b></pre>
+
+  <h3 style="font-size:17px;margin:22px 0 10px">Two’s complement → denary</h3>
+  <pre class="work">Convert 11001001 to denary
+
+  Method 1 — add the place values, with −128 at the front
+    −128 + 64 + 8 + 1  =  <b>−55</b>
+
+  Method 2 — invert and add one to find the size
+    invert   00110110
+    add 1    00110111  =  55      so the value is  <b>−55</b>
+
+<i>  Both are accepted in published mark schemes. Use whichever you trust.</i></pre>
+
+  <div class="panel r">
+    <h4>The two errors that cost marks</h4>
+    <ul>
+      <li><strong>Inverting and forgetting to add 1.</strong> The order is: invert, <em>then</em> add one.</li>
+      <li><strong>Inverting a positive number.</strong> +45 in two’s complement is just 00101101. Do nothing to it.</li>
+    </ul>
+  </div>
+
+  <div class="panel y">
+    <h4>Two results worth memorising</h4>
+    <p><span class="mono">11111111</span> is −1 — all ones. <span class="mono">10000000</span> is −128, the most negative value 8 bits can hold. Both are fast sanity checks on the method.</p>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>Putting a 1 in front of a number does not make it negative. Use the whole method. When you convert back to denary, do not forget the <b>minus sign</b>.</p></div>
+</section>
+
+<!-- =========================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">05</span><h2>Practice</h2><span class="obj">Unlimited questions</span></div>
+  <p>Work each one in your book first. The answer box is for checking, not for thinking.</p>
+
+  <div class="drill">
+    <div class="row" id="modes">
+      <button class="mode" data-m="add" aria-pressed="true">Binary addition</button>
+      <button class="mode" data-m="ovf" aria-pressed="false">Addition with overflow</button>
+      <button class="mode" data-m="lsh" aria-pressed="false">Left shift</button>
+      <button class="mode" data-m="rsh" aria-pressed="false">Right shift</button>
+      <button class="mode" data-m="d2c" aria-pressed="false">Denary → two’s comp.</button>
+      <button class="mode" data-m="c2d" aria-pressed="false">Two’s comp. → denary</button>
+      <span class="score" id="score">0 correct · 0 attempted</span>
+    </div>
+
+    <div class="qline" id="qline">—</div>
+
+    <div class="row">
+      <input id="ans" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="go" id="check">Check</button>
+      <button class="go ghost" id="next">New question</button>
+    </div>
+
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <details class="sol" id="soldet">
+      <summary>Show the working</summary>
+      <pre class="work" id="sol">—</pre>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">06</span><h2>Exam technique</h2><span class="obj">Paper 1</span></div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>How binary addition is marked</h4>
+      <ul>
+        <li><strong>3-mark question:</strong> one mark for evidence of working (the carries), one mark for each correct nibble, maximum two.</li>
+        <li><strong>4-mark question:</strong> as above, plus one mark for the <strong>overflow bit</strong>.</li>
+        <li>Carries may be written above or below the columns, and crossings out are ignored — so correct your working rather than starting again.</li>
+      </ul>
+    </div>
+    <div class="panel o">
+      <h4>The errors that cost marks</h4>
+      <ul>
+        <li>Adding with no carries shown — loses the working mark even when the answer is right.</li>
+        <li>Dropping the overflow bit because “it doesn’t fit”.</li>
+        <li>Shifting the wrong way, or bringing in ones instead of zeros.</li>
+        <li>Inverting a positive number in two’s complement.</li>
+        <li>Adding the 1 before inverting instead of after.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Command word</th><th>What the examiner wants</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Add</td><td>Do the addition, show the carries, and give the answer in the form asked for — usually binary.</td></tr>
+        <tr><td class="k">Perform</td><td>Carry out the shift and write the resulting register in full. All eight digits.</td></tr>
+        <tr><td class="k">Give</td><td>One short answer: the shifted value, or the two’s complement integer. No second guess.</td></tr>
+        <tr><td class="k">Explain</td><td>Name the limit and say the result exceeds it. “Too big” on its own is not an explanation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">07</span><h2>Test yourself</h2><span class="obj">Real 0478 questions</span></div>
+
+  <div class="q"><div class="n">1 <span class="src">Nov 2025 P11</span></div>
+    <p>Add the binary numbers 01110110 and 00110000 using binary addition. Show all your working. Give your answer in binary. <span class="mono" style="color:var(--ink3)">[3]</span></p>
+    <details><summary>Answer</summary><p class="mono">10100110 &nbsp;— with three carries shown as working (118 + 48 = 166)</p></details></div>
+
+  <div class="q"><div class="n">2 <span class="src">Nov 2025 P11</span></div>
+    <p>State how a calculator could represent a negative denary number as a binary number. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p>Using two’s complement.</p></details></div>
+
+  <div class="q"><div class="n">3 <span class="src">Jun 2026 P11</span></div>
+    <p>Add the binary numbers 10011101 and 11110000 using binary addition. Give your answer in binary. Show all your working. <span class="mono" style="color:var(--ink3)">[4]</span></p>
+    <details><summary>Answer</summary><p class="mono">1 10001101 &nbsp;— three carries as working, two correct nibbles, and the overflow bit</p></details></div>
+
+  <div class="q"><div class="n">4 <span class="src">Jun 2025 P13</span></div>
+    <p>A logical right shift of two places is performed on the binary number 10100100. Give the binary number that would be stored after the shift. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">00101001</p></details></div>
+
+  <div class="q"><div class="n">5 <span class="src">Mar 2026 P12</span></div>
+    <p>Give the 8-bit binary value after a logical binary shift left of two places is performed on the binary number 00110101. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">11010100</p></details></div>
+
+  <div class="q"><div class="n">6 <span class="src">Jun 2026 P12</span></div>
+    <p>Give the two’s complement 8-bit binary integer that would be stored for a temperature of −14 degrees Celsius. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">11110010</p></details></div>
+
+  <div class="q"><div class="n">7 <span class="src">Jun 2025 P13</span></div>
+    <p>The two’s complement 8-bit binary integer 11001001 is stored. Convert it to denary. Show all of your working. <span class="mono" style="color:var(--ink3)">[2]</span></p>
+    <details><summary>Answer</summary><p class="mono">−55 &nbsp;— (−128 + 64 + 8 + 1), or invert and add one to give 55</p></details></div>
+
+  <div class="q"><div class="n">8 <span class="src">Mar 2026 P12</span></div>
+    <p>Convert the two’s complement binary integer 01110101 into denary. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">117 &nbsp;— the MSB is 0, so it is positive and reads exactly as ordinary binary</p></details></div>
+</section><div id="cs-wq" data-code="1.1b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 22 marks, about 25 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by an overflow error.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>The result of a calculation is too large for the register&nbsp;[1]</li><li>For example, the result is greater than 255 in an 8-bit register&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the smallest and the largest denary values that can be stored in 8 bits using two’s complement.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Smallest: −128&nbsp;[1]. Largest: 127&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show the effect of a logical left shift of <b>two</b> places on a positive binary integer. No 1s are lost.</p><div class="o2"><label class="op"><b>A</b><span>It is multiplied by 2.</span><input type="checkbox"></label><label class="op"><b>B</b><span>It is multiplied by 4.</span><input type="checkbox"></label><label class="op"><b>C</b><span>It is divided by 2.</span><input type="checkbox"></label><label class="op"><b>D</b><span>It is divided by 4.</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Add the binary numbers 01011011 and 00101110. Show all your working.</p><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><pre class="cd">  01011011
++ 00101110
+  --------
+  10001001</pre><ul><li>Carries shown&nbsp;[1]</li><li>One mark for each correct group of four bits: 1000&nbsp;[1] 1001&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>A register contains 00101100. Complete the table to show the register after each shift. Start with 00101100 each time.</p><div class="scroll"><table class="sm"><tr><th>Logical shift</th><th>Register after the shift</th></tr><tr><td>Left, one place</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>Right, two places</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>Left, three places</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: 01011000; 00001011; 01100000. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A game stores each score in an 8-bit register. A player has a score of 200 (11001000) and then wins 70 points (01000110).</p><div class="pt"><div class="l"><span>(a)</span><div><p>Add the two binary numbers. Show all your working.</p></div></div><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><pre class="cd">  11001000
++ 01000110
+  --------
+1 00001110</pre><ul><li>Carries shown&nbsp;[1]</li><li>00001110&nbsp;[1]</li><li>The extra carry shown as a ninth bit&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>The game shows a score of 14. Explain why.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><ul><li>The total, 270, is greater than 255, so it needs nine bits&nbsp;[1]</li><li>There has been an overflow: the ninth bit is lost, and the eight bits that remain are worth 14&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><div class="q"><b class="n">7</b><div><p>A freezer stores its temperature in 8 bits using two’s complement. The register contains 11101110.</p><div class="pt"><div class="l"><span>(a)</span><div><p>State how you can tell that the temperature is below zero.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>The most significant bit is 1&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Convert the number to denary. Show your working.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><ul><li>−128 + 64 + 32 + 8 + 4 + 2&nbsp;[1]</li><li>−18&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> 18 without the minus sign.</p><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Convert the denary number −52 to an 8-bit two’s complement number. Show your working.</p><p class="tm">[2]</p><b>Student’s answer: 1 mark out of 2</b><p class="sa">“52 is 00110100. It is negative, so I put a 1 at the front. The answer is 10110100.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Give the denary value of 10110100 in two’s complement.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>−128 + 32 + 16 + 4 = −76&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a correct answer, with working.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>52 = 00110100. Invert the bits: 11001011&nbsp;[1]</li><li>Add 1: 11001100&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="1.1b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 1.1b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="1.1a.html">Previous unit<strong>1.1a Denary, Binary and Hexadecimal</strong></a><a class="nx" href="1.2a.html">Next unit<strong>1.2a Text, Sound and Images</strong></a></nav></div>
+
+<footer>
+  <p><strong>Unit 1.1b</strong> covers syllabus 1.1 objectives 4, 5 and 6. Together with Unit 1.1a it completes syllabus section 1.1 Number systems.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210, syllabus for examination in 2026, 2027 and 2028.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var MODES = {
+    add: {label:"Add these two 8-bit binary numbers. Give the 8-bit answer.", gen:genAdd},
+    ovf: {label:"Add these two. Give the full answer including the overflow bit (9 digits).", gen:genOvf},
+    lsh: {label:"Perform this logical LEFT shift. Give the 8-bit result.", gen:genLsh},
+    rsh: {label:"Perform this logical RIGHT shift. Give the 8-bit result.", gen:genRsh},
+    d2c: {label:"Give the two’s complement 8-bit integer for this denary number.", gen:genD2c},
+    c2d: {label:"Convert this two’s complement 8-bit integer to denary.", gen:genC2d}
+  };
+  var mode = "add", cur = null, right = 0, tried = 0;
+  var qline=document.getElementById("qline"), inp=document.getElementById("ans"),
+      vd=document.getElementById("verdict"), sol=document.getElementById("sol"),
+      soldet=document.getElementById("soldet"), score=document.getElementById("score");
+
+  function ri(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function bin(n,w){ var s=(n>>>0).toString(2); while(s.length<w) s="0"+s; return s.slice(-w); }
+  function sp(s){ return s.split("").join(" "); }
+
+  function addWork(a,b,width){
+    var A=bin(a,8), B=bin(b,8), sum=a+b, carry=0, res="", carries=new Array(8).fill(" ");
+    for (var i=7;i>=0;i--){
+      var t = (+A[i]) + (+B[i]) + carry;
+      res = (t & 1) + res;
+      carry = t > 1 ? 1 : 0;
+      if (carry && i>0) carries[i-1] = "1";
+    }
+    var out = [];
+    out.push("    " + sp(carries.join("")).replace(/\s+$/,"") + "        <- carries");
+    out.push("    " + sp(A));
+    out.push("  + " + sp(B));
+    out.push("    " + "─".repeat(15));
+    out.push((carry ? "  1 " : "    ") + sp(res));
+    out.push("");
+    out.push("  " + a + " + " + b + " = " + sum + (carry ? "   (overflow: 9 bits needed)" : ""));
+    return { text: out.join("\n"), res: res, carry: carry };
+  }
+
+  function genAdd(){
+    var a, b;
+    do { a = ri(20,200); b = ri(20,200); } while (a + b > 255 || a + b < 40);
+    var w = addWork(a,b);
+    return { q: bin(a,8) + "  +  " + bin(b,8), a: [w.res], w: w.text };
+  }
+  function genOvf(){
+    var a, b;
+    do { a = ri(130,250); b = ri(130,250); } while (a + b <= 255);
+    var w = addWork(a,b);
+    return { q: bin(a,8) + "  +  " + bin(b,8), a: ["1"+w.res, w.res], w: w.text };
+  }
+  function shiftQ(dir){
+    var n = ri(3,250), p = ri(1,3);
+    var r = dir === "L" ? ((n << p) & 255) : (n >>> p);
+    var out = [
+      "  before   " + sp(bin(n,8)) + "     =  " + n,
+      "  after    " + sp(bin(r,8)) + "     =  " + r,
+      "",
+      dir === "L"
+        ? ("  " + n + " x " + Math.pow(2,p) + " = " + (n*Math.pow(2,p)) +
+           (n*Math.pow(2,p) > 255 ? "  — too big for 8 bits, so the most significant bits were lost" : ""))
+        : ("  " + n + " ÷ " + Math.pow(2,p) + " = " + (n/Math.pow(2,p)).toFixed(2).replace(/\.00$/,"") +
+           (n % Math.pow(2,p) ? "  — the least significant bits were lost, so the register holds " + r : ""))
+    ];
+    return { q: bin(n,8) + "   shift " + (dir === "L" ? "LEFT" : "RIGHT") + " " + p + " place" + (p>1?"s":""),
+             a: [bin(r,8)], w: out.join("\n") };
+  }
+  function genLsh(){ return shiftQ("L"); }
+  function genRsh(){ return shiftQ("R"); }
+
+  function genD2c(){
+    var n = ri(1,127) * (Math.random() < 0.7 ? -1 : 1);
+    var res = bin(n < 0 ? (256 + n) : n, 8), out;
+    if (n < 0){
+      var pos = bin(-n,8), inv = pos.split("").map(function(c){ return c === "0" ? "1" : "0"; }).join("");
+      out = ["  1. write +" + (-n) + " in 8 bits      " + pos,
+             "  2. invert every bit         " + inv,
+             "  3. add 1                    " + res, "",
+             "  check: MSB is 1, so the value is negative"];
+    } else {
+      out = ["  the number is positive, so nothing is done to it", "", "  " + n + "  =  " + res];
+    }
+    return { q: (n > 0 ? "+" : "") + n, a: [res], w: out.join("\n") };
+  }
+  function genC2d(){
+    var b = bin(ri(0,255),8), v = parseInt(b,2);
+    var d = b[0] === "1" ? v - 256 : v;
+    var vals = [-128,64,32,16,8,4,2,1], parts = [];
+    for (var i=0;i<8;i++) if (b[i] === "1") parts.push(vals[i]);
+    var sumline = parts.length ? parts.join(" + ").replace(/\+ -/g,"- ") : "0";
+    return { q: b, a: [String(d)],
+             w: ["  -128  64  32  16   8   4   2   1",
+                 "  " + b.split("").map(function(c){ return ("   "+c).slice(-4); }).join("").slice(2),
+                 "", "  " + sumline + "  =  " + d,
+                 "", "  MSB is " + b[0] + ", so the value is " + (b[0]==="1" ? "negative" : "positive")].join("\n") };
+  }
+
+  function newQ(){
+    cur = MODES[mode].gen();
+    qline.innerHTML = MODES[mode].label + "<br><em>" + cur.q + "</em>";
+    inp.value=""; vd.textContent=""; vd.className="verdict";
+    sol.textContent = cur.w; soldet.open = false; if(window.csReady)inp.focus();
+  }
+  function norm(s){ return String(s).replace(/\s+/g,"").toUpperCase(); }
+  function check(){
+    if (!cur) return;
+    if (!inp.value.trim()){ vd.className="verdict"; vd.textContent="Type an answer first."; return; }
+    tried++;
+    var got = norm(inp.value), ok = cur.a.some(function(a){ return norm(a) === got; });
+    if (ok){ right++; vd.className="verdict ok"; vd.textContent="Correct."; }
+    else {
+      vd.className="verdict no";
+      vd.innerHTML = "Not this time — the answer is <span class='mono'>" + cur.a[0] +
+                     "</span>. Open the working below and find the step you missed.";
+      soldet.open = true;
+    }
+    score.textContent = right + " correct · " + tried + " attempted";
+  }
+  document.getElementById("modes").addEventListener("click", function(e){
+    var b = e.target.closest("button.mode"); if (!b) return;
+    mode = b.dataset.m;
+    Array.prototype.forEach.call(document.querySelectorAll("button.mode"), function(o){
+      o.setAttribute("aria-pressed", String(o === b));
+    });
+    right = 0; tried = 0; score.textContent = "0 correct · 0 attempted";
+    newQ();
+  });
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("next").addEventListener("click", newQ);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  newQ();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

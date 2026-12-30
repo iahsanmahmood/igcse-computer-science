@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.2a Input and Output Devices, and Sensors — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8B54A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+/* ---------------- CPU explorer (3.1 onwards) ---------------- */
+.cpuwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.cpuwrap svg{width:100%;height:auto;display:block}
+.cpuwrap .hot{cursor:pointer}
+.cpuwrap .hot rect{transition:fill-opacity .12s,stroke-width .12s}
+.cpuwrap .hot:hover rect{fill-opacity:.42;stroke-width:2.4}
+.cpuwrap .hot.sel rect{fill-opacity:.55;stroke-width:2.8}
+.cpuwrap .hot text{pointer-events:none}
+.cpuinfo{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--gold));
+  border-radius:16px;padding:16px 20px;margin-top:16px;min-height:150px}
+.cpuinfo .nm{font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink)}
+.cpuinfo .ab{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--accent,var(--gold));margin-bottom:6px}
+.cpuinfo .def{color:var(--ink);font-size:16px;margin:10px 0 0}
+.cpuinfo .why{color:var(--ink2);font-size:15px;margin:10px 0 0}
+.cpuinfo .tagrow{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.cpuhint{font-family:var(--mono);font-size:13px;color:var(--ink3);margin:0 0 12px;letter-spacing:0}
+.cpubtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cpubtns button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.cpubtns button:hover{border-color:var(--ink3);color:var(--ink)}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .cpubtns,.cpuhint{display:none} }
+
+/* ---------------- sensor system simulator (3.2a) ---------------- */
+.simwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:18px}
+.scenrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.scenrow button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;background:transparent;border:1px solid var(--edge);color:var(--ink2);
+  border-radius:10px;padding:7px 13px;cursor:pointer}
+.scenrow button:hover{border-color:var(--ink3);color:var(--ink)}
+.scenrow button[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.loopgrid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+@media(max-width:780px){.loopgrid{grid-template-columns:1fr;gap:8px}.loopgrid .arw{display:none}}
+.node{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:13px 15px;
+  border-top:4px solid var(--edge);transition:border-color .15s,background .15s}
+.node.hot{border-color:var(--gold);border-top-color:var(--gold);background:var(--panel2)}
+.node.off{opacity:.38}
+.node .nn{font-family:var(--fd);font-weight:700;font-size:14px;color:var(--ink)}
+.node .nd{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:4px;line-height:1.5}
+.node .nv{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--gold-t);margin-top:8px}
+.arw{display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:20px;color:var(--ink3)}
+.storedbox{margin-top:12px;background:var(--panel2);border:1px solid var(--gold);border-radius:16px;
+  padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--ink);text-align:center}
+.loopbar{margin-top:12px;border:1px dashed var(--edge);border-radius:16px;padding:9px 14px;
+  font-family:var(--mono);font-size:13px;color:var(--ink3);text-align:center}
+.loopbar.hot{border-color:var(--gold);color:var(--ink)}
+.readout{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.rcell{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
+.rcell .rl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.rcell .rv{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--ink);margin-top:3px}
+.rcell.alarm .rv{color:var(--orange-t)}
+.rcell.okv .rv{color:var(--green-t)}
+.saybox{margin-top:16px;background:var(--panel);border:1px solid var(--edge);
+  border-left:4px solid var(--gold);border-radius:16px;padding:14px 18px}
+.saybox .sh{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3)}
+.saybox .st{color:var(--ink);font-size:16px;margin-top:5px}
+.saybox .sw{color:var(--ink2);font-size:14.5px;margin-top:7px}
+.simbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.simbar button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;background:transparent;border:1px solid var(--edge);color:var(--ink2);
+  border-radius:10px;padding:7px 13px;cursor:pointer}
+.simbar button.primary{background:var(--gold);border-color:var(--gold);color:#0E1626;font-weight:600}
+.simbar button:hover:not(:disabled){border-color:var(--ink3);color:var(--ink)}
+.simbar button.primary:hover{color:#0E1626}
+.simbar button:disabled{opacity:.4;cursor:default}
+.simbar .sp{flex:1}
+.stepcount{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.answerout{margin-top:16px;background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:16px 18px}
+.answerout .ah{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-bottom:10px}
+.answerout ol{margin:0;padding-left:22px;color:var(--ink);font-size:15px;line-height:1.75}
+.answerout li.pending{color:var(--ink3)}
+.answerout li b{color:var(--gold-t);font-weight:700}
+
+/* ---------------- device sorter ---------------- */
+.devsort{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.dvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--edge)}
+.dvrow:last-of-type{border-bottom:0}
+.dvrow .dq{flex:1;min-width:200px;color:var(--ink);font-size:15px}
+.dvrow button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;background:transparent;border:1px solid var(--edge);color:var(--ink2);
+  border-radius:10px;padding:6px 11px;cursor:pointer;min-width:86px}
+.dvrow button:hover:not(:disabled){border-color:var(--ink3);color:var(--ink)}
+.dvrow button.ok{border-color:var(--green);color:var(--green-t);background:rgba(78,203,143,.14)}
+.dvrow button.no{border-color:var(--orange);color:var(--orange-t);background:rgba(240,138,60,.14)}
+.dvrow button:disabled{cursor:default}
+.dvrow .dw{flex-basis:100%;font-size:14px;color:var(--ink2)}
+.dvrow .dw.show{margin-top:8px}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .simbar,.scenrow,.dvrow button{display:none} }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6E3BA;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.2a</b><div>
+  <div class="kick">Topic 3 · Hardware · Unit 3.2a</div>
+  <h1>Input and Output Devices, and Sensors</h1>
+  <p class="lede">Thirty-one named devices to recognise, and one six-mark sequence that comes back almost every series. Most of this page is the list. Most of the marks are in section 06.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 3.2 objectives 1–3</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#why"><i></i><span>Why a computer needs both</span></a></li><li><a href="#input"><i></i><span>The eight input devices</span></a></li><li><a href="#output"><i></i><span>The nine output devices</span></a></li><li><a href="#sensors"><i></i><span>What a sensor is</span></a></li><li><a href="#fourteen"><i></i><span>The fourteen sensors</span></a></li><li><a href="#sim"><i></i><span>Run a sensor system</span></a></li><li><a href="#monitor"><i></i><span>Monitoring or control?</span></a></li><li><a href="#practice"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ================================================================= WHY -->
+<section id="why">
+  <div class="sechead"><span class="n">01</span><h2>Why a computer needs both</h2><span class="obj">Objectives 1 and 2</span></div>
+
+  <p>Unit 3.1 was the middle word of <strong>input &rarr; process &rarr; output</strong>. This unit is the outer two.</p>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>An input device</h4>
+      <p>A device that allows <strong>data to be entered</strong> into a computer.</p>
+      <p>Without one, the CPU has nothing to process.</p>
+    </div>
+    <div class="panel p">
+      <h4>An output device</h4>
+      <p>A device that <strong>shows or presents the results</strong> of processing to the user.</p>
+      <p>Without one, nobody ever sees what the CPU worked out.</p>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>The trap in &ldquo;state the purpose of&hellip;&rdquo;</h4>
+    <p>A published scheme's guidance on a question asking the purpose of a mouse says that <strong>&ldquo;it is an input device&rdquo; is NAQ</strong> — not answering the question.</p>
+    <p>Naming the <em>category</em> is never the purpose. Say what the device lets the user <strong>do</strong>.</p>
+  </div>
+
+  <pre class="work"><i>the mouse, done properly — all four are published mark points</i>
+
+   to <b>control or move the cursor</b> on the screen
+   to act as a <b>pointing device</b>
+   to let the user <b>click, select, choose or drag</b>
+   to <b>scroll</b> through a page</pre>
+</section>
+
+<!-- =============================================================== INPUT -->
+<section id="input">
+  <div class="sechead"><span class="n">02</span><h2>The eight input devices</h2><span class="obj">Objective 1</span></div>
+
+  <p>These eight are the syllabus list in full. The papers ask you to <em>name</em> them for a context and to state a purpose — not to explain how they work internally.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:26%">Device</th><th>What it is for</th></tr>
+      <tr><td class="k">barcode scanner</td><td>Reads a barcode to identify a product and look it up in a database.</td></tr>
+      <tr><td class="k">QR code scanner</td><td>Reads a QR code — a two-dimensional barcode holding far more data, often a web address.</td></tr>
+      <tr><td class="k">digital camera</td><td>Captures still images or video as digital data.</td></tr>
+      <tr><td class="k">keyboard</td><td>Enters text and numbers, and issues commands through key presses.</td></tr>
+      <tr><td class="k">microphone</td><td>Captures sound as digital data — recording, calls, voice commands.</td></tr>
+      <tr><td class="k">optical mouse</td><td>Moves the cursor and lets the user click, select, drag and scroll.</td></tr>
+      <tr><td class="k">touch screen</td><td>Input and output in one surface. Three kinds: <strong>resistive</strong>, <strong>capacitive</strong>, <strong>infra-red</strong>.</td></tr>
+      <tr><td class="k">2D and 3D scanners</td><td>A 2D scanner digitises a flat page; a 3D scanner captures the shape of a solid object.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel r">
+    <h4>Two answers the schemes refuse</h4>
+    <ul>
+      <li>&ldquo;<strong>Do not allow onscreen keyboard</strong> as this is software.&rdquo; The <em>screen</em> is the device; the keyboard drawn on it is a program.</li>
+      <li>&ldquo;<strong>No marks are awarded for using brand names</strong> of software packages or hardware.&rdquo;</li>
+    </ul>
+  </div>
+
+<h3 style='margin:28px 0 10px'>The three kinds of touch screen</h3><div class="tblwrap"><table><thead><tr><th>Kind</th><th>How it detects a touch</th><th>What you can touch it with</th></tr></thead><tbody><tr><td><strong>Resistive</strong></td><td>Pressing pushes two layers together. The point where they meet is the position.</td><td>a finger, a glove or any stylus</td></tr><tr><td><strong>Capacitive</strong></td><td>A finger changes the electrical field at the surface of the screen. Sensors find where.</td><td>a bare finger or a special stylus</td></tr><tr><td><strong>Infra-red</strong></td><td>Beams of infra-red light cross the screen. A touch breaks the beams, and sensors find where.</td><td>a finger, a glove or any stylus</td></tr></tbody></table></div>
+</section>
+
+<!-- ============================================================== OUTPUT -->
+<section id="output">
+  <div class="sechead"><span class="n">03</span><h2>The nine output devices</h2><span class="obj">Objective 2</span></div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:26%">Device</th><th>What it is for</th></tr>
+      <tr><td class="k">LCD screen</td><td>Liquid crystal display — the panel itself, lit from behind.</td></tr>
+      <tr><td class="k">LED screen</td><td>Uses light emitting diodes: brighter, thinner and lower power than LCD.</td></tr>
+      <tr><td class="k">LCD projector</td><td>Shines light through liquid crystal panels onto a screen.</td></tr>
+      <tr><td class="k">DLP projector</td><td>Digital light processing — uses millions of tiny mirrors instead of panels.</td></tr>
+      <tr><td class="k">inkjet printer</td><td>Sprays droplets of ink onto paper. Suits photographs and small runs.</td></tr>
+      <tr><td class="k">laser printer</td><td>Uses a laser and toner powder. Fast, cheap per page, suits large runs.</td></tr>
+      <tr><td class="k">3D printer</td><td>Builds a solid object layer by layer from plastic, resin or metal.</td></tr>
+      <tr><td class="k">speaker</td><td>Turns digital sound data into sound you can hear.</td></tr>
+      <tr><td class="k">actuator</td><td>Produces <strong>movement</strong> — a motor, a valve, a switch.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel o">
+    <h4>The actuator is the odd one out</h4>
+    <p>Every other device in that table outputs to a <strong>person</strong>. An actuator outputs to the <strong>world</strong>: it opens a door, turns a motor, releases water.</p>
+    <p>That difference is what separates a control system from a monitoring one, and it is why the actuator turns up far more often than anything else here.</p>
+  </div>
+
+  <div class="panel y">
+    <h4>Where the marks actually are — a measured note</h4>
+    <p>Counting mentions across the fifty papers in this course's folder: <strong>actuator 20, microphone 14, speaker 13, keyboard 9, touchscreen 7</strong> — and <strong>zero</strong> for laser printer, 3D printer, DLP projector, LCD projector, LED screen and LCD screen.</p>
+    <p>That is not a reason to skip them: the syllabus names them and they are examinable. It is a reason to learn them for <em>recognition</em> and spend your revision time on section 06.</p>
+  </div>
+</section>
+
+<!-- ============================================================= SENSORS -->
+<section id="sensors">
+  <div class="sechead"><span class="n">04</span><h2>What a sensor is</h2><span class="obj">Objective 3(a)</span></div>
+
+  <div class="panel g">
+    <h4>The definition</h4>
+    <p>A sensor is an <strong>input device</strong> that <strong>continuously</strong> measures a physical quantity and sends the reading to a microprocessor as <strong>digitised</strong> data.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>Two words that keep earning marks</h4>
+      <p><strong>Continuously.</strong> A sensor does not take one reading. It keeps reading, and the schemes say so every time.</p>
+      <p><strong>Digitised.</strong> The microprocessor needs digital data, so the reading is converted before it is sent.</p>
+    </div>
+    <div class="panel p">
+      <h4>Sensor, or input device?</h4>
+      <p>Every sensor <em>is</em> an input device. The difference is who supplies the data: a keyboard waits for a person, a sensor reads the world whether anyone is there or not.</p>
+      <p>So &ldquo;name an input device&rdquo; can be answered with a sensor where the context fits — and a published scheme does exactly that.</p>
+    </div>
+  </div>
+
+  <div class="panel y">
+    <h4>Why use a sensor rather than a person — five published mark points</h4>
+    <ul>
+      <li>Data can be collected <strong>without human intervention</strong>.</li>
+      <li>It gathers data <strong>faster</strong> than a human.</li>
+      <li>It will be <strong>accurate</strong> at taking readings.</li>
+      <li>It can take readings <strong>continuously, 24 hours a day</strong>.</li>
+      <li>It can take readings in <strong>dangerous environments</strong>.</li>
+    </ul>
+    <p style="margin-top:10px">A two-mark question needs two. Learn all five, so one of them always fits the scenario you are given.</p>
+  </div>
+</section>
+
+<!-- ============================================================ FOURTEEN -->
+<section id="fourteen">
+  <div class="sechead"><span class="n">05</span><h2>The fourteen sensors</h2><span class="obj">Objective 3(b)</span></div>
+
+  <p>The syllabus asks you to <em>identify the type of data captured by each sensor</em> and to <em>select the most suitable sensor for a given context</em>. That is this table.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:17%">Sensor</th><th style="width:30%">What it measures</th><th>A use the schemes give</th></tr>
+      <tr><td class="k">temperature</td><td>how hot or cold something is</td><td>checking whether the water in a kettle is boiling; a climate-controlled room</td></tr>
+      <tr><td class="k">humidity</td><td>water vapour in the <strong>air</strong></td><td>air dry enough in a spray-painting garage; moist enough in a greenhouse</td></tr>
+      <tr><td class="k">moisture</td><td>water in a <strong>solid</strong> — soil, a wall</td><td>watering a crop only when the soil is dry</td></tr>
+      <tr><td class="k">light</td><td>how bright it is</td><td>switching street lights on at dusk</td></tr>
+      <tr><td class="k">infra-red</td><td>heat, or a broken infra-red beam</td><td>detecting motion for a security system; a person approaching automatic doors</td></tr>
+      <tr><td class="k">proximity</td><td>how near an object is</td><td>a robot detecting an obstacle; a phone screen switching off at your ear</td></tr>
+      <tr><td class="k">pressure</td><td>force on a surface</td><td>detecting a car on a weighbridge, or someone standing on a mat</td></tr>
+      <tr><td class="k">acoustic</td><td>sound level</td><td>detecting breaking glass in a security system</td></tr>
+      <tr><td class="k">gas</td><td>the presence or amount of a gas</td><td>a carbon monoxide alarm; monitoring air quality</td></tr>
+      <tr><td class="k">pH</td><td>how acidic or alkaline a liquid is</td><td>monitoring soil, or water in a fish farm</td></tr>
+      <tr><td class="k">flow</td><td>how fast a liquid or gas moves</td><td>metering water use; detecting a blocked pipe</td></tr>
+      <tr><td class="k">level</td><td>how full a container is</td><td>a washing machine drum; a fuel tank</td></tr>
+      <tr><td class="k">magnetic field</td><td>a nearby magnetic field</td><td>counting vehicles that cross a bridge; monitoring cars entering a car park</td></tr>
+      <tr><td class="k">accelerometer</td><td>movement and orientation</td><td>rotating a phone screen; triggering an airbag</td></tr>
+    </table>
+  </div>
+
+  <div class="panel r">
+    <h4>The two pairs students swap</h4>
+    <p><strong>Humidity</strong> is water vapour in the <em>air</em>. <strong>Moisture</strong> is water in a <em>solid</em> — soil, a wall, grain. A scheme will not accept one for the other.</p>
+    <p><strong>Level</strong> is how full something is. <strong>Flow</strong> is how fast it moves. A tank uses level; a pipe uses flow.</p>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>“Motion sensor” and “sound sensor” are too vague. Write <b>infra-red</b> or <b>proximity</b>, or <b>acoustic</b>.</p></div>
+</section>
+
+<!-- ================================================================= SIM -->
+<section id="sim">
+  <div class="sechead"><span class="n">06</span><h2>Run a sensor system</h2><span class="obj">Interactive · where the marks are</span></div>
+
+  <p>Pick a system and step through it. The answer builds itself on the right, one mark point at a time — and it is the same six sentences whichever system you choose.</p>
+
+  <div class="simwrap">
+    <div class="scenrow" id="scenrow"></div>
+
+    <div class="simbar">
+      <button type="button" id="sb-step" class="primary">Step &rarr;</button>
+      <button type="button" id="sb-cycle">Next reading</button>
+      <button type="button" id="sb-reset">Reset</button>
+      <span class="sp"></span>
+      <span class="stepcount" id="stepcount"></span>
+    </div>
+
+    <div class="loopgrid">
+      <div class="node" id="n-sensor">
+        <div class="nn" id="sensor-name">Sensor</div>
+        <div class="nd" id="sensor-desc">reads the physical quantity</div>
+        <div class="nv" id="sensor-val">&mdash;</div>
+      </div>
+      <div class="arw">&rarr;</div>
+      <div class="node" id="n-micro">
+        <div class="nn">Microprocessor</div>
+        <div class="nd">compares the reading with a stored value</div>
+        <div class="nv" id="micro-val">&mdash;</div>
+      </div>
+      <div class="arw" id="arw2">&rarr;</div>
+      <div class="node" id="n-act">
+        <div class="nn" id="act-name">Actuator</div>
+        <div class="nd" id="act-desc">carries out the action</div>
+        <div class="nv" id="act-val">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="storedbox" id="storedbox">stored value: &mdash;</div>
+    <div class="loopbar" id="loopbar">&hellip;and the whole process repeats until the system is turned off</div>
+
+    <div class="readout" id="readout"></div>
+
+    <div class="saybox" id="saybox" aria-live="polite">
+      <div class="sh" id="say-h">Ready</div>
+      <div class="st" id="say-t">Press <strong>Step</strong> to begin.</div>
+      <div class="sw" id="say-w">Each press adds one mark point to the answer below.</div>
+    </div>
+
+    <div class="answerout">
+      <div class="ah">The answer, as the examiner would mark it</div>
+      <ol id="answerlist"></ol>
+    </div>
+  </div>
+
+  <div class="panel y" style="margin-top:18px">
+    <h4>What to notice</h4>
+    <ul>
+      <li><strong>Step 1 names the sensor type.</strong> &ldquo;A sensor is used&rdquo; is not step 1.</li>
+      <li><strong>Steps 4 and 5 are a pair.</strong> The answer says what happens when the reading is fine <em>and</em> when it is not. Weak answers only describe the alarm.</li>
+      <li><strong>Step 6 is a whole mark.</strong> Press <em>Next reading</em> and watch the cycle start again — that is what step 6 is describing.</li>
+      <li>Switch systems and read the answer again. Only the nouns change.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================= MONITOR -->
+<section id="monitor">
+  <div class="sechead"><span class="n">07</span><h2>Monitoring or control?</h2><span class="obj">One component apart</span></div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>Monitoring</h4>
+      <p>Sensor &rarr; microprocessor &rarr; <strong>report</strong>. The system reads and tells someone. It changes nothing; a human decides what to do.</p>
+      <p>A hospital heart-rate display. A weather station. Air quality reported to a council.</p>
+    </div>
+    <div class="panel o">
+      <h4>Control</h4>
+      <p>Sensor &rarr; microprocessor &rarr; <strong>actuator</strong>. The system reads and <em>acts</em>, changing the very thing it was measuring.</p>
+      <p>A thermostat turning the heating on. An automatic door. A greenhouse opening its vents.</p>
+    </div>
+  </div>
+
+  <div class="panel g">
+    <h4>The test</h4>
+    <p>Does the system <strong>change what it is measuring</strong>?</p>
+    <p>A thermostat measures temperature and then changes the temperature — control. A hospital monitor measures your heart rate and cannot change it — monitoring.</p>
+  </div>
+
+  <p>The <em>weather station</em> option in the simulator above is a monitoring system: it has no actuator, and its answer is one sentence shorter. Everything else is identical.</p>
+</section>
+
+<!-- ============================================================ PRACTICE -->
+<section id="practice">
+  <div class="sechead"><span class="n">08</span><h2>Practice</h2><span class="obj">Interactive</span></div>
+
+  <h3 style="font-size:17px;margin:0 0 12px">What kind of device does this job need?</h3>
+  <div class="devsort" id="devsort"></div>
+
+  <h3 style="font-size:17px;margin:28px 0 12px">Sensor drill</h3>
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="measure" aria-pressed="true">Sensor &rarr; what it measures</button>
+      <button class="mode" type="button" data-m="pick" aria-pressed="false">Scenario &rarr; sensor</button>
+      <span class="score" id="score">0 / 0</span>
+    </div>
+
+    <div class="qline" id="qline"><em>Loading&hellip;</em></div>
+
+    <div class="row" id="inputrow">
+      <input id="ans" type="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type your answer">
+      <button class="go" type="button" id="check">Check</button>
+      <button class="go ghost" type="button" id="reveal">Show answer</button>
+      <button class="go ghost" type="button" id="next">Next</button>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <details class="sol"><summary>How this is marked</summary>
+      <p style="margin-top:12px">In <em>sensor &rarr; what it measures</em> you are marked on the key words, which are listed when you check. In <em>scenario &rarr; sensor</em> the answer is one sensor name from the syllabus list of fourteen — and only one is right, because the schemes distinguish humidity from moisture and level from flow.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">09</span><h2>Exam technique</h2><span class="obj">How the marks come</span></div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:28%">Question type</th><th>What it wants</th></tr>
+      <tr><td class="k">name a device</td><td>Two marks: the device, and what it does <em>in that situation</em>. Not the category.</td></tr>
+      <tr><td class="k">state its purpose</td><td>One sentence on what it lets the user do. &ldquo;It is an input device&rdquo; is NAQ.</td></tr>
+      <tr><td class="k">which sensor?</td><td>One mark. The type must come from the syllabus list of fourteen.</td></tr>
+      <tr><td class="k">how the system works</td><td>Six or seven marks. Six sentences, in order, ending with the repeat.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The five errors that cost marks</h4>
+      <ul>
+        <li>&ldquo;A sensor is used&rdquo; — the <strong>type</strong> has to be named.</li>
+        <li>Leaving out <strong>continuously</strong> and <strong>digitised</strong>.</li>
+        <li>Forgetting the last line: the process repeats.</li>
+        <li>Humidity for moisture, or level for flow.</li>
+        <li>Brand names — a scheme awards nothing for them.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>The habit that pays</h4>
+      <p><strong>Learn one sequence, not twenty scenarios.</strong></p>
+      <p>Every sensor-system question is the same six sentences with three blanks: <em>which sensor</em>, <em>what stored value</em>, <em>what the actuator does</em>.</p>
+      <p>Fill the blanks. Do not rewrite the sentences.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">10</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div><span class="src">[1]</span>
+    <p>State what is meant by an <strong>input device</strong>.</p>
+    <details><summary>Answer</summary><p>A device that allows data to be entered into a computer.</p></details></div>
+
+  <div class="q"><div class="n">2</div><span class="src">[1]</span>
+    <p>State what is meant by an <strong>output device</strong>.</p>
+    <details><summary>Answer</summary><p>A device that shows or presents the results of processing to the user.</p></details></div>
+
+  <div class="q"><div class="n">3</div><span class="src">[3]</span>
+    <p>Name three input devices from the syllabus list.</p>
+    <details><summary>Answer</summary><p>Any three of: barcode scanner, QR code scanner, digital camera, keyboard, microphone, optical mouse, touch screen, 2D scanner, 3D scanner. <em>No marks for brand names.</em></p></details></div>
+
+  <div class="q"><div class="n">4</div><span class="src">[2]</span>
+    <p>State the purpose of an optical mouse.</p>
+    <details><summary>Answer</summary><p>To control or move the cursor on the screen; to let the user click, select, choose or drag items. <em>&ldquo;It is an input device&rdquo; earns nothing — a published scheme marks that NAQ.</em></p></details></div>
+
+  <div class="q"><div class="n">5</div><span class="src">[2]</span>
+    <p>Give two reasons for using a sensor rather than a person to take readings.</p>
+    <details><summary>Answer</summary><p>Any two of: data is collected without human intervention; it gathers data faster than a human; it is accurate; it can read continuously, 24 hours a day; it can read in dangerous environments.</p></details></div>
+
+  <div class="q"><div class="n">6</div><span class="src">[2]</span>
+    <p>State what a <strong>moisture</strong> sensor measures, and give one use for it.</p>
+    <details><summary>Answer</summary><p>It measures the amount of water in a solid, such as soil. Use: watering a crop only when the soil is dry. <em>Not the air — that is humidity.</em></p></details></div>
+
+  <div class="q"><div class="n">7</div><span class="src">[6]</span>
+    <p>A car park barrier lifts when a car is detected. Describe how the system works.</p>
+    <details><summary>Answer</summary><p>A proximity (or infra-red, or pressure) sensor is used. It continuously sends digitised data to the microprocessor. The microprocessor compares the data with a stored value. If no car is detected, nothing happens. If a car is detected, the microprocessor sends a signal and an actuator lifts the barrier. This process repeats until the system is turned off. <em>One mark per sentence.</em></p></details></div>
+
+  <div class="q"><div class="n">8</div><span class="src">[2]</span>
+    <p>Explain the difference between a monitoring system and a control system.</p>
+    <details><summary>Answer</summary><p>A monitoring system reads and reports; a person decides what to do, and the system changes nothing. A control system uses an actuator to act on the reading, changing the very thing it was measuring. <em>Both halves needed — this is a difference, so it needs two sides.</em></p></details></div>
+</section><div id="cs-wq" data-code="3.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>two</b> output devices that can show an image on a wall or a screen.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>LCD projector&nbsp;[1]</li><li>DLP projector&nbsp;[1]</li><li>LCD screen&nbsp;[1]</li><li>LED screen&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “Monitor” with no type.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which device is an output device.</p><div class="o2"><label class="op"><b>A</b><span>Actuator</span><input type="checkbox"></label><label class="op"><b>B</b><span>Digital camera</span><input type="checkbox"></label><label class="op"><b>C</b><span>Microphone</span><input type="checkbox"></label><label class="op"><b>D</b><span>QR code scanner</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the most suitable sensor for each measurement.</p><div class="scroll"><table class="nm"><tr><th>What must be measured</th><th>Sensor</th></tr><tr><td>How fast water moves through a pipe</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>How full a fuel tank is</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>Whether carbon monoxide is in a room</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>Whether a phone has been tilted</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr><tr><td>How much water vapour is in the air</td><td><input autocomplete="off" aria-label="Question 3, cell 5"></td></tr><tr><td>Whether a magnet on a window has moved</td><td><input autocomplete="off" aria-label="Question 3, cell 6"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: flow; level; gas; accelerometer; humidity; magnetic field. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the device is an input device or an output device.</p><div class="scroll"><table><tr><th>Device</th><th class="c">Input</th><th class="c">Output</th></tr><tr><td>3D scanner</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>Inkjet printer</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>Speaker</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>Optical mouse</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: input, output, output, input. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A museum prints a QR code beside each painting. Visitors use their phones to read the code and learn about the painting.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Name the input device in the phone that reads the code.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>Digital camera&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Name an output device in the phone that can help a visitor who is blind.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><p>Speaker&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(c)</span><div><p>Give <b>one</b> reason why visitors scan a code and do not type a web address.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(c): your answer"></textarea><details><summary aria-label="Question 5(c): show or hide the answer"></summary><div class="an"><p>It is faster, or there is less chance of a typing mistake&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 5(c): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">6</b><div><p>A farmer wants to control the conditions in a greenhouse. Name <b>two</b> suitable sensors, and explain how each one is used.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for the sensor and one for its use. Any two sensors from:</p><ul><li>Temperature&nbsp;[1]: to decide when to open a window or switch on a heater&nbsp;[1]</li><li>Moisture&nbsp;[1]: to decide when the soil needs water&nbsp;[1]</li><li>Humidity&nbsp;[1]: to decide when the air needs more or less water vapour&nbsp;[1]</li><li>Light&nbsp;[1]: to decide when to switch on the lamps&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>Explain why a sensor, and not a person, is used to measure the water level of a river all through the year.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It can take readings all the time, day and night&nbsp;[1]</li><li>A person does not have to go to a dangerous place in a flood&nbsp;[1]</li><li>The readings are more accurate or more consistent&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>The door of a shop opens when a person comes near. Identify a suitable sensor. Justify your choice.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“A motion sensor, because it senses motion.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why each part of the answer earns no mark.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>“Motion sensor” is too vague. The type of sensor must be named&nbsp;[1]</li><li>The reason only repeats the name of the sensor&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>Infra-red sensor&nbsp;[1], because it detects the heat from a person’s body near the door&nbsp;[1]</li><li>Or: proximity sensor&nbsp;[1], because it detects how close the person is to the door&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.1c.html">Previous unit<strong>3.1c Cores, Cache, Clock and Embedded Systems</strong></a><a class="nx" href="3.3a.html">Next unit<strong>3.3a Primary storage: RAM, ROM and virtual memory</strong></a></nav></div>
+
+<footer>
+  <p>Unit 3.2a — input devices, output devices and sensors. Syllabus 3.2 objectives 1 to 3. Next: subtopic 3.3, data storage — RAM and ROM, magnetic, optical and solid-state, and the cloud. At about 8.5 marks a paper it is two and a half times the weight of this subtopic.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210 (2026–28) · Beaconhouse Kunhar Campus</p>
+</footer>
+
+</div>
+
+<script>
+/* =============================================== the sensor system simulator */
+(function(){
+  var SYS = {
+    door: {
+      label: "Automatic door", sensor: "infra-red", unit: " m",
+      quantity: "how far away the nearest person is",
+      stored: 1.0, test: "at or below", control: true,
+      act: "opens the door", actName: "Actuator",
+      readings: [3.2, 2.4, 1.6, 0.8, 0.5, 2.0],
+      trigger: function(v){ return v <= 1.0; },
+      inRange: "the door stays shut",
+      outRange: "an actuator opens the door"
+    },
+    greenhouse: {
+      label: "Greenhouse watering", sensor: "moisture", unit: "%",
+      quantity: "how much water is in the soil",
+      stored: 40, test: "below", control: true,
+      act: "releases water", actName: "Actuator",
+      readings: [62, 55, 48, 38, 31, 44],
+      trigger: function(v){ return v < 40; },
+      inRange: "no water is released",
+      outRange: "an actuator releases water onto the beds"
+    },
+    weather: {
+      label: "Weather station", sensor: "temperature", unit: " °C",
+      quantity: "how hot or cold the air is",
+      stored: null, test: null, control: false,
+      act: "the reading is displayed", actName: "Display",
+      readings: [14.2, 15.0, 16.3, 18.1, 17.4, 15.9],
+      trigger: function(){ return false; },
+      inRange: "", outRange: ""
+    }
+  };
+
+  var key = "door", cycle = 0, step = 0;
+  var S = function(){ return SYS[key]; };
+  var article = function(w){ return /^[aeiou]/i.test(w) ? "An" : "A"; };
+  var reading = function(){ var s = S(); return s.readings[cycle % s.readings.length]; };
+  var maxStep = function(){ return S().control ? 6 : 5; };
+
+  /* the six mark points, with this scenario's nouns filled in */
+  function lines(){
+    var s = S(), v = reading(), hot = s.trigger(v);
+    if (!s.control){
+      return [
+        article(s.sensor) + " " + s.sensor + " sensor is used.",
+        "It continuously sends digitised data to the microprocessor.",
+        "The microprocessor records the reading.",
+        "The reading is displayed for a person to read.",
+        "This process repeats until the system is turned off."
+      ];
+    }
+    return [
+      article(s.sensor) + " " + s.sensor + " sensor is used.",
+      "It continuously sends digitised data to the microprocessor.",
+      "The microprocessor compares the data with the stored value of " + s.stored + s.unit + ".",
+      "If the reading is within range, " + s.inRange + ".",
+      "If it is outside the range, the microprocessor sends a signal and " + s.outRange + ".",
+      "This process repeats until the system is turned off."
+    ];
+  }
+
+  function commentary(){
+    var s = S(), v = reading(), hot = s.trigger(v);
+    if (!s.control){
+      return [
+        ["Step 1 · the sensor", article(s.sensor) + " " + s.sensor + " sensor is used.",
+         "It measures " + s.quantity + ". Naming the type is the mark — “a sensor” is not."],
+        ["Step 2 · the data", "It continuously sends digitised data to the microprocessor.",
+         "Current reading: " + v + s.unit + ". The word continuously is a mark point on its own."],
+        ["Step 3 · the microprocessor", "The microprocessor records the reading.",
+         "There is no stored value to compare against — this system only reports."],
+        ["Step 4 · the output", "The reading is displayed for a person to read.",
+         "No actuator. Nothing is changed. That is what makes this a monitoring system."],
+        ["Step 5 · the repeat", "This process repeats until the system is turned off.",
+         "Press Next reading to watch it happen."]
+      ];
+    }
+    return [
+      ["Step 1 · the sensor", article(s.sensor) + " " + s.sensor + " sensor is used.",
+       "It measures " + s.quantity + ". Naming the type is the mark — “a sensor” is not."],
+      ["Step 2 · the data", "It continuously sends digitised data to the microprocessor.",
+       "Current reading: " + v + s.unit + ". The word continuously is a mark point on its own."],
+      ["Step 3 · the comparison", "The microprocessor compares the data with the stored value of " + s.stored + s.unit + ".",
+       v + s.unit + " is " + (hot ? s.test + " " : "not " + s.test + " ") + s.stored + s.unit + "."],
+      ["Step 4 · the in-range branch", "If the reading is within range, " + s.inRange + ".",
+       hot ? "Not what is happening right now — but the answer still needs this sentence."
+           : "This is what is happening right now."],
+      ["Step 5 · the out-of-range branch", "If it is outside the range, the microprocessor sends a signal and " + s.outRange + ".",
+       hot ? "This is what is happening right now."
+           : "Not what is happening right now — but the answer still needs this sentence."],
+      ["Step 6 · the repeat", "This process repeats until the system is turned off.",
+       "The mark students leave out. Press Next reading to watch it happen."]
+    ];
+  }
+
+  /* ---- rendering ---- */
+  var scenrow = document.getElementById("scenrow");
+  scenrow.innerHTML = Object.keys(SYS).map(function(k){
+    return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === key) + '">' +
+      SYS[k].label + (SYS[k].control ? "" : " · monitoring") + "</button>";
+  }).join("");
+
+  function paint(){
+    var s = S(), v = reading(), hot = s.trigger(v), act = !s.control;
+
+    document.getElementById("sensor-name").textContent =
+      s.sensor.charAt(0).toUpperCase() + s.sensor.slice(1) + " sensor";
+    document.getElementById("sensor-desc").textContent = s.quantity;
+    document.getElementById("sensor-val").textContent = step >= 2 ? v + s.unit : "—";
+    document.getElementById("micro-val").textContent =
+      step >= 3 ? (s.control ? (hot ? "outside range" : "within range") : "recorded") : "—";
+    document.getElementById("act-name").textContent = s.actName;
+    document.getElementById("act-desc").textContent = s.control ? s.act : "shows the reading to a person";
+    document.getElementById("act-val").textContent =
+      step >= (s.control ? 5 : 4) ? (s.control ? (hot ? "acting" : "idle") : v + s.unit) : "—";
+
+    document.getElementById("storedbox").textContent = s.control
+      ? "stored value: " + s.stored + s.unit
+      : "no stored value — this system only reports";
+    document.getElementById("storedbox").style.display = "block";
+
+    document.getElementById("n-sensor").classList.toggle("hot", step >= 1 && step <= 2);
+    document.getElementById("n-micro").classList.toggle("hot", step >= 3 && step <= 4);
+    document.getElementById("n-act").classList.toggle("hot", step >= (s.control ? 5 : 4) && step < maxStep());
+    document.getElementById("n-act").classList.toggle("off", !s.control && step < 4);
+    document.getElementById("loopbar").classList.toggle("hot", step >= maxStep());
+
+    var ro = document.getElementById("readout");
+    ro.innerHTML =
+      '<div class="rcell"><div class="rl">System</div><div class="rv">' + s.label + '</div></div>' +
+      '<div class="rcell"><div class="rl">Sensor</div><div class="rv">' + s.sensor + '</div></div>' +
+      '<div class="rcell"><div class="rl">Reading</div><div class="rv">' + (step >= 2 ? v + s.unit : "—") + '</div></div>' +
+      (s.control
+        ? '<div class="rcell ' + (step >= 3 ? (hot ? "alarm" : "okv") : "") + '"><div class="rl">Comparison</div><div class="rv">' +
+          (step >= 3 ? (hot ? "act" : "no action") : "—") + '</div></div>'
+        : '<div class="rcell"><div class="rl">Action</div><div class="rv">report only</div></div>') +
+      '<div class="rcell"><div class="rl">Cycle</div><div class="rv">' + (cycle + 1) + '</div></div>';
+
+    var c = commentary();
+    if (step === 0){
+      document.getElementById("say-h").textContent = "Ready";
+      document.getElementById("say-t").innerHTML = "Press <strong>Step</strong> to begin.";
+      document.getElementById("say-w").textContent = "Each press adds one mark point to the answer below.";
+    } else {
+      var row = c[step - 1];
+      document.getElementById("say-h").textContent = row[0];
+      document.getElementById("say-t").textContent = row[1];
+      document.getElementById("say-w").textContent = row[2];
+    }
+
+    var ls = lines();
+    document.getElementById("answerlist").innerHTML = ls.map(function(t, i){
+      return i < step ? "<li>" + t + "</li>"
+                      : '<li class="pending">' + t + "</li>";
+    }).join("");
+
+    document.getElementById("stepcount").textContent =
+      "step " + step + " of " + maxStep() + " · reading " + (cycle + 1);
+    document.getElementById("sb-step").disabled = step >= maxStep();
+    document.getElementById("arw2").style.opacity = s.control ? "1" : "0.3";
+  }
+
+  document.getElementById("sb-step").addEventListener("click", function(){
+    if (step < maxStep()) { step++; paint(); }
+  });
+  document.getElementById("sb-cycle").addEventListener("click", function(){
+    cycle++; step = 1; paint();
+  });
+  document.getElementById("sb-reset").addEventListener("click", function(){
+    cycle = 0; step = 0; paint();
+  });
+  scenrow.addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if (!b) return;
+    key = b.dataset.k; cycle = 0; step = 0;
+    scenrow.querySelectorAll("button").forEach(function(x){
+      x.setAttribute("aria-pressed", String(x.dataset.k === key));
+    });
+    paint();
+  });
+
+  paint();
+  window.__sim = {
+    systems: SYS,
+    state: function(){ return { key: key, cycle: cycle, step: step, reading: reading(),
+                                triggered: S().trigger(reading()), maxStep: maxStep() }; },
+    lines: lines
+  };
+})();
+
+/* ================================================== what kind of device? */
+(function(){
+  var JOBS = [
+    ["A supermarket checkout needs to identify each item.", "input",
+     "A barcode scanner reads the code and looks the item up — data going in."],
+    ["A greenhouse needs to warn the gardener that the air is too dry.", "output",
+     "The warning goes to a person, so it is a screen or a speaker. The humidity sensor is elsewhere in the system."],
+    ["An automatic door needs to detect someone approaching.", "sensor",
+     "A proximity or infra-red sensor. Not the actuator — that is what opens the door afterwards."],
+    ["A car park barrier needs to lift once a car has been detected.", "output",
+     "An actuator. It outputs to the world rather than to a person, but it is still an output device."],
+    ["A fish farm needs to know how acidic the water is.", "sensor",
+     "A pH sensor, reading continuously without anyone standing there."],
+    ["A smartphone needs to let the user enter a message with no physical keyboard.", "input",
+     "The touch screen. Not “onscreen keyboard” — a scheme refuses that, because it is software."],
+    ["A lecture theatre needs the slides visible at the back of the room.", "output",
+     "An LCD or DLP projector."],
+    ["A weighbridge needs to know a lorry has driven on to it.", "sensor",
+     "A pressure sensor, measuring the force on the surface."]
+  ];
+  var LABEL = { input: "Input device", output: "Output device", sensor: "Sensor" };
+  var el = document.getElementById("devsort");
+  var asked = 0, right = 0;
+
+  el.innerHTML = JOBS.map(function(j, i){
+    return '<div class="dvrow" id="jr' + i + '">' +
+      '<span class="dq">' + j[0] + '</span>' +
+      ["input", "output", "sensor"].map(function(v){
+        return '<button type="button" data-i="' + i + '" data-v="' + v + '">' + LABEL[v] + '</button>';
+      }).join("") +
+      '<span class="dw" id="jw' + i + '"></span></div>';
+  }).join("") + '<p class="simnote" id="jscore" style="margin-top:16px"></p>';
+
+  el.addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    var i = +b.dataset.i, picked = b.dataset.v, correct = JOBS[i][1];
+    var row = document.getElementById("jr" + i);
+    row.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+    b.classList.add(picked === correct ? "ok" : "no");
+    if (picked !== correct) row.querySelector('button[data-v="' + correct + '"]').classList.add("ok");
+    var w = document.getElementById("jw" + i);
+    w.textContent = (picked === correct ? "Correct. " : "Not this one — it needs " +
+      LABEL[correct].toLowerCase() + ". ") + JOBS[i][2];
+    w.classList.add("show");
+    asked++; if (picked === correct) right++;
+    document.getElementById("jscore").textContent =
+      right + " of " + asked + " right" + (asked === JOBS.length ? " — all eight done." : "");
+  });
+
+  window.__jobs = { jobs: JOBS };
+})();
+
+/* ============================================================== drill */
+(function(){
+  var SENSORS = [
+    ["temperature", ["hot", "cold"], "how hot or cold something is"],
+    ["humidity", ["water", "air"], "water vapour in the air"],
+    ["moisture", ["water", "soil"], "water in a solid such as soil"],
+    ["light", ["bright"], "how bright it is"],
+    ["proximity", ["near"], "how near an object is"],
+    ["pressure", ["force"], "force on a surface"],
+    ["acoustic", ["sound"], "sound level"],
+    ["gas", ["gas"], "the presence or amount of a gas"],
+    ["pH", ["acid"], "how acidic or alkaline a liquid is"],
+    ["flow", ["fast"], "how fast a liquid or gas moves"],
+    ["level", ["full"], "how full a container is"],
+    ["accelerometer", ["movement"], "movement and orientation"]
+  ];
+  var PICK = [
+    ["A washing machine needs to know when the drum is full of water.", "level"],
+    ["A greenhouse needs to know whether the soil has dried out.", "moisture"],
+    ["A spray-painting garage needs the air to be dry enough.", "humidity"],
+    ["Street lights must switch on at dusk.", "light"],
+    ["A security system must detect breaking glass.", "acoustic"],
+    ["A phone screen must switch off when held to your ear.", "proximity"],
+    ["A fish farm must watch how acidic the water is.", "pH"],
+    ["A water company must meter how much water a house uses.", "flow"],
+    ["A carbon monoxide alarm must detect a leak.", "gas"],
+    ["An airbag must fire the instant a car decelerates sharply.", "accelerometer"]
+  ];
+
+  var mode = "measure", right = 0, asked = 0, cur = null, answered = false;
+  var qline = document.getElementById("qline"), ansEl = document.getElementById("ans");
+  var verdict = document.getElementById("verdict"), score = document.getElementById("score");
+
+  function pick(){
+    answered = false;
+    verdict.textContent = ""; verdict.className = "verdict";
+    ansEl.value = "";
+    if (mode === "measure"){
+      var s = SENSORS[Math.floor(Math.random() * SENSORS.length)];
+      cur = { a: s[2], accept: null, key: s[1] };
+      qline.innerHTML = "<em>What does a " + s[0] + " sensor measure?</em>";
+      ansEl.placeholder = "what it measures";
+    } else {
+      var p = PICK[Math.floor(Math.random() * PICK.length)];
+      cur = { a: p[1] + " sensor", accept: [p[1], p[1] + " sensor"], key: null };
+      qline.innerHTML = "<em>" + p[0] + "</em>";
+      ansEl.placeholder = "one sensor from the fourteen";
+    }
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  function check(){
+    if (answered) return;
+    var given = norm(ansEl.value);
+    if (!given){ verdict.className = "verdict no"; verdict.textContent = "Write something first."; return; }
+    answered = true; asked++;
+    /* normalise the accepted answers too — "pH" would never match a
+       lower-cased input otherwise */
+    var ok = cur.accept ? cur.accept.map(norm).indexOf(given) >= 0
+                        : cur.key.every(function(k){ return given.indexOf(norm(k)) >= 0; });
+    if (ok){
+      right++;
+      verdict.className = "verdict ok";
+      verdict.innerHTML = "Correct." + (cur.key ? " Full answer: " + cur.a + "." : "");
+    } else {
+      verdict.className = "verdict no";
+      verdict.innerHTML = cur.key
+        ? "Not yet. You need <span class=\"mono\">" + cur.key.join(", ") + "</span>. Full answer: " + cur.a + "."
+        : "Not quite. The answer is <span class=\"mono\">" + cur.a + "</span>.";
+    }
+    score.textContent = right + " / " + asked;
+  }
+
+  function reveal(){
+    if (!answered){ asked++; answered = true; score.textContent = right + " / " + asked; }
+    verdict.className = "verdict no";
+    verdict.innerHTML = "Answer: <span class=\"mono\">" + cur.a + "</span>";
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reveal").addEventListener("click", reveal);
+  document.getElementById("next").addEventListener("click", pick);
+  ansEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); answered ? pick() : check(); }
+  });
+
+  var modes = document.querySelectorAll("button.mode");
+  for (var i = 0; i < modes.length; i++){
+    (function(b){
+      b.addEventListener("click", function(){
+        for (var j = 0; j < modes.length; j++) modes[j].setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true");
+        mode = b.getAttribute("data-m");
+        right = 0; asked = 0; score.textContent = "0 / 0";
+        pick();
+      });
+    })(modes[i]);
+  }
+
+  window.__drill = { sensors: SENSORS, pick: PICK };
+  pick();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

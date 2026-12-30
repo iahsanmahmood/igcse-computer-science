@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2b Compilers, interpreters and the IDE</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2E8F63; --topicbg:#E9F5EF;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- logic gates, written for topic 10 --------------------------
+   * Objective 1 is "identify and USE the standard symbols", and the
+   * syllabus prints them in section 4. So the page shows the real
+   * shapes, rendered from the same SVG the decks use — a labelled box
+   * would be teaching the one thing the objective rules out. */
+  .gates{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    margin:18px 0}
+  .gatecard{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px 12px;
+    background:var(--white); text-align:center}
+  .gatecard img{width:118px; height:auto; display:block; margin:0 auto 8px}
+  .gatecard b{display:block; font-family:var(--fd); font-size:15px;
+    color:var(--topic-t); letter-spacing:0}
+  .gatecard span{display:block; font-size:13px; color:var(--muted); margin-top:3px;
+    min-height:2.6em}
+  .gatecard table{margin:9px auto 0; border-collapse:separate; border-spacing:2px;
+    font-family:var(--fm); font-size:13px; min-width:0; width:auto}
+  .gatecard th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; padding:2px 8px; border-radius:3px;
+    font-family:var(--fd); font-size:13px; border:0}
+  .gatecard th.o{background:var(--topic);color:var(--tfg)}
+  .gatecard td{background:var(--soft); padding:2px 8px; border-radius:3px; border:0}
+  .gatecard td.o{background:var(--topicbg); font-weight:700; color:var(--ink)}
+
+  .tt{border-collapse:separate; border-spacing:3px; margin:14px 0;
+    font-family:var(--fm); font-size:14px; min-width:0; width:auto}
+  .tt th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:6px 14px; border-radius:4px; border:0}
+  .tt th.o{background:var(--topic);color:var(--tfg)}
+  .tt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:6px 14px; text-align:center}
+  .tt tr:nth-child(even) td{background:var(--soft)}
+  .tt td.o{font-weight:700}
+  .tt td.ok{background:var(--goodbg); border-color:var(--good); color:var(--good-t)}
+  .tt td.no{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .tt td.btn{cursor:pointer; user-select:none; font-weight:700; color:var(--muted)}
+  .tt td.btn:hover{border-color:var(--topic); color:var(--ink)}
+  .ttwrap{overflow-x:auto}
+  .exprline{font-family:var(--fm); font-size:17px;
+    color:var(--ink); font-weight:700; margin:0 0 4px}
+
+  /* ---- unit 4.2a: the trade-off table, paired ---------------------
+   * Every "difference" question in this unit is marked as a PAIR, so
+   * the page never shows one side of a trade-off without the other. */
+  .pairs{display:grid; gap:8px; margin:16px 0}
+  .pair{display:grid; grid-template-columns:150px 1fr 1fr; gap:10px; align-items:stretch}
+  .pair .ax{display:flex; align-items:center; justify-content:center; text-align:center;
+    background:var(--topic); color:var(--tfg); border-radius:8px; padding:9px 10px;
+    font-family:var(--fd); font-size:13px; font-weight:700}
+  .pair .side{border:1.5px solid var(--line); border-radius:8px; padding:10px 13px;
+    background:var(--white); font-size:13.5px; color:var(--ink)}
+  .pair .side.hi{border-color:var(--topic)}
+  .pair .side.lo{border-color:var(--des)}
+  .pair .head{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--muted); text-align:center; padding:0}
+  @media (max-width:700px){ .pair{grid-template-columns:1fr} .pair .ax{text-align:left; justify-content:flex-start} }
+
+  /* ---- unit 4.2b: the IDE's six functions, and the statement table --- */
+  .fns{display:grid; gap:8px; margin:16px 0}
+  .fn{display:grid; grid-template-columns:190px 1fr auto; gap:12px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 14px; background:var(--white)}
+  .fn b{font-family:var(--fd); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:6px; padding:7px 9px; text-align:center}
+  .fn span{font-size:14px; color:var(--ink)}
+  .fn i{font-style:normal; font-family:var(--fm); font-size:13px;
+    color:var(--muted); white-space:nowrap}
+  @media (max-width:640px){ .fn{grid-template-columns:1fr} .fn i{display:none} }
+
+  .stmts{display:grid; gap:7px; margin:16px 0}
+  .stmt{display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 13px; background:var(--white);
+    font-size:14px}
+  .stmt b{font-family:var(--fd); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:6px; padding:6px 0; text-align:center}
+  .stmt.bad{border-color:var(--bad)} .stmt.bad b{background:var(--bad);color:#fff}
+  .stmt.ok{border-color:var(--good)} .stmt.ok b{background:var(--good);color:#fff}
+  .stmt em{font-style:normal; font-size:13px; color:var(--muted); white-space:nowrap}
+
+  .asmrow{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:16px 0}
+  .asmrow .box{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--white)}
+  .asmrow .box b{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:var(--muted); margin-bottom:6px}
+  .asmrow .box code{font-size:17px; font-weight:700; color:var(--ink)}
+  .asmrow .box.lang{border-color:var(--topic)} .asmrow .box.tr{border-color:var(--good)}
+
+  /* ---- unit 4.1b: the sequence, and the word fill ------------------
+   * The sequence IS the answer to three Paper 1 questions, each marked
+   * one point per step, so the page shows it as an ordered list the
+   * student can read down and a widget that makes them rebuild it. */
+  ol.steps li.decision{border-color:var(--golddk); background:var(--tstbg)}
+  ol.steps li.decision::before{background:var(--golddk);color:#fff}
+  ol.steps li.branch{background:var(--white)}
+  ol.steps li.branch::before{background:var(--mutedbg)}
+  ol.steps li .note{margin:6px 0 0; padding:0; background:none; border:0;
+    font-size:13.5px; color:var(--muted)}
+
+  .order{display:grid; gap:7px; margin:14px 0}
+  .order .slot{display:grid; grid-template-columns:34px 1fr; gap:11px; align-items:center;
+    border:1.5px dashed var(--line); border-radius:9px; padding:9px 12px; min-height:46px;
+    background:var(--white); font-size:14px; color:var(--muted)}
+  .order .slot.filled{border-style:solid; border-color:var(--good); color:var(--ink)}
+  .order .slot b{font-family:var(--fd); font-size:13px; color:#fff;
+    background:var(--mutedbg); border-radius:5px; padding:4px 0; text-align:center}
+  .order .slot.filled b{background:var(--good);color:#fff}
+
+  .fill{font-size:15.5px; line-height:2.2; color:var(--ink); margin:14px 0}
+  .fill .gap{display:inline-block; min-width:124px; border-bottom:2px solid var(--topic);
+    text-align:center; font-weight:700; color:var(--muted); padding:0 6px; cursor:default}
+  .fill .gap.on{background:var(--topicbg); border-radius:4px 4px 0 0}
+  .fill .gap.done{color:var(--good-t); border-color:var(--good)}
+  .terms{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0}
+  .terms .opt{font-size:13.5px; padding:7px 11px; text-align:center}
+  .terms .opt.used{opacity:.4}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#25724F;--q-on:#FFFFFF;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2E8F63;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#8AC0A8;--tint:#213A40;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#213A40;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#8AC0A8;--q-on:#25304A;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">4.2b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 · Topic 4 Software</p>
+    <h1>Compilers, interpreters and the IDE</h1>
+    <p class="lede">Two ways to turn your program into something a computer can run &mdash; and
+    the six tools the mark schemes want you to name.</p>
+    <div class="meta">
+      <span>Syllabus 4.2 objectives 3–5</span>
+      <span>2 hours</span>
+      <span>Paper 1</span>
+      <span>IDE in 8 of 25 papers</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 112l118 42-118 42-118-42z" fill="#25304A" stroke="#25304A" stroke-width="5"/><path d="M160 68l118 42-118 42-118-42z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M160 24l118 42-118 42-118-42z" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M130 66l30-11 30 11-30 11z" fill="#25304A"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-why"><i></i><span>Why anything has to be translated</span></a></li><li><a href="#sec-four"><i></i><span>The syllabus's own four sentences</span></a></li><li><a href="#sec-errors"><i></i><span>The difference that matters: errors</span></a></li><li><a href="#sec-sortw"><i></i><span>Practice &mdash; compiler or interpreter</span></a></li><li><a href="#sec-theq"><i></i><span>Five marks for five words</span></a></li><li><a href="#sec-when"><i></i><span>Which one, and when</span></a></li><li><a href="#sec-stmts"><i></i><span>Find the two that are wrong</span></a></li><li><a href="#sec-ide"><i></i><span>The six functions of an IDE</span></a></li><li><a href="#sec-idew"><i></i><span>Practice &mdash; name it, then say what it does</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where these facts come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objectives 3, 4 and 5 of syllabus section 4.2. High- and low-level
+  languages and the assembler are unit 4.2a.</p>
+  <ol class="steps">
+    <li><strong>Describe how a compiler translates a program</strong>, and how an interpreter
+    does.</li>
+    <li><strong>Say how each one reports errors</strong> &mdash; the difference that matters
+    most, and the one the papers ask about most.</li>
+    <li><strong>Give the advantages and disadvantages of each.</strong></li>
+    <li><strong>Say which one you would use while developing a program</strong>, and which for
+    the finished one.</li>
+    <li><strong>Name the six common functions of an IDE and say what each one does.</strong>
+    Naming alone is capped &mdash; section&nbsp;8 explains why.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The IDE is the reverse of everything else in topic 4</span>
+    <p>The word <code>IDE</code> is in <strong>8 of the 25</strong> Paper&nbsp;1 papers and
+    <strong>1 of the 25</strong> mark schemes &mdash; the paper hands it to you. Its
+    <em>functions</em> are the other way round: <code>code editor</code> is in 5 schemes and
+    <strong>no</strong> paper, <code>auto-completion</code> in 6 schemes and no paper. Six
+    words that are almost never printed and almost always wanted.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-why">
+  <h2><span class="num">1</span> Why anything has to be translated</h2>
+  <p class="subtitle">And the three words for the things that do it.</p>
+
+  <p>From unit 4.2a: a computer acts on machine code, and a high-level language is written for
+  you. Something has to get from one to the other, and that something is a
+  <span class="term">translator</span>. The June 2026 Paper&nbsp;11 mark scheme defines its job
+  in one line: <em>&ldquo;To translate / convert high-level language into low-level language /
+  machine code / binary.&rdquo;</em></p>
+
+  <p>There are exactly three, and the papers ask for the third one by name &mdash; June 2026
+  Paper&nbsp;11 question 5(b) gives you a compiler and an interpreter and asks you to
+  <em>&ldquo;identify one other type of translator&rdquo;</em>, for one mark.</p>
+
+  <div class="mps">
+    <div class="mp"><b>COMPILER</b><span>Translates a high-level language. Takes the whole
+    program at once.</span></div>
+    <div class="mp"><b>INTERPRETER</b><span>Translates a high-level language. Takes one line at
+    a time.</span></div>
+    <div class="mp"><b>ASSEMBLER</b><span>Translates assembly language &mdash; the low-level one
+    from 4.2a. This is the &ldquo;one other type of translator&rdquo;.</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">A number worth knowing</span>
+    <p><code>translator</code> is in 9 of the 25 Paper&nbsp;1 papers and only 3 of the 25
+    schemes. The paper usually gives you the general word and wants the specific one back.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-four">
+  <h2><span class="num">2</span> The syllabus's own four sentences</h2>
+  <p class="subtitle">Objective 3 in full. Each one is marked separately.</p>
+
+  <p>These are not a summary. The syllabus's guidance for objective 3 reads, in this order:
+  <em>&ldquo;A compiler translates the whole code at once before executing it, producing an
+  executable file&rdquo;</em>; <em>&ldquo;An interpreter translates and executes the code
+  line-by-line&rdquo;</em>; <em>&ldquo;A compiler provides an error report for the whole code if
+  errors are detected&rdquo;</em>; <em>&ldquo;An interpreter stops execution when an error is
+  found&rdquo;</em>. The fourth row below is objective 4's guidance, which turns the contrast
+  into a decision.</p>
+
+  <div class="pairs" id="contrast-table"></div>
+
+  <div class="note key">
+    <span class="lab">Every row is a pair</span>
+    <p>Exactly as in 4.2a: a question that asks for a <em>difference</em> wants both halves. A
+    sentence about a compiler alone is half a mark point.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-errors">
+  <h2><span class="num">3</span> The difference that matters: errors</h2>
+  <p class="subtitle">One gives you a list. The other stops.</p>
+
+  <p>This is the row the papers ask about most. June 2023 Paper&nbsp;12 asked
+  <em>&ldquo;Describe how the compiler reports errors&rdquo;</em> for two marks on its own, and
+  its mark scheme reads: <em>&ldquo;It creates an error report after trying to compile /
+  displaying all errors in the code / that require correction before execution can take
+  place.&rdquo;</em></p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>A compiler &mdash; checks everything first</h4>
+      <ul>
+        <li>translates the whole code before any of it runs</li>
+        <li>produces an error report listing <strong>all</strong> the errors</li>
+        <li>they must all be corrected before it will execute</li>
+        <li>you get an executable file at the end</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>An interpreter &mdash; stops at the first problem</h4>
+      <ul>
+        <li>translates and executes one line, then the next</li>
+        <li>stops execution when an error is found</li>
+        <li>continues once that error is corrected</li>
+        <li>nothing is produced to keep &mdash; it runs the code each time</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Why it matters</span>
+    <p>Stopping at each error and carrying on from there is faster than recompiling the whole
+    program every time you change one line. That is the whole of objective 4 in one sentence,
+    and it is why a developer uses an interpreter and ships with a compiler.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The half-answer</span>
+    <p>&ldquo;A compiler finds errors.&rdquo; So does an interpreter. The compiler's difference
+    is the <strong>report of all the errors, before anything runs</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortw">
+  <h2><span class="num">4</span> Practice &mdash; compiler or interpreter</h2>
+  <p class="subtitle">Ten descriptions, all in the shape the papers use.</p>
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="tr-count">&nbsp;</p>
+      <p class="ask" id="tr-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="tr-opts"></div>
+    <div class="fb" id="tr-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" id="tr-next">Next</button>
+      <button class="btn ghost" id="tr-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="tr-bar"></i></span>
+    <p class="scoreline" id="tr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-theq">
+  <h2><span class="num">5</span> Five marks for five words</h2>
+  <p class="subtitle">June 2025 Paper&nbsp;12 question 3(b)(i), transcribed as printed.</p>
+
+  <p>Complete the statements about translators using the terms from the list. Some of the terms
+  will not be used, and you should only use a term once.</p>
+
+  <div class="widget">
+    <p class="fill" id="fl-text">&nbsp;</p>
+    <div class="terms" id="fl-terms"></div>
+    <div class="fb" id="fl-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn ghost" id="fl-clear">Start again</button>
+    </div>
+    <p class="scoreline" id="fl-score">0 of 5 placed</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Notice what this question is</span>
+    <p>Every one of the five answers is a sentence from section&nbsp;2. The question is
+    objective 3 with holes cut in it. Thirteen terms are offered and five are needed, and the
+    spares are chosen to catch a guess: <code>all together</code> sits beside <code>all</code>,
+    and <code>partial code</code> and <code>some</code> beside <code>whole code</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-when">
+  <h2><span class="num">6</span> Which one, and when</h2>
+  <p class="subtitle">Objective 4, and the four marks it is worth.</p>
+
+  <div class="note key">
+    <span class="lab">Objective 4, in one sentence</span>
+    <p>An interpreter is mostly used when <strong>developing</strong> a program, and a compiler
+    is used to translate the <strong>final</strong> program.</p>
+  </div>
+
+  <p>March 2025 Paper&nbsp;12 question 7(b) asked <em>&ldquo;Describe the advantages of using an
+  interpreter instead of a compiler during software development&rdquo;</em> for four marks. Its
+  scheme lists six points, so you can miss two and still score full marks:</p>
+
+  <div class="mps">
+    <div class="mp"><b>ONE AT A TIME</b><span>Each statement is translated and executed before
+    the next, so you see the effect of a change at once.</span></div>
+    <div class="mp"><b>STOPS AT THE ERROR</b><span>You can correct it and continue from where
+    the error was found &mdash; real-time debugging.</span></div>
+    <div class="mp"><b>NO RETRANSLATION</b><span>It does not need to retranslate all the code
+    again when you change one line.</span></div>
+    <div class="mp"><b>TEST A SECTION</b><span>You can test part of the code on its own, or
+    test before the whole program is complete.</span></div>
+  </div>
+
+  <p>The other direction matters too. March 2026 Paper&nbsp;12 asked for the benefits of a compiler while the program is being <strong>developed</strong>, for three marks. Good points are: one error report shows all the errors, so they can be corrected together; it makes an executable file, so the program can be tested again without translating it again; and the final program runs faster.</p>
+
+  <div class="note bad">
+    <span class="lab">The mistake that costs the most here</span>
+    <p>Answering about a finished program when the question asks about developing one, or the
+    other way round. &ldquo;An interpreter is slower&rdquo; is true of running a finished
+    program and irrelevant while writing one. Read which half of the life of a program the
+    question is about.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-stmts">
+  <h2><span class="num">7</span> Find the two that are wrong</h2>
+  <p class="subtitle">June 2026 Paper&nbsp;11 question 5(c), worth [4] &mdash; a question shape
+  worth practising.</p>
+
+  <p>Five statements about compilers and interpreters. Two of them are not correct. Identify
+  each one and write a correction. One mark for each letter, one mark for each correction.</p>
+
+  <div class="stmts" id="stmt-list"></div>
+
+  <div class="note bad">
+    <span class="lab">The scheme's own guidance</span>
+    <p><em>&ldquo;If an incorrect letter is given, do not read on to statement
+    correction.&rdquo;</em> A wrong letter costs <strong>both</strong> marks &mdash; the
+    correction written beside it is never even read. So be sure of the letter before you write
+    the correction, and read all five statements before marking any: two is the number the
+    question states, so if you have found three you have misread one.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">What “correction” means</span>
+    <p>Not that the statement is wrong &mdash; the true version of it.
+    <em>&ldquo;Accept minor variations for correct statements that have the same
+    meaning&rdquo;</em> is the scheme's own allowance.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ide">
+  <h2><span class="num">8</span> The six functions of an IDE</h2>
+  <p class="subtitle">Objective 5, and the syllabus lists them by name.</p>
+
+  <p>An <span class="term">integrated development environment</span> is the program you write
+  programs in. The syllabus names its common functions: <em>code editors, run-time environment,
+  translators, error diagnostics, auto-completion, auto-correction, prettyprint</em>. The
+  translator is on that list, but the papers always give you the translator in the question and
+  want the others &mdash; the June 2026 Paper&nbsp;11 scheme says so in its guidance column:
+  <em>&ldquo;Do not accept translator/interpreter/compiler, this is given in the
+  question.&rdquo;</em></p>
+
+  <div class="fns" id="ide-list"></div>
+
+  <div class="note bad">
+    <span class="lab">Naming is worth four. Explaining is worth six.</span>
+    <p>November 2024 Paper&nbsp;11 question 6(e) is worth [6] and its mark scheme reads
+    <strong>&ldquo;Six from (MAX 4 for stating features)&rdquo;</strong>. A candidate who lists
+    all six functions and says nothing about any of them scores <strong>four out of six</strong>.
+    A candidate who names three and says what each does scores six. <strong>Name it, then say
+    what it does</strong> &mdash; every time.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">But read the marks first</span>
+    <p>When the marks equal the number of functions asked for, naming is enough: March 2025
+    Paper&nbsp;12 wanted three functions for three marks. When the marks are double the number
+    &mdash; two functions for four marks, as June 2025 Paper&nbsp;12 and June 2026 Paper&nbsp;11
+    both set it &mdash; each function needs its purpose beside it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-idew">
+  <h2><span class="num">9</span> Practice &mdash; name it, then say what it does</h2>
+  <p class="subtitle">Both directions, because the papers ask both ways.</p>
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="fn-kind">&nbsp;</p>
+      <p class="ask" id="fn-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="fn-opts"></div>
+    <div class="fb" id="fn-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" id="fn-next">Next</button>
+      <button class="btn ghost" id="fn-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="fn-bar"></i></span>
+    <p class="scoreline" id="fn-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">10</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and two are about reading the question.</p>
+  <ol class="steps">
+    <li><strong>Listing IDE functions without saying what they do.</strong> Six names score
+    four; three names with purposes score six.</li>
+    <li><strong>Giving the translator as one of your IDE functions</strong> when the question
+    has already given it to you. The scheme rules it out by name.</li>
+    <li><strong>&ldquo;It translates the code&rdquo; for both.</strong> Say <em>when</em> and
+    <em>how much</em>: the whole thing at once, or one line at a time.</li>
+    <li><strong>Saying a compiler &ldquo;finds errors&rdquo;.</strong> So does an interpreter.
+    The compiler's difference is the report of <em>all</em> errors, before anything runs.</li>
+    <li><strong>Answering about a finished program when the question asks about developing
+    one</strong>, or the other way round.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">Twelve questions, in three sets. No notes.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Set</label>
+      <select id="drill-mode">
+        <option value="all">Everything</option>
+        <option value="tr">The two translators</option>
+        <option value="use">Which one, and when</option>
+        <option value="ide">The IDE</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Glossary</h2>
+  <p class="subtitle">Six words, and six more on the list in section 8.</p>
+  <dl class="glossary">
+    <dt>Translator</dt>
+    <dd>A program that converts a high-level language into a low-level language or machine code.
+    There are three: a compiler, an interpreter and an assembler.</dd>
+    <dt>Compiler</dt>
+    <dd>A translator that translates the whole code at once before executing it, producing an
+    executable file, and providing an error report for the whole code if errors are
+    detected.</dd>
+    <dt>Interpreter</dt>
+    <dd>A translator that translates and executes the code line-by-line, and stops execution
+    when an error is found.</dd>
+    <dt>Executable file</dt>
+    <dd>The file a compiler produces: the program in a form the computer can run without the
+    source code or a translator.</dd>
+    <dt>Error report</dt>
+    <dd>The list of all the errors in the code that a compiler produces, which must be corrected
+    before execution can take place.</dd>
+    <dt>Integrated development environment (IDE)</dt>
+    <dd>The program a programmer writes programs in. Its common functions are a code editor, a
+    run-time environment, translators, error diagnostics, auto-completion, auto-correction and
+    prettyprint.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">13</span> Where these facts come from</h2>
+  <p class="subtitle">Every figure on this page, and what it was counted against.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for 2026, 2027 and
+    2028, section 4.2 objectives 3, 4 and 5, page 20. Objective 3's guidance is the four
+    sentences quoted in section&nbsp;2. Objective 4's is <em>&ldquo;an interpreter is mostly
+    used when developing a program and a compiler is used to translate the final
+    program&rdquo;</em>. Objective 5 lists the IDE's common functions: <em>code editors,
+    run-time environment, translators, error diagnostics, auto-completion, auto-correction,
+    prettyprint</em>.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 25 mark schemes are
+    Paper&nbsp;1</strong>, and that is the denominator of every figure on this page. Topics 7 to
+    10 use the Paper&nbsp;2 half of the same corpus; do not mix the two. Every count was taken
+    on text with the line breaks and the dotted answer lines flattened, because the papers wrap
+    mid-sentence and put half a page of dots between a question and its mark allocation.</li>
+    <li><strong>How often.</strong> <code>compiler</code> is in 7 of the 25 Paper&nbsp;1 papers
+    and 7 of the 25 schemes; <code>interpreter</code> in 5 papers and 8 schemes;
+    <code>translator</code> in 9 papers and 3 schemes; <code>IDE</code> in 8 papers and 1
+    scheme.</li>
+    <li><strong>The functions you have to supply.</strong> Counted across the 25 schemes against
+    the 25 papers: <code>code editor</code> 5 schemes and no paper; <code>run-time
+    environment</code> 6 schemes and 1 paper; <code>error diagnostics</code> 4 schemes and no
+    paper; <code>auto-completion</code> 6 schemes and no paper; <code>auto-correction</code> 6
+    schemes and 1 paper; <code>prettyprint</code> 6 schemes and 1 paper.</li>
+    <li><strong>The cap</strong> in section&nbsp;8 is quoted verbatim from the November 2024
+    Paper&nbsp;11 mark scheme, question 6(e): <em>&ldquo;Six from (MAX 4 for stating
+    features)&rdquo;</em>.</li>
+    <li><strong>The five-mark word fill</strong> in section&nbsp;5 is June 2025 Paper&nbsp;12
+    question 3(b)(i), transcribed as printed. Its five answers in order are whole code,
+    executing, all, line by line, and error.</li>
+    <li><strong>The five statements</strong> in section&nbsp;7 are June 2026 Paper&nbsp;11
+    question 5(c), transcribed as printed; A and E are the two the scheme marks as incorrect.
+    The guidance quoted beneath them is that scheme's own.</li>
+    <li><strong>A warning about counting.</strong> <code>translator</code> also appears in
+    questions about human language and network protocols, and <code>compiler</code> turns up as
+    a spare term in a word list in June 2025 Paper&nbsp;12 before the same paper examines it.
+    The figures count papers containing the word, not papers that examine it.</li>
+  </ul>
+</section><div id="cs-wq" data-code="4.2b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 24 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what a compiler produces that an interpreter does not.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>An executable file&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>two</b> functions of an IDE that help a programmer while they are typing code.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Auto-completion&nbsp;[1]. Auto-correction&nbsp;[1]. Prettyprint is also accepted.</p><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which function of an IDE uses colour and spacing to make code easier to read.</p><div class="o2"><label class="op"><b>A</b><span>Auto-completion</span><input type="checkbox"></label><label class="op"><b>B</b><span>Error diagnostics</span><input type="checkbox"></label><label class="op"><b>C</b><span>Prettyprint</span><input type="checkbox"></label><label class="op"><b>D</b><span>Run-time environment</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about a compiler or an interpreter.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Compiler</th><th class="c">Interpreter</th></tr><tr><td>It translates all of the code before the program is executed.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It stops when it finds an error.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It gives one report of all the errors in the code.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It is needed every time the program is run.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr><tr><td>The user can run the program without seeing the source code.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 9"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 10"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: compiler, interpreter, compiler, interpreter, compiler. One mark for each correct row.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write the function of the IDE that matches each description.</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Function</th></tr><tr><td>Suggests the rest of a command when the first letters are typed</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>Shows where an error is and what may have caused it</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>Lets the programmer run the program and see the output</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr><tr><td>Converts the code so that it can be executed</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: auto-completion; error diagnostics; run-time environment; translator. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A programmer is developing a large game. The game is tested many times on several computers. Explain the benefits of using a compiler while the game is being developed.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Any three from:</p><ul><li>All the errors are reported together, so they can be corrected at the same time&nbsp;[1]</li><li>An executable file is produced, so the game can be tested again without being translated again&nbsp;[1]</li><li>The testers do not need the compiler on their computers&nbsp;[1]</li><li>The compiled program runs faster, so the tests are like the finished game&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A company sells a photo-editing program. Explain <b>two</b> reasons why the company gives customers a compiled version.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>Customers cannot see the source code&nbsp;[1], so they cannot copy or change it&nbsp;[1]</li><li>Customers do not need a translator&nbsp;[1], so the program is easier for them to install and use&nbsp;[1]</li><li>The program runs faster&nbsp;[1], so photographs are edited without a delay&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe how an interpreter translates a program.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p class="sa">“It translates the program one line at a time and makes a file that you can run.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>State which part is wrong. Explain why.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>“Makes a file that you can run”. Only a compiler produces an executable file&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>It translates one line of code and executes it before it moves to the next line&nbsp;[1]</li><li>It stops when it finds an error and reports it&nbsp;[1]</li><li>It continues after the error has been corrected, and no executable file is produced&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="4.2b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 4.2b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="4.2a.html">Previous unit<strong>4.2a High- and low-level languages</strong></a><a class="nx" href="5.1a.html">Next unit<strong>5.1a The internet and the web</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; unit 4.2b</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-42b-notes-widgets.js can drive them and know the answers.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * The data. The contrast table, the statement list, the IDE list and
+ * all three widgets are built from these arrays, so nothing on the
+ * page can drift out of step with anything else — and expect-42b.py
+ * reads them back out and checks them against the syllabus and the
+ * mark schemes independently.
+ * ---------------------------------------------------------------- */
+
+/* objective 3's four sentences, as pairs. The fourth row is objective
+ * 4's guidance, which turns the contrast into a decision. */
+var CONTRAST = [
+  { axis: "Translating",
+    comp: "Translates the whole code at once, before executing it.",
+    interp: "Translates and executes the code line-by-line." },
+  { axis: "What you get",
+    comp: "Produces an executable file.",
+    interp: "Produces nothing you can keep — it runs the code each time." },
+  { axis: "Errors",
+    comp: "Provides an error report for the whole code if errors are detected.",
+    interp: "Stops execution when an error is found." },
+  { axis: "When it is used",
+    comp: "Used to translate the final program.",
+    interp: "Mostly used while the program is being developed." }
+];
+
+/* kind is "comp" or "interp". Every description is in the shape the
+ * papers use, because June 2023 Paper 13 and November 2025 Paper 13
+ * both printed four like these for one mark each. */
+var DESCRIPTIONS = [
+  { text: "Translates and executes the code one line at a time.", kind: "interp",
+    why: "line-by-line translation is the interpreter's half of objective 3" },
+  { text: "Translates the whole code and will not execute it if errors are found.",
+    kind: "comp",
+    why: "a compiler checks everything before any of it runs" },
+  { text: "Produces an executable file.", kind: "comp",
+    why: "the executable file belongs to the compiler and nothing else" },
+  { text: "Stops execution where an error is found.", kind: "interp",
+    why: "and it continues once that error is corrected" },
+  { text: "Produces a report of all the errors in the code before any of it runs.",
+    kind: "comp",
+    why: "the report of ALL the errors is the compiler's difference, not finding errors" },
+  { text: "Mostly used while a program is still being written.", kind: "interp",
+    why: "that is objective 4's own sentence" },
+  { text: "Used to translate the finished program.", kind: "comp",
+    why: "the other half of objective 4's sentence" },
+  { text: "The user needs no translator on their own computer.", kind: "comp",
+    why: "they are given the executable file instead of the source code" },
+  { text: "Does not need to retranslate all the code when one line changes.",
+    kind: "interp",
+    why: "which is what makes it faster to work with while developing" },
+  { text: "Lets a section of a program be tested before the rest is written.",
+    kind: "interp",
+    why: "the March 2025 Paper 12 scheme gives this as an advantage during development" }
+];
+
+/* June 2025 Paper 12 question 3(b)(i), [5], transcribed as printed. */
+var TEXT = [
+  "A compiler translates the ", " at once before ",
+  " it. A compiler produces an error report that displays ",
+  " errors. An interpreter translates and executes the code ",
+  " . An interpreter stops execution when an ",
+  " is found and continues once it is corrected."
+];
+var FILL = ["whole code", "executing", "all", "line by line", "error"];
+var TERMS = ["all together", "all", "assembler", "binary", "error", "executable file",
+  "executing", "interrupt", "line by line", "partial code", "some", "translating",
+  "whole code"];
+
+/* June 2026 Paper 11 question 5(c), [4]. ok:false marks the two the
+ * scheme calls incorrect, with the correction it wants. */
+var STATEMENTS = [
+  { letter: "A", ok: false,
+    text: "An interpreter translates and executes the code one variable at a time.",
+    fix: "one line or statement at a time, not one variable" },
+  { letter: "B", ok: true,
+    text: "A compiler displays an error report when it is unable to run the code due to " +
+      "syntax errors.", fix: "" },
+  { letter: "C", ok: true,
+    text: "An interpreter stops translating as soon as it finds an error in the code.",
+    fix: "" },
+  { letter: "D", ok: true,
+    text: "A compiler translates the whole code at once and then it is executed.", fix: "" },
+  { letter: "E", ok: false,
+    text: "A compiler produces a non-executable file.",
+    fix: "a compiler produces an executable file" }
+];
+
+/* the six functions, with the purpose each scheme pays for, and how
+ * many of the 25 Paper 1 schemes name each one */
+var IDEFN = [
+  { fn: "Code editor",
+    role: "Lets the programmer write and change the program.", schemes: 5 },
+  { fn: "Run-time environment",
+    role: "Lets the programmer run the code and see the output.", schemes: 6 },
+  { fn: "Error diagnostics",
+    role: "Finds and identifies errors in the code.", schemes: 4 },
+  { fn: "Auto-completion",
+    role: "Suggests how to finish a command word the programmer has started.", schemes: 6 },
+  { fn: "Auto-correction",
+    role: "Corrects a command word that has been slightly misspelt.", schemes: 6 },
+  { fn: "Prettyprint",
+    role: "Colours and indents the code so key words are easy to see.", schemes: 6 }
+];
+
+/* -------------------------------------------------- the contrast table */
+(function () {
+  var box = document.getElementById("contrast-table");
+  var head = document.createElement("div");
+  head.className = "pair";
+  head.innerHTML = "<div class=\"head\"></div><div class=\"head\">Compiler</div>" +
+    "<div class=\"head\">Interpreter</div>";
+  box.appendChild(head);
+  CONTRAST.forEach(function (t) {
+    var row = document.createElement("div");
+    row.className = "pair";
+    var ax = document.createElement("div"); ax.className = "ax"; ax.textContent = t.axis;
+    var c = document.createElement("div"); c.className = "side hi"; c.textContent = t.comp;
+    var i = document.createElement("div"); i.className = "side lo"; i.textContent = t.interp;
+    row.appendChild(ax); row.appendChild(c); row.appendChild(i);
+    box.appendChild(row);
+  });
+}());
+
+/* ------------------------------------------------- the statement list */
+(function () {
+  var box = document.getElementById("stmt-list");
+  STATEMENTS.forEach(function (s) {
+    var d = document.createElement("div");
+    d.className = "stmt " + (s.ok ? "ok" : "bad");
+    d.setAttribute("data-letter", s.letter);
+    d.innerHTML = "<b>" + s.letter + "</b><span></span><em></em>";
+    d.querySelector("span").textContent = s.text;
+    d.querySelector("em").textContent = s.ok ? "correct" : "✕ " + s.fix;
+    box.appendChild(d);
+  });
+}());
+
+/* ------------------------------------------------------- the IDE list */
+(function () {
+  var box = document.getElementById("ide-list");
+  IDEFN.forEach(function (f) {
+    var d = document.createElement("div");
+    d.className = "fn";
+    d.innerHTML = "<b></b><span></span><i></i>";
+    d.querySelector("b").textContent = f.fn;
+    d.querySelector("span").textContent = f.role;
+    d.querySelector("i").textContent = f.schemes + " of 25 schemes";
+    box.appendChild(d);
+  });
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — compiler or interpreter.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var LABEL = { comp: "Compiler", interp: "Interpreter" };
+  var pool = [], pos = 0, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    pool = shuffle(DESCRIPTIONS.slice());
+    pos = 0; score = 0; asked = 0;
+    el("tr-score").textContent = "Score: 0 / 0";
+    el("tr-bar").style.width = "0%";
+    show();
+  }
+
+  function show() {
+    answered = false;
+    var q = pool[pos];
+    el("tr-count").textContent = "Description " + (pos + 1) + " of " + pool.length;
+    el("tr-ask").textContent = q.text;
+    el("tr-fb").className = "fb";
+    var box = el("tr-opts");
+    box.innerHTML = "";
+    ["comp", "interp"].forEach(function (k) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-kind", k);
+      b.textContent = LABEL[k];
+      b.onclick = function () { pick(k, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(k, b) {
+    if (answered) return;
+    answered = true;
+    var q = pool[pos];
+    asked += 1;
+    var right = k === q.kind;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("tr-opts").children, function (x) {
+      x.disabled = true;
+      if (x.getAttribute("data-kind") === q.kind) x.className = "opt right";
+    });
+    var fb = el("tr-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct — " : "<strong>Not quite — ") +
+      LABEL[q.kind] + ".</strong> " + q.why.charAt(0).toUpperCase() + q.why.slice(1) + ".";
+    el("tr-score").textContent = "Score: " + score + " / " + asked;
+    el("tr-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+  }
+
+  el("tr-next").onclick = function () { pos = (pos + 1) % pool.length; show(); };
+  el("tr-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — the word fill. Pick a term and it drops into the next
+ * empty gap; a wrong term is refused and says what the gap wants.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var at = 0;
+
+  function restart() {
+    at = 0;
+    el("fl-fb").className = "fb";
+    el("fl-score").textContent = "0 of " + FILL.length + " placed";
+    var p = el("fl-text");
+    p.innerHTML = "";
+    TEXT.forEach(function (chunk, i) {
+      p.appendChild(document.createTextNode(chunk));
+      if (i < FILL.length) {
+        var g = document.createElement("span");
+        g.className = "gap" + (i === 0 ? " on" : "");
+        g.id = "fl-gap-" + i;
+        g.textContent = "……";
+        p.appendChild(g);
+      }
+    });
+    var box = el("fl-terms");
+    box.innerHTML = "";
+    shuffle(TERMS.slice()).forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-term", t);
+      b.textContent = t;
+      b.onclick = function () { pick(t, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b) {
+    if (at >= FILL.length || b.disabled) return;
+    var fb = el("fl-fb");
+    fb.className = "fb show";
+    if (t !== FILL[at]) {
+      fb.innerHTML = "<strong>Not that one.</strong> Gap " + (at + 1) + " wants “" +
+        FILL[at] + "”. " + hint(at);
+      return;
+    }
+    var g = el("fl-gap-" + at);
+    g.className = "gap done";
+    g.textContent = t;
+    b.disabled = true;
+    b.className = "opt used";
+    at += 1;
+    if (at < FILL.length) el("fl-gap-" + at).className = "gap on";
+    el("fl-score").textContent = at + " of " + FILL.length + " placed";
+    fb.innerHTML = at === FILL.length
+      ? "<strong>Five out of five.</strong> That is June 2025 Paper 12 question 3(b)(i) in " +
+        "full, and every word of it is a sentence from section 2."
+      : "<strong>Yes.</strong> " + hint(at - 1);
+  }
+
+  function hint(i) {
+    return [
+      "A compiler takes all of the code, not some of it.",
+      "It translates before any of the code runs.",
+      "The report lists every error — “some” is in the list to catch you.",
+      "The interpreter's half of the contrast.",
+      "And it continues once that error is corrected."
+    ][i];
+  }
+
+  el("fl-clear").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — the IDE's functions, both directions, because the papers
+ * ask both ways: name the function, or give its purpose.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var pool = [], pos = 0, score = 0, asked = 0, answered = false;
+
+  function build() {
+    var qs = [];
+    IDEFN.forEach(function (f, i) {
+      qs.push({ i: i, askFn: true });     /* given the function, choose the purpose */
+      qs.push({ i: i, askFn: false });    /* given the purpose, choose the function */
+    });
+    return qs;
+  }
+
+  function restart() {
+    pool = shuffle(build());
+    pos = 0; score = 0; asked = 0;
+    el("fn-score").textContent = "Score: 0 / 0";
+    el("fn-bar").style.width = "0%";
+    show();
+  }
+
+  function show() {
+    answered = false;
+    var q = pool[pos], f = IDEFN[q.i];
+    el("fn-kind").textContent = q.askFn
+      ? "You are given the function — what is its purpose?"
+      : "You are given the purpose — what is the function called?";
+    el("fn-ask").textContent = q.askFn ? f.fn : f.role;
+    el("fn-fb").className = "fb";
+    var correct = q.askFn ? f.role : f.fn;
+    /* the distractors are other real functions or purposes, never invented:
+     * a made-up option would teach a wrong name as a plausible one */
+    var others = IDEFN.map(function (x, j) {
+      return j === q.i ? null : (q.askFn ? x.role : x.fn);
+    }).filter(Boolean);
+    var opts = shuffle([correct].concat(shuffle(others).slice(0, 3)));
+    var box = el("fn-opts");
+    box.innerHTML = "";
+    opts.forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, b, q, correct); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b, q, correct) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var f = IDEFN[q.i];
+    var right = t === correct;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("fn-opts").children, function (x) {
+      x.disabled = true;
+      if (x.textContent === correct) x.className = "opt right";
+    });
+    var fb = el("fn-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+      "<strong>" + f.fn + "</strong> — " + f.role + " In an exam write both halves " +
+      "like that: naming alone is capped at four marks out of six.";
+    el("fn-score").textContent = "Score: " + score + " / " + asked;
+    el("fn-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+  }
+
+  el("fn-next").onclick = function () { pos = (pos + 1) % pool.length; show(); };
+  el("fn-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 4 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "tr", q: "How much does a compiler translate, and when?",
+      a: "The whole code at once, before executing it",
+      w: ["One line at a time, as it executes", "Only the lines that have changed",
+        "The whole code, after executing it"],
+      why: "The syllabus's own first sentence for objective 3." },
+    { set: "tr", q: "How does an interpreter translate?",
+      a: "It translates and executes the code line-by-line",
+      w: ["It translates the whole code, then executes it",
+        "It translates one variable at a time",
+        "It translates only the lines with errors"],
+      why: "June 2026 Paper 11 printed “one variable at a time” as a statement to " +
+        "correct." },
+    { set: "tr", q: "What does a compiler produce?",
+      a: "An executable file", w: ["A source file", "A report and nothing else",
+        "An assembly language file"],
+      why: "The executable file belongs to the compiler and nothing else." },
+    { set: "tr", q: "What does an interpreter do when it meets an error?",
+      a: "It stops execution, and continues once the error is corrected",
+      w: ["It lists every error it can find and stops",
+        "It skips the line and carries on to the end",
+        "It converts the line into machine code anyway"],
+      why: "Stopping is the interpreter's half; the report of all errors is the compiler's." },
+    { set: "tr", q: "Which translator is NOT used for a high-level language?",
+      a: "The assembler", w: ["The compiler", "The interpreter", "All three are"],
+      why: "An assembler translates assembly language, which is low-level." },
+    { set: "use", q: "Which translator would a programmer use while developing a program?",
+      a: "An interpreter", w: ["A compiler", "An assembler", "Either, it makes no difference"],
+      why: "Objective 4: an interpreter is mostly used when developing a program." },
+    { set: "use", q: "Why is an interpreter better while developing?",
+      a: "You can correct an error and continue from the same place",
+      w: ["It translates the code more accurately",
+        "The finished program will run faster",
+        "It produces a smaller executable file"],
+      why: "Real-time debugging, and no need to retranslate all the code again." },
+    { set: "use", q: "Why ship a program compiled rather than interpreted?",
+      a: "The user needs no translator and no source code",
+      w: ["Errors are easier to find in the compiled version",
+        "The compiler can translate a section at a time",
+        "The source code is included for the user to read"],
+      why: "The user gets an executable file; it also runs faster." },
+    { set: "ide", q: "How many functions of an IDE does the syllabus name besides the " +
+        "translator?",
+      a: "Six", w: ["Three", "Four", "Nine"],
+      why: "Code editor, run-time environment, error diagnostics, auto-completion, " +
+        "auto-correction, prettyprint." },
+    { set: "ide", q: "Which IDE function suggests how to finish a command word?",
+      a: "Auto-completion", w: ["Auto-correction", "Prettyprint", "Error diagnostics"],
+      why: "Auto-correction fixes a misspelt word; auto-completion finishes one you have " +
+        "started." },
+    { set: "ide", q: "A question is worth [6] and you list all six functions. What do you " +
+        "score?",
+      a: "Four — naming alone is capped",
+      w: ["Six, all six are correct", "Three, one mark for every two",
+        "Nothing, the question wanted descriptions"],
+      why: "November 2024 Paper 11: “Six from (MAX 4 for stating features)”." },
+    { set: "ide", q: "A question gives you the translator and asks for other IDE functions. " +
+        "May you write “compiler”?",
+      a: "No — the scheme rules it out by name",
+      w: ["Yes, it is one of the listed functions", "Yes, if you describe it as well",
+        "Only if you have already named five others"],
+      why: "June 2026 Paper 11: “Do not accept translator/interpreter/compiler, this is " +
+        "given in the question.”" }
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    answered = false;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, b, q); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b, q) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = t === q.a;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("drill-opts").children, function (x) {
+      x.disabled = true;
+      if (x.textContent === q.a) x.className = "opt right";
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+      q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 2000);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

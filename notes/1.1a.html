@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1a Denary, Binary and Hexadecimal — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8615A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8615A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#A74641;--tint:#FCEAEA;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6C3C0;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#A74641;--q-on:#FFFFFF;--q-fill:#E8615A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F1A09C;--q-on:#25304A;--q-fill:#E8615A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F1A09C;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">1.1a</b><div>
+  <div class="kick">Topic 1 · Data representation · Unit 1.1a</div>
+  <h1>Denary, Binary and Hexadecimal</h1>
+  <p class="lede">Three number systems, and how to move between all of them — in both directions, every time. This page is your reference for the whole of syllabus 1.1 objectives 1 to 3.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · 1.1 is worth about 9.5 marks in every 75-mark paper</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="88" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="208" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><text x="272" y="31" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3C</text><text x="272" y="55" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">7E</text><text x="272" y="79" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">DB</text><text x="272" y="103" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="127" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="151" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">66</text><text x="272" y="175" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">C3</text><text x="272" y="199" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">42</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#why"><i></i><span>Why a computer uses binary</span></a></li><li><a href="#systems"><i></i><span>The three number systems</span></a></li><li><a href="#bd"><i></i><span>Binary and denary</span></a></li><li><a href="#hex"><i></i><span>Hexadecimal</span></a></li><li><a href="#bh"><i></i><span>Binary and hexadecimal</span></a></li><li><a href="#hd"><i></i><span>Hexadecimal and denary</span></a></li><li><a href="#drill"><i></i><span>Conversion practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ============================================================ WHY -->
+<section id="why">
+  <div class="sechead"><span class="n">01</span><h2>Why a computer uses binary</h2><span class="obj">Objective 1</span></div>
+
+  <p>A computer is built from <strong>transistors and logic gates</strong>. Each one is either switched on or switched off — there is no third setting. Those two states are written as <strong>1</strong> (on) and <strong>0</strong> (off).</p>
+
+  <div class="panel g">
+    <h4>What follows from that</h4>
+    <ul>
+      <li>Any form of data — text, sound, an image, a number, an instruction — <strong>must be converted to binary</strong> before a computer can process it.</li>
+      <li>Data is <strong>processed using logic gates</strong> and <strong>stored in registers</strong>.</li>
+      <li>One binary digit is called a <strong>bit</strong>. Eight bits make one <strong>byte</strong>.</li>
+    </ul>
+  </div>
+
+  <p>A register holding one byte:</p>
+  <div class="reg" aria-label="An 8-bit register holding 10110010">
+    <div class="c"><div class="hd">128</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">64</div><div class="bit">0</div></div>
+    <div class="c"><div class="hd">32</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">16</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">8</div><div class="bit">0</div></div>
+    <div class="c"><div class="hd">4</div><div class="bit">0</div></div>
+    <div class="c"><div class="hd">2</div><div class="bit on">1</div></div>
+    <div class="c"><div class="hd">1</div><div class="bit">0</div></div>
+  </div>
+
+  <div class="panel r">
+    <h4>Exam answer</h4>
+    <p>When asked <em>why</em> a computer uses binary, an answer scores when it contains the mechanism, not just the claim. Use the words <strong>logic gates</strong> (two states) and <strong>registers</strong> (where the bits are stored). "Computers only understand 1s and 0s" on its own is not an explanation.</p>
+  </div>
+</section>
+
+<!-- ======================================================== SYSTEMS -->
+<section id="systems">
+  <div class="sechead"><span class="n">02</span><h2>The three number systems</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>The <strong>base</strong> of a system tells you two things: how many digits it has, and what each column is worth.</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>System</th><th>Base</th><th>Digits</th><th>Column values</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Denary</td><td class="k">10</td><td class="k">0–9</td><td class="k">1000 · 100 · 10 · 1</td><td>Everyday counting</td></tr>
+        <tr><td class="k">Binary</td><td class="k">2</td><td class="k">0 1</td><td class="k">8 · 4 · 2 · 1</td><td>What the hardware actually stores</td></tr>
+        <tr><td class="k">Hexadecimal</td><td class="k">16</td><td class="k">0–9 A–F</td><td class="k">4096 · 256 · 16 · 1</td><td>A short, readable stand-in for binary</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel t">
+    <h4>The fact everything else depends on</h4>
+    <p>16 = 2<sup>4</sup>. That is why <strong>exactly four binary digits fit inside one hexadecimal digit</strong>. Every binary ↔ hexadecimal conversion in this unit is a consequence of it.</p>
+  </div>
+</section>
+
+<!-- ============================================================= B/D -->
+<section id="bd">
+  <div class="sechead"><span class="n">03</span><h2>Binary and denary</h2><span class="obj">Objective 2(b)(i)</span></div>
+
+  <h3 style="font-size:17px;margin-bottom:10px">Place values</h3>
+  <p>Start at the right with 1 and <strong>double each time you move one column left</strong>. The leftmost bit is the <strong>most significant bit (MSB)</strong>; the rightmost is the <strong>least significant bit (LSB)</strong>.</p>
+  <div class="reg" aria-label="Place value headings 128 to 1">
+    <div class="c"><div class="hd">128</div><div class="bit">&nbsp;</div><div class="ft">MSB</div></div>
+    <div class="c"><div class="hd">64</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">32</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">16</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">8</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">4</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">2</div><div class="bit">&nbsp;</div></div>
+    <div class="c"><div class="hd">1</div><div class="bit">&nbsp;</div><div class="ft">LSB</div></div>
+  </div>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>Two numbers to memorise</h4>
+      <ul>
+        <li>The largest denary value in an <strong>8-bit</strong> register is <strong>255</strong> (11111111).</li>
+        <li>The largest in a <strong>16-bit</strong> register is <strong>65 535</strong>.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>Extending past 8 bits</h4>
+      <p>Keep doubling: 256, 512, 1024, 2048, 4096, 8192, 16384, 32768. The syllabus goes up to 16 bits.</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:17px;margin:24px 0 10px">Binary → denary</h3>
+  <p>Write the headings, ignore every column holding a 0, and add the rest.</p>
+  <pre class="work">Convert 01101101 to denary
+
+  128  64  32  16   8   4   2   1
+    0   1   1   0   1   1   0   1
+
+<b>  64 + 32 + 8 + 4 + 1  =  109</b>
+
+<u>  Answer: 109</u></pre>
+
+  <h3 style="font-size:17px;margin:24px 0 10px">Denary → binary</h3>
+  <p>Work down the headings asking one question each time: <strong>does it fit?</strong> If yes, write 1 and subtract. If no, write 0 and move on.</p>
+  <pre class="work">Convert 156 to an 8-bit binary number
+
+  Does 128 fit into 156?   yes    156 - 128 = 28     <b>1</b>
+  Does  64 fit into  28?   no                        <b>0</b>
+  Does  32 fit into  28?   no                        <b>0</b>
+  Does  16 fit into  28?   yes     28 -  16 = 12     <b>1</b>
+  Does   8 fit into  12?   yes     12 -   8 =  4     <b>1</b>
+  Does   4 fit into   4?   yes      4 -   4 =  0     <b>1</b>
+  Does   2 fit into   0?   no                        <b>0</b>
+  Does   1 fit into   0?   no                        <b>0</b>
+
+<u>  Answer: 10011100</u>
+<i>  Check: 128 + 16 + 8 + 4 = 156</i></pre>
+
+  <div class="panel r">
+    <h4>Two rules that cost marks</h4>
+    <ul>
+      <li><strong>An 8-bit answer has eight digits.</strong> 37 is 00100101, not 100101. Trailing and leading zeros are part of the answer.</li>
+      <li><strong>Never subtract a heading that does not fit.</strong> If the remainder would go negative, the answer for that column is 0.</li>
+    </ul>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>The largest value in <i>n</i> bits is <b>one less</b> than the power of 2. With 8 bits it is 255, not 256. With 12 bits it is 4095, which is FFF in hexadecimal.</p></div>
+</section>
+
+<!-- ============================================================= HEX -->
+<section id="hex">
+  <div class="sechead"><span class="n">04</span><h2>Hexadecimal</h2><span class="obj">Objectives 2(a), 3</span></div>
+
+  <p>A hexadecimal column must hold any value from 0 to 15 using <strong>one symbol</strong>. Ten to fifteen have no single digit in our normal system, so letters take over.</p>
+
+  <div class="hexstrip" aria-label="Hexadecimal digits and their denary values">
+    <div><div class="h">0</div><div class="d">0</div></div>
+    <div><div class="h">1</div><div class="d">1</div></div>
+    <div><div class="h">2</div><div class="d">2</div></div>
+    <div><div class="h">3</div><div class="d">3</div></div>
+    <div><div class="h">4</div><div class="d">4</div></div>
+    <div><div class="h">5</div><div class="d">5</div></div>
+    <div><div class="h">6</div><div class="d">6</div></div>
+    <div><div class="h">7</div><div class="d">7</div></div>
+    <div><div class="h">8</div><div class="d">8</div></div>
+    <div><div class="h">9</div><div class="d">9</div></div>
+    <div class="letter"><div class="h">A</div><div class="d">10</div></div>
+    <div class="letter"><div class="h">B</div><div class="d">11</div></div>
+    <div class="letter"><div class="h">C</div><div class="d">12</div></div>
+    <div class="letter"><div class="h">D</div><div class="d">13</div></div>
+    <div class="letter"><div class="h">E</div><div class="d">14</div></div>
+    <div class="letter"><div class="h">F</div><div class="d">15</div></div>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>Why hexadecimal is used — the mark-earning reasons</h4>
+      <ul>
+        <li>Easier for a <strong>human to read and understand</strong> than binary.</li>
+        <li>A <strong>shorter representation</strong> — one hex digit replaces four binary digits.</li>
+        <li>Fewer digits, so a person is <strong>less likely to make a mistake</strong> writing or copying it.</li>
+        <li>Errors are <strong>easier to spot</strong>, so code is easier to debug.</li>
+        <li>It <strong>converts easily to and from binary</strong>, because 16 is a power of 2.</li>
+      </ul>
+    </div>
+    <div class="panel y">
+      <h4>Where you will meet it</h4>
+      <ul>
+        <li>MAC addresses (topic 3.4)</li>
+        <li>IPv6 addresses (topic 3.4)</li>
+        <li>HTML and CSS colour codes</li>
+        <li>Error codes and memory dumps</li>
+        <li>Assembly language and machine code</li>
+        <li>Web addresses, e.g. %20 for a space</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel o">
+    <h4>The trap</h4>
+    <p>Hexadecimal does <strong>not</strong> save storage space. The computer still stores binary; hexadecimal is only how the value is <em>displayed to a human</em>. Same bits, shorter label. A 2026 paper offered "hexadecimal uses less storage space" as the incorrect statement in a multiple-choice question.</p>
+  </div>
+</section>
+
+<!-- ============================================================= B/H -->
+<section id="bh">
+  <div class="sechead"><span class="n">05</span><h2>Binary and hexadecimal</h2><span class="obj">Objective 2(b)(iii)</span></div>
+
+  <h3 style="font-size:17px;margin-bottom:10px">Binary → hexadecimal</h3>
+  <p>Split into groups of four <strong>from the right</strong>, then convert each group using the headings 8 4 2 1. If the leftmost group is short, pad it with zeros on the left.</p>
+  <pre class="work">Convert 11010110 to hexadecimal
+
+  Split from the right:      1101   0110
+
+  1101  =  8 + 4 + 1  =  13  =  <b>D</b>
+  0110  =      4 + 2  =   6  =  <b>6</b>
+
+<u>  Answer: D6</u></pre>
+
+  <h3 style="font-size:17px;margin:24px 0 10px">Hexadecimal → binary</h3>
+  <p>Take each digit on its own and write it as <strong>exactly four</strong> binary digits — leading zeros included.</p>
+  <pre class="work">Convert 2A to an 8-bit binary number
+
+  2  =   2  =  <b>0010</b>
+  A  =  10  =  <b>1010</b>
+
+<u>  Answer: 00101010</u>
+
+
+Convert 101 to a 12-bit binary number
+
+  1  =  1  =  <b>0001</b>
+  0  =  0  =  <b>0000</b>
+  1  =  1  =  <b>0001</b>
+
+<u>  Answer: 000100000001</u></pre>
+
+  <div class="panel r">
+    <h4>Straight from the mark scheme</h4>
+    <p>“<strong>Correct number of leading zeros must be present.</strong>” Writing 101010 instead of 00101010 loses the mark even though every digit is right. Draw four empty boxes for each hexadecimal digit before you convert, and the error becomes impossible.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>Counting digits</h4>
+    <p>The number of nibbles always equals the number of hexadecimal digits. 8-bit → 2 hex digits. 12-bit → 3 hex digits. 16-bit → 4 hex digits.</p>
+  </div>
+</section>
+
+<!-- ============================================================= H/D -->
+<section id="hd">
+  <div class="sechead"><span class="n">06</span><h2>Hexadecimal and denary</h2><span class="obj">Objective 2(b)(ii)</span></div>
+
+  <h3 style="font-size:17px;margin-bottom:10px">Hexadecimal → denary</h3>
+  <p>Turn any letter into its value first, then multiply each digit by its column value and add.</p>
+  <pre class="work">Convert 3B to denary
+
+  Columns:      16    1
+                 3    B
+
+  3  x  16  =  48
+  B  =  11,  11 x 1  =  11
+
+<u>  Answer: 48 + 11 = 59</u>
+
+
+Convert 0A2 to denary
+
+  0  x  256  =    0
+  A  =  10,  10 x 16  =  160
+  2  x    1  =    2
+
+<u>  Answer: 162</u></pre>
+
+  <h3 style="font-size:17px;margin:24px 0 10px">Denary → hexadecimal</h3>
+  <p>Divide by 16. The whole-number part is the first digit, the remainder is the second. If the whole-number part is 16 or more, divide again.</p>
+  <pre class="work">Convert 214 to hexadecimal
+
+  214 ÷ 16  =  13 remainder 6
+
+  13  ->  <b>D</b>      (16s column)
+   6  ->  <b>6</b>      (1s column)
+
+<u>  Answer: D6</u>
+<i>  Check: 13 x 16 = 208, + 6 = 214</i>
+
+
+Convert 415 to hexadecimal
+
+  415 ÷ 16  =  25 remainder 15
+   25 ÷ 16  =   1 remainder  9
+
+  Read upwards:  1, 9, 15  ->  <b>1  9  F</b>
+
+<u>  Answer: 19F</u>
+<i>  Check: 256 + 144 + 15 = 415</i></pre>
+
+  <div class="panel g">
+    <h4>The safer route</h4>
+    <p>If dividing by 16 is slow for you, go <strong>through binary</strong> instead: 214 → 11010110 → 1101 0110 → D6. It is longer but uses only skills you already have, and it earns exactly the same marks.</p>
+  </div>
+
+  <div class="panel y">
+    <h4>Leading zeros in hexadecimal</h4>
+    <p>A leading zero in a hexadecimal number changes nothing — 0A2 and A2 are the same value. It appears because error codes and addresses have a fixed length. This is the opposite of the binary rule, where the number of digits is specified by the question and every one counts.</p>
+  </div>
+</section>
+
+<!-- =========================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">07</span><h2>Conversion practice</h2><span class="obj">Unlimited questions</span></div>
+  <p>Pick a conversion type and work through as many as you like. Write your working in your book first — the answer box is only for checking.</p>
+
+  <div class="drill">
+    <div class="row" id="modes">
+      <button class="mode" data-m="bd" aria-pressed="true">Binary → denary</button>
+      <button class="mode" data-m="db" aria-pressed="false">Denary → binary</button>
+      <button class="mode" data-m="bh" aria-pressed="false">Binary → hex</button>
+      <button class="mode" data-m="hb" aria-pressed="false">Hex → binary</button>
+      <button class="mode" data-m="hd" aria-pressed="false">Hex → denary</button>
+      <button class="mode" data-m="dh" aria-pressed="false">Denary → hex</button>
+      <span class="score" id="score">0 correct · 0 attempted</span>
+    </div>
+
+    <div class="qline" id="qline">—</div>
+
+    <div class="row">
+      <input id="ans" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="go" id="check">Check</button>
+      <button class="go ghost" id="next">New question</button>
+    </div>
+
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <details class="sol" id="soldet">
+      <summary>Show the working</summary>
+      <pre class="work" id="sol">—</pre>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">08</span><h2>Exam technique</h2><span class="obj">Paper 1</span></div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>Rules from the published mark schemes</h4>
+      <ul>
+        <li>“<strong>Mark the first answer given.</strong>” Decide, write one answer, and cross out anything else. Writing "71 or 17" scores whatever the first one is worth.</li>
+        <li>“<strong>Correct number of leading zeros must be present.</strong>”</li>
+        <li>A correct answer written only in the working space can still be credited if the answer line is blank — but never rely on it.</li>
+      </ul>
+    </div>
+    <div class="panel o">
+      <h4>The five errors that cost marks</h4>
+      <ul>
+        <li>Reading the binary number right to left.</li>
+        <li>Writing a hexadecimal letter as two digits — 11 instead of B.</li>
+        <li>Dropping leading zeros in a hexadecimal → binary conversion.</li>
+        <li>Giving fewer than eight digits for an 8-bit answer.</li>
+        <li>Treating a hexadecimal number as if it were denary.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Command word</th><th>What the examiner wants</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Convert</td><td>The value in the number system asked for. Working is not required unless the question says "show your working" — but the answer must be in the right system and the right number of digits.</td></tr>
+        <tr><td class="k">Give / State</td><td>One short answer. No explanation. No second guess.</td></tr>
+        <tr><td class="k">Identify</td><td>Name it. One or two words is usually enough.</td></tr>
+        <tr><td class="k">Explain</td><td>Say what <em>and</em> why. Typically one mark for the point and one for the reason.</td></tr>
+        <tr><td class="k">Tick one box</td><td>Exactly one. Two ticks score zero even if one of them is correct.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">09</span><h2>Test yourself</h2><span class="obj">Real 0478 questions</span></div>
+
+  <div class="q"><div class="n">1 <span class="src">Jun 2025 P11</span></div>
+    <p>Convert the hexadecimal number 14B to binary. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">000101001011 &nbsp;— 1 = 0001, 4 = 0100, B = 1011</p></details></div>
+
+  <div class="q"><div class="n">2 <span class="src">Jun 2026 P11</span></div>
+    <p>Convert the binary number 01110001 to a hexadecimal number. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">71 &nbsp;— 0111 = 7, 0001 = 1</p></details></div>
+
+  <div class="q"><div class="n">3 <span class="src">Jun 2025 P11</span></div>
+    <p>Convert the hexadecimal number 02C to denary. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">44 &nbsp;— (0 × 256) + (2 × 16) + (12 × 1) = 44</p></details></div>
+
+  <div class="q"><div class="n">4 <span class="src">Mar 2026 P12</span></div>
+    <p>Convert the denary number 150 into an 8-bit binary number. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">10010110 &nbsp;— 128 + 16 + 4 + 2 = 150</p></details></div>
+
+  <div class="q"><div class="n">5 <span class="src">Nov 2025 P11</span></div>
+    <p>State the highest denary number that could be stored in a single 8-bit register. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">255</p></details></div>
+
+  <div class="q"><div class="n">6 <span class="src">Jun 2025 P11</span></div>
+    <p>Give two reasons why a ticket number is displayed as hexadecimal instead of binary. <span class="mono" style="color:var(--ink3)">[2]</span></p>
+    <details><summary>Answer</summary><p>Any two of: it is easier for a human to read / understand; it is a shorter representation; fewer digits means less chance of making an error; errors are easier to spot so it is easier to debug; it converts easily to and from binary.</p></details></div>
+
+  <div class="q"><div class="n">7 <span class="src">Jun 2026 P11</span></div>
+    <p>Convert the binary number 001011011000 to a hexadecimal number. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">2D8 &nbsp;— 0010 = 2, 1101 = D, 1000 = 8</p></details></div>
+
+  <div class="q"><div class="n">8 <span class="src">Jun 2026 P11</span></div>
+    <p>Convert the hexadecimal number 101 to a 12-bit binary number. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p class="mono">000100000001 &nbsp;— every hexadecimal digit becomes exactly four bits</p></details></div>
+</section><div id="cs-wq" data-code="1.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Explain why computers use binary to represent data.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A computer is made of logic gates and switches, which have only two states&nbsp;[1]</li><li>The two states, on and off, are represented by 1 and 0&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “Computers only understand 1s and 0s”. This does not give a reason.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the number base of denary, of binary and of hexadecimal.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Denary is base 10&nbsp;[1], binary is base 2&nbsp;[1] and hexadecimal is base 16&nbsp;[1].</p><div class="self" data-m="3" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which value is <b>not</b> a hexadecimal number.</p><div class="o2"><label class="op"><b>A</b><span>10</span><input type="checkbox"></label><label class="op"><b>B</b><span>FACE</span><input type="checkbox"></label><label class="op"><b>C</b><span>3G</span><input type="checkbox"></label><label class="op"><b>D</b><span>D2</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Complete the table. Use 8 bits for each binary number.</p><div class="scroll"><table class="sm"><tr><th>Denary</th><th>Binary</th><th>Hexadecimal</th></tr><tr><td>58</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 3"></td><td>11001101</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 5"></td><td><input autocomplete="off" aria-label="Question 4, cell 6"></td><td>7E</td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><div class="scroll"><table class="sm"><tr><th>Denary</th><th>Binary</th><th>Hexadecimal</th></tr><tr><td>58</td><td><b>00111010</b></td><td><b>3A</b></td></tr><tr><td><b>205</b></td><td>11001101</td><td><b>CD</b></td></tr><tr><td><b>126</b></td><td><b>01111110</b></td><td>7E</td></tr></table></div><p>One mark for each value in bold.</p><div class="self" data-m="6" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write these values in order, starting with the smallest. Show your working.<br>Hexadecimal 1F &nbsp;·&nbsp; binary 00100100 &nbsp;·&nbsp; denary 29 &nbsp;·&nbsp; hexadecimal 2A</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>1F = 31&nbsp;[1]</li><li>00100100 = 36&nbsp;[1]</li><li>2A = 42&nbsp;[1]</li><li>Order: denary 29, hexadecimal 1F, binary 00100100, hexadecimal 2A&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A coffee machine shows the fault code 4B. The code is a hexadecimal number.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Convert 4B to an 8-bit binary number.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><p>0100&nbsp;[1] 1011&nbsp;[1]</p><div class="self" data-m="2" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Give <b>two</b> reasons why the machine shows the code in hexadecimal and not in binary.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It is shorter, so it takes less space on the display&nbsp;[1]</li><li>It is easier for a person to read and remember&nbsp;[1]</li><li>It is easier to write down without a mistake&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “It takes up less storage”. The machine still stores the code in binary.</p><div class="self" data-m="2" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><div class="q"><b class="n">7</b><div><p>A computer has the memory address 0A3C. Convert this hexadecimal number to denary. Show your working.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>(10 × 256) + (3 × 16) + 12&nbsp;[1]</li><li>2620&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Convert the denary number 172 to an 8-bit binary number. Then convert the binary number to hexadecimal.</p><p class="tm">[3]</p><b>Student’s answer: 0 marks out of 3</b><p class="sa">“172 is 1010110 in binary. In hexadecimal this is 56.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe <b>two</b> things that are wrong with the binary number.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>It has only seven bits. The question asks for eight&nbsp;[1]</li><li>The last 0, in the 1s column, is missing, so its value is 86 and not 172&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a correct answer.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>1010&nbsp;[1] 1100&nbsp;[1]</li><li>AC&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="1.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 1.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a class="nx" href="1.1b.html">Next unit<strong>1.1b Addition, Overflow, Shifts and Two’s Complement</strong></a></nav></div>
+
+<footer>
+  <p><strong>Unit 1.1a</strong> covers syllabus 1.1 objectives 1, 2 and 3 in full. Objectives 4 to 6 — binary addition, overflow, logical shifts and two’s complement — are Unit 1.1b.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210, syllabus for examination in 2026, 2027 and 2028.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var MODES = {
+    bd: {label:"Convert this binary number to denary", gen:genBD},
+    db: {label:"Convert this denary number to an 8-bit binary number", gen:genDB},
+    bh: {label:"Convert this binary number to hexadecimal", gen:genBH},
+    hb: {label:"Convert this hexadecimal number to binary", gen:genHB},
+    hd: {label:"Convert this hexadecimal number to denary", gen:genHD},
+    dh: {label:"Convert this denary number to hexadecimal", gen:genDH}
+  };
+  var HEX = "0123456789ABCDEF";
+  var mode = "bd", cur = null, right = 0, tried = 0;
+
+  var qline = document.getElementById("qline"),
+      inp   = document.getElementById("ans"),
+      vd    = document.getElementById("verdict"),
+      sol   = document.getElementById("sol"),
+      soldet= document.getElementById("soldet"),
+      score = document.getElementById("score");
+
+  function ri(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function bin(n,w){ var s = n.toString(2); while(s.length<w) s = "0"+s; return s; }
+  function hex(n,w){ var s = n.toString(16).toUpperCase(); while(s.length<w) s = "0"+s; return s; }
+  function group(s){ return s.replace(/(.{4})(?=.)/g, "$1 "); }
+
+  function placeWork(n){
+    var b = bin(n,8), out = [], vals = [128,64,32,16,8,4,2,1], parts = [];
+    out.push("  128  64  32  16   8   4   2   1");
+    out.push("  " + b.split("").map(function(d){ return ("  "+d).slice(-3); }).join(" "));
+    out.push("");
+    for (var i=0;i<8;i++) if (b[i]==="1") parts.push(vals[i]);
+    out.push("  " + parts.join(" + ") + "  =  " + n);
+    return out.join("\n");
+  }
+  function subWork(n){
+    var vals=[128,64,32,16,8,4,2,1], r=n, out=[];
+    vals.forEach(function(v){
+      if (v<=r){ out.push("  " + ("   "+v).slice(-4) + " fits into " + ("   "+r).slice(-4) + "   ->  1    remainder " + (r-v)); r-=v; }
+      else { out.push("  " + ("   "+v).slice(-4) + " does not fit         ->  0"); }
+    });
+    out.push(""); out.push("  Answer: " + bin(n,8));
+    return out.join("\n");
+  }
+  function nibWork(b){
+    var out=[], i, nib, val;
+    for (i=0;i<b.length;i+=4){
+      nib = b.substr(i,4);
+      val = parseInt(nib,2);
+      out.push("  " + nib + "  =  " + ("  "+val).slice(-2) + "  =  " + HEX[val]);
+    }
+    return out.join("\n");
+  }
+
+  function genBD(){ var n = ri(5,254); return { q: bin(n,8), a: [String(n)], w: placeWork(n) }; }
+  function genDB(){ var n = ri(5,254); return { q: String(n), a: [bin(n,8)], w: subWork(n) }; }
+  function genBH(){
+    var w = Math.random() < 0.35 ? 12 : 8, n = ri(1, Math.pow(2,w)-1), b = bin(n,w);
+    return { q: group(b), a: [hex(n, w/4)], w: "  Split into nibbles from the right:\n\n  " + group(b) + "\n\n" + nibWork(b) + "\n\n  Answer: " + hex(n,w/4) };
+  }
+  function genHB(){
+    var w = Math.random() < 0.35 ? 12 : 8, n = ri(1, Math.pow(2,w)-1), hx = hex(n, w/4), out=[];
+    hx.split("").forEach(function(c){
+      var v = HEX.indexOf(c);
+      out.push("  " + c + "  =  " + ("  "+v).slice(-2) + "  =  " + bin(v,4));
+    });
+    return { q: hx + "   (to " + w + " bits)", a: [bin(n,w), group(bin(n,w))], w: out.join("\n") + "\n\n  Answer: " + bin(n,w) };
+  }
+  function genHD(){
+    var d = Math.random() < 0.4 ? 3 : 2, n = ri(16, Math.pow(16,d)-1), hx = hex(n,d), out=[], cols=[];
+    for (var i=0;i<d;i++) cols.push(Math.pow(16, d-1-i));
+    hx.split("").forEach(function(c,i){
+      var v = HEX.indexOf(c);
+      out.push("  " + c + " = " + ("  "+v).slice(-2) + ",   " + v + " x " + cols[i] + "  =  " + (v*cols[i]));
+    });
+    return { q: hx, a: [String(n)], w: out.join("\n") + "\n\n  Answer: " + n };
+  }
+  function genDH(){
+    var n = ri(16, 4095), hx = n.toString(16).toUpperCase(), out=[], r = n, digits=[];
+    while (r > 0){ digits.push(r % 16); out.push("  " + ("    "+r).slice(-5) + " ÷ 16  =  " + Math.floor(r/16) + " remainder " + (r%16)); r = Math.floor(r/16); }
+    out.push(""); out.push("  Read the remainders upwards:  " + digits.slice().reverse().map(function(v){ return HEX[v]; }).join(" "));
+    out.push(""); out.push("  Answer: " + hx);
+    return { q: String(n), a: [hx], w: out.join("\n") };
+  }
+
+  function newQ(){
+    cur = MODES[mode].gen();
+    qline.innerHTML = MODES[mode].label + "<br><em>" + cur.q + "</em>";
+    inp.value = ""; vd.textContent = ""; vd.className = "verdict";
+    sol.textContent = cur.w; soldet.open = false;
+    if(window.csReady)inp.focus();
+  }
+  function norm(s){ return String(s).replace(/\s+/g,"").toUpperCase(); }
+
+  function check(){
+    if (!cur) return;
+    if (!inp.value.trim()) { vd.className = "verdict"; vd.textContent = "Type an answer first."; return; }
+    tried++;
+    var got = norm(inp.value), ok = cur.a.some(function(a){ return norm(a) === got; });
+    if (ok){ right++; vd.className = "verdict ok"; vd.textContent = "Correct."; }
+    else {
+      vd.className = "verdict no";
+      vd.innerHTML = "Not this time — the answer is <span class='mono'>" + cur.a[0] + "</span>. Open the working below and find the step you missed.";
+      soldet.open = true;
+    }
+    score.textContent = right + " correct · " + tried + " attempted";
+  }
+
+  document.getElementById("modes").addEventListener("click", function(e){
+    var b = e.target.closest("button.mode"); if (!b) return;
+    mode = b.dataset.m;
+    Array.prototype.forEach.call(document.querySelectorAll("button.mode"), function(o){
+      o.setAttribute("aria-pressed", String(o === b));
+    });
+    right = 0; tried = 0; score.textContent = "0 correct · 0 attempted";
+    newQ();
+  });
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("next").addEventListener("click", newQ);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+
+  newQ();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

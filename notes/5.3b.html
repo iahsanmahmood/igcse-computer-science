@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.3b Cyber security: the solutions</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2A8E93; --topicbg:#E8F4F5;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+
+  /* --- unit 5.3b ---------------------------------------------------- */
+  .pairgrid{display:grid; grid-template-columns:minmax(150px,1fr) 2fr; gap:8px; margin:12px 0 0}
+  .pairgrid .pname{display:flex; align-items:center; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--soft); font-weight:600; color:var(--ink);
+    font-size:14px}
+  .pairgrid .pslot{padding:8px 12px; border:1px dashed var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; min-height:40px; cursor:pointer;
+    color:var(--muted)}
+  .pairgrid .pslot.filled{border-style:solid; color:var(--body)}
+  .pairgrid .pslot.right{border-color:var(--good); background:var(--goodbg); color:var(--body)}
+  .pairgrid .pslot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--body)}
+  .descbank{display:flex; flex-direction:column; gap:6px; margin:12px 0 0}
+  .descbank .d{padding:8px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; cursor:pointer; text-align:left;
+    font-family:inherit}
+  .descbank .d.sel{border-color:var(--topic); background:var(--topicbg)}
+  .descbank .d.used{opacity:.42; cursor:default}
+  .marksheet{border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:12px 0 0}
+  .marksheet > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--ink); background:var(--soft2)}
+  .marksheet .ans{padding:12px 16px; font-size:14.5px; font-style:italic; color:var(--body)}
+  .scorerow{display:flex; gap:10px; flex-wrap:wrap; padding:0 16px 14px}
+  .scorerow .sb{padding:7px 16px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:14px; cursor:pointer}
+  .scorerow .sb.right{border-color:var(--good); background:var(--goodbg)}
+  .scorerow .sb.wrong{border-color:var(--bad); background:var(--badbg)}
+  .axes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0}
+  .axes .ax{border:1px solid var(--line); border-radius:8px; padding:9px 12px;
+    font-size:13.5px; background:var(--white)}
+  .axes .ax.p{border-left:4px solid var(--topic)}
+  .axes .ax.f{border-left:4px solid var(--golddk)}
+  .sortrow{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0}
+  .sortrow .sb{padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:13.5px; cursor:pointer}
+  .claim{padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--topic);
+    border-radius:8px; background:var(--white); font-size:14.5px; margin:10px 0 0}
+  .never{opacity:.62}
+  td.never{opacity:.62}
+
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#227276;--q-on:#FFFFFF;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2A8E93;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#88C0C3;--tint:#203A49;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#203A49;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#88C0C3;--q-on:#25304A;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">5.3b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 5 The internet and its uses</p>
+    <h1>Cyber security: the solutions</h1>
+    <p class="lede">Naming it is one mark of three. The other two are for saying what it
+    does.</p>
+    <div class="meta">
+      <span>Syllabus 5.3 objective 2</span>
+      <span>90 minutes</span>
+      <span>72 marks in 25 Paper&nbsp;1 papers</span>
+      <span>Paper 1</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="160" cy="110" r="74" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M86 110h148M160 36c-52 44-52 104 0 148M160 36c52 44 52 104 0 148M98 72c40 18 84 18 124 0M98 148c40-18 84-18 124 0" fill="none" stroke="#25304A" stroke-width="4"/><path d="M96 60 44 34M226 74l50-34M228 150l48 34M98 158l-54 26" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="34" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="38" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and in what shape</span></a></li><li><a href="#sec-ten"><i></i><span>The ten solutions the syllabus names</span></a></li><li><a href="#sec-rule"><i></i><span>The rule that decides the grade</span></a></li><li><a href="#sec-pairs"><i></i><span>The six pairs</span></a></li><li><a href="#sec-firewall"><i></i><span>The firewall</span></a></li><li><a href="#sec-proxy"><i></i><span>The proxy server</span></a></li><li><a href="#sec-access"><i></i><span>Access levels, and spotting a phishing email</span></a></li><li><a href="#sec-ssl"><i></i><span>SSL</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where every number on this page comes from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things, and the first one is worth more than the other three
+  together.</p>
+  <ol>
+    <li><strong>Give a security solution AND a matching description</strong> of how it works
+      &mdash; because that is how every one of these questions is marked.</li>
+    <li>Name all <strong>ten</strong> solutions the syllabus lists.</li>
+    <li>Explain how a <span class="term">firewall</span>, a
+      <span class="term">proxy server</span>, <span class="term">access levels</span> and
+      <span class="term">SSL</span> each work, in the order their mark schemes give.</li>
+    <li>Compare a proxy server with a firewall, naming <strong>both sides</strong> of every
+      difference.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The rule, in the mark scheme&rsquo;s own words</span>
+    <p>November&nbsp;2025 Paper&nbsp;13 4(a):
+    <strong>&ldquo;One mark for the security solution. Two marks for a matching
+    description.&rdquo;</strong> Naming a firewall is one mark of three. The other two are for
+    saying what it does about the threat in the question. Six solutions listed earns two marks;
+    two solutions described earns six.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and in what shape</h2>
+  <p class="subtitle">Counted over the 25 Paper&nbsp;1 question papers and the 25 mark schemes.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the syllabus</th><th>Papers</th><th>Parts</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>All of 5.3</td><td>21 of 25</td><td>47</td><td>151</td></tr>
+        <tr><td>Objective 1 &mdash; the threats (unit 5.3a)</td><td>14 of 25</td><td>24</td><td>79</td></tr>
+        <tr><td>Objective 2 &mdash; the solutions (this page)</td><td>21 of 25</td><td>23</td><td>72</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Fewer marks, more papers</span>
+    <p>The solutions are worth fewer marks each than the threats, but they appear in
+    <strong>21 of the 25 papers</strong> against the threats&rsquo; 14. You can sit a paper with
+    no pharming question on it. You will not sit one with no solutions question on it.</p>
+  </div>
+
+  <h3>The word against the question</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Term</th><th>In the papers</th><th>In the schemes</th><th>What that tells you</th></tr></thead>
+      <tbody>
+        <tr><td>firewall</td><td>6 of 25</td><td>8 of 25</td>
+          <td>The most-asked solution on the syllabus.</td></tr>
+        <tr><td>proxy-server</td><td>4 of 25</td><td>6 of 25</td>
+          <td>Nearly always set against a firewall, or against a DDoS.</td></tr>
+        <tr><td>SSL</td><td>4 of 25</td><td>3 of 25</td>
+          <td>Four questions, 17 marks &mdash; the heaviest single solution.</td></tr>
+        <tr><td>access levels</td><td>3 of 25</td><td>1 of 25</td>
+          <td>Asked for 3 marks in 2023 and 5 in 2026.</td></tr>
+        <tr><td>anti-virus</td><td>3 of 25</td><td>2 of 25</td>
+          <td>Usually one word in a list.</td></tr>
+        <tr><td>biometrics</td><td>2 of 25</td><td>8 of 25</td>
+          <td>Far more often an answer than a question.</td></tr>
+        <tr><td>authentication</td><td>2 of 25</td><td>8 of 25</td>
+          <td>The same: the schemes reach for it constantly.</td></tr>
+        <tr><td>two-step verification</td><td>1 of 25</td><td>4 of 25</td>
+          <td>One of the safest things to write in a list.</td></tr>
+        <tr><td>anti-spyware</td><td>0 of 25</td><td>2 of 25</td>
+          <td>Never in a question; twice in the schemes.</td></tr>
+        <tr><td class="never">automating software updates</td><td>0 of 25</td><td>0 of 25</td>
+          <td><strong>Never.</strong> On the syllabus, never asked.</td></tr>
+        <tr><td class="never">privacy settings</td><td>0 of 25</td><td>0 of 25</td>
+          <td><strong>Never.</strong> On the syllabus, never asked.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Two negatives, the same shape as the threats&rsquo;</span>
+    <p>The scheme for the proxy-server question never writes
+    <strong>&ldquo;proxy server&rdquo;</strong>. The scheme for the SSL question never writes
+    <strong>&ldquo;SSL&rdquo;</strong>. Both describe what the thing <em>does</em>. The firewall
+    diagram&rsquo;s scheme is the exception that proves it &mdash; it names the firewall,
+    because the question asked for a drawing of one.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ten">
+  <h2><span class="num">2</span> The ten solutions the syllabus names</h2>
+  <p class="subtitle">Objective 2. Three of them have never been asked.</p>
+  <ol id="tenlist"></ol>
+  <div class="note key">
+    <span class="lab">Count them properly</span>
+    <p><span class="term">Authentication</span> is <strong>one</strong> of the ten and contains
+    three: username and password, biometrics, two-step verification.
+    <span class="term">Anti-malware</span> is one and contains two: anti-virus and anti-spyware.
+    So the ten names cover fifteen things.</p>
+  </div>
+  <div class="note bad">
+    <span class="lab">Never asked in four years</span>
+    <p id="neverasked"></p>
+    <p>They are still on the syllabus, so they could be asked tomorrow &mdash; but two of the
+    three turn up in disguise in section&nbsp;7 below, as the answer to &ldquo;give two ways an
+    employee could identify phishing&rdquo;</p>
+  </div>
+
+<h3>The solutions that are rarely explained</h3><div class="tablewrap"><table><thead><tr><th>Solution</th><th>What it does</th><th>What it helps to stop</th></tr></thead><tbody><tr><td>Automating software updates</td><td>New versions are downloaded and installed without the user having to remember. Updates repair weaknesses in the software.</td><td>hackers and malware that use a known weakness</td></tr><tr><td>Checking the spelling and tone of communications</td><td>The user looks for spelling mistakes, an unusual greeting, or a message that demands urgent action. A real company rarely writes like this.</td><td>phishing and social engineering</td></tr><tr><td>Checking the URL attached to a link</td><td>The user looks at the full address before opening the link, to see that it is the real domain name.</td><td>phishing: the link may lead to a fake website</td></tr><tr><td>Privacy settings</td><td>The user chooses who can see their profile, posts, location and personal details.</td><td>social engineering, and theft of personal data</td></tr></tbody></table></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-rule">
+  <h2><span class="num">3</span> The rule that decides the grade</h2>
+  <p class="subtitle">November&nbsp;2025 Paper&nbsp;13 4(a), worth [6] &mdash; and the scheme
+  says how it is marked.</p>
+
+  <div class="codeblock"><span class="cap">November 2025 Paper 13 4(a)</span>One mark for the security solution. Two marks for a matching description.</div>
+
+  <p>That single sentence is worth more than any fact on this page. Do the arithmetic:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What a candidate writes</th><th>What it scores</th></tr></thead>
+      <tbody>
+        <tr><td>Six solutions, named, no descriptions</td><td><strong>2 of 6</strong></td></tr>
+        <tr><td>Two solutions, each with its matching description</td><td><strong>6 of 6</strong></td></tr>
+        <tr><td>One solution with its description, one name on its own</td><td><strong>4 of 6</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Why the list feels right and scores badly</span>
+    <p>A list looks like more work. It is not: it answers the easy third of the question six
+    times over and the hard two thirds not at all. <strong>When a solutions question is worth
+    three, six or nine marks, it wants one, two or three pairs.</strong></p>
+  </div>
+
+  <div class="widget" id="w-mark">
+    <h3>Practice &mdash; mark it yourself</h3>
+    <p class="cap">A candidate&rsquo;s answer is shown. What does it score out of six? Nothing
+    here stores a score: the page counts the solutions and the descriptions and applies the
+    scheme&rsquo;s own arithmetic.</p>
+    <div class="marksheet">
+      <h4 id="mk-head">&nbsp;</h4>
+      <p class="ans" id="mk-ans">&nbsp;</p>
+      <div class="scorerow" id="mk-opts"></div>
+    </div>
+    <div class="fb" id="mk-fb"></div>
+    <div class="controls">
+      <button class="btn primary" id="mk-next">Next answer</button>
+      <button class="btn ghost" id="mk-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="mk-bar"></i></span>
+    <p class="scoreline" id="mk-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-pairs">
+  <h2><span class="num">4</span> The six pairs</h2>
+  <p class="subtitle">Every one of them from the same six-mark question. Learn two completely
+  and you can answer it.</p>
+  <div class="mps" id="pairs"></div>
+
+  <div class="note good">
+    <span class="lab">The shape of every answer</span>
+    <p>Name it. Say what it does. Say what that stops. The second pair even names the threat
+    &mdash; <em>&ldquo;stops a brute-force attack being successful&rdquo;</em>.</p>
+  </div>
+
+  <div class="widget" id="w-pair">
+    <h3>Practice &mdash; match each solution to its description</h3>
+    <p class="cap">Click a description, then the solution it belongs to. Each solution takes two.</p>
+    <div class="descbank" id="pr-bank"></div>
+    <div class="pairgrid" id="pr-grid"></div>
+    <div class="controls">
+      <button class="btn primary" id="pr-check">Mark it</button>
+      <button class="btn ghost" id="pr-clear">Clear</button>
+    </div>
+    <div class="fb" id="pr-fb"></div>
+    <p class="scoreline" id="pr-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-firewall">
+  <h2><span class="num">5</span> The firewall</h2>
+  <p class="subtitle">June&nbsp;2024 Paper&nbsp;11 9(c)(i): &ldquo;Explain how the firewall
+  operates to help protect the network.&rdquo; [5]</p>
+  <div id="firewall"></div>
+
+  <div class="note key">
+    <span class="lab">One word carries all five marks</span>
+    <p><span class="term">Criteria</span>. They are set; traffic is examined; traffic is checked
+    against them; what fails is rejected. Say &ldquo;criteria&rdquo; four times and you have the
+    question.</p>
+  </div>
+
+  <h3>And the drawn version</h3>
+  <p>November&nbsp;2023 Paper&nbsp;11 question&nbsp;6 asked for a diagram of the same thing for
+  four marks, and printed five points for it:</p>
+  <div id="firewall-diagram"></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-proxy">
+  <h2><span class="num">6</span> The proxy server</h2>
+  <p class="subtitle">November&nbsp;2025 Paper&nbsp;12 6(b): how a proxy server stops a DDoS
+  attack reaching the web server. [3]</p>
+  <div id="proxy"></div>
+
+  <div class="note bad">
+    <span class="lab">The scheme never writes &ldquo;proxy server&rdquo;</span>
+    <p>Three marks, four points, and not one of them names the thing. Revise what it does, not
+    what it is called &mdash; and do not forget <span class="term">caching</span>, which answers
+    the request itself instead of passing it on.</p>
+  </div>
+
+  <h3>Proxy server or firewall? Both sides, every time</h3>
+  <p>March&nbsp;2023 Paper&nbsp;12 1(c) asked for two similarities and one difference, and its
+  scheme sets the rule this whole comparison turns on:</p>
+  <div class="codeblock"><span class="cap">March 2023 Paper 12 1(c)</span>One mark for each similarity to max two. One mark for difference (both sides needed unless clearly and accurately implied).</div>
+
+  <h4>Similarities</h4>
+  <ul id="sims"></ul>
+
+  <h4>Differences &mdash; and each one names both</h4>
+  <div id="axes"></div>
+
+  <div class="note bad">
+    <span class="lab">Half a difference is no marks</span>
+    <p>&ldquo;A proxy can hide your IP address&rdquo; is half a difference. Add
+    <em>&ldquo;whereas a firewall does not&rdquo;</em>. This is the same rule as the cookies
+    comparison in unit&nbsp;5.1b &mdash; a habit, not a fact.</p>
+  </div>
+
+  <div class="widget" id="w-sort">
+    <h3>Practice &mdash; similarity, difference, or half a difference?</h3>
+    <p class="cap">A claim is shown. Decide what the scheme would do with it. The page works
+    the answer out from the published lists, not from a stored label.</p>
+    <div class="claim" id="st-claim">&nbsp;</div>
+    <div class="sortrow" id="st-opts"></div>
+    <div class="fb" id="st-fb"></div>
+    <div class="controls">
+      <button class="btn primary" id="st-next">Next claim</button>
+      <button class="btn ghost" id="st-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="st-bar"></i></span>
+    <p class="scoreline" id="st-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-access">
+  <h2><span class="num">7</span> Access levels, and spotting a phishing email</h2>
+  <p class="subtitle">June&nbsp;2023 Paper&nbsp;13 6(c) [3]; November&nbsp;2025 Paper&nbsp;11
+  4(b) [2].</p>
+
+  <h3>Access levels</h3>
+  <div id="access"></div>
+  <div class="note bad">
+    <span class="lab">&ldquo;Different access levels&rdquo; is too vague</span>
+    <p>June&nbsp;2026 Paper&nbsp;12 asked for five marks on this and its guidance rejects the
+    phrase on its own. Name a permission: <em>read-only, read-write, administrator, no
+    access</em>. Note too that the scheme ties access levels to the login &mdash;
+    &ldquo;normally linked to a username&rdquo;.</p>
+  </div>
+
+  <h3>Spotting a phishing email</h3>
+  <p>This is where two of the three &ldquo;never asked&rdquo; bullets finally appear &mdash; not
+  as questions of their own, but as the answer to &ldquo;give two ways an employee could
+  identify phishing&rdquo;:</p>
+  <div id="spot"></div>
+  <div class="note key">
+    <span class="lab">How the quiet parts of a syllabus get tested</span>
+    <p>&ldquo;Checking the spelling and tone of communications&rdquo; and &ldquo;checking the URL
+    attached to a link&rdquo; have never been questions. They are mark points inside somebody
+    else&rsquo;s question.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Access levels are not the privacy settings of a social media account. They decide which data each user can <b>read</b>, <b>change</b> or <b>delete</b>.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ssl">
+  <h2><span class="num">8</span> SSL</h2>
+  <p class="subtitle">Four questions, 17 marks &mdash; the heaviest single solution on the
+  syllabus.</p>
+  <div id="ssl"></div>
+
+  <div class="note good">
+    <span class="lab">The two nobody writes</span>
+    <p>Points 5 and 6 are a pair: what happens if the certificate is valid, and what happens if
+    it is not. Most candidates write only the first.</p>
+  </div>
+
+  <div class="widget" id="w-cloze">
+    <h3>Practice &mdash; complete the description</h3>
+    <p class="cap">November&nbsp;2024 Paper&nbsp;12 question 7(e), worth [5]. The paper says
+    &ldquo;some terms may be used more than once&rdquo; and it means it.</p>
+    <div class="bank" id="cz-bank"></div>
+    <p class="cloze" id="cz-text"></p>
+    <div class="controls">
+      <button class="btn primary" id="cz-check">Mark it</button>
+      <button class="btn ghost" id="cz-clear">Clear</button>
+    </div>
+    <div class="fb" id="cz-fb"></div>
+    <p class="scoreline" id="cz-score">&nbsp;</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The cruel term in the list</span>
+    <p><span class="term">unencrypted</span> is in the bank, it is a real word, and it is the
+    exact opposite of the last answer. The whole purpose of SSL is that the transmission
+    <em>is</em> encrypted.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">9</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and the first one is most of them.</p>
+  <ol>
+    <li><strong>Writing a list when the question wants pairs.</strong> One mark for the name,
+      two for the description &mdash; so six names is two marks and two pairs is six.</li>
+    <li><strong>Giving half a difference.</strong> &ldquo;A proxy can hide your IP
+      address&rdquo; needs &ldquo;whereas a firewall does not&rdquo;.</li>
+    <li><strong>Describing the threat instead of the solution.</strong> The question asked how
+      the solution helps, not what the attack is.</li>
+    <li><strong>&ldquo;Different access levels&rdquo; on its own.</strong> Name a permission.</li>
+    <li><strong>Stopping SSL at &ldquo;it encrypts the data&rdquo;.</strong> The marks are in
+      the certificate: who asks, who sends, who authenticates.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">No notes. Keep going until you get a clean run.</p>
+  <div class="widget">
+    <div class="askcard"><p class="drillq" id="drill-q">&nbsp;</p></div>
+    <div class="opts" id="drill-opts"></div>
+    <div class="fb" id="drill-feedback"></div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+    <div class="controls"><button class="btn ghost" id="drill-restart">Start again</button></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Glossary</h2>
+  <div class="glossary">
+    <p><span class="term">access levels</span> &mdash; giving users different permissions, so
+    each can read or edit only what they are allowed to. Normally linked to a username.</p>
+    <p><span class="term">anti-malware</span> &mdash; software that detects and removes malware.
+    Includes anti-virus and anti-spyware.</p>
+    <p><span class="term">authentication</span> &mdash; proving you are who you say you are:
+    username and password, biometrics, or two-step verification.</p>
+    <p><span class="term">biometrics</span> &mdash; using a physical characteristic, such as a
+    fingerprint, which is very difficult to fake.</p>
+    <p><span class="term">criteria</span> &mdash; the rules a firewall compares traffic against.
+    The word that carries the firewall question.</p>
+    <p><span class="term">digital certificate</span> &mdash; what a web server sends to prove its
+    identity during SSL, and what the browser authenticates.</p>
+    <p><span class="term">firewall</span> &mdash; examines traffic entering and leaving a
+    network and rejects anything that does not meet its criteria.</p>
+    <p><span class="term">proxy server</span> &mdash; sits between the user and the web server:
+    examines requests, limits their rate, caches replies, and can hide the IP address.</p>
+    <p><span class="term">SSL</span> &mdash; secure socket layer: the protocol that sets up an
+    encrypted connection by exchanging and authenticating a digital certificate.</p>
+    <p><span class="term">two-step verification</span> &mdash; needing a second piece of data,
+    sent to a device only the real user has.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where every number on this page comes from</h2>
+  <p class="subtitle">The 25 Paper&nbsp;1 question papers and 25 mark schemes for 2023&ndash;2026
+  (papers 11, 12 and 13; the March series sits paper 12 only).</p>
+  <ul>
+    <li><strong>The inventory</strong> &mdash; every part of every paper whose own question names
+      a cyber security threat or one of the ten solutions, counted at its full mark allocation,
+      and split by what the imperative asks for.</li>
+    <li><strong>The rule, and the six pairs</strong> &mdash; November 2025 Paper 13 4(a) [6].</li>
+    <li><strong>The firewall</strong> &mdash; June 2024 Paper 11 9(c)(i) [5]; the diagram,
+      November 2023 Paper 11 6 [4].</li>
+    <li><strong>The proxy server</strong> &mdash; November 2025 Paper 12 6(b) [3]; against a
+      firewall, March 2023 Paper 12 1(c) [3]; its two tasks, June 2025 Paper 13 5(c)(ii).</li>
+    <li><strong>Access levels</strong> &mdash; June 2023 Paper 13 6(c) [3]; June 2026 Paper 12
+      5(b) [5].</li>
+    <li><strong>SSL</strong> &mdash; June 2025 Paper 12 5(c)(ii) [6]; the cloze, November 2024
+      Paper 12 7(e) [5]; the diagram, June 2026 Paper 11 6(b) [5]; November 2023 Paper 13
+      4(d) [1].</li>
+    <li><strong>Spotting phishing</strong> &mdash; November 2025 Paper 11 4(b) [2].</li>
+    <li><strong>The solution lists</strong> &mdash; June 2023 Paper 11 8(c); June 2023 Paper 12
+      7(c); June 2025 Paper 11 9(b)(ii).</li>
+  </ul>
+</section><div id="cs-wq" data-code="5.3b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>three</b> types of biometric data that can be used to identify a person.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any three from:</p><ul><li>Fingerprint&nbsp;[1]</li><li>Face&nbsp;[1]</li><li>Iris or retina&nbsp;[1]</li><li>Voice&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the purpose of access levels.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>To control what each user can see, change or delete&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which one is an example of two-step verification.</p><label class="op"><b>A</b><span>Entering a password twice</span><input type="checkbox"></label><label class="op"><b>B</b><span>Entering a password and then a code sent to a phone</span><input type="checkbox"></label><label class="op"><b>C</b><span>Entering a username and then an email address</span><input type="checkbox"></label><label class="op"><b>D</b><span>Using a password that has two words</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the security solution that matches each description. Use the list. Not all of the solutions are needed.</p><p class="wl">access levels &nbsp;·&nbsp; anti-malware &nbsp;·&nbsp; firewall &nbsp;·&nbsp; privacy settings &nbsp;·&nbsp; proxy server &nbsp;·&nbsp; secure socket layer (SSL)</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Solution</th></tr><tr><td>Compares traffic with a set of criteria and blocks what does not meet them</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>Hides the user’s IP address from the web server</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>Scans files and removes harmful software</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>Encrypts the data that is sent between a browser and a web server</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>Controls who can see a person’s posts on social media</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: firewall; proxy server; anti-malware; secure socket layer (SSL); privacy settings. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Students, teachers and office staff use the same school system. Explain how access levels can be used to protect the students’ records.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>Each user has a username that is linked to an access level&nbsp;[1]</li><li>For example, a student can only read their own record, but a teacher can change marks for their classes&nbsp;[1]</li><li>Users cannot open or change data that they do not need, so mistakes and misuse are less likely&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A bank has a phone app. Explain how <b>two</b> different authentication methods can protect the customers’ accounts.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for the method and one for how it protects the account. Any two from:</p><ul><li>A strong password&nbsp;[1], because it is difficult to guess or to find with a brute-force attack&nbsp;[1]</li><li>Biometrics&nbsp;[1], because a fingerprint or face is unique to the customer and is difficult to copy&nbsp;[1]</li><li>Two-step verification&nbsp;[1], because an attacker who knows the password also needs the customer’s phone&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A customer receives this message: “Your acount will be close today!! Click hear to stop it.” Give <b>two</b> signs that the message may be fake, and <b>one</b> check that the customer should make.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>Signs, any two from: there are spelling mistakes&nbsp;[1], the tone is urgent&nbsp;[1], it does not use the customer’s name&nbsp;[1]</li><li>Check: look at the URL attached to the link, or contact the company using its real website or phone number&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>Explain why a company should update its software automatically.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><ul><li>Updates can correct weaknesses in the security of the software&nbsp;[1]</li><li>An automatic update is installed quickly, before attackers can use the weakness, and nobody has to remember it&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>A hospital uses access levels. Explain how this protects its patients’ data.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It lets you choose who can see your posts and your photos.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the security solution that the student has described.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><p>Privacy settings&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><ul><li>Each member of staff can only open the data that they need for their job&nbsp;[1]</li><li>for example, a doctor can change a medical record but a receptionist can only see appointments&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="5.3b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 5.3b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="5.3a.html">Previous unit<strong>5.3a Cyber security: the threats</strong></a><a class="nx" href="6.1a.html">Next unit<strong>6.1a Automated systems</strong></a></nav></div>
+
+</div>
+
+<script>
+
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+  return out;
+}());
+function shuffle(x) {
+  if (HASH.fixed) return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* ------------------------------------------------------------------
+ * THE SYLLABUS'S TEN, and the three that have never been asked.
+ * ---------------------------------------------------------------- */
+var SOLUTIONS = [
+  "access levels",
+  "anti-malware, including anti-virus and anti-spyware",
+  "authentication (username and password, biometrics, two-step verification)",
+  "automating software updates",
+  "checking the spelling and tone of communications",
+  "checking the URL attached to a link",
+  "firewalls",
+  "privacy settings",
+  "proxy-servers",
+  "secure socket layer (SSL) security protocol"
+];
+var NEVER_ASKED = [
+  "automating software updates",
+  "privacy settings",
+  "checking the spelling and tone of communications"
+];
+el("tenlist").innerHTML = SOLUTIONS.map(function (t) {
+  var never = NEVER_ASKED.indexOf(t) >= 0;
+  return '<li' + (never ? ' class="never"' : "") + ">" + esc(t) +
+    (never ? " <em>&mdash; never asked</em>" : "") + "</li>";
+}).join("");
+el("neverasked").innerHTML = NEVER_ASKED.map(esc).join(" &middot; ") + ".";
+
+/* ------------------------------------------------------------------
+ * THE ENGINE OF THIS UNIT: the mark scheme's own arithmetic.
+ *
+ * November 2025 Paper 13 4(a): "One mark for the security solution. Two
+ * marks for a matching description." Nothing on this page stores what an
+ * answer is worth; `markIt` counts the solutions and the descriptions and
+ * applies those two numbers. Change either number and every score on the
+ * page moves, which is the point.
+ * ---------------------------------------------------------------- */
+var MARK_PER_SOLUTION = 1;
+var MARK_PER_DESCRIPTION = 2;
+var PAIR_RULE = "One mark for the security solution. Two marks for a matching description.";
+
+function markIt(ans, outOf) {
+  /* ans.solutions = how many solutions the candidate named
+   * ans.described = how many of those carry a matching description
+   * the question caps how many solutions it will credit */
+  var wanted = outOf / (MARK_PER_SOLUTION + MARK_PER_DESCRIPTION);
+  var credited = Math.min(ans.solutions, wanted);
+  var described = Math.min(ans.described, credited);
+  return credited * MARK_PER_SOLUTION + described * MARK_PER_DESCRIPTION;
+}
+
+/* November 2025 Paper 13 4(a) — the six pairs, as the scheme prints them */
+var PAIRS = [
+  { sol: "Strong/complex password",
+    desc: ["Requires a mixture of letters, number and symbols",
+      "Makes it very difficult for the hacker to guess"] },
+  { sol: "Limiting number of attempts for password",
+    desc: ["Cannot keep repeatedly guessing a password",
+      "Stops a brute-force attack being successful"] },
+  { sol: "Biometric device",
+    desc: ["Requires the hacker to have biometric data to access the data",
+      "It is very difficult to fake biometric data"] },
+  { sol: "Two-step verification // two-factor authentication",
+    desc: ["Requires the hacker to have additional data to access the data",
+      "The data is sent to the users registered device/account that the hacker would " +
+        "also need"] },
+  { sol: "Firewall",
+    desc: ["Examines incoming data/traffic",
+      "Can block any data that does not meet set criteria"] },
+  { sol: "Anti-spyware",
+    desc: ["Detects/removes any spyware present on the computer",
+      "Hacker cannot use spyware to get data to discover passwords"] }
+];
+el("pairs").innerHTML = PAIRS.map(function (q) {
+  return '<div class="mp"><b>' + esc(q.sol.toUpperCase()) + "</b><span>" +
+    q.desc.map(esc).join("<br>") + "</span></div>";
+}).join("");
+
+/* ------------------------------------------------------------------
+ * WIDGET 1 — mark it yourself.
+ * ---------------------------------------------------------------- */
+var ANSWERS = [
+  { head: "Candidate A", out: 6, solutions: 6, described: 0,
+    text: "Firewall, anti-virus, passwords, biometrics, access levels, SSL." },
+  { head: "Candidate B", out: 6, solutions: 2, described: 2,
+    text: "A firewall examines incoming traffic and blocks anything that does not meet " +
+      "its criteria. Limiting login attempts stops repeated guessing, which stops a " +
+      "brute-force attack being successful." },
+  { head: "Candidate C", out: 6, solutions: 2, described: 1,
+    text: "A firewall examines incoming traffic and blocks what does not meet its " +
+      "criteria. Also biometrics." },
+  { head: "Candidate D", out: 3, solutions: 1, described: 1,
+    text: "Anti-spyware detects and removes any spyware on the computer, so the hacker " +
+      "cannot use it to discover passwords." },
+  { head: "Candidate E", out: 3, solutions: 1, described: 0,
+    text: "Two-step verification." },
+  { head: "Candidate F", out: 6, solutions: 1, described: 1,
+    text: "A strong password uses a mixture of letters, numbers and symbols, which makes " +
+      "it very difficult for a hacker to guess." }
+];
+var mkOrder = shuffle(ANSWERS.map(function (_, i) { return i; }));
+var mkAt = 0, mkRight = 0, mkDone = 0, mkLocked = false;
+
+function mkRender() {
+  var a = ANSWERS[mkOrder[mkAt % mkOrder.length]];
+  mkLocked = false;
+  el("mk-head").textContent = a.head + " — answering a question worth " + a.out;
+  el("mk-ans").textContent = "“" + a.text + "”";
+  el("mk-opts").innerHTML = "";
+  var want = markIt(a, a.out);
+  for (var v = 0; v <= a.out; v += 1) {
+    (function (val) {
+      var b = document.createElement("button");
+      b.className = "sb";
+      b.textContent = val;
+      b.setAttribute("data-v", String(val));
+      b.onclick = function () { mkAnswer(a, val, want, b); };
+      el("mk-opts").appendChild(b);
+    }(v));
+  }
+  el("mk-fb").className = "fb";
+  el("mk-fb").innerHTML = "";
+}
+function mkAnswer(a, chosen, want, b) {
+  if (mkLocked) return;
+  mkLocked = true;
+  mkDone += 1;
+  var good = chosen === want;
+  if (good) mkRight += 1;
+  b.className = "sb " + (good ? "right" : "wrong");
+  var wanted = a.out / (MARK_PER_SOLUTION + MARK_PER_DESCRIPTION);
+  var credited = Math.min(a.solutions, wanted);
+  var described = Math.min(a.described, credited);
+  var msg = (good ? "<strong>Right.</strong> " : "<strong>No.</strong> It scores <strong>" +
+    want + "</strong>. ") +
+    "The question credits " + wanted + " solution" + (wanted === 1 ? "" : "s") +
+    ". This answer names " + a.solutions + " and describes " + a.described +
+    ", so " + credited + " × " + MARK_PER_SOLUTION + " for the solution" +
+    (credited === 1 ? "" : "s") + " and " + described + " × " +
+    MARK_PER_DESCRIPTION + " for the matching description" +
+    (described === 1 ? "" : "s") + " — " + want + " of " + a.out + ".";
+  if (a.solutions > wanted) {
+    msg += "<br><br>The extra names earn nothing: the question asked for " + wanted +
+      ", and a longer list does not buy a third mark.";
+  }
+  if (a.described < credited) {
+    msg += "<br><br>Every solution without a description throws away two thirds of its marks.";
+  }
+  el("mk-fb").className = "fb show";
+  el("mk-fb").innerHTML = msg;
+  el("mk-score").textContent = "Score: " + mkRight + " / " + mkDone;
+  el("mk-bar").style.width = (mkDone ? (mkRight / mkDone) * 100 : 0) + "%";
+}
+el("mk-next").onclick = function () { mkAt += 1; mkRender(); };
+el("mk-restart").onclick = function () {
+  mkAt = 0; mkRight = 0; mkDone = 0;
+  mkOrder = shuffle(ANSWERS.map(function (_, i) { return i; }));
+  mkRender();
+  el("mk-score").textContent = "Score: 0 / 0";
+  el("mk-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 2 — match each solution to its description.
+ * ---------------------------------------------------------------- */
+var PR_LINES = (function () {
+  var out = [];
+  PAIRS.forEach(function (q, i) {
+    q.desc.forEach(function (d) { out.push({ text: d, owner: i }); });
+  });
+  return out;
+}());
+var prOrder = shuffle(PR_LINES.map(function (_, i) { return i; }));
+var prSel = null, prFill = {}, prLocked = false;
+
+function prRender() {
+  el("pr-bank").innerHTML = prOrder.map(function (i) {
+    var used = Object.keys(prFill).some(function (k) {
+      return prFill[k].indexOf(i) >= 0;
+    });
+    return '<button class="d' + (used ? " used" : "") + (prSel === i ? " sel" : "") +
+      '" data-i="' + i + '">' + esc(PR_LINES[i].text) + "</button>";
+  }).join("");
+  el("pr-grid").innerHTML = PAIRS.map(function (q, k) {
+    var got = prFill[k] || [];
+    return '<div class="pname">' + esc(q.sol) + "</div>" +
+      '<div class="pslot' + (got.length ? " filled" : "") + '" data-k="' + k + '">' +
+      (got.length ? got.map(function (i) { return esc(PR_LINES[i].text); }).join("<br>")
+        : "click a description, then here") + "</div>";
+  }).join("");
+  el("pr-bank").querySelectorAll(".d").forEach(function (b) {
+    b.onclick = function () {
+      if (prLocked || b.className.indexOf("used") >= 0) return;
+      var i = +b.getAttribute("data-i");
+      prSel = (prSel === i) ? null : i;
+      prRender();
+    };
+  });
+  el("pr-grid").querySelectorAll(".pslot").forEach(function (b) {
+    b.onclick = function () {
+      if (prLocked) return;
+      var k = +b.getAttribute("data-k");
+      if (prSel === null) { delete prFill[k]; } else {
+        prFill[k] = (prFill[k] || []).concat([prSel]);
+        prSel = null;
+      }
+      prRender();
+    };
+  });
+}
+el("pr-check").onclick = function () {
+  if (prLocked) return;
+  prLocked = true;
+  var right = 0, total = 0;
+  el("pr-grid").querySelectorAll(".pslot").forEach(function (b) {
+    var k = +b.getAttribute("data-k");
+    var got = prFill[k] || [];
+    var ok = got.length === 2 && got.every(function (i) { return PR_LINES[i].owner === k; });
+    total += 1;
+    if (ok) right += 1;
+    b.className = "pslot filled " + (ok ? "right" : "wrong");
+  });
+  el("pr-fb").className = "fb show";
+  el("pr-fb").innerHTML = "<strong>" + right + " of " + total + ".</strong> " +
+    (right === total
+      ? "Every solution has both of its scheme lines."
+      : "A solution needs BOTH of its description lines. One line is one of the two " +
+        "description marks, not both.");
+  el("pr-score").textContent = PAIR_RULE + " — November 2025 Paper 13 4(a), six marks.";
+};
+el("pr-clear").onclick = function () {
+  prFill = {}; prSel = null; prLocked = false;
+  el("pr-fb").className = "fb";
+  el("pr-score").innerHTML = "&nbsp;";
+  prRender();
+};
+
+/* ------------------------------------------------------------------
+ * The four schemes, each printed in its own order.
+ * ---------------------------------------------------------------- */
+var FIREWALL = [
+  "Criteria can be set (for traffic) such as a blacklist/whitelist (of IP addresses)",
+  "It will examine traffic coming into the network",
+  "It will check that the traffic meets the set criteria and will reject it if it does " +
+    "not meet criteria",
+  "Certain ports used by hackers can be blocked/closed"
+];
+var FIREWALL_DIAGRAM = [
+  "Traffic passing both ways through the firewall",
+  "An indication that criteria is set for the firewall",
+  "Traffic is compared to criteria",
+  "Traffic being rejected if it does/does not meet criteria",
+  "Traffic being accepted if it does/does not meet criteria"
+];
+var PROXY = [
+  "It examines each request/incoming transmission",
+  "It can slow down the rate at which/limits the number of requests sent to the server",
+  "It can use caching to respond to the request (rather than forwarding it to the server)",
+  "It can stop any requests from a certain IP"
+];
+var ACCESS = [
+  "Providing users with different permission for the data",
+  "Limiting access to reading data limiting the data that can be viewed",
+  "Limiting access to editing data // limiting the data that can be deleted / changed",
+  "Normally linked to a username"
+];
+var SSL = [
+  "Encrypted connection established using asymmetric encryption to make any data sent " +
+    "meaningless",
+  "The web browser asks the web server to identify itself.",
+  "by sending its digital certificate.",
+  "The digital certificate is authenticated/validated by the web browser.",
+  "If the certificate is authenticated/valid, the connection is secure/the transaction " +
+    "can begin.",
+  "If the certificate is not authenticated/invalid, the connection is not secure/the " +
+    "transaction is cancelled/rejected/user is notified"
+];
+var SPOT_PHISHING = [
+  "Check the email address that the email has been sent from",
+  "Check the tone/spelling of the email",
+  "Check the URL that is attached to the link"
+];
+
+function numbered(id, arr) {
+  el(id).innerHTML = "<ol>" + arr.map(function (t) {
+    return "<li>" + esc(t) + "</li>";
+  }).join("") + "</ol>";
+}
+numbered("firewall", FIREWALL);
+numbered("firewall-diagram", FIREWALL_DIAGRAM);
+numbered("proxy", PROXY);
+numbered("access", ACCESS);
+numbered("ssl", SSL);
+numbered("spot", SPOT_PHISHING);
+
+/* ------------------------------------------------------------------
+ * The proxy/firewall comparison, and the widget that marks a claim.
+ *
+ * A claim is sorted by SEARCHING the published lists: if it is in the
+ * similarities it is a similarity; if it names both halves of one of the
+ * differences it is a difference; if it names only one half it is half a
+ * difference and scores nothing. No claim carries a stored verdict.
+ * ---------------------------------------------------------------- */
+var SIMILARITIES = [
+  "Check incoming and outgoing signals // filter traffic",
+  "Store whitelist/blacklist",
+  "Block incoming/outgoing signals",
+  "Both block unauthorised access",
+  "Keep a log of traffic",
+  "Both can be hardware or software (or both)"
+];
+var AXES = [
+  { proxy: "Proxy can hide user's IP address",
+    firewall: "firewall does not hide the user's IP address" },
+  { proxy: "Proxy intention is to divert attack from server",
+    firewall: "firewall is to stop unauthorised access" },
+  { proxy: "Proxy protects a server",
+    firewall: "firewall protects individual computer" },
+  { proxy: "Proxy examines/processes requests for a website",
+    firewall: "a firewall does not (checks type of signal) // Proxy "
+      + "processes client-side requests whereas firewall filters packets" },
+  { proxy: "Proxy transmits website data to the user",
+    firewall: "a firewall does not (it allows valid signals)" },
+  { proxy: "Proxy allows faster access to a web page using cache",
+    firewall: "a firewall does not (allow faster access or have cache)" },
+  { proxy: "Proxy can hide internal network from internet",
+    firewall: "a firewall cannot" },
+];
+el("sims").innerHTML = SIMILARITIES.map(function (t) {
+  return "<li>" + esc(t) + "</li>";
+}).join("");
+el("axes").innerHTML = AXES.map(function (ax) {
+  return '<div class="axes"><div class="ax p">' + esc(ax.proxy) +
+    '</div><div class="ax f">' + esc(ax.firewall) + "</div></div>";
+}).join("");
+
+function verdictFor(c) {
+  /* c.keys are the phrases the claim makes. A claim is judged by which of
+   * the published lists those phrases are found in. */
+  var low = function (s) { return String(s).toLowerCase(); };
+  var sim = SIMILARITIES.some(function (s) {
+    return c.keys.some(function (k) { return low(s).indexOf(low(k)) >= 0; });
+  });
+  if (sim) return "similarity";
+  var halves = 0;
+  AXES.forEach(function (ax) {
+    var p = c.keys.some(function (k) { return low(ax.proxy).indexOf(low(k)) >= 0; });
+    var f = c.keys.some(function (k) { return low(ax.firewall).indexOf(low(k)) >= 0; });
+    if (p && f) halves = 2;
+    else if ((p || f) && halves < 1) halves = 1;
+  });
+  if (halves === 2) return "difference";
+  if (halves === 1) return "half";
+  return "neither";
+}
+
+var CLAIMS = [
+  { text: "Both of them block unauthorised access.", keys: ["block unauthorised access"] },
+  { text: "A proxy server can hide the user’s IP address, whereas a firewall does not.",
+    keys: ["hide user's IP address", "does not hide the user's IP address"] },
+  { text: "A proxy server can hide the user’s IP address.",
+    keys: ["hide user's IP address"] },
+  { text: "Both keep a log of traffic.", keys: ["Keep a log of traffic"] },
+  { text: "A proxy server protects a server, whereas a firewall protects an individual " +
+      "computer.", keys: ["Proxy protects a server", "firewall protects individual computer"] },
+  { text: "A firewall protects an individual computer.",
+    keys: ["firewall protects individual computer"] },
+  { text: "Both store a whitelist or a blacklist.", keys: ["Store whitelist/blacklist"] },
+  /* a similarity that does NOT open with "Both" — the shape of the sentence
+   * must not be what decides the verdict */
+  { text: "A proxy server and a firewall each keep a log of traffic.",
+    keys: ["Keep a log of traffic"] },
+  { text: "Each of them can be hardware or software.",
+    keys: ["Both can be hardware or software"] },
+  { text: "A firewall is for stopping unauthorised access.",
+    keys: ["firewall is to stop unauthorised access"] }
+];
+var VERDICTS = [
+  { id: "similarity", label: "A similarity — one mark" },
+  { id: "difference", label: "A difference — one mark" },
+  { id: "half", label: "Half a difference — no marks" },
+  { id: "neither", label: "Neither" }
+];
+var stOrder = shuffle(CLAIMS.map(function (_, i) { return i; }));
+var stAt = 0, stRight = 0, stDone = 0, stLocked = false;
+
+function stRender() {
+  var c = CLAIMS[stOrder[stAt % stOrder.length]];
+  stLocked = false;
+  el("st-claim").textContent = c.text;
+  el("st-opts").innerHTML = "";
+  VERDICTS.forEach(function (v) {
+    var b = document.createElement("button");
+    b.className = "sb";
+    b.textContent = v.label;
+    b.onclick = function () { stAnswer(c, v, b); };
+    el("st-opts").appendChild(b);
+  });
+  el("st-fb").className = "fb";
+  el("st-fb").innerHTML = "";
+}
+function stAnswer(c, chosen, b) {
+  if (stLocked) return;
+  stLocked = true;
+  stDone += 1;
+  var want = verdictFor(c);
+  var good = chosen.id === want;
+  if (good) stRight += 1;
+  b.className = "sb " + (good ? "right" : "wrong");
+  var wantLabel = VERDICTS.filter(function (v) { return v.id === want; })[0].label;
+  var msg = (good ? "<strong>Right.</strong> " :
+    "<strong>No.</strong> It is <strong>" + wantLabel + "</strong>. ");
+  if (want === "similarity") {
+    msg += "It is in the scheme’s list of similarities, and the question credits any two.";
+  } else if (want === "difference") {
+    msg += "It names BOTH halves, which is what the scheme requires: “both sides needed " +
+      "unless clearly and accurately implied”.";
+  } else if (want === "half") {
+    msg += "It names one half of a published difference and not the other. The scheme wants " +
+      "both sides, so this earns nothing.";
+  } else {
+    msg += "It is in none of the scheme’s lists.";
+  }
+  el("st-fb").className = "fb show";
+  el("st-fb").innerHTML = msg;
+  el("st-score").textContent = "Score: " + stRight + " / " + stDone;
+  el("st-bar").style.width = (stDone ? (stRight / stDone) * 100 : 0) + "%";
+}
+el("st-next").onclick = function () { stAt += 1; stRender(); };
+el("st-restart").onclick = function () {
+  stAt = 0; stRight = 0; stDone = 0;
+  stOrder = shuffle(CLAIMS.map(function (_, i) { return i; }));
+  stRender();
+  el("st-score").textContent = "Score: 0 / 0";
+  el("st-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 4 — the SSL cloze, November 2024 Paper 12 7(e).
+ *
+ * THREE OF THE FIVE ANSWERS REPEAT. "web browser" is both the first blank
+ * and the fourth, and "web server" is both the second and the third, so a
+ * term cannot be struck off the list once used — the paper says so:
+ * "some terms may be used more than once".
+ * ---------------------------------------------------------------- */
+var CLOZE = [
+  { paper: "The web browser asks the web server to identify itself.", slot: "web browser" },
+  { paper: "The web browser asks the web server to identify itself.", slot: "web server" },
+  { paper: "The web server sends back its digital certificate.", slot: "web server" },
+  { paper: "The web browser authenticates the digital certificate.", slot: "web browser" },
+  { paper: "If it is authentic, encrypted data transmission begins.", slot: "encrypted" }
+];
+var BLANKS = CLOZE.map(function (c) { return c.slot; });
+var BANK = ["encrypted", "file server", "hypertext markup language (HTML)",
+  "hypertext transfer protocol (HTTP)", "operating system", "search engine",
+  "unencrypted", "URL", "web browser", "web server"];
+
+var czSel = null, czFill = [], czLocked = false;
+
+function czParagraph() {
+  var seen = [], out = "";
+  CLOZE.forEach(function (c, i) {
+    if (seen.indexOf(c.paper) < 0) { seen.push(c.paper); out += " " + c.paper; }
+    out = out.replace(c.slot, "\u0000" + i + "\u0000");
+  });
+  return out.trim().replace(/\u0000(\d+)\u0000/g, function (m, i) {
+    return '<span class="blank" data-i="' + i + '">' +
+      (czFill[i] || "— " + (Number(i) + 1) + " —") + "</span>";
+  });
+}
+function czRender() {
+  el("cz-text").innerHTML = czParagraph();
+  el("cz-bank").innerHTML = BANK.map(function (w, i) {
+    /* NO "used" CLASS HERE. A term may be used more than once in this
+     * question, so striking one off after a single use would make the
+     * right answer impossible to give. */
+    return '<button class="word' + (czSel === w ? " sel" : "") +
+      '" data-w="' + i + '">' + w + "</button>";
+  }).join("");
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    b.onclick = function () {
+      if (czLocked) return;
+      var i = +b.getAttribute("data-i");
+      if (czSel) { czFill[i] = czSel; czSel = null; } else { czFill[i] = null; }
+      czRender();
+    };
+  });
+  el("cz-bank").querySelectorAll(".word").forEach(function (w) {
+    w.onclick = function () {
+      if (czLocked) return;
+      var t = BANK[+w.getAttribute("data-w")];
+      czSel = (czSel === t) ? null : t;
+      czRender();
+    };
+  });
+}
+el("cz-check").onclick = function () {
+  if (czLocked) return;
+  czLocked = true;
+  var got = 0, wrong = [];
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    var i = +b.getAttribute("data-i");
+    var ok = czFill[i] === BLANKS[i];
+    b.className = "blank " + (ok ? "right" : "wrong");
+    b.textContent = czFill[i] || "(blank)";
+    if (ok) got += 1; else wrong.push({ n: i + 1, want: BLANKS[i], got: czFill[i] });
+  });
+  el("cz-fb").className = "fb show";
+  el("cz-fb").innerHTML = "<strong>" + got + " of " + BLANKS.length + ".</strong> " +
+    (wrong.length
+      ? "<br><br>" + wrong.map(function (w) {
+        var line = "Blank " + w.n + " should be <strong>" + w.want + "</strong>" +
+          (w.got ? ", not “" + w.got + "”" : " — you left it empty") + ".";
+        if (w.n === 5 && w.got === "unencrypted") {
+          line += " That is the exact opposite: the whole purpose of SSL is that the " +
+            "transmission IS encrypted.";
+        }
+        if (w.n <= 2) {
+          line += " The BROWSER asks the SERVER to identify itself — who asks whom is " +
+            "the whole of the first two marks.";
+        }
+        return line;
+      }).join("<br>")
+      : "One mark for each correct term in the correct order.");
+  el("cz-score").textContent = "Terms never used: " +
+    BANK.filter(function (w) { return BLANKS.indexOf(w) < 0; }).join(", ") + ".";
+};
+el("cz-clear").onclick = function () {
+  czFill = []; czSel = null; czLocked = false;
+  el("cz-fb").className = "fb";
+  el("cz-score").innerHTML = "&nbsp;";
+  czRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 5 — the recall drill.
+ * ---------------------------------------------------------------- */
+var DRILL = [
+  { q: "How is a solutions question marked?",
+    a: "One mark for the solution, two for a matching description",
+    d: ["One mark for each solution named", "Two marks for the solution, one for the " +
+      "description", "Three marks for any correct solution"] },
+  { q: "How many solutions does the syllabus name?",
+    a: "Ten", d: ["Six", "Eight", "Twelve"] },
+  { q: "You list six solutions for a six-mark question. What do you score?",
+    a: "2", d: ["6", "3", "0"] },
+  { q: "What word carries the firewall question?",
+    a: "Criteria", d: ["Encryption", "Caching", "Certificate"] },
+  { q: "What does a proxy server use to answer a request itself?",
+    a: "Caching", d: ["Criteria", "A digital certificate", "A whitelist"] },
+  { q: "A difference between a proxy server and a firewall needs what?",
+    a: "Both sides named", d: ["One clear example", "A diagram", "The threat named"] },
+  { q: "What does the web server send during SSL?",
+    a: "Its digital certificate", d: ["Its private key", "Its IP address", "A cookie"] },
+  { q: "Who authenticates the digital certificate?",
+    a: "The web browser", d: ["The web server", "The proxy server", "The firewall"] },
+  { q: "“Different access levels” on its own is rejected. What should you add?",
+    a: "A named permission, such as read-only",
+    d: ["The name of the threat", "An example of a user", "The word encryption"] },
+  { q: "Which of these has NEVER been asked in a question paper?",
+    a: "Privacy settings", d: ["Firewalls", "Access levels", "Proxy-servers"] },
+  { q: "Where do “checking the spelling and tone” and “checking the URL” " +
+      "actually appear?",
+    a: "As ways to identify phishing",
+    d: ["As a question on privacy settings", "In the SSL cloze",
+      "In the firewall diagram"] },
+  { q: "Anti-spyware stops a hacker doing what?",
+    a: "Using spyware to discover passwords",
+    d: ["Flooding the server with requests", "Redirecting a web address",
+      "Faking a digital certificate"] }
+];
+var drillPool = [], drillAt = 0, drillRight = 0, drillDone = 0, drillLocked = false;
+
+function drillStart() {
+  drillPool = shuffle(DRILL.slice());
+  drillAt = 0; drillRight = 0; drillDone = 0;
+  el("drill-score").textContent = "Score: 0 / 0";
+  el("drill-bar").style.width = "0%";
+  drillRender();
+}
+function drillRender() {
+  if (!drillPool.length) return;
+  var q = drillPool[drillAt % drillPool.length];
+  drillLocked = false;
+  el("drill-q").textContent = q.q;
+  el("drill-opts").innerHTML = "";
+  shuffle([q.a].concat(q.d)).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (drillLocked) return;
+      drillLocked = true;
+      drillDone += 1;
+      var good = o === q.a;
+      if (good) drillRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("drill-feedback").className = "fb show";
+      el("drill-feedback").innerHTML = good
+        ? "<strong>Right.</strong>"
+        : "<strong>No.</strong> The answer is “" + esc(q.a) + "”.";
+      el("drill-score").textContent = "Score: " + drillRight + " / " + drillDone;
+      el("drill-bar").style.width = (drillDone ? (drillRight / drillDone) * 100 : 0) + "%";
+      setTimeout(function () {
+        drillAt += 1;
+        el("drill-feedback").className = "fb";
+        drillRender();
+      }, 1250);
+    };
+    el("drill-opts").appendChild(b);
+  });
+  el("drill-feedback").className = "fb";
+  el("drill-feedback").innerHTML = "";
+}
+el("drill-restart").onclick = drillStart;
+
+/* ---- first paint ---- */
+mkRender();
+prRender();
+stRender();
+czRender();
+drillStart();
+
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

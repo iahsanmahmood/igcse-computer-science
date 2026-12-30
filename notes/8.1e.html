@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1e String handling</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.1e additions ---------- */
+  /* the four operation cards */
+  .ops{display:grid; gap:13px; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); margin:16px 0}
+  .op{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:13px 15px; background:var(--white)}
+  .op h4{margin:0 0 4px; font-size:15px; font-family:var(--fm)}
+  .op .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .op code{display:block; font-size:13px; color:var(--ink)}
+  .op.o1{border-color:#6E6AA8} .op.o1 h4{color:var(--h6E6AA8)}
+  .op.o2{border-color:#2A9D9A} .op.o2 h4{color:var(--h2A9D9A)}
+  .op.o3{border-color:#3E6FB8} .op.o3 h4{color:var(--h3E6FB8)}
+  .op.o4{border-color:var(--golddk)} .op.o4 h4{color:var(--golddk-t)}
+
+  /* the two syllabus panels */
+  .naming{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); margin:16px 0}
+  .naming .side{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .naming .side.a{border-color:var(--topic)} .naming .side.a h4{color:var(--topic-t)}
+  .naming .side.b{border-color:var(--golddk)} .naming .side.b h4{color:var(--golddk-t)}
+  .naming h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .naming p{margin:0; font-size:14.5px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:52px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:3px 0; text-align:center}
+
+  /* the character ruler */
+  .rulerwrap{overflow-x:auto; margin:14px 0; padding-bottom:4px}
+  .ruler{display:inline-grid; grid-auto-flow:column; gap:2px}
+  .cell{display:grid; grid-template-rows:auto auto auto; gap:2px; text-align:center;
+    font-family:var(--fm)}
+  .cell .ch{background:var(--white); border:1.5px solid var(--line); border-radius:5px;
+    padding:7px 0; min-width:26px; font-size:15px; color:var(--ink); cursor:pointer;
+    user-select:none; transition:.1s}
+  .cell .ch:hover{border-color:var(--topic)}
+  .cell .n1{font-size:13px; color:var(--topic-t)}
+  .cell .n0{font-size:13px; color:var(--muted)}
+  .cell.pick .ch{background:var(--topicbg); border-color:var(--topic); font-weight:700}
+  .cell.inrange .ch{background:var(--goodbg); border-color:var(--good); color:var(--good-t);
+    font-weight:700}
+  .cell .ch.space{color:var(--faint)}
+  .legend{font-size:13px; color:var(--muted); margin:8px 0 0}
+  .legend b{color:var(--topic-t)} .legend i{color:var(--muted); font-style:normal}
+  .readout{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr));
+    margin-top:14px}
+  .readout div{background:var(--white); border:1px solid var(--line); border-radius:9px;
+    padding:11px 14px; font-family:var(--fm); font-size:14px;
+    color:var(--ink)}
+  .readout div span{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:var(--muted); margin-bottom:5px}
+  .target{font-size:16px; color:var(--ink); font-family:var(--fd); margin:0 0 12px}
+  .target b{color:var(--topic-t)}
+
+  /* widget 1 */
+  .exprcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px; margin-bottom:14px; text-align:center}
+  .exprcard .frag{font-family:var(--fm); font-size:19px;
+    color:var(--ink); margin:0; word-break:break-word}
+  .exprcard .ask{font-size:13.5px; color:var(--muted); margin:10px 0 0}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:14.5px; text-align:center}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1e</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>String handling</h1>
+    <p class="lede">Four operations, and the one question the syllabus deliberately leaves you two
+    ways to answer.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objective 4(e)</span>
+      <span>2 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-four"><i></i><span>The four operations</span></a></li><li><a href="#sec-convention"><i></i><span>Where does counting start?</span></a></li><li><a href="#sec-stated"><i></i><span>When it matters, the question tells you</span></a></li><li><a href="#sec-both"><i></i><span>When it does not, both answers are right</span></a></li><li><a href="#sec-validation"><i></i><span>Validating a string</span></a></li><li><a href="#sec-loop"><i></i><span>A loop over every character</span></a></li><li><a href="#sec-returns"><i></i><span>Try it &mdash; what does it return?</span></a></li><li><a href="#sec-ruler"><i></i><span>Try it &mdash; the character ruler</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">One objective with four operations in it &mdash; and one rule about counting
+  that is worth more than the four put together.</p>
+  <ol class="steps">
+    <li>Understand and use the concept of <strong>string handling</strong>: length, substring,
+    upper and lower.</li>
+    <li>Know where character counting starts &mdash; and what the syllabus says you are allowed to
+    assume.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Counted as <em>function calls</em>, across the 25 Paper&nbsp;2 question papers:</p>
+    <ul>
+      <li><code>LENGTH(</code> in <strong>9</strong>, <code>SUBSTRING(</code> in
+      <strong>8</strong>.</li>
+      <li><code>UCASE(</code> and <code>LCASE(</code> in only <strong>1</strong> question paper
+      &mdash; but in <strong>6</strong> and <strong>3</strong> of the 24 mark schemes.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <span class="lab">Rarely given, often accepted</span>
+    <p>That gap is the same pattern as <code>CASE OF</code> in unit&nbsp;8.1b. <code>UCASE</code>
+    and <code>LCASE</code> are seldom handed to you in a question, and often credited when you
+    reach for them yourself &mdash; usually to make a comparison work whatever case the user
+    typed.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">The names</span>
+    <p>The subject content calls them <em>upper</em> and <em>lower</em>; the pseudocode section
+    defines <code>UCASE</code> and <code>LCASE</code>. Same two operations.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-four">
+  <h2><span class="num">1</span> The four operations</h2>
+  <p class="subtitle">All four are library routines: a name, brackets, and something handed
+  back.</p>
+
+  <div class="ops">
+    <div class="op o1"><h4>LENGTH(s)</h4>
+      <p class="gloss">how many characters</p>
+      <code>LENGTH("Happy Days") &rarr; 10</code></div>
+    <div class="op o2"><h4>UCASE(s)</h4>
+      <p class="gloss">all characters in upper case</p>
+      <code>UCASE("Happy") &rarr; "HAPPY"</code></div>
+    <div class="op o3"><h4>LCASE(s)</h4>
+      <p class="gloss">all characters in lower case</p>
+      <code>LCASE('W') &rarr; 'w'</code></div>
+    <div class="op o4"><h4>SUBSTRING(s, start, length)</h4>
+      <p class="gloss">part of a string</p>
+      <code>SUBSTRING("Happy Days", 1, 5) &rarr; "Happy"</code></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><code>LENGTH(&lt;identifier&gt;)</code> &mdash; <em>&ldquo;Returns the integer value
+    representing the length of string. The identifier should be of data type string.&rdquo;</em></p>
+    <p><code>UCASE(&lt;identifier&gt;)</code> &mdash; <em>&ldquo;Returns the string/character with
+    all characters in upper case. The identifier should be of data type string or char.&rdquo;</em></p>
+    <p><code>SUBSTRING(&lt;identifier&gt;, &lt;start&gt;, &lt;length&gt;)</code> &mdash;
+    <em>&ldquo;Returns a string of length length starting at position start. The identifier should
+    be of data type string, length and start should be positive, and data type integer.&rdquo;</em></p>
+  </div>
+
+  <h3>Three things that cost marks</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The trap</th><th>Why it bites</th></tr></thead>
+    <tbody>
+      <tr><td>The third argument is a <strong>length</strong></td>
+        <td>not an end position. <code>SUBSTRING(Quote, 3, 5)</code> starts at 3 and takes
+        <strong>five</strong> characters &mdash; it does not run from 3 to 5. Say it as
+        &ldquo;start here, take this many&rdquo;.</td></tr>
+      <tr><td>They <strong>return</strong>, they do not change</td>
+        <td><code>UCASE(Name)</code> hands you back an upper-case copy and leaves
+        <code>Name</code> alone. To keep it you must write
+        <code>Name &larr; UCASE(Name)</code>.</td></tr>
+      <tr><td><strong>Spaces are characters</strong></td>
+        <td><code>LENGTH("Hello World")</code> is 11, not 10. The syllabus makes the same point
+        with its own example: <code>LENGTH("Happy Days")</code> returns 10.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">One returns a number</span>
+    <p><code>LENGTH</code> gives back an <strong>INTEGER</strong>. The other three give back a
+    <strong>STRING</strong>. That matters the moment you store the answer in a variable &mdash;
+    unit&nbsp;8.1a.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Always do something with the result. <code>UCASE(Name)</code> on a line alone does nothing. Assign it, <code>Name ← UCASE(Name)</code>, or output it.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-convention">
+  <h2><span class="num">2</span> Where does counting start?</h2>
+  <p class="subtitle">The syllabus answers this twice, and the two answers are both true.</p>
+
+  <div class="naming">
+    <div class="side a">
+      <h4>Page 27 &middot; objective 4(e)</h4>
+      <p>&ldquo;The first character of the string can be <strong>position zero or one</strong>.&rdquo;</p>
+    </div>
+    <div class="side b">
+      <h4>Page 41 &middot; the pseudocode section</h4>
+      <p>&ldquo;Generally, a start position of <strong>1</strong> is the first character in the
+      string.&rdquo;</p>
+    </div>
+  </div>
+
+  <p>These do not contradict each other. The first says what you are <strong>allowed</strong> to
+  write; the second says what the syllabus&rsquo;s own pseudocode <strong>does</strong> &mdash; and
+  all four of its worked examples are 1-based. So write 1-based by default, and know that 0-based
+  is not wrong.</p>
+
+  <div class="note good">
+    <span class="lab">The rule for the exam</span>
+    <p>If the question <strong>states</strong> where counting starts, use the one it states. If it
+    does not, <strong>either is accepted</strong> &mdash; but be consistent within your answer.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">And only one number ever moves</span>
+    <p><code>LENGTH</code> counts characters, not positions, so it is the same either way.
+    &ldquo;Take three characters&rdquo; is three either way. The <strong>only</strong> number that
+    depends on the convention is the <strong>start</strong> argument of <code>SUBSTRING</code>.
+    That turns a vague worry into one thing to check.</p>
+  </div>
+
+  <p>Sections&nbsp;3 and&nbsp;4 are the published evidence for both halves of that rule: one
+  question that states the convention, and one mark scheme that pays both.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-stated">
+  <h2><span class="num">3</span> When it matters, the question tells you</h2>
+  <p class="subtitle">November 2023 Paper 22 question 7. [5]</p>
+
+  <div class="note">
+    <span class="lab">The stem, verbatim</span>
+    <p><em>&ldquo;The string operation SUBSTRING(Quote, Start, Number) returns a string from Quote
+    beginning at position Start that is Number characters long. <strong>The first character in
+    Quote is in position 1.</strong>&rdquo;</em></p>
+  </div>
+
+  <p>Cambridge defined the convention inside the question, because the answer depends on it. The
+  task was to store <code>"Learning Never Exhausts The Mind"</code> in <code>Quote</code>, extract
+  and display <code>"The Mind"</code>, and output the original string in lower case.</p>
+
+  <div class="codeblock"><span class="cap">Count it on paper</span> L  e  a  r  n  i  n  g  ·  N  e  v  e  r  ·  E  x  h  a  u  s  t  s  ·  T  h  e  ·  M  i  n  d
+ 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32
+                                                                     <span class="hl">&uarr; Start = 25, and "The Mind" is 8 characters</span></div>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>storing string in Quote</span></div>
+    <div class="mp"><b>MP2</b><span>correct assignment for Start // sending correct start value</span></div>
+    <div class="mp"><b>MP3</b><span>correct assignment for Number // sending correct number of characters</span></div>
+    <div class="mp"><b>MP4</b><span>use of SUBSTRING function with first parameter as Quote, or
+      equivalent, plus two other parameters</span></div>
+    <div class="mp"><b>MP5</b><span>correct use of LCASE function</span></div>
+    <div class="mp"><b>MP6</b><span>two correct outputs</span></div>
+  </div>
+
+  <div class="codeblock"><span class="cap">The published answer</span>Quote &larr; "Learning Never Exhausts The Mind"
+Start &larr; 25
+Number &larr; 8
+OUTPUT SUBSTRING(Quote, Start, Number)
+OUTPUT LCASE(Quote)</div>
+
+  <div class="note key">
+    <span class="lab">Why six mark points for five marks</span>
+    <p>The question says &ldquo;write pseudocode statement<strong>s</strong>&rdquo;. Assigning
+    <code>Start</code> and <code>Number</code> to variables of their own earns two of the five
+    marks &mdash; so the long way round is the better-paid way round.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The method, worth copying</span>
+    <p>Write the string out. Number every character underneath it. Find the start, then count how
+    many characters you need. Two minutes with a pencil beats guessing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-both">
+  <h2><span class="num">4</span> When it does not, both answers are right</h2>
+  <p class="subtitle">June 2026 Paper 23 question 6(b). [2]</p>
+
+  <p><code>Fact</code> holds <code>"I learnt to program in computer science"</code>. The question
+  asks you to &ldquo;use a string function to output the word <em>program</em>&rdquo;. The stem says
+  nothing about where counting starts.</p>
+
+  <div class="codeblock"><span class="cap">Fact holds&hellip;</span> I  ·  l  e  a  r  n  t  ·  t  o  ·  p  r  o  g  r  a  m
+ 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19
+                         <span class="hl">&uarr; counting from 1 the p is 13 · counting from 0 it is 12</span></div>
+
+  <div class="note good">
+    <span class="lab">The mark scheme, verbatim</span>
+    <p><em>&ldquo;Correct use of SUBSTRING with Fact &middot; and two other parameters (13 and 7)
+    as an OUTPUT statement, <strong>accept 12 and 7</strong>.&rdquo;</em></p>
+    <p>Example: <code>OUTPUT SUBSTRING(Fact, 13, 7)</code>, accept
+    <code>OUTPUT SUBSTRING(Fact, 12, 7)</code>.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Both are marked right</span>
+    <p>13 is where the <code>p</code> is if you count from 1. 12 is where it is if you count from 0.
+    The published scheme pays both &mdash; that is the syllabus&rsquo;s &ldquo;zero or one&rdquo;
+    sentence arriving in a real mark scheme. The length, 7, is the same either way.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">What is not accepted</span>
+    <p>13 with the wrong length. Or counting from 1 in one line and from 0 in the next.
+    <strong>Pick one and stay with it.</strong></p>
+  </div>
+
+  <p>Part (a) of the same question is three more marks and is pure section&nbsp;1: output
+  <code>LENGTH(Fact)</code> and <code>UCASE(Fact)</code>, with a mark for each function and a mark
+  for both being output.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-validation">
+  <h2><span class="num">5</span> Validating a string</h2>
+  <p class="subtitle">June 2024 Paper 22 question 4(b). Two marks each, and the same mark split both
+  times.</p>
+
+  <p>A product code must be six characters long and must start with <code>"PD"</code>. Two
+  two-mark questions, and both published answers are a <code>REPEAT &hellip; UNTIL</code> loop from
+  unit&nbsp;8.1c &mdash; because this is validation, and you must ask once before you can judge the
+  answer.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">(b)(i) six characters long [2]</span>REPEAT
+    INPUT Product
+UNTIL LENGTH(Product) = 6</div>
+    <div class="codeblock"><span class="cap">(b)(ii) starts with "PD" [2]</span>REPEAT
+    INPUT Product
+UNTIL SUBSTRING(Product, 1, 2) = "PD"</div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The same mark split both times</span>
+    <p><em>&ldquo;One mark for correct use of the LENGTH operation, one mark for appropriate
+    test.&rdquo;</em> Using the function earns one mark; comparing its answer with something earns
+    the other. <strong>Half the marks are for the test.</strong></p>
+  </div>
+
+  <div class="note">
+    <span class="lab">String handling almost never appears alone</span>
+    <p>It turns up inside a validation loop, or inside a loop over the characters. Both of those
+    are units you already have.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loop">
+  <h2><span class="num">6</span> A loop over every character</h2>
+  <p class="subtitle">LENGTH gives the upper limit; SUBSTRING gives you one character at a time.</p>
+
+  <div class="codeblock"><span class="cap">Counting the vowels in a word</span>Count &larr; 0
+FOR Index &larr; 1 TO LENGTH(Word)
+    Letter &larr; UCASE(SUBSTRING(Word, Index, 1))
+    IF Letter = "A" OR Letter = "E" OR Letter = "I"
+      OR Letter = "O" OR Letter = "U"
+        THEN Count &larr; Count + 1
+    ENDIF
+NEXT Index</div>
+
+  <ul>
+    <li><code>LENGTH(Word)</code> as the <code>TO</code> value is what makes the loop fit
+    <em>any</em> word. Do not hard-code 8.</li>
+    <li><code>SUBSTRING(Word, Index, 1)</code> &mdash; a length of <strong>1</strong> gives exactly
+    one character. That is how you get at a single letter.</li>
+    <li><code>UCASE</code> around it makes the test work for <code>a</code> as well as
+    <code>A</code>, without writing ten comparisons.</li>
+  </ul>
+
+  <div class="note key">
+    <span class="lab">This is 8.1c and 8.1d with a string</span>
+    <p>A count-controlled loop, a counter set to zero before it, a selection inside, and the
+    counting line inside that. Nothing here is new except where the data comes from.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-returns">
+  <h2><span class="num">7</span> Try it &mdash; what does it return?</h2>
+  <p class="subtitle">Sixteen operations. Count carefully &mdash; spaces are characters, and all of
+  these count from 1.</p>
+
+  <div class="widget" id="retw">
+    <div class="exprcard">
+      <p class="frag" id="rw-frag">&nbsp;</p>
+      <p class="ask" id="rw-ask">What does it return?</p>
+    </div>
+    <div class="valbtns" id="rw-opts"></div>
+    <div id="rw-fb" class="fb"></div>
+    <span class="progress"><i id="rw-bar"></i></span>
+    <p class="scoreline" id="rw-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="rw-next" class="primary">Next</button>
+      <button id="rw-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ruler">
+  <h2><span class="num">8</span> Try it &mdash; the character ruler</h2>
+  <p class="subtitle">Click the first character you want, then the last. The ruler writes the
+  pseudocode for you &mdash; both ways.</p>
+
+  <div class="widget" id="rulerw">
+    <div class="controls">
+      <label class="fieldlab" for="ru-task">Task</label>
+      <select id="ru-task"></select>
+      <button id="ru-check" class="primary">Check</button>
+      <button id="ru-clear" class="ghost">Clear</button>
+    </div>
+    <p class="target" id="ru-target">&nbsp;</p>
+    <div class="rulerwrap"><div class="ruler" id="ru-cells"></div></div>
+    <p class="legend"><b>top row</b> counting from one &middot; <i>bottom row</i> counting from
+    zero</p>
+    <div class="readout">
+      <div><span>Counting from 1</span><em id="ru-one">&mdash;</em></div>
+      <div><span>Counting from 0</span><em id="ru-zero">&mdash;</em></div>
+      <div><span>You selected</span><em id="ru-sel">&mdash;</em></div>
+    </div>
+    <div id="ru-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">The four operations, the counting rule and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="op">The four operations</option>
+        <option value="co">Counting and conventions</option>
+        <option value="us">Using them in algorithms</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">10</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and not one of them is choosing the wrong convention.</p>
+  <ol class="steps">
+    <li><strong>Using the third argument of SUBSTRING as an end position.</strong> It is a
+    length.</li>
+    <li><strong>Writing <code>UCASE(Name)</code> with no assignment</strong> &mdash; it returns a
+    copy and changes nothing.</li>
+    <li><strong>Forgetting that spaces are characters</strong>, so every <code>LENGTH</code> comes
+    out one or two short.</li>
+    <li><strong>Hard-coding the length</strong> instead of using <code>LENGTH(Word)</code>, so the
+    algorithm only works for one word.</li>
+    <li><strong>Mixing the two conventions inside one answer</strong> &mdash; counting from 1 in
+    one line and from 0 in the next.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Write the string out and number it. Remember the third argument is <strong>how many</strong>,
+    not <strong>where to stop</strong>. Assign what a function returns. And pick one convention and
+    stay with it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>String handling</dt><dd>Operations that work on the characters inside a string.</dd>
+    <dt>LENGTH</dt><dd>Returns the integer value representing the length of a string.</dd>
+    <dt>SUBSTRING</dt><dd>Returns a string of a given length starting at a given position:
+    <code>SUBSTRING(&lt;identifier&gt;, &lt;start&gt;, &lt;length&gt;)</code>.</dd>
+    <dt>UCASE</dt><dd>Returns the string or character with all characters in upper case.</dd>
+    <dt>LCASE</dt><dd>Returns the string or character with all characters in lower case.</dd>
+    <dt>Position</dt><dd>Where a character sits in a string. The first character may be counted as
+    position zero or position one; the syllabus&rsquo;s own examples count from one.</dd>
+    <dt>Library routine</dt><dd>A ready-made operation you call by name, like these four and like
+    <code>MOD</code>, <code>DIV</code> and <code>ROUND</code>.</dd>
+    <dt>Returns</dt><dd>What a routine hands back. It does not change the variable you gave it,
+    which is why <code>Name &larr; UCASE(Name)</code> needs the arrow.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1f &mdash; nested statements.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>The definitions of <code>LENGTH</code>, <code>UCASE</code>, <code>LCASE</code> and
+    <code>SUBSTRING</code>, the four worked examples and the sentence &ldquo;Generally, a start
+    position of 1 is the first character in the string&rdquo; are from the <strong>0478 syllabus
+    for 2026&ndash;2028</strong>, the &ldquo;String operations (8.1.4 (e))&rdquo; part of the
+    pseudocode section.</li>
+    <li>&ldquo;The first character of the string can be position zero or one&rdquo; is from the
+    same syllabus, page 27, in the notes and guidance for objective 4(e).</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count above is over those.</li>
+    <li>The five-mark string question, its six mark points and its model answer are
+    <strong>November 2023 Paper 22 question 7</strong> [5]; the sentence fixing the convention is
+    from its own stem.</li>
+    <li>The mark scheme that accepts both conventions is <strong>June 2026 Paper 23 question
+    6(b)</strong> [2]; part (a) of the same question [3] is the <code>LENGTH</code> and
+    <code>UCASE</code> pair.</li>
+    <li>The two validation questions and their mark splits are <strong>June 2024 Paper 22 question
+    4(b)(i) and (ii)</strong> [2 each].</li>
+    <li>Counting note: these figures count <code>LENGTH(</code> as a <strong>function call</strong>,
+    with its bracket. A count of the bare word &ldquo;length&rdquo; is worthless here, because
+    these papers are full of &ldquo;length check&rdquo; (a validation check, unit&nbsp;7e),
+    &ldquo;run length encoding&rdquo; (compression, unit&nbsp;1.3b), &ldquo;binary number
+    length&rdquo; and &ldquo;fixed-length structures&rdquo; &mdash; none of which is this
+    operation.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1e"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 24 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the value that <code>LENGTH("Blue sky")</code> returns.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>8&nbsp;[1]</p><p class="no"><b>Not enough:</b> 7. The space is also a character.</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which expression returns <code>"book"</code>.</p><div class="o2"><label class="op"><b>A</b><span><code>SUBSTRING("Notebook", 4, 5)</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>SUBSTRING("Notebook", 5, 4)</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>SUBSTRING("Notebook", 5, 8)</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>SUBSTRING("Notebook", 4)</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p><code>Word</code> contains <code>"Keyboard"</code>. The first character is in position 1. Write the value that each expression returns.</p><div class="scroll"><table class="nm"><tr><th>Expression</th><th>Value</th></tr><tr><td><code>LENGTH(Word)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td><code>SUBSTRING(Word, 1, 3)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td><code>UCASE(Word)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td><code>LCASE(SUBSTRING(Word, 4, 5))</code></td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 8; Key; KEYBOARD; board. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p><code>Surname</code> stores a person’s surname. Write an expression that returns:</p><div class="pt"><div class="l"><span>(a)</span><div><p>the first character</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 4(a): your answer"></textarea><details><summary aria-label="Question 4(a): show or hide the answer"></summary><div class="an"><p>SUBSTRING(Surname, 1, 1)&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 4(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>the last character</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 4(b): your answer"></textarea><details><summary aria-label="Question 4(b): show or hide the answer"></summary><div class="an"><p>SUBSTRING(Surname, LENGTH(Surname), 1)<br>LENGTH used for the position&nbsp;[1]; the rest correct&nbsp;[1]</p><div class="self" data-m="2" role="group" aria-label="Question 4(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(c)</span><div><p>the first three characters in upper case.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 4(c): your answer"></textarea><details><summary aria-label="Question 4(c): show or hide the answer"></summary><div class="an"><p>UCASE(SUBSTRING(Surname, 1, 3))<br>SUBSTRING correct&nbsp;[1]; UCASE used correctly&nbsp;[1]</p><div class="self" data-m="2" role="group" aria-label="Question 4(c): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Write an algorithm that inputs a word and outputs each of its characters on a separate line.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">INPUT Word
+FOR Index ← 1 TO LENGTH(Word)
+    OUTPUT SUBSTRING(Word, Index, 1)
+NEXT Index</pre><ul><li>Word input&nbsp;[1]</li><li>Loop from 1 to the length of the word&nbsp;[1]</li><li>LENGTH used correctly&nbsp;[1]</li><li>One character output each time&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write an algorithm that inputs a sentence. It must output how many times the letter A appears, in upper case or lower case.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT "Enter a sentence"
+INPUT Sentence
+Count ← 0
+FOR Index ← 1 TO LENGTH(Sentence)
+    Letter ← UCASE(SUBSTRING(Sentence, Index, 1))
+    IF Letter = "A"
+      THEN
+        Count ← Count + 1
+    ENDIF
+NEXT Index
+OUTPUT "The letter A appears ", Count, " times"</pre><ul><li>Sentence input&nbsp;[1]</li><li>Count set to 0 before the loop&nbsp;[1]</li><li>Loop through every character&nbsp;[1]</li><li>One character taken with SUBSTRING&nbsp;[1]</li><li>Both cases tested, for example with UCASE&nbsp;[1]</li><li>Count increased, and output after the loop&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><code>Name</code> stores a name in lower case. Write pseudocode that changes the name to upper case and outputs it.<p class="tm">[2]</p><b>Student’s answer: 1 mark out of 2</b><pre class="cd">UCASE(Name)
+OUTPUT Name</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why the name is still output in lower case.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>UCASE returns a new value, but this value is not stored in Name&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct pseudocode.</p></div></div><span class="mk">[2]</span><textarea rows="4" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">Name ← UCASE(Name)
+OUTPUT Name</pre><ul><li>Result of UCASE assigned to a variable&nbsp;[1]</li><li>The same variable output&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1e" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1e as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1d.html">Previous unit<strong>8.1d Totalling, counting and operators</strong></a><a class="nx" href="8.1f.html">Next unit<strong>8.1f Nested statements</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1e &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — what does it return?
+ *
+ * Nothing here stores an answer. Every fragment is RUN by the little
+ * interpreter below, which implements the syllabus's four string
+ * operations and nothing else, counting from 1 as the pseudocode
+ * section does. So the feedback cannot drift away from the fragment it
+ * is explaining.
+ *
+ * The distractors are generated the same way: each predictable mistake
+ * is expressed as a REWRITE of the fragment, and the rewrite is run
+ * through the same interpreter. Reading the third argument as an end
+ * position is SUBSTRING(s, start, end - start + 1); counting from 0 is
+ * SUBSTRING(s, start + 1, length). That keeps one source of truth, and
+ * it means a wrong option is always the answer some real misreading
+ * would give rather than a number picked to look plausible.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* --- the interpreter: string literals, integers, and the four ops --- */
+  function run(src) {
+    var s = String(src), i = 0;
+    function ws() { while (i < s.length && s[i] === " ") i += 1; }
+    function value() {
+      ws();
+      if (s[i] === '"' || s[i] === "'") {
+        var q = s[i]; i += 1;
+        var j = i;
+        while (i < s.length && s[i] !== q) i += 1;
+        var lit = s.slice(j, i); i += 1;
+        return lit;
+      }
+      if (/[0-9]/.test(s[i])) {
+        var k = i;
+        while (i < s.length && /[0-9]/.test(s[i])) i += 1;
+        return Number(s.slice(k, i));
+      }
+      var name = /^[A-Z]+/.exec(s.slice(i));
+      if (!name) throw new Error("not an operation at " + i + " in " + src);
+      var fn = name[0]; i += fn.length; ws();
+      if (s[i] !== "(") throw new Error(fn + " has no bracket in " + src);
+      i += 1;
+      var args = [value()]; ws();
+      while (s[i] === ",") { i += 1; args.push(value()); ws(); }
+      if (s[i] !== ")") throw new Error(fn + " is not closed in " + src);
+      i += 1;
+      if (fn === "LENGTH") return String(args[0]).length;
+      if (fn === "UCASE") return String(args[0]).toUpperCase();
+      if (fn === "LCASE") return String(args[0]).toLowerCase();
+      if (fn === "SUBSTRING") {
+        /* counting from 1: position 1 is the first character */
+        var st = args[1] - 1, ln = args[2];
+        if (st < 0 || ln < 0) throw new Error("start and length must be positive");
+        return String(args[0]).substring(st, st + ln);
+      }
+      throw new Error("unknown operation " + fn);
+    }
+    var v = value(); ws();
+    if (i !== s.length) throw new Error("trailing input in " + src);
+    return v;
+  }
+
+  function tryRun(src) { try { return run(src); } catch (e) { return null; } }
+
+  var EXPRS = [
+    { frag: 'LENGTH("Happy Days")',
+      why: "The syllabus's own example. Ten characters, and the space between the words is one " +
+        "of the ten." },
+    { frag: 'LENGTH("Hello World")',
+      why: "Five, a space, five: eleven. Counting the letters only gives 10 and is the " +
+        "commonest wrong answer in the unit." },
+    { frag: 'LENGTH("Learning Never Exhausts The Mind")',
+      why: "Twenty-six letters and six spaces. This is the string from November 2023 Paper 22 " +
+        "question 7." },
+    { frag: 'UCASE("Happy")',
+      why: "Every character in upper case. It returns a copy — the original is untouched." },
+    { frag: 'LCASE("DAYS")',
+      why: "Every character in lower case. Not “Days”: LCASE does not know about first letters." },
+    { frag: 'LCASE("IGCSE")',
+      why: "All five characters go down. LCASE(Quote) is the second output in November 2023 " +
+        "question 7." },
+    { frag: 'SUBSTRING("Happy Days", 1, 5)',
+      why: "The syllabus's own example: start at 1 and take five characters." },
+    { frag: 'SUBSTRING("Happy Days", 7, 4)',
+      why: "The D is at 7, not 6 — position 6 is the space. Four characters from there." },
+    { frag: 'SUBSTRING("Happy Days", 3, 5)',
+      why: "Start at 3 and take FIVE characters, so it runs 3 to 7 and picks up the space. It " +
+        "does not run “from 3 to 5”." },
+    { frag: 'SUBSTRING("Computer", 4, 3)',
+      why: "C is 1, so p is 4. Three characters from there." },
+    { frag: 'SUBSTRING("Learning Never Exhausts The Mind", 25, 8)',
+      why: "Start 25, length 8 — the published answer to November 2023 Paper 22 question 7, " +
+        "whose stem fixes the first character at position 1." },
+    { frag: 'SUBSTRING("I learnt to program", 13, 7)',
+      why: "June 2026 Paper 23 question 6(b). The p is at 13 counting from 1, and the scheme " +
+        "also accepts 12 and 7 for counting from 0." },
+    { frag: 'SUBSTRING("PD1234", 1, 2)',
+      why: "June 2024 Paper 22 question 4(b)(ii): the test is " +
+        'SUBSTRING(Product, 1, 2) = "PD".' },
+    { frag: 'SUBSTRING("Mind the gap", 6, 3)',
+      why: "M is 1, the first space is 5, so t is 6. Three characters." },
+    { frag: 'LENGTH(SUBSTRING("Happy Days", 3, 5))',
+      why: "The third argument of SUBSTRING is the length, so the answer was already written " +
+        "in the question. Worth knowing as a check on your own work." },
+    { frag: 'UCASE(SUBSTRING("Happy Days", 7, 4))',
+      why: "Innermost first: SUBSTRING gives “Days”, then UCASE puts it in upper case. This is " +
+        "the shape of the character loop in section 6." },
+  ];
+
+  function quoteOf(frag) { return frag.indexOf("'") >= 0 ? "'" : '"'; }
+
+  function show(v, q) {
+    return typeof v === "number" ? String(v) : q + v + q;
+  }
+
+  /* the predictable misreadings, each one expressed as a rewrite */
+  function optionsFor(it) {
+    var right = run(it.frag);
+    var frag = it.frag;
+    var cands = [];
+    var m = frag.match(/, *(\d+), *(\d+)\)/);
+    if (m) {
+      var A = Number(m[1]), B = Number(m[2]);
+      /* third argument read as an END position */
+      cands.push(tryRun(frag.replace(m[0], ", " + A + ", " + (B - A + 1) + ")")));
+      /* counting from 0, so the start is one too far along */
+      cands.push(tryRun(frag.replace(m[0], ", " + (A + 1) + ", " + B + ")")));
+      /* one character short */
+      cands.push(tryRun(frag.replace(m[0], ", " + A + ", " + (B - 1) + ")")));
+      /* one character early */
+      cands.push(tryRun(frag.replace(m[0], ", " + (A > 1 ? A - 1 : A + 2) + ", " + B + ")")));
+    }
+    var lit = frag.match(/["']([^"']*)["']/);
+    var inner = lit ? lit[1] : "";
+    if (/^LENGTH\(["']/.test(frag)) {
+      cands.push(inner.replace(/ /g, "").length);   /* spaces not counted */
+      cands.push(right + 1);
+      cands.push(right - 1);
+    }
+    if (/^UCASE/.test(frag)) {
+      cands.push(tryRun(frag.replace("UCASE", "LCASE")));
+      cands.push(inner);
+    }
+    if (/^LCASE/.test(frag)) {
+      cands.push(tryRun(frag.replace("LCASE", "UCASE")));
+      cands.push(inner);
+      cands.push(inner.charAt(0) + inner.slice(1).toLowerCase());   /* title case */
+    }
+    if (typeof right === "number") {
+      cands.push(right + 1); cands.push(right - 1); cands.push(right + 2);
+    } else {
+      cands.push(right.toUpperCase());
+      cands.push(right.toLowerCase());
+      cands.push(right.slice(0, -1));
+      cands.push(right.replace(/ /g, ""));
+    }
+
+    var opts = [right];
+    cands.forEach(function (c) {
+      if (c === null || c === undefined) return;
+      if (typeof c !== typeof right) return;
+      if (typeof c === "number" && (c < 0 || c !== Math.round(c))) return;
+      if (typeof c === "string" && c === "") return;
+      if (opts.indexOf(c) >= 0) return;
+      opts.push(c);
+    });
+    return { right: right, opts: opts.slice(0, 4) };
+  }
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    order = shuffle(EXPRS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("rw-score").textContent = "Score: 0 / 0";
+    el("rw-bar").style.width = "0%";
+    el("rw-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("rw-frag").textContent = "That is all " + EXPRS.length + ".";
+      el("rw-ask").textContent = score + " out of " + asked + ".";
+      el("rw-opts").innerHTML = "";
+      el("rw-fb").className = "fb";
+      el("rw-next").disabled = true;
+      return;
+    }
+    var it = EXPRS[order[pos]];
+    var o = optionsFor(it);
+    var q = quoteOf(it.frag);
+    answered = false;
+    el("rw-next").disabled = true;
+    el("rw-frag").textContent = it.frag;
+    el("rw-ask").textContent = typeof o.right === "number"
+      ? "What number does it return?" : "What string does it return?";
+    el("rw-fb").className = "fb";
+    var box = el("rw-opts");
+    box.innerHTML = "";
+    shuffle(o.opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = show(v, q);
+      b.onclick = function () { pick(v, o.right, it, box, q); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, it, box, q) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === show(right, q)) b.className = "opt right";
+      else if (b.textContent === show(choice, q)) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("rw-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Yes — " : "") + it.frag + " returns " +
+      show(right, q) + ".</strong> " + it.why;
+    el("rw-score").textContent = "Score: " + score + " / " + asked;
+    el("rw-bar").style.width = Math.round(asked / EXPRS.length * 100) + "%";
+    el("rw-next").disabled = false;
+  }
+
+  el("rw-next").onclick = next;
+  el("rw-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — the character ruler.
+ *
+ * The showpiece. Both numbering rows are drawn under every character,
+ * and the two pseudocode lines are written from the SAME selection —
+ * so the only number that moves between them is the start argument,
+ * which is the whole claim of section 2 made visible.
+ *
+ * Both rows are generated from the string, never typed: a hand-aligned
+ * ruler went onto a slide a column adrift, on the one slide whose
+ * subject is counting positions. A space is drawn as a middle dot,
+ * which also makes the point that a space is a character.
+ *
+ * Marking follows June 2026 Paper 23 question 6(b): the SELECTION is
+ * what is right or wrong, and both lines it writes earn the mark.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { name: "Quote", str: "Learning Never Exhausts The Mind", want: "The Mind",
+      note: "November 2023 Paper 22 question 7. Its stem says the first character is in " +
+        "position 1, so there the 1-based line is the one to write: Start ← 25, Number ← 8." },
+    { name: "Fact", str: "I learnt to program in computer science", want: "program",
+      note: "June 2026 Paper 23 question 6(b). The stem says nothing about counting, and the " +
+        "published scheme pays “(13 and 7) … accept 12 and 7” — both of the lines above." },
+    { name: "Title", str: "Happy Days", want: "Happy",
+      note: "The syllabus's own worked example: SUBSTRING(\"Happy Days\", 1, 5) returns " +
+        "\"Happy\"." },
+    { name: "Title", str: "Happy Days", want: "Days",
+      note: "The D is at 7 counting from 1, because position 6 is the space." },
+    { name: "Product", str: "PD1234", want: "PD",
+      note: "June 2024 Paper 22 question 4(b)(ii): UNTIL SUBSTRING(Product, 1, 2) = \"PD\"." },
+    { name: "Phrase", str: "Mind the gap", want: "the",
+      note: "Three characters starting at 6. Both spaces are characters." },
+    { name: "Code", str: "0478 Computer Science", want: "Science",
+      note: "Seven characters starting at 15. Count the space at 5 and the space at 14." },
+  ];
+
+  var task = TASKS[0], selA = null, selB = null;
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function build() {
+    var box = el("ru-cells");
+    box.innerHTML = "";
+    task.str.split("").forEach(function (c, i) {
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      var ch = document.createElement("div");
+      ch.className = c === " " ? "ch space" : "ch";
+      ch.textContent = c === " " ? "·" : c;
+      ch.onclick = function () { clicked(i); };
+      var n1 = document.createElement("div");
+      n1.className = "n1";
+      n1.textContent = String(i + 1);
+      var n0 = document.createElement("div");
+      n0.className = "n0";
+      n0.textContent = String(i);
+      cell.appendChild(ch);
+      cell.appendChild(n1);
+      cell.appendChild(n0);
+      box.appendChild(cell);
+    });
+  }
+
+  function clicked(i) {
+    if (selA === null || selB !== null) { selA = i; selB = null; }
+    else if (i < selA) { selA = i; selB = null; }
+    else { selB = i; }
+    paint();
+    el("ru-fb").className = "fb";
+  }
+
+  function paint() {
+    var cells = el("ru-cells").children;
+    var lo = selA, hi = selB;
+    for (var i = 0; i < cells.length; i += 1) {
+      var cls = "cell";
+      if (lo !== null && hi === null && i === lo) cls = "cell pick";
+      else if (lo !== null && hi !== null) {
+        if (i === lo || i === hi) cls = "cell pick";
+        else if (i > lo && i < hi) cls = "cell inrange";
+      }
+      cells[i].className = cls;
+    }
+    if (lo === null) {
+      el("ru-one").textContent = "—";
+      el("ru-zero").textContent = "—";
+      el("ru-sel").textContent = "—";
+      return;
+    }
+    if (hi === null) {
+      el("ru-one").textContent = "SUBSTRING(" + task.name + ", " + (lo + 1) + ", ?)";
+      el("ru-zero").textContent = "SUBSTRING(" + task.name + ", " + lo + ", ?)";
+      el("ru-sel").textContent = "now click the last character";
+      return;
+    }
+    var len = hi - lo + 1;
+    el("ru-one").textContent = "SUBSTRING(" + task.name + ", " + (lo + 1) + ", " + len + ")";
+    el("ru-zero").textContent = "SUBSTRING(" + task.name + ", " + lo + ", " + len + ")";
+    el("ru-sel").textContent = '"' + task.str.substring(lo, hi + 1) + '"';
+  }
+
+  function check() {
+    var fb = el("ru-fb");
+    fb.className = "fb show";
+    if (selA === null || selB === null) {
+      fb.innerHTML = "<strong>Nothing to check yet.</strong> Click the first character you " +
+        "want, then the last one.";
+      return;
+    }
+    var lo = selA, hi = selB, len = hi - lo + 1;
+    var got = task.str.substring(lo, hi + 1);
+    var wantStart = task.str.indexOf(task.want);
+    var wantLen = task.want.length;
+    var one = "SUBSTRING(" + task.name + ", " + (lo + 1) + ", " + len + ")";
+    var zero = "SUBSTRING(" + task.name + ", " + lo + ", " + len + ")";
+
+    if (got === task.want) {
+      fb.innerHTML = "<strong>Correct — and both lines above are right.</strong> " +
+        esc(one) + " counting from 1, " + esc(zero) + " counting from 0. Only the start " +
+        "argument moved; the length is " + len + " either way. " + esc(task.note);
+      return;
+    }
+    var diag;
+    var trimmed = got.replace(/^ +| +$/g, "") === task.want;
+    if (lo === wantStart) {
+      /* the start being right is the most useful thing to say first, and the
+       * third argument is the reason the selection is wrong whatever the extra
+       * character happens to be */
+      diag = "Your start is right, but the third argument is <strong>how many</strong> " +
+        "characters, not where to stop. You want " + wantLen + ", not " + len + ".";
+      if (trimmed) diag += " And the character you have taken in is a space, which counts.";
+    } else if (trimmed) {
+      diag = "You have taken in a space at one end. A space is a character and it counts.";
+    } else if (len === wantLen) {
+      diag = Math.abs(lo - wantStart) === 1
+        ? "Your length is right and your start is one character out. Count again — the spaces " +
+          "count too."
+        : "Your length is right; the start is not. Counting from 1 it should be " +
+          (wantStart + 1) + ".";
+    } else {
+      diag = "Counting from 1 it is SUBSTRING(" + task.name + ", " + (wantStart + 1) + ", " +
+        wantLen + "), and counting from 0 it is SUBSTRING(" + task.name + ", " + wantStart +
+        ", " + wantLen + ").";
+    }
+    fb.innerHTML = '<strong>You selected "' + esc(got) + '", not "' + esc(task.want) +
+      '".</strong> ' + diag;
+  }
+
+  function load() {
+    task = TASKS[Number(el("ru-task").value)];
+    selA = null; selB = null;
+    el("ru-target").innerHTML = "In <b>" + task.name + '</b> = "' + esc(task.str) +
+      '" select <b>"' + esc(task.want) + '"</b>.';
+    el("ru-fb").className = "fb";
+    build();
+    paint();
+  }
+
+  var sel = el("ru-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = '"' + t.want + '" from ' + t.name;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("ru-check").onclick = check;
+  el("ru-clear").onclick = function () { selA = null; selB = null; el("ru-fb").className = "fb"; paint(); };
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: the four operations, the counting conventions, and
+ * using them inside an algorithm. Every “why” is either a published
+ * mark-scheme line or a sentence from the syllabus, so the drill
+ * cannot teach anything the unit does not.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- the four operations ---- */
+    { t: "op", q: "What does LENGTH return?",
+      o: ["The number of characters in the string", "The position of the last character",
+        "The string in upper case", "The number of words in the string"],
+      a: 0, why: "The syllabus: “Returns the integer value representing the length of string.” " +
+        "It is the only one of the four that returns a number." },
+    { t: "op", q: "LENGTH(\"Happy Days\") returns…",
+      o: ["10", "9", "11", "2"],
+      a: 0, why: "The syllabus's own example. Nine letters and one space." },
+    { t: "op", q: "What are the three arguments of SUBSTRING, in order?",
+      o: ["the string, the start position, the length",
+        "the string, the start position, the end position",
+        "the string, the length, the start position",
+        "the start position, the length, the string"],
+      a: 0, why: "SUBSTRING(&lt;identifier&gt;, &lt;start&gt;, &lt;length&gt;) — “returns a " +
+        "string of length length starting at position start”." },
+    { t: "op", q: "Name holds \"ahsan\". The program runs UCASE(Name). What does Name hold now?",
+      o: ["\"ahsan\"", "\"AHSAN\"", "\"Ahsan\"", "Nothing — the line is an error"],
+      a: 0, why: "These operations RETURN a value and change nothing. To keep it you must " +
+        "write Name ← UCASE(Name)." },
+    { t: "op", q: "Which of the four returns an INTEGER?",
+      o: ["LENGTH", "SUBSTRING", "UCASE", "All four do"],
+      a: 0, why: "The other three return a string or a char. It matters the moment you store " +
+        "the answer in a variable." },
+    { t: "op", q: "How do you get at one single character of a string?",
+      o: ["SUBSTRING with a length of 1", "LENGTH with a start position",
+        "SUBSTRING with a length of 0", "You cannot — you must use an array"],
+      a: 0, why: "SUBSTRING(Word, Index, 1). That is what makes a loop over every character " +
+        "possible." },
+
+    /* ---- counting and conventions ---- */
+    { t: "co", q: "Page 27 of the syllabus says the first character of a string can be…",
+      o: ["position zero or one", "position one only", "position zero only",
+        "any position you declare"],
+      a: 0, why: "Verbatim: “The first character of the string can be position zero or one.”" },
+    { t: "co", q: "The pseudocode section says: “Generally, a start position of ___ is the " +
+        "first character in the string.”",
+      o: ["1", "0", "either", "it does not say"],
+      a: 0, why: "And all four of its worked examples are 1-based. So write 1-based by " +
+        "default — and know that 0-based is not wrong." },
+    { t: "co", q: "The question states that the first character of Quote is in position 1. " +
+        "Which convention do you use?",
+      o: ["The one the question states", "Whichever you prefer",
+        "Always 0, so the two conventions never clash",
+        "Always 1, because the syllabus prefers it"],
+      a: 0, why: "November 2023 Paper 22 question 7 fixes it in its own stem, because the " +
+        "answer depends on it. When a question states the convention, that is the one." },
+    { t: "co", q: "The question says nothing about where counting starts. What then?",
+      o: ["Either is accepted, as long as you are consistent",
+        "You lose a mark whichever you choose", "You must count from 0", "You must count from 1"],
+      a: 0, why: "This is the “zero or one” sentence arriving in a real mark scheme — June 2026 " +
+        "Paper 23 question 6(b) pays both. What it does not pay is mixing them." },
+    { t: "co", q: "Switching between the two conventions changes which number?",
+      o: ["The start argument of SUBSTRING", "The length argument of SUBSTRING",
+        "The value LENGTH returns", "All of them"],
+      a: 0, why: "LENGTH counts characters, not positions, so it is the same either way, and " +
+        "“take three characters” is three either way. One number to check, not four." },
+    { t: "co", q: "June 2026 Paper 23 question 6(b) pays 13 and 7. What else does it accept?",
+      o: ["12 and 7", "13 and 6", "12 and 6", "Nothing else"],
+      a: 0, why: "Verbatim: “… and two other parameters (13 and 7) as an OUTPUT statement, " +
+        "accept 12 and 7.” The length is 7 either way." },
+
+    /* ---- using them in algorithms ---- */
+    { t: "us", q: "A product code must be six characters long. Which test does the published " +
+        "answer use?",
+      o: ["UNTIL LENGTH(Product) = 6", "UNTIL Product = 6", "UNTIL LENGTH(Product) &gt; 6",
+        "UNTIL SUBSTRING(Product, 1, 6)"],
+      a: 0, why: "June 2024 Paper 22 question 4(b)(i), inside a REPEAT … UNTIL loop — you must " +
+        "ask once before you can judge the answer." },
+    { t: "us", q: "In that two-mark scheme, what is the second mark for?",
+      o: ["An appropriate test", "Declaring the variable", "An OUTPUT statement",
+        "A comment explaining the loop"],
+      a: 0, why: "Verbatim: “One mark for correct use of the LENGTH operation, one mark for " +
+        "appropriate test.” Half the marks are for the comparison." },
+    { t: "us", q: "A loop is to visit every character of Word. What should the TO value be?",
+      o: ["LENGTH(Word)", "8", "LENGTH(Word) - 1", "The number of letters you expect"],
+      a: 0, why: "That is what makes the loop fit any word. Hard-coding the length is one of " +
+        "the five places marks are lost." },
+    { t: "us", q: "Letter ← UCASE(SUBSTRING(Word, Index, 1)). Why the UCASE?",
+      o: ["So the test works for lower-case letters too", "To make the output neater",
+        "Because SUBSTRING only accepts upper case", "To remove the spaces"],
+      a: 0, why: "Without it you would need a comparison for “a” as well as “A” — ten " +
+        "comparisons instead of five." },
+    { t: "us", q: "SUBSTRING(Quote, 3, 5) returns…",
+      o: ["five characters starting at position 3", "the characters from position 3 to position 5",
+        "three characters starting at position 5", "five characters ending at position 3"],
+      a: 0, why: "Say it as “start here, take this many”. The third argument is a length, not " +
+        "an end position." },
+    { t: "us", q: "Why is writing Start ← 25 and Number ← 8 on lines of their own the " +
+        "better-paid answer?",
+      o: ["Two of the five marks are for those two assignments",
+        "SUBSTRING cannot take numbers directly", "The mark scheme forbids literals",
+        "It makes the program run faster"],
+      a: 0, why: "November 2023 Paper 22 question 7 has six mark points for five marks, and " +
+        "MP2 and MP3 are the two assignments. The question says “statements”, plural." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

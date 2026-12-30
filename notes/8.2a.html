@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.2a One-dimensional arrays</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.2a additions ---------- */
+  /* the array picture: flat cells, indices outside them */
+  .arr{display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 18px}
+  .arr .cell{flex:1 1 56px; min-width:48px; text-align:center}
+  .arr .box{background:var(--soft); border-radius:6px; padding:11px 4px;
+    font-family:var(--fm); font-size:15px; color:var(--ink)}
+  /* inside a widget the page background is already --soft, so the cells
+     would vanish; they stay flat-filled, just in the other direction */
+  .widget .arr .box{background:var(--white)}
+  .arr .cell.on .box{background:var(--topic); color:var(--tfg)}
+  .arr .idx{font-size:13px; color:var(--faint); margin-top:3px}
+  .arr .cell.on .idx{color:var(--topic-t); font-weight:700}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the two widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.2a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>One-dimensional arrays</h1>
+    <p class="lede">One name, many values, and a number that says which one you mean.</p>
+    <div class="meta">
+      <span>Syllabus 8.2 objectives 1&ndash;3</span>
+      <span>2.5 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-why"><i></i><span>The problem an array solves</span></a></li><li><a href="#sec-picture"><i></i><span>What an array looks like</span></a></li><li><a href="#sec-declare"><i></i><span>Reading the declaration</span></a></li><li><a href="#sec-zeroone"><i></i><span>Does it start at 0 or at 1?</span></a></li><li><a href="#sec-index"><i></i><span>The index and the element</span></a></li><li><a href="#sec-loop"><i></i><span>Filling it and reading it</span></a></li><li><a href="#sec-everypaper"><i></i><span>Why this unit pays on every paper</span></a></li><li><a href="#sec-inspect"><i></i><span>Try it &mdash; index or element?</span></a></li><li><a href="#sec-trace"><i></i><span>Try it &mdash; what does the loop output?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three objectives &mdash; and one surprising fact about how they are
+  examined.</p>
+  <ol class="steps">
+    <li><strong>Declare and use a one-dimensional array</strong> &mdash; and, much more often,
+    <em>read</em> a declaration somebody else wrote.</li>
+    <li><strong>Use a variable as an index.</strong> That is objective 2&rsquo;s whole content,
+    and 16 of the 25 Paper&nbsp;2 question papers print one.</li>
+    <li><strong>Tell the index apart from the element.</strong> Ten of the 24 mark schemes pay a
+    mark for a correction that is exactly this confusion.</li>
+    <li><strong>Write values into an array, and read them back out, using iteration.</strong> The
+    loop counter is the index.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The fact that decides how to revise this</span>
+    <p><strong></strong>In most of the 25 Paper 2 question papers, the rubric says that you do not need to declare arrays. But read it every time. <strong>November 2025 Paper 22 question 5(c)</strong> asked for the declaration of an array, with its first values, for 4 marks. In the 15-mark question, November 2025 and June 2026 Paper 22 said that arrays and variables <strong>must</strong> be declared. Also, 12 papers put an array inside a find-the-errors question, where the
+    <code>DECLARE</code> line is usually where the first error is. So learn to <strong>read</strong> a declaration, and practise <strong>writing</strong> one.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-why">
+  <h2><span class="num">1</span> The problem an array solves</h2>
+  <p class="subtitle">Thirty marks, thirty names, and no way to loop.</p>
+
+  <p>Suppose a teacher needs to store the marks of thirty students. Without an array:</p>
+
+  <div class="codeblock"><span class="cap">Without an array</span>DECLARE Mark1 : INTEGER
+DECLARE Mark2 : INTEGER
+<span class="dim">…  twenty-eight more  …</span>
+DECLARE Mark30 : INTEGER</div>
+
+  <p>Thirty names to invent and thirty lines to write &mdash; but that is not the real problem.
+  The real problem is this: <strong>how would you add them all up?</strong> You cannot put it in a
+  loop, because a loop would have to change the <em>name</em> of the variable each time round, and
+  a program cannot do that. You can never say &ldquo;the next one&rdquo;.</p>
+
+  <div class="codeblock"><span class="cap">With one</span>DECLARE Marks : ARRAY[1:30] OF INTEGER</div>
+
+  <p>One name, thirty places. Now the thing that changes from one value to the next is a
+  <strong>number</strong> &mdash; and changing a number is all a loop does.</p>
+
+  <div class="note good">
+    <span class="lab">The one-line reason</span>
+    <p>An array exists so that a loop can reach every value.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-picture">
+  <h2><span class="num">2</span> What an array looks like</h2>
+  <p class="subtitle">The syllabus definition, and the picture that goes with it.</p>
+
+  <div class="note key">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;Arrays are fixed-length structures of elements of identical data type, accessible
+    by consecutive index numbers.&rdquo;</em></p>
+  </div>
+
+  <p class="arrname">Scores[] &mdash; ARRAY[1:10] OF INTEGER</p>
+  <div class="arr">
+    <div class="cell"><div class="box">14</div><div class="idx">1</div></div>
+    <div class="cell"><div class="box">9</div><div class="idx">2</div></div>
+    <div class="cell"><div class="box">22</div><div class="idx">3</div></div>
+    <div class="cell"><div class="box">7</div><div class="idx">4</div></div>
+    <div class="cell"><div class="box">31</div><div class="idx">5</div></div>
+    <div class="cell"><div class="box">5</div><div class="idx">6</div></div>
+    <div class="cell"><div class="box">18</div><div class="idx">7</div></div>
+    <div class="cell"><div class="box">26</div><div class="idx">8</div></div>
+    <div class="cell"><div class="box">11</div><div class="idx">9</div></div>
+    <div class="cell"><div class="box">3</div><div class="idx">10</div></div>
+  </div>
+
+  <p>Three things to notice, and they are the three parts of the definition:</p>
+
+  <div class="mps">
+    <div class="mp"><b>FIXED-LENGTH</b><span>You say how many places when you declare it, and that
+      never changes while the program runs.</span></div>
+    <div class="mp"><b>SAME TYPE</b><span>Every place holds the same kind of thing &mdash; all
+      integers here, or all strings, never a mixture.</span></div>
+    <div class="mp"><b>CONSECUTIVE</b><span>The positions run 1, 2, 3, 4&hellip; with no gaps and
+      nothing missed out.</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The numbers underneath are not values</span>
+    <p>They are printed <em>outside</em> the boxes on purpose. The numbers in the boxes are the
+    marks; the numbers below them are the positions. Everything in section&nbsp;4 depends on
+    keeping those two apart.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Read the picture both ways</span>
+    <p>What is in position 4? Which position holds 31? Until both of those are instant, the rest of
+    this page will be hard work.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-declare">
+  <h2><span class="num">3</span> Reading the declaration</h2>
+  <p class="subtitle">Every part of it, and what goes wrong in each.</p>
+
+  <div class="codeblock"><span class="cap">The form, as the syllabus prints it &mdash; page 38</span>DECLARE &lt;identifier&gt; : ARRAY[&lt;l&gt;:&lt;u&gt;] OF &lt;data type&gt;
+
+DECLARE StudentNames : ARRAY[1:30] OF STRING</div>
+
+  <div class="parts">
+    <div class="part"><b>StudentNames</b><span>the name of the whole array &mdash; one name for all
+      thirty places</span></div>
+    <div class="part"><b>ARRAY</b><span>the keyword, in capitals, that says this is an array and
+      not a single variable</span></div>
+    <div class="part"><b>[1:30]</b><span>the <strong>first</strong> and <strong>last</strong>
+      positions &mdash; not how many. <code>[0:30]</code> would be thirty-one places.</span></div>
+    <div class="part"><b>OF STRING</b><span>what every element holds. Get this wrong and it is the
+      first mark on the page.</span></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The commonest error in the whole topic</span>
+    <p>Ten of the 24 Paper&nbsp;2 mark schemes list a correction to a <code>DECLARE</code>
+    line&rsquo;s data type as a mark point &mdash; an index declared as <code>STRING</code>, or
+    names stored in an array <code>OF REAL</code>. When you meet a find-the-errors question, read
+    the declarations first.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">A word the examiner never uses</span>
+    <p>The syllabus calls those two numbers the <em>lower bound</em> and the <em>upper bound</em>.
+    Neither phrase appears in <strong>any</strong> of the 25 question papers or 24 mark schemes in
+    the set. The papers say &ldquo;the first index&rdquo;. Learn the idea; use the
+    examiner&rsquo;s words.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-zeroone">
+  <h2><span class="num">4</span> Does it start at 0 or at 1?</h2>
+  <p class="subtitle">Both are allowed &mdash; and the syllabus tells you which to prefer.</p>
+
+  <p>Objective 3&rsquo;s own note says plainly: <em>&ldquo;The first index can be zero or
+  one.&rdquo;</em> So neither is a trap. But the pseudocode section is firmer about what to
+  <em>write</em>:</p>
+
+  <div class="note key">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;It is good practice to explicitly state what the lower bound of the array (i.e.
+    the index of the first element) is because this defaults to either 0 or 1 in different systems.
+    Generally, a lower bound of 1 will be used.&rdquo;</em></p>
+  </div>
+
+  <p>So <strong>always write both numbers</strong>, and use 1 unless the question gives you a
+  reason not to. Every array printed in all 25 question papers in the set starts at 1.</p>
+
+  <h3>Where it actually bites: counting the places</h3>
+
+  <p class="arrname">ARRAY[1:8] &mdash; eight places</p>
+  <div class="arr">
+    <div class="cell"><div class="box">0</div><div class="idx">1</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">2</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">3</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">4</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">5</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">6</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">7</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">8</div></div>
+  </div>
+
+  <p class="arrname">ARRAY[0:8] &mdash; NINE places</p>
+  <div class="arr">
+    <div class="cell"><div class="box">0</div><div class="idx">0</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">1</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">2</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">3</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">4</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">5</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">6</div></div>
+    <div class="cell"><div class="box">1</div><div class="idx">7</div></div>
+    <div class="cell on"><div class="box">?</div><div class="idx">8</div></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Count the places, not the difference</span>
+    <p>Eight bits is <code>ARRAY[1:8]</code> or <code>ARRAY[0:7]</code>. <code>ARRAY[0:8]</code> is
+    nine places. November&nbsp;2025 Paper&nbsp;23 stores an 8-bit binary number one bit per
+    element, so this is not a hypothetical.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-index">
+  <h2><span class="num">5</span> The index and the element</h2>
+  <p class="subtitle">Where you are, and what is there. Two different numbers.</p>
+
+  <p class="arrname">Scores[] &nbsp; with &nbsp; Count = 4</p>
+  <div class="arr">
+    <div class="cell"><div class="box">14</div><div class="idx">1</div></div>
+    <div class="cell"><div class="box">9</div><div class="idx">2</div></div>
+    <div class="cell"><div class="box">22</div><div class="idx">3</div></div>
+    <div class="cell on"><div class="box">7</div><div class="idx">4</div></div>
+    <div class="cell"><div class="box">31</div><div class="idx">5</div></div>
+    <div class="cell"><div class="box">5</div><div class="idx">6</div></div>
+    <div class="cell"><div class="box">18</div><div class="idx">7</div></div>
+    <div class="cell"><div class="box">26</div><div class="idx">8</div></div>
+    <div class="cell"><div class="box">11</div><div class="idx">9</div></div>
+    <div class="cell"><div class="box">3</div><div class="idx">10</div></div>
+  </div>
+
+  <div class="codeblock"><span class="cap">With Count = 4</span>Count           is  4     <span class="dim">← where you are</span>
+Scores[Count]   is  7     <span class="dim">← what is there</span></div>
+
+  <div class="note key">
+    <span class="lab">Say it back</span>
+    <p><strong><code>Count</code> is where you are. <code>Scores[Count]</code> is what is
+    there.</strong></p>
+  </div>
+
+  <p>Both are numbers. Both are small. They are completely different things, and mixing them up
+  <strong>does not crash the program</strong> &mdash; it runs, it prints an answer, and the answer
+  is wrong. That is exactly why arrays are examined with find-the-errors questions.</p>
+
+  <h3>The published error, word for word</h3>
+  <p>March&nbsp;2025 Paper&nbsp;22 question&nbsp;6(a), one of five marks:</p>
+
+  <div class="rw">
+    <div class="col no">
+      <h4>As printed in the paper</h4>
+      <code>07  FOR Count &larr; 1 TO 1000</code>
+      <code>08      INPUT Numbers[Count]</code>
+      <code>09      Total &larr; Total + Count</code>
+      <p>This adds up the <em>positions</em>. It prints 500500 every single time, whatever the user
+      types, because 1 + 2 + 3 + &hellip; + 1000 is 500500.</p>
+    </div>
+    <div class="col ok">
+      <h4>The published correction</h4>
+      <code>09      Total &larr; Total + Numbers[Count]</code>
+      <p><em>&ldquo;Line 09 / Total &larr; Total + Count should be Total &larr; Total +
+      Numbers[Count]&rdquo;</em></p>
+    </div>
+  </div>
+
+  <h3>The index is nearly always a variable</h3>
+  <p>Objective 2&rsquo;s note: <em>&ldquo;Including the use of variables as indexes in
+  arrays.&rdquo;</em> A literal index like <code>Scores[7]</code> is rare in the papers &mdash; 16
+  of the 25 print an array indexed by a variable, because the index is what the loop is
+  changing.</p>
+
+  <div class="codeblock"><span class="cap">What goes inside the brackets</span>Scores[7]                <span class="dim">a literal position — rare in the papers</span>
+Scores[Count]            <span class="dim">a variable — what nearly every algorithm does</span>
+Scores[Count + 1]        <span class="dim">arithmetic — still just a position</span>
+StudentNames[n+1] &larr; StudentNames[n]   <span class="dim">the syllabus’s own example</span></div>
+
+  <div class="note good">
+    <span class="lab">One test</span>
+    <p>If it is <em>inside</em> the brackets, it is a position. If it is the whole thing with the
+    brackets attached, it is a value. And brackets on the <em>left</em> of an arrow choose which
+    box to write into.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loop">
+  <h2><span class="num">6</span> Filling it and reading it</h2>
+  <p class="subtitle">Objective 3 &mdash; and the loop counter is the index.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Writing into it</span>FOR Count &larr; 1 TO 30
+    INPUT Marks[Count]
+NEXT Count</div>
+    <div class="codeblock"><span class="cap">Reading out of it</span>FOR Count &larr; 1 TO 30
+    OUTPUT Marks[Count]
+NEXT Count</div>
+  </div>
+
+  <p>The same three lines with the arrow turned round. The syllabus prints its own version, which
+  fills every element with an empty string:</p>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own example, page 39</span>FOR Index &larr; 1 TO 30
+    StudentNames[Index] &larr; ""
+NEXT Index</div>
+
+  <div class="note key">
+    <span class="lab">The whole trick</span>
+    <p>The loop counter <em>is</em> the index.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Match the bounds</span>
+    <p><code>ARRAY[1:30]</code> needs a loop that runs <code>1 TO 30</code> &mdash; no more and no
+    less. A loop that runs <code>1 TO 29</code> misses the last element; one that runs
+    <code>0 TO 30</code> reaches for a box that is not there. June&nbsp;2025 Paper&nbsp;23 is an
+    error question built on exactly this: its loop runs <code>FOR Index &larr; 1 TO 50</code> over
+    an array of 1000.</p>
+  </div>
+
+  <h3>Finding the biggest &mdash; and starting it right</h3>
+
+  <div class="codeblock"><span class="cap">The same loop, a different middle</span>Highest &larr; 0
+FOR Index &larr; 1 TO 30
+    IF Marks[Index] &gt; Highest
+        THEN Highest &larr; Marks[Index]
+    ENDIF
+NEXT Index</div>
+
+  <div class="note bad">
+    <span class="lab">Start it at the right place</span>
+    <p>March&nbsp;2025 Paper&nbsp;22: <em>&ldquo;Highest &larr; 1500 should be Highest &larr;
+    0&rdquo;</em>. Start it too high and nothing can ever beat it, so the answer is always 1500. If
+    the values could be negative, start with <code>Highest &larr; Numbers[1]</code> instead.</p>
+  </div>
+
+  <p>Totalling and counting are the same loop with a different middle, exactly as in unit 8.1d
+  &mdash; the only change is that the value now comes out of a box:</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Totalling</span>Total &larr; 0
+FOR Index &larr; 1 TO 30
+    Total &larr; Total + Marks[Index]
+NEXT Index</div>
+    <div class="codeblock"><span class="cap">Counting</span>Count &larr; 0
+FOR Index &larr; 1 TO 30
+    IF Marks[Index] &gt;= 50
+        THEN Count &larr; Count + 1
+    ENDIF
+NEXT Index</div>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p><b>A tie:</b> if two elements share the highest value, output every winner. Find the highest value first, then loop again and output each element that matches it.</p><p><b>The end of the array:</b> do not go past the last index. Before you add a value, check whether the array is full.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-everypaper">
+  <h2><span class="num">7</span> Why this unit pays on every paper</h2>
+  <p class="subtitle">You are rarely asked to declare an array &mdash; and you can hardly avoid
+  using one.</p>
+
+  <div class="note key">
+    <span class="lab">In 21 of the 25 question papers, in nine different wordings</span>
+    <p><em>&ldquo;You do not need to declare any arrays or variables; you may assume that this has
+    already been done.&rdquo;</em></p>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>1 of 25</b><span>question papers asks for an array declaration on its own: November 2025 Paper 22, for 4 marks. Two papers need one inside the 15-mark program.</span></div>
+    <div class="mp"><b>22 of 24</b><span>mark schemes name an array in the 15-mark
+      question&rsquo;s data-structures row &mdash; so that question is an array question every
+      time.</span></div>
+    <div class="mp"><b>12 of 25</b><span>question papers put an array inside an
+      identify-and-correct question, where reading one is the whole task.</span></div>
+    <div class="mp"><b>13 of 25</b><span>print the <code>ARRAY</code> keyword at all; eight of
+      those thirteen are 1D arrays and five are 2D.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">What that means for you</span>
+    <p>Most papers ask you to read a <code>DECLARE</code> line, use it, and spot a wrong data type. A few ask you to write it, and then it carries marks. Be ready for both.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-inspect">
+  <h2><span class="num">8</span> Try it &mdash; index or element?</h2>
+  <p class="subtitle">Every answer here is read off the array itself, by the page.</p>
+
+  <div class="widget" id="inspectw">
+    <div class="askcard">
+      <p class="arrname" id="in-name">&nbsp;</p>
+      <div class="arr" id="in-arr"></div>
+      <p class="ask" id="in-ask">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="in-opts"></div>
+    <div id="in-fb" class="fb"></div>
+    <span class="progress"><i id="in-bar"></i></span>
+    <p class="scoreline" id="in-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="in-next" class="primary">Next</button>
+      <button id="in-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-trace">
+  <h2><span class="num">9</span> Try it &mdash; what does the loop output?</h2>
+  <p class="subtitle">The page runs the loop over the array and works the answer out. Every wrong
+  option is one of the published error families.</p>
+
+  <div class="widget" id="tracew">
+    <div class="controls">
+      <label class="fieldlab" for="tr-task">Algorithm</label>
+      <select id="tr-task"></select>
+      <button id="tr-restart" class="ghost">New values</button>
+    </div>
+    <p class="arrname" id="tr-name">&nbsp;</p>
+    <div class="arr" id="tr-arr"></div>
+    <div class="codeblock" id="tr-code">&nbsp;</div>
+    <div class="valbtns" id="tr-opts"></div>
+    <div id="tr-fb" class="fb"></div>
+    <p class="scoreline" id="tr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">The declaration, the index, and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="de">Declaring an array</option>
+        <option value="ix">Index and element</option>
+        <option value="lo">Loops and errors</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">11</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first two are what the published schemes pay for again and
+  again.</p>
+  <ol class="steps">
+    <li><strong>A <code>DECLARE</code> line whose data type is wrong</strong> &mdash; an index as
+    <code>STRING</code>, or names stored <code>OF REAL</code>. Ten of the 24 mark schemes.</li>
+    <li><strong>Using the index where the element was meant:</strong> <code>Total &larr; Total +
+    Count</code> instead of <code>Total &larr; Total + Numbers[Count]</code>.</li>
+    <li><strong>A loop whose bounds do not match the declaration</strong> &mdash;
+    <code>1 TO 29</code> over an array of 30.</li>
+    <li><strong>Counting <code>ARRAY[0:8]</code> as eight places.</strong> It is nine.</li>
+    <li><strong>Giving a correction without its line number,</strong> or a line number without the
+    correction. Both halves are needed, as in unit&nbsp;8.1f.</li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Read the <code>DECLARE</code> line first and check its data type. Then, every time you write
+    a bracket, ask yourself whether you want the position or the value.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Key terms</h2>
+  <p class="subtitle">The words the examiner uses.</p>
+  <dl class="glossary">
+    <dt>Array</dt><dd>A fixed-length structure of elements of identical data type, accessible by
+    consecutive index numbers.</dd>
+    <dt>Element</dt><dd>One of the values stored in the array &mdash; what is in a box.</dd>
+    <dt>Index</dt><dd>The number that says which element you mean &mdash; which box. Written in
+    square brackets after the array&rsquo;s name.</dd>
+    <dt>One-dimensional (1D) array</dt><dd>An array with a single index: one row of boxes.</dd>
+    <dt>Fixed-length</dt><dd>The number of elements is set when the array is declared and does not
+    change while the program runs.</dd>
+    <dt>Declaration</dt><dd>The line that creates the array, giving its name, its first and last
+    index, and the data type of every element.</dd>
+    <dt>Iteration over an array</dt><dd>A loop whose counter is used as the index, so that every
+    element is reached in turn.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li>Objectives&nbsp;1 to&nbsp;3, and the notes <em>&ldquo;Including the use of variables as
+    indexes in arrays&rdquo;</em> and <em>&ldquo;The first index can be zero or one&rdquo;</em>,
+    are from <strong>page 29</strong> of the 0478 syllabus for 2026&ndash;2028.</li>
+    <li>The definition of an array, the declaration form, the advice about the lower bound and the
+    three worked examples are from <strong>pages 38 and 39</strong> of the same syllabus.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count on this page is over those.</li>
+    <li>The <code>ARRAY</code> keyword appears in <strong>13 of the 25</strong> Paper&nbsp;2
+    question papers and <strong>14 of the 24</strong> mark schemes. Eight of those thirteen
+    question papers use a 1D array; five use a 2D array, which is unit&nbsp;8.2b.</li>
+    <li>The index-for-element correction quoted in section&nbsp;5 is <strong>March 2025 Paper 22
+    question 6(a)</strong>, as is <em>&ldquo;Highest &larr; 1500 should be Highest &larr;
+    0&rdquo;</em>. The mismatched loop bound is <strong>June 2025 Paper 23 question 3</strong>; the
+    8-bit array is <strong>November 2025 Paper 23 question 7</strong>; the data-type correction
+    <em>&ldquo;DECLARE Counter : STRING should be DECLARE Counter : INTEGER&rdquo;</em> is
+    <strong>November 2024 Paper 22 question 4(a)</strong>.</li>
+    <li>Counting note, and it matters here. Lower-case &ldquo;array&rdquo; appears in <strong>all
+    25</strong> question papers and <strong>all 24</strong> mark schemes, so a raw count of the
+    word says nothing: most occurrences are scenario prose, or the rubric that excuses you from
+    declaring one. The <strong>upper-case keyword</strong> &mdash; 13 of 25 &mdash; is the figure
+    that means something. The rubric itself comes in nine different wordings, so a search for any
+    single sentence undercounts it; the honest figure for a rubric of that kind is 21 of 25.</li>
+    <li>And a reminder of what is <em>not</em> there: &ldquo;upper bound&rdquo; and &ldquo;lower
+    bound&rdquo;, which the syllabus&rsquo;s own pseudocode section uses, appear in
+    <strong>none</strong> of the 25 question papers and <strong>none</strong> of the 24 mark
+    schemes.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by an array.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A data structure that stores several values under one identifier&nbsp;[1]</li><li>The values have the same data type, and each one has an index&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which statement stores 25 in the third element of the array <code>Score[1:10]</code>.</p><div class="o2"><label class="op"><b>A</b><span><code>Score ← 25[3]</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>Score[25] ← 3</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>Score[3] ← 25</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>25 ← Score[3]</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>The array <code>Colour[1:5]</code> contains these values.</p><div class="scroll"><table class=""><tr><th>Index</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td><b>Value</b></td><td>Red</td><td>Blue</td><td>Green</td><td>Black</td><td>White</td></tr></table></div><div class="pt"><div class="l"><span>(a)</span><div><p>State the value of <code>Colour[2]</code>.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 3(a): your answer"></textarea><details><summary aria-label="Question 3(a): show or hide the answer"></summary><div class="an"><p>Blue&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a statement that changes “Black” to “Pink”.</p></div></div><span class="mk">[1]</span><textarea rows="4" class=mono spellcheck=false aria-label="Question 3(b): your answer"></textarea><details><summary aria-label="Question 3(b): show or hide the answer"></summary><div class="an"><pre class="cd">Colour[4] ← "Pink"</pre><p>[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(c)</span><div><p>Write a statement that outputs the last element.</p></div></div><span class="mk">[1]</span><textarea rows="4" class=mono spellcheck=false aria-label="Question 3(c): your answer"></textarea><details><summary aria-label="Question 3(c): show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT Colour[5]</pre><p>[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(c): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">4</b><div><p>Write pseudocode statements to declare an array called <code>Rainfall</code> for 12 monthly readings such as 40.5, and an array called <code>Member</code> for the names of 50 members.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Rainfall : ARRAY[1:12] OF REAL
+DECLARE Member : ARRAY[1:50] OF STRING</pre><ul><li>One mark for each name with the correct bounds&nbsp;[2]</li><li>One mark for each data type&nbsp;[2]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A theatre has 40 seats. The array <code>Taken</code> stores whether each seat is taken. Write pseudocode that declares the array and stores <code>FALSE</code> in every element.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Taken : ARRAY[1:40] OF BOOLEAN
+DECLARE Seat : INTEGER
+FOR Seat ← 1 TO 40
+    Taken[Seat] ← FALSE
+NEXT Seat</pre><ul><li>Array declared with the bounds 1:40&nbsp;[1]</li><li>Data type BOOLEAN&nbsp;[1]</li><li>Loop from 1 to 40&nbsp;[1]</li><li>FALSE stored in the correct element&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>The array <code>Player[1:20]</code> stores names and <code>Score[1:20]</code> stores their scores. The same index is used for the same player. Write an algorithm that outputs the highest score and the name of <b>every</b> player who has it.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">Highest ← Score[1]
+FOR Index ← 2 TO 20
+    IF Score[Index] &gt; Highest
+      THEN
+        Highest ← Score[Index]
+    ENDIF
+NEXT Index
+OUTPUT "Highest score: ", Highest
+FOR Index ← 1 TO 20
+    IF Score[Index] = Highest
+      THEN
+        OUTPUT Player[Index]
+    ENDIF
+NEXT Index</pre><ul><li>Highest given a suitable starting value&nbsp;[1]</li><li>Loop through all the scores&nbsp;[1]</li><li>Highest found correctly&nbsp;[1]</li><li>Highest output after the first loop&nbsp;[1]</li><li>Second loop compares each score with Highest&nbsp;[1]</li><li>Every matching name output&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> Storing only one name. If two players have the highest score, one of them is missed.</p><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Write an algorithm that outputs all ten elements of the array <code>Item[1:10]</code>. Use a loop.</p><p class="tm">[3]</p><b>Student’s answer: 2 marks out of 3</b><pre class="cd">Index ← 1
+REPEAT
+    OUTPUT Item[Index]
+    Index ← Index + 1
+UNTIL Index = 10</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>State which element is not output. Explain why.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>Item[10]&nbsp;[1]</li><li>The loop stops as soon as Index becomes 10, before that element is output&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct algorithm.</p></div></div><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">FOR Index ← 1 TO 10
+    OUTPUT Item[Index]
+NEXT Index</pre><ul><li>Loop with a correct start&nbsp;[1]</li><li>Loop with a correct end&nbsp;[1]</li><li>Correct element output&nbsp;[1]</li><li>A REPEAT loop with UNTIL Index &gt; 10 is also correct.</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1h.html">Previous unit<strong>8.1h Library routines and maintainable programs</strong></a><a class="nx" href="8.2b.html">Next unit<strong>8.2b Two-dimensional arrays</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.2a &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: an array, and the two different numbers you can ask about it.
+ *
+ * Both of the first two widgets DERIVE everything from the array's own
+ * contents. Nothing is stored beside the data, so a question and its
+ * answer cannot drift apart — and the wrong options are generated by
+ * the rules that describe the published errors, not invented.
+ * ---------------------------------------------------------------- */
+var ARR = (function () {
+  "use strict";
+
+  /* the element at a position, with the array's own first index */
+  function elementAt(cells, from, pos) {
+    var i = pos - from;
+    if (i < 0 || i >= cells.length) return null;
+    return cells[i];
+  }
+  /* the first position holding a value, or null */
+  function positionOf(cells, from, value) {
+    for (var i = 0; i < cells.length; i += 1) {
+      if (cells[i] === value) return from + i;
+    }
+    return null;
+  }
+  /* how many places a declaration has — the trap is that it is not the
+   * difference between the two numbers */
+  function places(lo, hi) { return hi - lo + 1; }
+
+  /* run one of the four standard loops over the whole array */
+  function run(op, cells, arg) {
+    var i, v;
+    if (op === "total") {
+      v = 0;
+      for (i = 0; i < cells.length; i += 1) v += cells[i];
+      return v;
+    }
+    if (op === "highest") {
+      v = cells[0];
+      for (i = 1; i < cells.length; i += 1) if (cells[i] > v) v = cells[i];
+      return v;
+    }
+    if (op === "lowest") {
+      v = cells[0];
+      for (i = 1; i < cells.length; i += 1) if (cells[i] < v) v = cells[i];
+      return v;
+    }
+    if (op === "count") {
+      v = 0;
+      for (i = 0; i < cells.length; i += 1) if (cells[i] >= arg) v += 1;
+      return v;
+    }
+    return null;
+  }
+
+  /* the answers the PUBLISHED ERRORS would produce, worked out the same
+   * way. These are the distractors, and each one has a name. */
+  function slips(op, cells, from, arg) {
+    var out = [], i, v;
+    if (op === "total") {
+      /* March 2025 P22: Total ← Total + Count adds the POSITIONS */
+      v = 0;
+      for (i = 0; i < cells.length; i += 1) v += from + i;
+      out.push({ v: v, why: "index" });
+      /* a loop that stops one short */
+      v = 0;
+      for (i = 0; i < cells.length - 1; i += 1) v += cells[i];
+      out.push({ v: v, why: "short" });
+    } else if (op === "highest") {
+      /* starting at a value nothing can beat */
+      out.push({ v: 1000, why: "high" });
+      /* missing the last element */
+      v = cells[0];
+      for (i = 1; i < cells.length - 1; i += 1) if (cells[i] > v) v = cells[i];
+      out.push({ v: v, why: "short" });
+    } else if (op === "lowest") {
+      out.push({ v: 0, why: "low" });
+      v = cells[0];
+      for (i = 1; i < cells.length - 1; i += 1) if (cells[i] < v) v = cells[i];
+      out.push({ v: v, why: "short" });
+    } else if (op === "count") {
+      /* > instead of >= */
+      v = 0;
+      for (i = 0; i < cells.length; i += 1) if (cells[i] > arg) v += 1;
+      out.push({ v: v, why: "strict" });
+      /* a loop that stops one short */
+      v = 0;
+      for (i = 0; i < cells.length - 1; i += 1) if (cells[i] >= arg) v += 1;
+      out.push({ v: v, why: "short" });
+    }
+    return out;
+  }
+
+  return {
+    elementAt: elementAt, positionOf: positionOf, places: places,
+    run: run, slips: slips,
+  };
+}());
+
+/* draw an array into a container, marking one position */
+function drawArray(box, cells, from, mark) {
+  box.innerHTML = "";
+  cells.forEach(function (v, i) {
+    var cell = document.createElement("div");
+    cell.className = "cell" + (from + i === mark ? " on" : "");
+    var b = document.createElement("div");
+    b.className = "box";
+    b.textContent = String(v);
+    var x = document.createElement("div");
+    x.className = "idx";
+    x.textContent = String(from + i);
+    cell.appendChild(b);
+    cell.appendChild(x);
+    box.appendChild(cell);
+  });
+}
+
+function shuffle(x) {
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * Widget 1 — index or element?
+ *
+ * Three kinds of question come out of one array: what is at a position,
+ * which position holds a value, and how many places a declaration has.
+ * The page reads all three off the data, so adding an array adds three
+ * questions without anyone writing an answer.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var SETS = [
+    { name: "Marks[]", from: 1, cells: [14, 9, 22, 7, 31, 5, 18, 26] },
+    { name: "Temps[]", from: 1, cells: [19, 21, 24, 23, 20, 17] },
+    { name: "Readings[]", from: 0, cells: [8, 3, 12, 6, 15] },
+    { name: "Counts[]", from: 1, cells: [4, 11, 2, 9, 13, 8, 1] },
+  ];
+
+  function questionsFor(set) {
+    var out = [];
+    var n = set.cells.length;
+    var last = set.from + n - 1;
+
+    /* 1 — what is at a position? */
+    var pos = set.from + Math.floor(n / 2);
+    var got = ARR.elementAt(set.cells, set.from, pos);
+    out.push({
+      set: set, mark: pos,
+      ask: "What is " + set.name.replace("[]", "") + "[" + pos + "] ?",
+      right: String(got),
+      opts: [String(got), String(pos), String(ARR.elementAt(set.cells, set.from, pos + 1)),
+        String(ARR.elementAt(set.cells, set.from, pos - 1))],
+      why: "The brackets hold a POSITION, so " + pos + " says which box. The value in that " +
+        "box is " + got + ". If you answered " + pos + ", you gave the index instead of the " +
+        "element.",
+    });
+
+    /* 2 — which position holds this value? */
+    var want = set.cells[n - 2];
+    var at = ARR.positionOf(set.cells, set.from, want);
+    out.push({
+      set: set, mark: at,
+      ask: "Which index holds the value " + want + " ?",
+      right: String(at),
+      opts: [String(at), String(want), String(at + 1), String(at - 1)],
+      why: "The value " + want + " is in position " + at + ". This is the question the other " +
+        "way round: you are asked for the INDEX this time, not the element.",
+    });
+
+    /* 3 — how many places? */
+    var places = ARR.places(set.from, last);
+    out.push({
+      set: set, mark: null,
+      ask: "How many places does ARRAY[" + set.from + ":" + last + "] have?",
+      right: String(places),
+      opts: [String(places), String(last - set.from), String(last), String(places + 1)],
+      why: "From " + set.from + " to " + last + " inclusive is " + places + " places — count " +
+        "them, do not subtract them. " + (set.from === 0
+          ? "Starting at 0 is why this one catches people."
+          : "Both ends are included."),
+    });
+    return out;
+  }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = [];
+    SETS.forEach(function (s) { queue = queue.concat(questionsFor(s)); });
+    queue = shuffle(queue);
+    pos = -1; score = 0; asked = 0;
+    el("in-score").textContent = "Score: 0 / 0";
+    el("in-bar").style.width = "0%";
+    el("in-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("in-ask").textContent = "That is all " + queue.length + " — " + score +
+        " out of " + asked + ".";
+      el("in-opts").innerHTML = "";
+      el("in-fb").className = "fb";
+      el("in-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("in-next").disabled = true;
+    el("in-name").textContent = q.set.name;
+    drawArray(el("in-arr"), q.set.cells, q.set.from, q.mark);
+    el("in-ask").textContent = q.ask;
+    el("in-fb").className = "fb";
+    var box = el("in-opts");
+    box.innerHTML = "";
+    var seen = {}, opts = [];
+    q.opts.forEach(function (o) {
+      if (o === "null" || o === "undefined" || seen[o]) return;
+      seen[o] = 1; opts.push(o);
+    });
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("in-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + q.right + ".</strong> " + q.why;
+    el("in-score").textContent = "Score: " + score + " / " + asked;
+    el("in-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("in-next").disabled = false;
+  }
+
+  el("in-next").onclick = next;
+  el("in-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — what does the loop output?
+ *
+ * The showpiece. The page RUNS the loop over the array it has just
+ * drawn, and it also runs the broken versions — the ones the published
+ * mark schemes correct — to produce the wrong options. So every
+ * distractor is a real mistake with a name, and the feedback can say
+ * which mistake it was.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { op: "total", name: "Values[]", label: "Total the array",
+      code: "Total ← 0\nFOR Index ← 1 TO N\n    Total ← Total + Values[Index]\nNEXT Index\nOUTPUT Total" },
+    { op: "highest", name: "Values[]", label: "Find the highest",
+      code: "Highest ← Values[1]\nFOR Index ← 2 TO N\n    IF Values[Index] > Highest\n        THEN Highest ← Values[Index]\n    ENDIF\nNEXT Index\nOUTPUT Highest" },
+    { op: "lowest", name: "Values[]", label: "Find the lowest",
+      code: "Lowest ← Values[1]\nFOR Index ← 2 TO N\n    IF Values[Index] < Lowest\n        THEN Lowest ← Values[Index]\n    ENDIF\nNEXT Index\nOUTPUT Lowest" },
+    { op: "count", name: "Values[]", label: "Count the ones that pass", arg: 10,
+      code: "Count ← 0\nFOR Index ← 1 TO N\n    IF Values[Index] >= 10\n        THEN Count ← Count + 1\n    ENDIF\nNEXT Index\nOUTPUT Count" },
+  ];
+
+  var WHY = {
+    index: "That is the total of the POSITIONS, not the values — the published error from " +
+      "March 2025 Paper 22: “Total ← Total + Count should be Total ← Total + Numbers[Count]”.",
+    short: "That answer comes from a loop that stops one element short. The bounds must match " +
+      "the declaration.",
+    high: "That is what you get if you start Highest at a value nothing in the array can beat. " +
+      "March 2025 Paper 22: “Highest ← 1500 should be Highest ← 0”.",
+    low: "That is what you get if you start Lowest at 0 — nothing positive can be lower, so the " +
+      "answer never changes.",
+    strict: "That answer uses > where the algorithm says >=, so it misses any value exactly " +
+      "equal to the threshold.",
+  };
+
+  var task = TASKS[0], cells = [], score = 0, asked = 0, answered = false, right = 0, bad = [];
+
+  /* Values are random, so that the same algorithm can be practised over and
+   * over with different numbers. A fixed set can be supplied in the URL as
+   * #values=4,9,2,7,5,11 — which is how the page is checked: a widget whose
+   * data cannot be pinned down cannot be verified against anything. */
+  function fromHash() {
+    var m = String(location.hash || "").match(/values=([-\d,]+)/);
+    if (!m) return null;
+    var v = m[1].split(",").map(Number).filter(function (x) { return !isNaN(x); });
+    return v.length ? v : null;
+  }
+
+  function fresh() {
+    var fixed = fromHash();
+    if (fixed) { cells = fixed.slice(); return; }
+    cells = [];
+    var n = 6;
+    for (var i = 0; i < n; i += 1) cells.push(2 + Math.floor(Math.random() * 18));
+    /* make the count task interesting: guarantee at least one value is
+     * exactly the threshold, so > and >= really differ */
+    if (task.op === "count") cells[Math.floor(Math.random() * n)] = task.arg;
+  }
+
+  function load() {
+    task = TASKS[Number(el("tr-task").value)];
+    fresh();
+    answered = false;
+    right = ARR.run(task.op, cells, task.arg);
+    bad = ARR.slips(task.op, cells, 1, task.arg);
+    el("tr-name").textContent = task.name;
+    drawArray(el("tr-arr"), cells, 1, null);
+    /* \bN\b, not N\b: the first version replaced the N of THEN as well,
+     * and the listing read "THE6 Count ← Count + 1". Only a standalone N
+     * is the placeholder for the array's length. */
+    el("tr-code").textContent = task.code.replace(/\bN\b/g, String(cells.length));
+    el("tr-fb").className = "fb";
+
+    var seen = {}, opts = [String(right)];
+    seen[String(right)] = 1;
+    bad.forEach(function (b) {
+      var s = String(b.v);
+      if (!seen[s]) { seen[s] = 1; opts.push(s); }
+    });
+    var pad = 1;
+    while (opts.length < 4) {
+      var s = String(right + pad);
+      if (!seen[s]) { seen[s] = 1; opts.push(s); }
+      pad += 1;
+    }
+    var box = el("tr-opts");
+    box.innerHTML = "";
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === String(right);
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(right)) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("tr-fb");
+    fb.className = "fb show";
+    var msg;
+    if (ok) {
+      msg = "<strong>Correct — " + right + ".</strong> The loop reads every element in turn, " +
+        "and the index is only ever used to say which box to look in.";
+    } else {
+      var named = null;
+      bad.forEach(function (b) { if (String(b.v) === choice && !named) named = b.why; });
+      msg = "<strong>You chose " + choice + "; the answer is " + right + ".</strong> " +
+        (named ? WHY[named] : "Work down the array one element at a time and keep a running " +
+          "answer — the index tells you which box, never what is in it.");
+    }
+    fb.innerHTML = msg;
+    el("tr-score").textContent = "Score: " + score + " / " + asked;
+    window.setTimeout(load, 2300);
+  }
+
+  var sel = el("tr-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = t.label;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("tr-restart").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: declaring an array, index and element, and loops and
+ * errors. Every "why" is a published mark-scheme line or a sentence
+ * from the syllabus.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- declaring ---- */
+    { t: "de", q: "Complete the syllabus: “Arrays are fixed-length structures of elements of …”",
+      o: ["identical data type, accessible by consecutive index numbers",
+        "any data type, accessible by name",
+        "identical data type, accessible in any order",
+        "mixed data types, accessible by consecutive index numbers"],
+      a: 0, why: "Syllabus page 38, verbatim. Three claims in one sentence: fixed length, one " +
+        "data type, consecutive indexes." },
+    { t: "de", q: "How many places does <code>ARRAY[1:50]</code> have?",
+      o: ["50", "49", "51", "2"],
+      a: 0, why: "Both ends are included, so 1 to 50 is fifty places. Count them, do not " +
+        "subtract them." },
+    { t: "de", q: "How many places does <code>ARRAY[0:50]</code> have?",
+      o: ["51", "50", "49", "52"],
+      a: 0, why: "Starting at 0 adds one place, not none. This is the off-by-one that catches " +
+        "people in an 8-bit question." },
+    { t: "de", q: "An array stores the names of 20 cities. What should the data type be?",
+      o: ["STRING", "CHAR", "INTEGER", "BOOLEAN"],
+      a: 0, why: "A name is a sequence of characters, so STRING. June 2025 Paper 22 declares " +
+        "Names as ARRAY[1:500] OF REAL, and correcting that is a published mark point." },
+    { t: "de", q: "What does the syllabus say about which number to start at?",
+      o: ["Generally, a lower bound of 1 will be used",
+        "Always start at 0", "It does not matter which", "Start at 0 for numbers, 1 for strings"],
+      a: 0, why: "Page 38: it is good practice to state the lower bound explicitly because it " +
+        "defaults to 0 or 1 in different systems, and generally 1 will be used." },
+    { t: "de", q: "In 25 Paper 2 question papers, how many ask you to WRITE an array declaration?",
+      o: ["One", "About half", "All of them", "None of them"],
+      a: 0, why: "November 2025 Paper 22 question 5(c), for 4 marks. In 21 papers the rubric says that " +
+        "you do not need to declare arrays, but read it every time." },
+
+    /* ---- index and element ---- */
+    { t: "ix", q: "<code>Scores[]</code> holds 14, 9, 22, 7, 31. What is <code>Scores[4]</code>?",
+      o: ["7", "4", "31", "22"],
+      a: 0, why: "The brackets hold a position. Position 4 contains 7. Answering 4 is giving " +
+        "the index instead of the element." },
+    { t: "ix", q: "<code>Count</code> is 6 and <code>Scores[Count]</code> is 40. Which is the " +
+        "index?",
+      o: ["Count", "Scores[Count]", "Both of them", "Neither"],
+      a: 0, why: "Count is where you are; Scores[Count] is what is there. The index is the " +
+        "number inside the brackets." },
+    { t: "ix", q: "What is wrong with <code>Total ← Total + Count</code> inside a loop over " +
+        "<code>Numbers[]</code>?",
+      o: ["It adds the positions instead of the values",
+        "It adds the values twice", "It never runs", "Count is not declared"],
+      a: 0, why: "March 2025 Paper 22: “Line 09 / Total ← Total + Count should be Total ← " +
+        "Total + Numbers[Count]”. The broken version totals 1+2+3+… instead of the data." },
+    { t: "ix", q: "What does <code>Scores[Count] ← 40</code> do?",
+      o: ["Writes 40 into the box at position Count",
+        "Sets Count to 40", "Compares Scores[Count] with 40", "Adds 40 to the array"],
+      a: 0, why: "Brackets on the LEFT of the arrow choose which box to write into. Brackets on " +
+        "the right read a value out." },
+    { t: "ix", q: "Objective 2 says arrays should be used with what?",
+      o: ["Variables as indexes", "Constants only", "Two indexes always", "No index at all"],
+      a: 0, why: "“Including the use of variables as indexes in arrays.” Sixteen of the 25 " +
+        "Paper 2 question papers print an array indexed by a variable." },
+    { t: "ix", q: "In <code>Marks[Count + 1]</code>, what is <code>Count + 1</code>?",
+      o: ["A position in the array", "A value from the array",
+        "The length of the array", "The last element"],
+      a: 0, why: "Whatever is inside the square brackets is a position, however much arithmetic " +
+        "it contains." },
+
+    /* ---- loops and errors ---- */
+    { t: "lo", q: "An array is <code>ARRAY[1:30]</code>. What should the loop be?",
+      o: ["FOR Index ← 1 TO 30", "FOR Index ← 1 TO 29",
+        "FOR Index ← 0 TO 30", "FOR Index ← 0 TO 29"],
+      a: 0, why: "The bounds must match the declaration exactly. 1 TO 29 misses the last " +
+        "element; 0 TO 30 reaches for a box that does not exist." },
+    { t: "lo", q: "Why is <code>Highest ← 1500</code> wrong at the start of a highest-value loop?",
+      o: ["Nothing in the array can beat it, so the answer is always 1500",
+        "1500 is not an integer", "Highest must start at the array length",
+        "It should be inside the loop"],
+      a: 0, why: "March 2025 Paper 22: “Highest ← 1500 should be Highest ← 0”. Starting too " +
+        "high is as broken as adding the index." },
+    { t: "lo", q: "Which line fills every element of <code>StudentNames[]</code> with an empty " +
+        "string?",
+      o: ["StudentNames[Index] ← \"\"", "StudentNames ← \"\"",
+        "StudentNames[\"\"] ← Index", "INPUT StudentNames"],
+      a: 0, why: "The syllabus’s own example on page 39, inside FOR Index ← 1 TO 30 … NEXT " +
+        "Index. One element at a time, chosen by the loop counter." },
+    { t: "lo", q: "A mark scheme says “DECLARE Counter : STRING should be DECLARE Counter : " +
+        "INTEGER”. Why?",
+      o: ["A counter holds a whole number, and it is used as an index",
+        "STRING arrays are not allowed", "Counter is a reserved word",
+        "The array holds strings, so the counter cannot"],
+      a: 0, why: "November 2024 Paper 22 question 4(a). An index must be a whole number, and " +
+        "ten of the 24 mark schemes pay a mark for a data-type correction like this one." },
+    { t: "lo", q: "Which loop reads a value from the user into every element of " +
+        "<code>Marks[]</code>, declared <code>ARRAY[1:30]</code>?",
+      o: ["FOR C \u2190 1 TO 30 / INPUT Marks[C] / NEXT C",
+        "FOR C \u2190 1 TO 30 / INPUT Marks / NEXT C",
+        "FOR C \u2190 1 TO 30 / INPUT C / NEXT C",
+        "INPUT Marks[1 TO 30]"],
+      a: 0, why: "The loop counter is the index: INPUT Marks[C] puts the value into the box " +
+        "the loop is up to. INPUT C would overwrite the counter itself." },
+    { t: "lo", q: "In an identify-and-correct question, what must your answer contain?",
+      o: ["The line number AND the correction", "The line number only",
+        "The correction only", "A rewritten version of the whole algorithm"],
+      a: 0, why: "Both halves, every time — the same marking shape as unit 8.1f. A correction " +
+        "with no line number earns nothing." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

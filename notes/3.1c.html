@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.1c Cores, Cache, Clock and Embedded Systems — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8B54A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+/* ---------------- CPU explorer (3.1 onwards) ---------------- */
+.cpuwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.cpuwrap svg{width:100%;height:auto;display:block}
+.cpuwrap .hot{cursor:pointer}
+.cpuwrap .hot rect{transition:fill-opacity .12s,stroke-width .12s}
+.cpuwrap .hot:hover rect{fill-opacity:.42;stroke-width:2.4}
+.cpuwrap .hot.sel rect{fill-opacity:.55;stroke-width:2.8}
+.cpuwrap .hot text{pointer-events:none}
+.cpuinfo{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--gold));
+  border-radius:16px;padding:16px 20px;margin-top:16px;min-height:150px}
+.cpuinfo .nm{font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink)}
+.cpuinfo .ab{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--accent,var(--gold));margin-bottom:6px}
+.cpuinfo .def{color:var(--ink);font-size:16px;margin:10px 0 0}
+.cpuinfo .why{color:var(--ink2);font-size:15px;margin:10px 0 0}
+.cpuinfo .tagrow{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.cpuhint{font-family:var(--mono);font-size:13px;color:var(--ink3);margin:0 0 12px;letter-spacing:0}
+.cpubtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cpubtns button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.cpubtns button:hover{border-color:var(--ink3);color:var(--ink)}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .cpubtns,.cpuhint{display:none} }
+
+/* ---------------- spec comparison tool (3.1c) ---------------- */
+.spectool{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:18px}
+.specgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.machine{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:15px 17px;
+  border-top:4px solid var(--edge);transition:border-color .15s}
+.machine.win{border-top-color:var(--gold);border-color:var(--gold)}
+.machine h5{font-family:var(--fd);font-weight:700;font-size:16px;margin:0 0 3px;color:var(--ink)}
+.machine .tagline{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);min-height:15px}
+.machine.win .tagline{color:var(--gold-t)}
+.knob{margin-top:14px}
+.knob label{display:block;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;color:var(--ink3);margin-bottom:5px}
+.knob .kv{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--ink);float:right;letter-spacing:0}
+.knob input[type=range]{margin:0}
+.derived{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge);
+  font-family:var(--mono);font-size:13px;color:var(--ink2);line-height:1.7}
+.derived b{color:var(--gold-t);font-weight:700}
+.throughput{margin-top:16px;background:var(--panel2);border:1px solid var(--edge);border-radius:16px;padding:14px 16px}
+.throughput .tl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.bars2{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;align-items:center;margin-top:10px}
+.bars2 .nm{font-family:var(--mono);font-size:13px;color:var(--ink2);white-space:nowrap}
+.bars2 .tr{position:relative;height:16px;background:var(--code);border-radius:10px;overflow:hidden}
+.bars2 .fl{position:absolute;left:0;top:0;height:16px;background:var(--gold);border-radius:0 3px 3px 0;
+  transition:width .2s}
+.bars2 .vl{font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap}
+.verdictbox{margin-top:16px;background:var(--panel);border:1px solid var(--edge);
+  border-left:4px solid var(--green);border-radius:16px;padding:14px 18px}
+.verdictbox .vh{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--green-t);margin-bottom:6px}
+.verdictbox p{margin:0 0 7px;color:var(--ink);font-size:15px}
+.verdictbox p:last-child{margin-bottom:0;color:var(--ink2);font-size:14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.presets button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;background:transparent;border:1px solid var(--edge);color:var(--ink2);
+  border-radius:10px;padding:6px 12px;cursor:pointer}
+.presets button:hover{border-color:var(--ink3);color:var(--ink)}
+
+/* ---------------- embedded sorter ---------------- */
+.sorter{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.devrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--edge)}
+.devrow:last-of-type{border-bottom:0}
+.devrow .dn{flex:1;min-width:170px;color:var(--ink);font-size:15px}
+.devrow button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;
+  text-transform:none;background:transparent;border:1px solid var(--edge);color:var(--ink2);
+  border-radius:10px;padding:6px 13px;cursor:pointer;min-width:112px}
+.devrow button:hover:not(:disabled){border-color:var(--ink3);color:var(--ink)}
+.devrow button.ok{border-color:var(--green);color:var(--green-t);background:rgba(78,203,143,.14)}
+.devrow button.no{border-color:var(--orange);color:var(--orange-t);background:rgba(240,138,60,.14)}
+.devrow button:disabled{cursor:default}
+.devrow .why{flex-basis:100%;font-size:14px;color:var(--ink2);margin-top:4px;min-height:0}
+.devrow .why.show{margin-top:8px}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .presets,.knob input,.devrow button{display:none} }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6E3BA;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.1c</b><div>
+  <div class="kick">Topic 3 · Hardware · Unit 3.1c</div>
+  <h1>Cores, Cache, Clock and Embedded Systems</h1>
+  <p class="lede">Everything in objectives 3 and 4 answers one question: how do we get more of last unit's cycle done per second? Then objective 5 asks a different one — what happens when a computer only ever has to run one program?</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 3.1 objectives 3–5</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#shape"><i></i><span>One question, three answers</span></a></li><li><a href="#cores"><i></i><span>Cores</span></a></li><li><a href="#clock"><i></i><span>The clock</span></a></li><li><a href="#cache"><i></i><span>Cache</span></a></li><li><a href="#compare"><i></i><span>Compare the machines</span></a></li><li><a href="#iset"><i></i><span>The instruction set</span></a></li><li><a href="#embedded"><i></i><span>Embedded systems</span></a></li><li><a href="#sorter"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- =============================================================== SHAPE -->
+<section id="shape">
+  <div class="sechead"><span class="n">01</span><h2>One question, three answers</h2><span class="obj">Objective 3</span></div>
+
+  <p>Unit 3.1b gave you one fetch–decode–execute cycle. This unit asks how to get more of them done per second — and cores, cache and clock are three different answers to that single question. Learning them that way is the difference between three facts and one idea.</p>
+
+  <pre class="work">   <b>cores</b>    how many cycles happen <u>at the same time</u>
+   <b>clock</b>    how many cycles each core gets through <u>per second</u>
+   <b>cache</b>    how much of each cycle is spent <u>waiting for data</u></pre>
+
+  <div class="panel r">
+    <h4>The most valuable thing on this page</h4>
+    <p>The published guidance on the performance question reads, in its own words: <strong>&ldquo;MAX 2 if no expansion given.&rdquo;</strong></p>
+    <p>That means a candidate who lists three factors and gives no reasons is <strong>capped at two marks out of four</strong>. Every factor needs its <em>&ldquo;&hellip; this means that &hellip;&rdquo;</em> half. The habit that fixes it is small: write the word <strong>so</strong> after every factor.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>What a four-mark answer looks like</h4>
+      <ul>
+        <li>The number of cores could be increased &hellip;</li>
+        <li>&hellip; <strong>so</strong> more instructions can be processed simultaneously.</li>
+        <li>The clock speed could be increased &hellip;</li>
+        <li>&hellip; <strong>so</strong> more instructions can be processed by a core per second.</li>
+      </ul>
+      <p style="margin-top:10px">Two factors, two reasons, four marks. Every line above is a published mark point.</p>
+    </div>
+    <div class="panel o">
+      <h4>What a two-mark answer looks like</h4>
+      <p>&ldquo;It could have more cores. It could have a higher clock speed. It could have a bigger cache.&rdquo;</p>
+      <p>Three correct factors — and the cap bites. Two marks, and the two that were lost were the easy ones.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== CORES -->
+<section id="cores">
+  <div class="sechead"><span class="n">02</span><h2>Cores</h2><span class="obj">Objective 3</span></div>
+
+  <div class="panel y">
+    <h4>The definition</h4>
+    <p>A core is a <strong>processing unit within the CPU</strong> that can <strong>fetch, decode and execute instructions</strong>.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>Also accepted</h4>
+      <ul>
+        <li>An independent or self-contained processing unit.</li>
+        <li>It executes instructions // it performs the FDE cycle.</li>
+        <li>It contains registers and units to process data.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>How it affects performance</h4>
+      <p>A CPU could have <strong>more cores</strong> &hellip;</p>
+      <p>&hellip; <strong>so</strong> more instructions can be processed <strong>simultaneously</strong>, because each core runs its own FDE cycle. A quad-core executes four instructions at once where a dual-core manages two.</p>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>The misconception worth killing now</h4>
+    <p>More cores does <strong>not</strong> make any single instruction faster. Four cores will not finish one calculation more quickly — they let four calculations happen at the same moment.</p>
+    <p>So if a program can only do one thing at a time, extra cores barely help it. That is a genuinely good thing to be able to say.</p>
+  </div>
+</section>
+
+<!-- =============================================================== CLOCK -->
+<section id="clock">
+  <div class="sechead"><span class="n">03</span><h2>The clock</h2><span class="obj">Objective 3</span></div>
+
+  <div class="panel y">
+    <h4>The definition</h4>
+    <p>The clock <strong>controls the number of fetch–decode–execute cycles that are performed per second</strong>.</p>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:8%">#</th><th>Published mark point</th></tr>
+      <tr><td class="k">1</td><td>On each <strong>clock pulse</strong>, an FDE cycle is performed.</td></tr>
+      <tr><td class="k">2</td><td>Clock speed is the <strong>number of FDE cycles performed in a second</strong> // the number of times the clock pulses per second.</td></tr>
+      <tr><td class="k">3</td><td>If clock speed is <strong>increased</strong>, more FDE cycles can be performed in a second — and performance improves.</td></tr>
+      <tr><td class="k">4</td><td>If clock speed is <strong>decreased</strong>, fewer cycles are performed and performance falls.</td></tr>
+    </table>
+  </div>
+
+  <pre class="work"><i>reading the number on the box</i>
+
+   3.5 GHz  =  3 500 000 000 cycles every second
+
+   <b>“It can run 3.5 billion FE cycles each second.”</b>   <i>&larr; a published one-mark answer</i></pre>
+
+  <div class="panel t">
+    <h4>Don't agonise over the noun</h4>
+    <p>The schemes accept <em>FE cycle</em>, <em>FDE cycle</em>, <em>clock cycle</em> and <em>instructions</em> more or less interchangeably here, and give the benefit of the doubt to <em>clock ticks</em> or <em>pulses</em> in place of cycles.</p>
+    <p>What they want is the <strong>number</strong> and the words <strong>per second</strong>. Get those right and the noun will look after itself.</p>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>The clock is a <b>component</b>. Clock speed is the <b>number of cycles per second</b>. Do not mix the two.</p></div>
+</section>
+
+<!-- =============================================================== CACHE -->
+<section id="cache">
+  <div class="sechead"><span class="n">04</span><h2>Cache</h2><span class="obj">Objective 3</span></div>
+
+  <div class="panel y">
+    <h4>The definition</h4>
+    <p>Cache stores <strong>frequently used</strong> data and instructions.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>Three words, and one of them does all the work</h4>
+    <p>&ldquo;Cache stores data&rdquo; describes RAM, a register, a hard disk and a USB stick equally well. It earns nothing. The words that earn the mark are <strong>frequently used</strong>.</p>
+  </div>
+
+  <pre class="work"><i>where cache sits, and why it exists</i>
+
+   <b>registers</b>            fastest, tiny, inside the CPU
+   <b>cache</b>                fast, small
+   <b>RAM</b>                  slower, large
+   <i>secondary storage</i>    slowest, huge</pre>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>How it affects performance</h4>
+      <p>The cache could be <strong>increased</strong> &hellip;</p>
+      <p>&hellip; <strong>so</strong> more frequently used data and instructions can be stored, to be accessed <strong>faster than from RAM</strong> — the processor spends less time waiting on the slower-access RAM.</p>
+    </div>
+    <div class="panel t">
+      <h4>It is a different kind of improvement</h4>
+      <p>A bigger cache does not give you more cycles per second. It means fewer of the cycles you already have are wasted waiting.</p>
+      <p>The analogy: the few tools you keep on the bench rather than walking to the cupboard for. You do not keep everything on the bench — there is no room — you keep what you reach for often.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= COMPARE -->
+<section id="compare">
+  <div class="sechead"><span class="n">05</span><h2>Compare the machines</h2><span class="obj">Interactive</span></div>
+
+  <p>The applied version of objective 3 gives you a spec table and asks which machine performs better, and why. Move the sliders and watch which machine wins each of the three questions the exam actually asks.</p>
+
+  <div class="spectool">
+    <div class="presets">
+      <button type="button" data-preset="published">The published question</button>
+      <button type="button" data-preset="equal">Make them identical</button>
+      <button type="button" data-preset="onewins">One machine wins everything</button>
+    </div>
+
+    <div class="specgrid" id="specgrid"></div>
+
+    <div class="throughput">
+      <div class="tl">Total cycles per second &nbsp;·&nbsp; cores &times; clock speed</div>
+      <div class="bars2" id="bars2"></div>
+      <p class="simnote" style="margin-top:12px;font-size:13.5px;color:var(--ink3)">That figure is arithmetic you can defend: four cores at 3&nbsp;GHz get through twelve billion cycles a second between them. It is <em>not</em> a benchmark — a real machine's speed depends on far more than three numbers, and no exam question asks you to multiply them. It is here to make the trade-off visible.</p>
+    </div>
+
+    <div class="verdictbox" id="verdict3" aria-live="polite"></div>
+  </div>
+
+  <div class="panel y" style="margin-top:18px">
+    <h4>How this question is marked</h4>
+    <p><strong>One mark</strong> for naming the machine. <strong>Two</strong> for a justification — and the justification has to use the numbers in the table.</p>
+    <p>&ldquo;It is faster&rdquo; restates the question and scores nothing. &ldquo;It has 4 cores, so four instructions can be executed simultaneously&rdquo; is what the scheme is looking for.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>The trap</h4>
+    <p>The two parts of the question usually have <strong>different answers</strong>. One machine wins on cores; another wins on clock speed. A student who decides one machine is simply &ldquo;the best&rdquo; gives the same answer twice and loses the second part outright.</p>
+    <p>Press <em>The published question</em> above and check: the machine with the most cores is not the machine with the fastest clock.</p>
+  </div>
+</section>
+
+<!-- ================================================================ ISET -->
+<section id="iset">
+  <div class="sechead"><span class="n">06</span><h2>The instruction set</h2><span class="obj">Objective 4</span></div>
+
+  <div class="panel y">
+    <h4>The definition</h4>
+    <p>A list of all the <strong>(machine code) commands that can be processed by the CPU</strong>.</p>
+  </div>
+
+  <p>The brackets around <em>machine code</em> are the scheme's own — so the phrase helps but is not required. The mark is for &ldquo;a list of commands the CPU can process&rdquo;.</p>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>What it is for</h4>
+      <p>The <strong>control unit uses it to decode the instruction</strong>. It is the lookup that turns a pattern of bits into an operation.</p>
+      <p>You already used it: step 6 of the cycle in unit 3.1b.</p>
+    </div>
+    <div class="panel p">
+      <h4>Why different CPUs are different — beyond the syllabus</h4>
+      <p>Different families of processor have different instruction sets, which is why a program built for one kind of CPU will not simply run on another.</p>
+      <p>Not examined here. It comes back in 4.2 when you meet compilers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ EMBEDDED -->
+<section id="embedded">
+  <div class="sechead"><span class="n">07</span><h2>Embedded systems</h2><span class="obj">Objective 5</span></div>
+
+  <div class="panel y">
+    <h4>The definition</h4>
+    <p>An embedded system is used to perform a <strong>dedicated function</strong>.</p>
+  </div>
+
+  <p>It is a computer built to do one job, living inside something that is not a computer: a washing machine, a car, a vending machine.</p>
+
+  <div class="panel g">
+    <h4>The characteristics — every one a published mark point</h4>
+    <ul>
+      <li>Performs a <strong>single, limited or dedicated function</strong>.</li>
+      <li>It has a <strong>microprocessor</strong>.</li>
+      <li>It has <strong>dedicated hardware</strong>.</li>
+      <li>It uses <strong>firmware</strong> — software stored permanently on the device.</li>
+      <li>It is normally <strong>built into a larger device</strong> or system.</li>
+      <li>The user normally <strong>cannot reprogram</strong> it.</li>
+      <li>It does not require much power, and it is cheap to manufacture.</li>
+      <li>It works automatically, without human intervention.</li>
+      <li>It is small in size, and it is a real-time system.</li>
+    </ul>
+    <p style="margin-top:10px">A two-mark question wants any two. Rather than holding all nine, memorise three: <strong>dedicated function</strong>, <strong>has a microprocessor</strong>, <strong>cannot be reprogrammed by the user</strong>.</p>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:24%">Difference</th><th>Embedded system &mdash; versus &mdash; computer</th></tr>
+      <tr><td class="k">function</td><td>Performs a <strong>dedicated, limited or single</strong> function &mdash; a computer can perform <strong>many different</strong> functions.</td></tr>
+      <tr><td class="k">hardware</td><td>Has <strong>dedicated hardware</strong> &mdash; a computer's hardware can be used by other devices.</td></tr>
+      <tr><td class="k">software</td><td>Software is <strong>not easily updated or reprogrammed</strong> &mdash; a computer's can be.</td></tr>
+      <tr><td class="k">processor</td><td>Has a <strong>microprocessor</strong> &mdash; a computer has a <strong>CPU</strong>.</td></tr>
+      <tr><td class="k">where it lives</td><td>Is <strong>part of, or built into, a larger device</strong> &mdash; a computer is normally standalone.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel r">
+    <h4>A difference has two halves</h4>
+    <p>Read that table <em>across</em>, not down. A candidate who writes five facts about embedded systems and nothing about computers has given <strong>zero differences</strong> and scores nothing — the same trap as the symmetric-versus-asymmetric question back in unit 2.3a.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>Devices worth knowing as a set</h4>
+    <p>A published three-mark question answers with exactly these: <strong>security light system</strong>, <strong>freezer</strong>, <strong>vending machine</strong>.</p>
+    <p>Also accepted: domestic appliances, cars, lighting systems, an ATM.</p>
+  </div>
+
+<div class="panel o"><h4>General-purpose computer</h4><p>A <strong>general-purpose computer</strong> can perform many different functions. A personal computer (PC) and a laptop are examples. In the table above, “a computer” means a general-purpose computer.</p><p>June 2025 Paper 12 asked why a computer is not an embedded system [2]. November 2024 Paper 12 asked why a smartwatch is not a general-purpose computer. Give the function first: one job, or many.</p></div>
+</section>
+
+<!-- ============================================================== SORTER -->
+<section id="sorter">
+  <div class="sechead"><span class="n">08</span><h2>Practice</h2><span class="obj">Interactive</span></div>
+
+  <h3 style="font-size:17px;margin:0 0 12px">Embedded system, or computer?</h3>
+  <div class="sorter" id="devsorter"></div>
+
+  <h3 style="font-size:17px;margin:28px 0 12px">Recall drill</h3>
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="def" aria-pressed="true">Definition &rarr; term</button>
+      <button class="mode" type="button" data-m="why" aria-pressed="false">Factor &rarr; reason</button>
+      <span class="score" id="score">0 / 0</span>
+    </div>
+
+    <div class="qline" id="qline"><em>Loading&hellip;</em></div>
+
+    <div class="row" id="inputrow">
+      <input id="ans" type="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type your answer">
+      <button class="go" type="button" id="check">Check</button>
+      <button class="go ghost" type="button" id="reveal">Show answer</button>
+      <button class="go ghost" type="button" id="next">Next</button>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <details class="sol"><summary>How this is marked</summary>
+      <p style="margin-top:12px">In <em>definition &rarr; term</em> the single word is enough: core, cache, clock, instruction set. In <em>factor &rarr; reason</em> you are marked on the key words, which are listed when you check — in the exam you write the full sentence after the word <strong>so</strong>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">09</span><h2>Exam technique</h2><span class="obj">How the marks come</span></div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:28%">Question type</th><th>What it wants</th></tr>
+      <tr><td class="k">matching table</td><td>Core, cache, clock and instruction set against their definitions. One mark each.</td></tr>
+      <tr><td class="k">improve the performance</td><td>Four marks &mdash; but <strong>capped at two</strong> if you give factors without reasons.</td></tr>
+      <tr><td class="k">justify from a spec</td><td>One mark for the machine, two for a justification that quotes the numbers.</td></tr>
+      <tr><td class="k">embedded systems</td><td>Two marks for characteristics, or two for differences from a computer &mdash; in pairs.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The five errors that cost marks</h4>
+      <ul>
+        <li>Listing cores, cache and clock with no &ldquo;this means that &hellip;&rdquo;.</li>
+        <li>&ldquo;Cache stores data&rdquo; &mdash; the words are <strong>frequently used</strong>.</li>
+        <li>&ldquo;It is faster&rdquo; offered as a justification from a spec table.</li>
+        <li>Giving the same machine as the answer to both parts of a spec question.</li>
+        <li>Five facts about embedded systems offered as five differences.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>The habit that pays</h4>
+      <p><strong>Write the word &ldquo;so&rdquo;.</strong></p>
+      <p>Every performance factor, followed by <em>so &hellip;</em>, forces out the expansion the scheme is looking for and doubles what the answer is worth.</p>
+      <p>More cores, <strong>so</strong> more instructions at once. Bigger cache, <strong>so</strong> less waiting on RAM. Faster clock, <strong>so</strong> more cycles per second.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">10</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div><span class="src">[1]</span>
+    <p>State what is meant by a <strong>core</strong>.</p>
+    <details><summary>Answer</summary><p>A processing unit within the CPU that can fetch, decode and execute instructions.</p></details></div>
+
+  <div class="q"><div class="n">2</div><span class="src">[1]</span>
+    <p>State what is meant by <strong>cache</strong>.</p>
+    <details><summary>Answer</summary><p>It stores frequently used data and instructions. <em>&ldquo;Frequently used&rdquo; is the phrase that earns the mark.</em></p></details></div>
+
+  <div class="q"><div class="n">3</div><span class="src">[2]</span>
+    <p>State what is meant by <strong>clock speed</strong>, and explain what a clock speed of 3.5&nbsp;GHz tells you.</p>
+    <details><summary>Answer</summary><p>Clock speed is the number of fetch–decode–execute cycles performed in a second. A 3.5&nbsp;GHz processor can run 3.5 billion FE cycles each second.</p></details></div>
+
+  <div class="q"><div class="n">4</div><span class="src">[1]</span>
+    <p>State what is meant by an <strong>instruction set</strong>.</p>
+    <details><summary>Answer</summary><p>A list of all the (machine code) commands that can be processed by the CPU.</p></details></div>
+
+  <div class="q"><div class="n">5</div><span class="src">[6]</span>
+    <p>Explain how the number of cores, the clock speed and the size of the cache each affect the performance of a CPU.</p>
+    <details><summary>Answer</summary><p>The number of cores could be increased, so more instructions can be processed simultaneously. The clock speed could be increased, so more instructions can be processed by a core per second. The cache could be increased, so more frequently used data and instructions can be stored, to be accessed faster than from RAM. <em>One mark per factor and one per expansion — and the published guidance caps you at two if the expansions are missing.</em></p></details></div>
+
+  <div class="q"><div class="n">6</div><span class="src">[3]</span>
+    <p>Two computers are identical except that computer X has four cores and computer Y has one. Explain which will execute more instructions at the same time, and why.</p>
+    <details><summary>Answer</summary><p>Computer X. It has four cores; each core executes one instruction at a time, so four instructions can be executed simultaneously where computer Y manages one. <em>One mark for the machine, two for the justification.</em></p></details></div>
+
+  <div class="q"><div class="n">7</div><span class="src">[3]</span>
+    <p>Give three characteristics of an embedded system.</p>
+    <details><summary>Answer</summary><p>Any three of: performs a single, limited or dedicated function; has a microprocessor; has dedicated hardware; uses firmware; is built into a larger device; the user cannot reprogram it; does not require much power; is cheap to manufacture; works without human intervention; is small; is a real-time system.</p></details></div>
+
+  <div class="q"><div class="n">8</div><span class="src">[4]</span>
+    <p>Give two differences between an embedded system and a general-purpose computer.</p>
+    <details><summary>Answer</summary><p>Any two pairs: an embedded system performs a dedicated function while a computer performs many different functions; an embedded system's software is not easily reprogrammed while a computer's is; an embedded system has a microprocessor while a computer has a CPU; an embedded system is built into a larger device while a computer is normally standalone. <em>Two marks per difference — one for each half. A fact about only one of the two is not a difference.</em></p></details></div>
+</section><div id="cs-wq" data-code="3.1c"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 22 marks, about 25 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by clock speed.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>The number of fetch–decode–execute cycles that are carried out in one second&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by an instruction set.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><ul><li>A list of all the commands&nbsp;[1]</li><li>that can be processed by a CPU, in machine code&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which device does <b>not</b> have an embedded system as its main computer.</p><div class="o2"><label class="op"><b>A</b><span>Laptop</span><input type="checkbox"></label><label class="op"><b>B</b><span>Microwave oven</span><input type="checkbox"></label><label class="op"><b>C</b><span>Vending machine</span><input type="checkbox"></label><label class="op"><b>D</b><span>Washing machine</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the feature of the CPU that matches each description. Use the list.</p><p class="wl">cache &nbsp;·&nbsp; clock speed &nbsp;·&nbsp; number of cores</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Feature</th></tr><tr><td>Decides how many instructions can be processed at the same time</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>Stores frequently used data and instructions close to the CPU</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>Controls the number of cycles in one second</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: number of cores; cache; clock speed. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>A CPU has four cores and a clock speed of 2.5 GHz.</p><div class="pt"><div class="l"><span>(a)</span><div><p>State the greatest number of instructions that can be processed at the same time.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>4&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>State the number of cycles that each core carries out in one second.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><p>2.5 billion (2 500 000 000)&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A video editor compares two computers. Both have a clock speed of 3 GHz and 8 MB of cache. Computer A has two cores and computer B has four cores. Explain which computer should perform better.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>Computer B&nbsp;[1]</li><li>It can process four instructions at the same time, but computer A can process only two&nbsp;[1]</li><li>Editing a video needs many instructions, so the work is finished sooner&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>Explain how a larger cache can improve the performance of a CPU.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>More of the frequently used data and instructions can be stored in it&nbsp;[1]</li><li>The CPU can get them faster than from RAM&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>A smart oven has an embedded system.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Give <b>two</b> characteristics of an embedded system.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It performs a dedicated function&nbsp;[1]</li><li>It has a microprocessor&nbsp;[1]</li><li>It is built into a larger device&nbsp;[1]</li><li>It uses firmware&nbsp;[1]</li><li>The user cannot normally reprogram it&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Give <b>one</b> input to the oven’s embedded system and <b>one</b> output from it.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>Input, for example: the temperature from a sensor, or the time that the user enters&nbsp;[1]</li><li>Output, for example: a signal to the heater, or the time shown on the display&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>State what is meant by a clock speed of 3 GHz.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“The computer can do 3 million things in a second.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><ul><li>Giga means billion, not million&nbsp;[1]</li><li>“Things” is too vague. It should be fetch–decode–execute cycles&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><ul><li>Three billion&nbsp;[1]</li><li>fetch–decode–execute cycles are carried out in one second&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.1c" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.1c as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.1b.html">Previous unit<strong>3.1b The Fetch–Decode–Execute Cycle</strong></a><a class="nx" href="3.2a.html">Next unit<strong>3.2a Input and Output Devices, and Sensors</strong></a></nav></div>
+
+<footer>
+  <p>Unit 3.1c completes subtopic 3.1 — computer architecture. Objectives 1 to 5, from what the CPU is for, through the cycle it runs, to how fast it runs it. Next: subtopic 3.2, input and output devices.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210 (2026–28) · Beaconhouse Kunhar Campus</p>
+</footer>
+
+</div>
+
+<script>
+/* =================================================== spec comparison tool */
+(function(){
+  var PRESETS = {
+    /* the figures from the published spec-comparison question */
+    published: [{cores:4, clock:3.2, cache:8}, {cores:2, clock:5.0, cache:8}, {cores:1, clock:5.2, cache:4}],
+    equal:     [{cores:4, clock:4.0, cache:8}, {cores:4, clock:4.0, cache:8}, {cores:4, clock:4.0, cache:8}],
+    onewins:   [{cores:8, clock:5.2, cache:16}, {cores:2, clock:3.0, cache:4}, {cores:1, clock:2.4, cache:2}]
+  };
+  var NAMES = ["Computer A", "Computer B", "Computer C"];
+  var CORE_STEPS  = [1, 2, 4, 6, 8];
+  var CACHE_STEPS = [2, 4, 8, 12, 16];
+  var M = PRESETS.published.map(function(m){ return {cores:m.cores, clock:m.clock, cache:m.cache}; });
+
+  var grid = document.getElementById("specgrid");
+  var bars = document.getElementById("bars2");
+  var vbox = document.getElementById("verdict3");
+
+  function build(){
+    grid.innerHTML = M.map(function(m, i){
+      return '<div class="machine" id="mc' + i + '">' +
+        '<h5>' + NAMES[i] + '</h5>' +
+        '<div class="tagline" id="tag' + i + '">&nbsp;</div>' +
+        '<div class="knob"><label>Cores <span class="kv" id="kc' + i + '"></span></label>' +
+          '<input type="range" min="0" max="4" step="1" id="rc' + i + '" aria-label="' + NAMES[i] + ' cores"></div>' +
+        '<div class="knob"><label>Clock speed <span class="kv" id="kk' + i + '"></span></label>' +
+          '<input type="range" min="1.0" max="6.0" step="0.1" id="rk' + i + '" aria-label="' + NAMES[i] + ' clock speed"></div>' +
+        '<div class="knob"><label>Cache <span class="kv" id="ka' + i + '"></span></label>' +
+          '<input type="range" min="0" max="4" step="1" id="ra' + i + '" aria-label="' + NAMES[i] + ' cache"></div>' +
+        '<div class="derived" id="dv' + i + '"></div>' +
+      '</div>';
+    }).join("");
+
+    M.forEach(function(m, i){
+      var rc = document.getElementById("rc" + i),
+          rk = document.getElementById("rk" + i),
+          ra = document.getElementById("ra" + i);
+      rc.value = CORE_STEPS.indexOf(m.cores);
+      rk.value = m.clock;
+      ra.value = CACHE_STEPS.indexOf(m.cache);
+      rc.addEventListener("input", function(){ M[i].cores = CORE_STEPS[+rc.value]; paint(); });
+      rk.addEventListener("input", function(){ M[i].clock = Math.round(+rk.value * 10) / 10; paint(); });
+      ra.addEventListener("input", function(){ M[i].cache = CACHE_STEPS[+ra.value]; paint(); });
+    });
+  }
+
+  function cycles(m){ return Math.round(m.cores * m.clock * 10) / 10; }   /* billions per second */
+
+  /* index of the single best machine on a measure, or -1 when it is tied */
+  function soleBest(fn){
+    var vals = M.map(fn);
+    var top = Math.max.apply(null, vals);
+    var winners = [];
+    vals.forEach(function(v, i){ if (v === top) winners.push(i); });
+    return winners.length === 1 ? winners[0] : -1;
+  }
+
+  function paint(){
+    var bestCores = soleBest(function(m){ return m.cores; });
+    var bestClock = soleBest(function(m){ return m.clock; });
+    var bestCache = soleBest(function(m){ return m.cache; });
+    var bestTotal = soleBest(cycles);
+
+    M.forEach(function(m, i){
+      document.getElementById("kc" + i).textContent = m.cores;
+      document.getElementById("kk" + i).textContent = m.clock.toFixed(1) + " GHz";
+      document.getElementById("ka" + i).textContent = m.cache + " MB";
+      document.getElementById("dv" + i).innerHTML =
+        "<b>" + m.cores + "</b> instruction" + (m.cores === 1 ? "" : "s") + " at once<br>" +
+        "<b>" + m.clock.toFixed(1) + "</b> billion cycles per second, per core<br>" +
+        "<b>" + cycles(m).toFixed(1) + "</b> billion cycles per second in total";
+
+      var wins = [];
+      if (i === bestCores) wins.push("most cores");
+      if (i === bestClock) wins.push("fastest clock");
+      if (i === bestCache) wins.push("most cache");
+      document.getElementById("tag" + i).innerHTML = wins.length ? wins.join(" · ") : "&nbsp;";
+      document.getElementById("mc" + i).classList.toggle("win", wins.length > 0);
+    });
+
+    var top = Math.max.apply(null, M.map(cycles)) || 1;
+    bars.innerHTML = M.map(function(m, i){
+      return '<div class="nm">' + NAMES[i] + '</div>' +
+             '<div class="tr"><div class="fl" style="width:' + (cycles(m) / top * 100).toFixed(1) + '%"></div></div>' +
+             '<div class="vl">' + cycles(m).toFixed(1) + ' bn/s</div>';
+    }).join("");
+
+    /* the three questions the exam actually asks */
+    var lines = [];
+    lines.push(bestCores < 0
+      ? "<p><strong>Most instructions at the same time:</strong> tied — more than one machine has the most cores.</p>"
+      : "<p><strong>Most instructions at the same time:</strong> " + NAMES[bestCores] +
+        ". It has " + M[bestCores].cores + " core" + (M[bestCores].cores === 1 ? "" : "s") +
+        ", and each core executes one instruction at a time, so " + M[bestCores].cores +
+        " instructions can be executed simultaneously.</p>");
+    lines.push(bestClock < 0
+      ? "<p><strong>Fastest single instruction:</strong> tied — more than one machine has the highest clock speed.</p>"
+      : "<p><strong>Fastest single instruction:</strong> " + NAMES[bestClock] +
+        ". It has the highest clock speed at " + M[bestClock].clock.toFixed(1) +
+        " GHz, so it can run " + M[bestClock].clock.toFixed(1) +
+        " billion FDE cycles per second where the others run fewer.</p>");
+    lines.push(bestCache < 0
+      ? "<p><strong>Least waiting on RAM:</strong> tied — more than one machine has the most cache.</p>"
+      : "<p><strong>Least waiting on RAM:</strong> " + NAMES[bestCache] +
+        ". It has " + M[bestCache].cache + " MB of cache, so more frequently used data and instructions " +
+        "can be stored and accessed faster than from RAM.</p>");
+
+    var note;
+    if (bestCores >= 0 && bestCores === bestClock && bestClock === bestCache) {
+      note = "<p>" + NAMES[bestCores] + " wins on all three — so here the exam's two parts would have " +
+             "the same answer. Real spec questions are rarely this kind.</p>";
+    } else if (bestCores < 0 && bestClock < 0 && bestCache < 0) {
+      note = "<p>Everything is tied, so no machine wins anything. Move a slider to break it.</p>";
+    } else {
+      note = "<p>Different machines win different questions — which is exactly why a spec question's " +
+             "parts usually have different answers. Read which measure each part is asking about.</p>";
+    }
+
+    vbox.innerHTML = '<div class="vh">What you would write</div>' + lines.join("") + note;
+  }
+
+  document.querySelectorAll(".presets button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = PRESETS[b.dataset.preset];
+      M = p.map(function(m){ return {cores:m.cores, clock:m.clock, cache:m.cache}; });
+      build(); paint();
+    });
+  });
+
+  build(); paint();
+  window.__spec = { state: function(){ return M.map(function(m){ return {cores:m.cores, clock:m.clock, cache:m.cache}; }); },
+                    cycles: cycles, presets: PRESETS };
+})();
+
+/* ================================================== embedded/computer sorter */
+(function(){
+  var DEVICES = [
+    ["A vending machine", "E", "It performs a dedicated function and cannot be reprogrammed by the user. It is one of the three devices a published scheme names."],
+    ["A laptop", "C", "It performs many different functions and you can install new software on it whenever you like."],
+    ["A freezer", "E", "Dedicated function, built into a larger device, controlled by a microprocessor rather than a CPU."],
+    ["A security light system", "E", "Dedicated function, works automatically without human intervention. Another of the three named devices."],
+    ["A desktop PC", "C", "General purpose: many functions, reprogrammable, and normally standalone rather than built into something else."],
+    ["A car engine management unit", "E", "This is the argued one. It is embedded — dedicated function, built into a larger device, not user-reprogrammable. Expensive and complicated does not mean general-purpose."],
+    ["A smartphone", "C", "A genuinely hard case. It runs many different programs and you install new ones, so it is a computer — despite being small and built around one device."],
+    ["A digital thermostat", "E", "One job, firmware, built into the heating system, and works on its own."]
+  ];
+  var el = document.getElementById("devsorter");
+  var answered = 0, right = 0;
+
+  el.innerHTML = DEVICES.map(function(d, i){
+    return '<div class="devrow" id="dr' + i + '">' +
+      '<span class="dn">' + d[0] + '</span>' +
+      '<button type="button" data-i="' + i + '" data-v="E">Embedded</button>' +
+      '<button type="button" data-i="' + i + '" data-v="C">Computer</button>' +
+      '<span class="why" id="wy' + i + '"></span>' +
+    '</div>';
+  }).join("") + '<p class="simnote" id="sortscore" style="margin-top:16px"></p>';
+
+  el.addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    var i = +b.dataset.i, picked = b.dataset.v, correct = DEVICES[i][1];
+    var row = document.getElementById("dr" + i);
+    row.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+    b.classList.add(picked === correct ? "ok" : "no");
+    if (picked !== correct) {
+      row.querySelector('button[data-v="' + correct + '"]').classList.add("ok");
+    }
+    var why = document.getElementById("wy" + i);
+    why.textContent = (picked === correct ? "Correct. " : "Not this one — it is " +
+      (correct === "E" ? "an embedded system. " : "a computer. ")) + DEVICES[i][2];
+    why.classList.add("show");
+    answered++; if (picked === correct) right++;
+    document.getElementById("sortscore").textContent =
+      right + " of " + answered + " right" + (answered === DEVICES.length ? " — all eight done." : "");
+  });
+
+  window.__sorter = { devices: DEVICES };
+})();
+
+/* ============================================================== drill */
+(function(){
+  var DEFS = [
+    ["A processing unit within the CPU that can fetch, decode and execute instructions", "core"],
+    ["It stores frequently used data and instructions", "cache"],
+    ["It controls the number of fetch–decode–execute cycles performed per second", "clock"],
+    ["A list of all the machine code commands that can be processed by the CPU", "instruction set"],
+    ["A system used to perform a dedicated function", "embedded system"]
+  ];
+  var WHYS = [
+    ["The number of cores could be increased", ["instructions", "simultaneously"]],
+    ["The clock speed could be increased", ["instructions", "second"]],
+    ["The cache could be increased", ["frequently used", "ram"]]
+  ];
+  var FULL = {
+    "The number of cores could be increased": "so more instructions can be processed simultaneously",
+    "The clock speed could be increased": "so more instructions can be processed by a core per second",
+    "The cache could be increased": "so more frequently used data and instructions can be stored, to be accessed faster than from RAM"
+  };
+
+  var mode = "def", right = 0, asked = 0, cur = null, answered = false;
+  var qline = document.getElementById("qline"), ansEl = document.getElementById("ans");
+  var verdict = document.getElementById("verdict"), score = document.getElementById("score");
+
+  function pick(){
+    answered = false;
+    verdict.textContent = ""; verdict.className = "verdict";
+    ansEl.value = "";
+    if (mode === "def"){
+      var d = DEFS[Math.floor(Math.random() * DEFS.length)];
+      cur = {a: d[1], accept: [d[1]], key: null};
+      qline.innerHTML = "<em>" + d[0] + "</em>";
+      ansEl.placeholder = "one term";
+    } else {
+      var w = WHYS[Math.floor(Math.random() * WHYS.length)];
+      cur = {a: FULL[w[0]], accept: null, key: w[1]};
+      qline.innerHTML = "<em>" + w[0] + " &hellip; so?</em>";
+      ansEl.placeholder = "finish the sentence";
+    }
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  function check(){
+    if (answered) return;
+    var given = norm(ansEl.value);
+    if (!given){ verdict.className = "verdict no"; verdict.textContent = "Write something first."; return; }
+    answered = true; asked++;
+    var ok = cur.accept ? cur.accept.indexOf(given) >= 0
+                        : cur.key.every(function(k){ return given.indexOf(norm(k)) >= 0; });
+    if (ok){
+      right++;
+      verdict.className = "verdict ok";
+      verdict.innerHTML = "Correct." + (cur.key ? " Full answer: " + cur.a + "." : "");
+    } else {
+      verdict.className = "verdict no";
+      verdict.innerHTML = cur.key
+        ? "Not yet. You need <span class=\"mono\">" + cur.key.join(", ") + "</span>. Full answer: " + cur.a + "."
+        : "Not quite. The answer is <span class=\"mono\">" + cur.a + "</span>.";
+    }
+    score.textContent = right + " / " + asked;
+  }
+
+  function reveal(){
+    if (!answered){ asked++; answered = true; score.textContent = right + " / " + asked; }
+    verdict.className = "verdict no";
+    verdict.innerHTML = "Answer: <span class=\"mono\">" + cur.a + "</span>";
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reveal").addEventListener("click", reveal);
+  document.getElementById("next").addEventListener("click", pick);
+  ansEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); answered ? pick() : check(); }
+  });
+
+  var modes = document.querySelectorAll("button.mode");
+  for (var i = 0; i < modes.length; i++){
+    (function(b){
+      b.addEventListener("click", function(){
+        for (var j = 0; j < modes.length; j++) modes[j].setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true");
+        mode = b.getAttribute("data-m");
+        right = 0; asked = 0; score.textContent = "0 / 0";
+        pick();
+      });
+    })(modes[i]);
+  }
+
+  window.__drill = { defs: DEFS, whys: WHYS, full: FULL };
+  pick();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

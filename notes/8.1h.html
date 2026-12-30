@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1h Library routines and maintainable programs</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.1h additions ---------- */
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the four routines, as reference cards */
+  .routines{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:16px 0}
+  .rt{border:1.5px solid var(--line); border-top-width:5px; border-top-color:var(--topic);
+    border-radius:10px; padding:14px 16px; background:var(--white)}
+  .rt h4{margin:0 0 8px; font-family:var(--fm); font-size:15px;
+    color:var(--topic-t)}
+  .rt p{margin:0 0 7px; font-size:14px}
+  .rt p:last-child{margin-bottom:0}
+  .rt .eg{font-family:var(--fm); font-size:13.5px; color:var(--ink);
+    background:var(--soft); border-radius:6px; padding:5px 8px; display:block}
+
+  /* the evaluator widget */
+  .evalcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:20px; margin-bottom:14px; text-align:center}
+  .evalcard .expr{font-family:var(--fm); font-size:21px;
+    color:var(--ink); margin:0; word-break:break-word}
+  .evalcard .ask{font-size:13.5px; color:var(--muted); margin:10px 0 0}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* the range-builder widget */
+  .rangeline{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:13px 16px;
+    font-family:var(--fm); font-size:14.5px; white-space:pre-wrap;
+    overflow-x:auto; margin:0 0 14px}
+  .builder{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px}
+  .builder .slot{min-width:150px; min-height:40px; border:1.5px dashed var(--line);
+    border-radius:8px; background:var(--white); display:flex; align-items:center;
+    justify-content:center; padding:6px 11px; font-family:var(--fm);
+    font-size:14px; color:var(--ink)}
+  .builder .slot.filled{border-style:solid; border-color:var(--topic); background:var(--topicbg)}
+  .builder .slot.right{border-style:solid; border-color:var(--good); background:var(--goodbg)}
+  .builder .slot.wrong{border-style:solid; border-color:var(--bad); background:var(--badbg)}
+  .tiles{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px}
+  .tiles button{font-family:var(--fm); font-size:14px}
+  .tiles button.used{opacity:.4}
+  .target{font-size:16px; color:var(--ink); font-family:var(--fd); margin:0 0 12px}
+  .target b{color:var(--topic-t)}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1h</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Library routines and maintainable programs</h1>
+    <p class="lede">Four functions somebody else already wrote &mdash; and the four habits that are
+    marked on every paper whether or not anyone asks for them.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objectives 7 and 8</span>
+      <span>2 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>A library routine is a function you did not write</span></a></li><li><a href="#sec-four"><i></i><span>The four forms</span></a></li><li><a href="#sec-divmod"><i></i><span>DIV and MOD &mdash; two halves of one division</span></a></li><li><a href="#sec-round"><i></i><span>ROUND &mdash; and what the second number means</span></a></li><li><a href="#sec-random"><i></i><span>RANDOM &mdash; and the line the examiners write</span></a></li><li><a href="#sec-maintain"><i></i><span>What makes a program maintainable</span></a></li><li><a href="#sec-techniques"><i></i><span>The four techniques, and how they are marked</span></a></li><li><a href="#sec-everypaper"><i></i><span>Marked on every paper, without being asked</span></a></li><li><a href="#sec-comments"><i></i><span>Comments in pseudocode</span></a></li><li><a href="#sec-eval"><i></i><span>Try it &mdash; what does it return?</span></a></li><li><a href="#sec-range"><i></i><span>Try it &mdash; build the range</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Two objectives, four routines and four techniques — and twelve questions across the 25 Paper 2 papers in the set.</p>
+  <ol class="steps">
+    <li><strong>Understand and use library routines</strong> &mdash; and the syllabus names
+    exactly four of them: <code>MOD</code>, <code>DIV</code>, <code>ROUND</code> and
+    <code>RANDOM</code>.</li>
+    <li><strong>State the purpose of each one, and give a pseudocode example.</strong> That pairing
+    is the published question: purpose, then example, one mark each.</li>
+    <li><strong>Understand how to create a maintainable program</strong> &mdash; what makes a
+    program easy for the next person to read and change.</li>
+    <li><strong>Name a technique, and say why it helps.</strong> Naming it is a mark on its own,
+    and without the name the rest of your answer is capped.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">Why a two-hour unit is worth this much</span>
+    <p>In the 25 Paper&nbsp;2 question papers, <strong></strong>four ask about library routines and eight ask about maintainable programs. The largest is worth <strong>six
+    marks</strong>. And objective 8 is marked on <em>every</em> paper inside the 15-mark
+    question, whether or not anybody asks for it &mdash; section&nbsp;8 explains how.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> A library routine is a function you did not write</h2>
+  <p class="subtitle">Which means you already know how to call one &mdash; and how not to.</p>
+
+  <p>A <span class="term">library routine</span> is a function that comes with the programming
+  language. Somebody has already written it, it has already been tested, and you use it by name.
+  That is the whole definition: the only difference between <code>MOD</code> and a function you
+  wrote yourself in unit&nbsp;8.1g is who typed it.</p>
+
+  <p>Everything you learned about calling a function in 8.1g applies here with no new rules:</p>
+
+  <ul>
+    <li>it has a name and brackets;</li>
+    <li>you pass values into the brackets;</li>
+    <li>it <strong>returns one value</strong>;</li>
+    <li>so the call must sit <strong>inside an expression</strong> &mdash; it is not a complete
+    statement;</li>
+    <li>and so <code>CALL</code> is <strong>never</strong> written in front of it.</li>
+  </ul>
+
+  <div class="rw">
+    <div class="col ok">
+      <h4>Correct</h4>
+      <code>Remainder &larr; MOD(10, 3)</code>
+      <code>OUTPUT ROUND(Average, 2)</code>
+      <code>IF MOD(Number, 2) = 0</code>
+      <p>Each one puts the returned value somewhere: into a variable, into an output, into a
+      condition.</p>
+    </div>
+    <div class="col no">
+      <h4>Not correct</h4>
+      <code>CALL MOD(10, 3)</code>
+      <code>MOD(10, 3)</code>
+      <code>Value &larr; RANDOM</code>
+      <p>The first uses <code>CALL</code> on a function. The second throws the answer away. The
+      third has lost the brackets, so it is reading a variable called RANDOM.</p>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Nothing new to learn</span>
+    <p>If you can call a function, you can call all four of these &mdash; and you have been using
+    <code>MOD</code> and <code>DIV</code> since unit&nbsp;8.1d without calling them library
+    routines.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-four">
+  <h2><span class="num">2</span> The four forms</h2>
+  <p class="subtitle">Objective 7, in full: &ldquo;Including: MOD, DIV, ROUND, RANDOM&rdquo;.</p>
+
+  <p>These are the syllabus&rsquo;s own forms, from pages 40 and 41, with its angle-bracket
+  meta-variables exactly as printed.</p>
+
+  <div class="codeblock"><span class="cap">The four forms, as the syllabus prints them</span>DIV(&lt;identifier1&gt;, &lt;identifier2&gt;)      <span class="dim">the quotient — fractional part discarded</span>
+MOD(&lt;identifier1&gt;, &lt;identifier2&gt;)      <span class="dim">the remainder</span>
+ROUND(&lt;identifier&gt; or &lt;expression&gt;, &lt;places&gt;)  <span class="dim">rounded to &lt;places&gt; decimal places</span>
+RANDOM()                               <span class="dim">a number between 0 and 1 inclusive</span></div>
+
+  <div class="note key">
+    <span class="lab">The data types are part of the definition</span>
+    <p>For <code>MOD</code> and <code>DIV</code>: <em>&ldquo;The identifiers are of data type
+    integer.&rdquo;</em> For <code>ROUND</code>: <em>&ldquo;The identifier should be of data type
+    real; places should be data type integer.&rdquo;</em></p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The brackets are part of the name</span>
+    <p><code>RANDOM()</code> takes nothing, and the empty brackets still have to be written.
+    <code>RANDOM</code> on its own is a variable name, and it earns nothing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-divmod">
+  <h2><span class="num">3</span> DIV and MOD &mdash; two halves of one division</h2>
+  <p class="subtitle">You met them in 8.1d as operators. The syllabus lists them here as well.</p>
+
+  <p>Divide 10 by 3 and you get <strong>3 remainder 1</strong>. <code>DIV</code> gives you the 3.
+  <code>MOD</code> gives you the 1. Between them they are the whole answer.</p>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own examples, page 40</span>DIV(10, 3) returns 3
+MOD(10, 3) returns 1</div>
+
+  <div class="routines">
+    <div class="rt">
+      <h4>DIV(a, b)</h4>
+      <p><em>&ldquo;Returns the quotient of identifier1 divided by identifier2 with the fractional
+      part discarded.&rdquo;</em></p>
+      <span class="eg">Y &larr; DIV(10, 3)</span>
+    </div>
+    <div class="rt">
+      <h4>MOD(a, b)</h4>
+      <p><em>&ldquo;Returns the remainder of identifier1 divided by identifier2.&rdquo;</em></p>
+      <span class="eg">X &larr; MOD(10, 3)</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Listed twice, deliberately</span>
+    <p><code>MOD</code> and <code>DIV</code> appear in objective&nbsp;4(f) as <strong>arithmetic
+    operators</strong> and again in objective&nbsp;7 as <strong>library routines</strong>. They are
+    the only two that are both, so a question may call them either thing and mean the same thing.</p>
+  </div>
+
+  <h3>What the examiner paid for</h3>
+  <p>June&nbsp;2025 Paper&nbsp;21 question&nbsp;5 was worth four marks, &ldquo;one mark for each
+  bullet point&rdquo;:</p>
+
+  <div class="mps">
+    <div class="mp"><b>MOD</b><span>returns the remainder of a division calculation</span></div>
+    <div class="mp"><b>EXAMPLE</b><span><code>X &larr; MOD(10, 3)</code></span></div>
+    <div class="mp"><b>DIV</b><span>Integer division / returns the quotient of a division</span></div>
+    <div class="mp"><b>EXAMPLE</b><span><code>Y &larr; DIV(10, 3)</code></span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Write a statement, not an expression</span>
+    <p>The question asked for one example pseudocode <strong>statement</strong>, and the published
+    examples are assignments. <code>X &larr; MOD(10, 3)</code>, not <code>MOD(10, 3)</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-round">
+  <h2><span class="num">4</span> ROUND &mdash; and what the second number means</h2>
+  <p class="subtitle">&ldquo;Returns the value of the identifier or the result of an expression
+  rounded to places number of decimal places.&rdquo;</p>
+
+  <p>The second argument is the one people get wrong. It counts <strong>decimal places</strong>,
+  not digits &mdash; and <code>0</code> is both legal and extremely common, because it is how you
+  turn a real number into a whole one.</p>
+
+  <div class="codeblock"><span class="cap">ROUND(&lt;identifier&gt; or &lt;expression&gt;, &lt;places&gt;)</span>ROUND(4.56, 1)  returns  4.6         <span class="dim">// one decimal place</span>
+ROUND(4.56, 0)  returns  5           <span class="dim">// zero places — a whole number</span>
+ROUND(4.44, 1)  returns  4.4         <span class="dim">// the preceding digit is &lt; 5</span>
+ROUND(7 / 2, 0) returns  4           <span class="dim">// an expression: 7 / 2 is 3.5, then it is rounded</span></div>
+
+  <div class="note bad">
+    <span class="lab">The common error</span>
+    <p><code>ROUND(4.56, 1)</code> is <strong>4.6</strong>, not 5. The 1 is a number of decimal
+    places.</p>
+  </div>
+
+  <h3>The published mark points</h3>
+  <p>June&nbsp;2023 Paper&nbsp;21 question&nbsp;4 asked for the purpose of <code>DIV</code> and
+  <code>ROUND</code>, max two marks each. These are the three the scheme prints for
+  <code>ROUND</code>:</p>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>To return a value rounded to a specified number of digits /
+      decimal places</span></div>
+    <div class="mp"><b>MP2</b><span>The result will either be rounded to the next highest or the
+      next lowest value</span></div>
+    <div class="mp"><b>MP3</b><span>&hellip; depending on whether the value of the preceding digit
+      is &gt;=5 or &lt;5</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The second mark is cheap</span>
+    <p>Any two of those three earn the two marks. Most candidates write MP1 and stop. Saying
+    <em>how</em> it decides which way to go &mdash; MP2 or MP3 &mdash; is the other mark, and it
+    is one sentence.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-random">
+  <h2><span class="num">5</span> RANDOM &mdash; and the line the examiners write</h2>
+  <p class="subtitle">&ldquo;Returns a random number between 0 and 1 inclusive.&rdquo;</p>
+
+  <p><code>RANDOM()</code> on its own is almost never what you want: it gives you something between
+  0.0 and 1.0. You multiply it up to the size of range you need, round it to a whole number, and
+  then shift it so it starts where you want it to start.</p>
+
+  <div class="codeblock"><span class="cap">Building it up — a whole number from 1 to 6</span>RANDOM()                       <span class="dim">0 … 1</span>
+RANDOM() * 5                   <span class="dim">0 … 5</span>
+ROUND(RANDOM() * 5, 0)         <span class="dim">a whole number, 0 … 5</span>
+ROUND(RANDOM() * 5, 0) + 1     <span class="dim">a whole number, 1 … 6</span></div>
+
+  <p>This is not our invention. It is in the syllabus and in five of the mark schemes:</p>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own example, page 41</span>Value &larr; ROUND(RANDOM() * 6, 0)   <span class="dim">// returns a whole number between 0 and 6</span></div>
+
+  <div class="mps">
+    <div class="mp"><b>Jun 2024 P21</b><span><code>Limit &larr; ROUND(RANDOM() * 19, 0) + 1</code></span></div>
+    <div class="mp"><b>Jun 2024 P22</b><span><code>XRow &larr; ROUND((RANDOM() * 4) + 1, 0)</code></span></div>
+    <div class="mp"><b>Jun 2025 P21</b><span><code>N &larr; ROUND(RANDOM() * 99, 0) + 1</code></span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Why the + 1</span>
+    <p>Without it, zero is a possible answer. A dice, a row number or a guessing game that starts
+    at 1 cannot be 0 &mdash; so the idiom ends with <code>+ 1</code> almost every time it appears.
+    <strong>Check both ends of your range before you move on:</strong> what is the smallest number
+    your line can produce, and what is the largest?</p>
+  </div>
+
+  <h3>The published mark points for RANDOM</h3>
+  <p>June&nbsp;2023 Paper&nbsp;23 question&nbsp;2, max two:</p>
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>To generate (pseudo) random numbers</span></div>
+    <div class="mp"><b>MP2</b><span>&hellip; (usually) within a specified range</span></div>
+    <div class="mp"><b>EXAMPLE</b><span>RANDOM() * 10 returns a random number between 0 and 10</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-maintain">
+  <h2><span class="num">6</span> What makes a program maintainable</h2>
+  <p class="subtitle">Objective 8: &ldquo;Understand how to create a maintainable program.&rdquo;</p>
+
+  <p>A <span class="term">maintainable program</span> is one that the next person to open it can
+  read, understand and change without having to work the whole thing out again. That next person is
+  very often you, six months later.</p>
+
+  <p>The syllabus lists what it wants, in two halves:</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Including appropriate use of</h4>
+      <ul>
+        <li>meaningful identifiers</li>
+        <li>the commenting feature provided by the programming language</li>
+        <li>procedures and functions</li>
+        <li>relevant and appropriate commenting of syntax</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Use meaningful identifiers for</h4>
+      <ul>
+        <li>variables</li>
+        <li>constants</li>
+        <li>arrays</li>
+        <li>procedures and functions</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Not just variables</span>
+    <p>Constants, arrays, procedures and functions all need meaningful names too. A function called
+    <code>F</code> costs you the same mark as a variable called <code>X</code>.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">The house style, from the syllabus</span>
+    <p><em>&ldquo;Identifiers are in mixed case with upper case letters indicating the beginning of
+    new words, e.g. NumberOfPlayers.&rdquo;</em></p>
+  </div>
+
+  <h3>The same program, twice</h3>
+  <p>Both of these are correct. Both give exactly the same answers. Not one instruction has
+  changed between them.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Correct, and unreadable</span>A &larr; 0
+B &larr; 0
+FOR C &larr; 1 TO 20
+INPUT D
+IF D &gt; 0
+THEN
+A &larr; A + D
+B &larr; B + 1
+ENDIF
+NEXT C
+OUTPUT A / B</div>
+    <div class="codeblock"><span class="cap">The same program, maintained</span>CONSTANT ReadingCount &larr; 20
+<span class="dim">
+// total and count of the positive readings only</span>
+Total &larr; 0
+Count &larr; 0
+<span class="dim">
+// read every reading, ignoring any that is not positive</span>
+FOR Index &larr; 1 TO ReadingCount
+    INPUT Number
+    IF Number &gt; 0
+      THEN
+        Total &larr; Total + Number
+        Count &larr; Count + 1
+    ENDIF
+NEXT Index
+
+OUTPUT Total / Count   <span class="dim">// the average</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Four changes, and all four are techniques</span>
+    <p>Meaningful identifiers; a named constant instead of a bare 20; comments on their own lines
+    above the code they describe; and indentation inside the <code>FOR</code> and the
+    <code>IF</code>. Nothing runs faster and nothing is more correct &mdash; it is only easier to
+    read, which is the entire objective.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p><b>User-friendly</b> means clear prompts and messages for the person who uses the program. <b>Maintainable</b> means comments, meaningful names and subroutines for the person who changes it. Read which one the question asks for.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-techniques">
+  <h2><span class="num">7</span> The four techniques, and how they are marked</h2>
+  <p class="subtitle">June 2026 Paper 23 question 9. [6] &ldquo;Outline two techniques that can be
+  used to create a maintainable program.&rdquo;</p>
+
+  <p>This is one of the two largest questions on either objective, and the marking instruction tells
+  you exactly how to write the answer:</p>
+
+  <div class="note bad">
+    <span class="lab">The marking instruction, verbatim</span>
+    <p><em>&ldquo;Max six marks from any two categories. One mark per mark point. Max two per
+    technique if the technique is not named.&rdquo;</em></p>
+  </div>
+
+  <p>Read that last sentence slowly, because it is the whole question. <strong>Naming the technique
+  is a mark.</strong> Three beautiful sentences about putting notes in your code, without ever
+  using the word <em>comments</em>, are capped at two. The same three sentences with
+  <em>&ldquo;Use of commenting&rdquo;</em> written first earn three.</p>
+
+  <ol class="steps">
+    <li><strong>Name the technique.</strong> Three words. The cap lifts from two marks to
+    three.</li>
+    <li><strong>Give a reason it helps.</strong> One mark.</li>
+    <li><strong>Give another reason.</strong> One more, up to the cap of three for that
+    technique.</li>
+    <li><strong>Now do all of that again for a second technique.</strong> Six marks is 3 + 3; it is
+    never six from one.</li>
+  </ol>
+
+  <h3>What the published answer accepts</h3>
+  <p>Four categories, max three marks in any one of them:</p>
+
+  <div class="mps">
+    <div class="mp"><b>COMMENTS</b><span>to describe sections of code and their function /
+      purpose</span></div>
+    <div class="mp"><b>COMMENTS</b><span>to make the code easier for other programmers to
+      understand // to make specific parts of the code easier to find</span></div>
+    <div class="mp"><b>NAMES</b><span>use of meaningful identifier (names) for variables /
+      constants / procedures / arrays</span></div>
+    <div class="mp"><b>NAMES</b><span>so that the purpose is suggested by the identifier /
+      name</span></div>
+    <div class="mp"><b>SUBROUTINES</b><span>so that the overall program is modular // repeated code
+      is avoided // the program is shorter</span></div>
+    <div class="mp"><b>SUBROUTINES</b><span>the subprogram can be called anywhere it is needed
+      (with different parameters)</span></div>
+    <div class="mp"><b>WHITESPACE</b><span>so that the program is laid out clearly / is more
+      readable</span></div>
+    <div class="mp"><b>WHITESPACE</b><span>so that the beginning and end of groups of code, such as
+      selection statements / iteration, are clear</span></div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">The fourth one is not in the syllabus list</span>
+    <p>Whitespace and indentation is accepted and worth up to three marks, but the syllabus&rsquo;s
+    own four bullets do not mention it. The syllabus tells you what you must know; the mark scheme
+    tells you what earns marks, and on the day the mark scheme is what pays.</p>
+  </div>
+
+  <h3>The multiple choice that turns on exactly that</h3>
+  <p>March&nbsp;2026 Paper&nbsp;22 question&nbsp;4 [1]: <em>&ldquo;Tick one box to identify which
+  of the following does <strong>not</strong> help to create a maintainable program.&rdquo;</em></p>
+
+  <div class="mps">
+    <div class="mp"><b>A</b><span>Use meaningful identifiers for variable names.</span></div>
+    <div class="mp"><b>B</b><span>Remove blank lines to make the program code shorter.</span></div>
+    <div class="mp"><b>C</b><span>Use procedures and functions.</span></div>
+    <div class="mp"><b>D</b><span>Use the commenting feature provided by the programming
+      languages.</span></div>
+  </div>
+
+  <p>The answer is <strong>B</strong>. Blank lines are whitespace, and whitespace is one of the
+  four things the examiner pays for &mdash; so removing it makes a program harder to read, not
+  easier to maintain. Three of the four options are good advice, and the word doing all the work in
+  that question is <strong>not</strong>.</p>
+
+  <div class="note">
+    <span class="lab">Where this answer comes from</span>
+    <p>March&nbsp;2026 Paper&nbsp;22 is the only paper in the set with no published mark scheme, but its examiner report confirms that the answer is B.</p>
+  </div>
+
+  <h3>The other six questions</h3>
+  <div class="mps">
+    <div class="mp"><b>Jun 2023 P21</b><span>Q6 [4] — state two features, and give a reason
+      why each should be used. Two marks for features, two for reasons.</span></div>
+    <div class="mp"><b>Nov 2025 P23</b><span>Q1 [3] &mdash; give three ways of creating a
+      maintainable program: meaningful identifiers, commenting, procedures and functions.</span></div>
+    <div class="mp"><b>Jun 2025 P21</b><span>Q6(b) [2] &mdash; identify one method and give an example. One mark for the method, one for the example.</span></div><div class="mp"><b>Mar 2024 P22</b><span>Q10 <strong>[6]</strong> — explain how to write a program that another programmer can maintain. One mark for each technique and one for a matching description.</span></div><div class="mp"><b>Jun 2024 P21</b><span>Q3(c) <strong>[3]</strong> — outline how procedures and functions make a program easier to maintain.</span></div><div class="mp"><b>Nov 2023 P21</b><span>Q6(d) <strong>[2]</strong> — the question gives meaningful identifiers and asks for two other ways: comments, procedures or functions, or white space.</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">A feature and its reason are a pair</span>
+    <p>June 2023&rsquo;s scheme reads <em>&ldquo;One mark for each correct feature, max two. One
+    mark for each correct accompanying reason, max two.&rdquo;</em> Naming two features and
+    stopping is half the marks &mdash; the same marking shape as the local-and-global question in
+    unit&nbsp;8.1g.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-everypaper">
+  <h2><span class="num">8</span> Marked on every paper, without being asked</h2>
+  <p class="subtitle">The 15-mark question requires comments in its own rubric &mdash; in all 25
+  papers.</p>
+
+  <p>You can decide never to answer an objective&nbsp;8 question and still lose marks for ignoring
+  objective&nbsp;8, because the 15-mark program question marks it for you.</p>
+
+  <div class="note key">
+    <span class="lab">In every 15-mark question, all 25 papers</span>
+    <p><em>&ldquo;You must use pseudocode or program code and add comments to explain how your code
+    works.&rdquo;</em></p>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>23 of 24</b><span>mark schemes print a 15-mark model answer &mdash; and every
+      one of those 23 model answers is commented. The examiner does it himself, every time.</span></div>
+    <div class="mp"><b>19 of 24</b><span>say, in the AO3 band, &ldquo;Suitable identifiers with
+      names meaningful to their purpose have been used throughout.&rdquo;</span></div>
+    <div class="mp"><b>6 MARKS</b><span>AO3 is worth six of the fifteen, and its top band asks for a
+      fully commented program.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Why this unit pays twice</span>
+    <p>Objective 8 is worth up to six marks when it is asked outright, and up to six more inside the
+    15-mark question on every paper &mdash; whether anyone asks or not.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-comments">
+  <h2><span class="num">9</span> Comments in pseudocode</h2>
+  <p class="subtitle">Two forward slashes &mdash; and a rule about where the comment goes.</p>
+
+  <p><em>&ldquo;Comments are preceded by two forward slashes: //. The comment continues until the
+  end of the line. For multi-line comments, each line is preceded by //.&rdquo;</em> There is no
+  block-comment form in this pseudocode.</p>
+
+  <p>The placement rule is the part nobody teaches, and it is in the syllabus:</p>
+
+  <div class="note">
+    <span class="lab">Where the comment goes</span>
+    <p><em>&ldquo;Normally the comment is on a separate line before, and at the same level of
+    indentation as, the code it refers to. Occasionally, however, a short comment that refers to a
+    single line may be at the end of the line to which it refers.&rdquo;</em></p>
+  </div>
+
+  <div class="codeblock"><span class="cap">The syllabus&rsquo;s own example, page 36</span><span class="dim">// This procedure swaps
+// values of X and Y</span>
+PROCEDURE SWAP(X : INTEGER, Y : INTEGER)
+    Temp &larr; X           <span class="dim">// temporarily store X</span>
+    X &larr; Y
+    Y &larr; Temp
+ENDPROCEDURE</div>
+
+  <p>Both placements are in that one example: two lines before the procedure, and one short comment
+  at the end of the line it refers to.</p>
+
+  <div class="note warn">
+    <span class="lab">It breaks its own rule</span>
+    <p>The syllabus writes <code>PROCEDURE SWAP</code> in capitals here, although it says elsewhere
+    that identifiers are in mixed case, like <code>NumberOfPlayers</code>. Follow the rule, not the
+    example &mdash; and notice that published material has mistakes in it. Spotting one is a sign
+    you are reading properly.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-eval">
+  <h2><span class="num">10</span> Try it &mdash; what does it return?</h2>
+  <p class="subtitle">Every answer here is worked out by the page from the expression itself.</p>
+
+  <div class="widget" id="evalw">
+    <div class="evalcard">
+      <p class="expr" id="ev-expr">&nbsp;</p>
+      <p class="ask" id="ev-ask">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="ev-opts"></div>
+    <div id="ev-fb" class="fb"></div>
+    <span class="progress"><i id="ev-bar"></i></span>
+    <p class="scoreline" id="ev-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="ev-next" class="primary">Next</button>
+      <button id="ev-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-range">
+  <h2><span class="num">11</span> Try it &mdash; build the range</h2>
+  <p class="subtitle">Pick the two pieces. The page then tells you the range your line actually
+  produces, which is the check you should be doing yourself.</p>
+
+  <div class="widget" id="rangew">
+    <div class="controls">
+      <label class="fieldlab" for="rg-task">Range wanted</label>
+      <select id="rg-task"></select>
+      <button id="rg-check" class="primary">Check</button>
+      <button id="rg-clear" class="ghost">Clear</button>
+    </div>
+    <p class="target" id="rg-target">&nbsp;</p>
+    <div class="rangeline" id="rg-line">&nbsp;</div>
+    <div class="builder" id="rg-slots"></div>
+    <div class="tiles" id="rg-tiles"></div>
+    <div id="rg-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">12</span> Recall drill</h2>
+  <p class="subtitle">The four routines, the four techniques and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="lr">The library routines</option>
+        <option value="mt">Maintainable programs</option>
+        <option value="qu">The published wording</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">13</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first two are free marks thrown away.</p>
+  <ol class="steps">
+    <li><strong>Explaining a technique without naming it.</strong> The cap drops from three marks
+    to two, and the name is three words.</li>
+    <li><strong>Giving the purpose of a routine but no example,</strong> when the question asked
+    for both. That is half the marks for that routine.</li>
+    <li><strong>Reading <code>&lt;places&gt;</code> as digits</strong> instead of decimal
+    places.</li>
+    <li><strong>Writing <code>RANDOM</code> without its empty brackets,</strong> or forgetting the
+    <code>+ 1</code> that moves the range off zero.</li>
+    <li><strong>Writing everything you know about one technique</strong> when the question asked
+    for two. Six marks is 3 + 3.</li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Name it, then explain it. Purpose, then example. And before you write a range, check the
+    lowest and the highest number your line can actually produce.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">14</span> Key terms</h2>
+  <p class="subtitle">The words the examiner uses.</p>
+  <dl class="glossary">
+    <dt>Library routine</dt><dd>A function that comes with the programming language, already
+    written and already tested. The syllabus names four: <code>MOD</code>, <code>DIV</code>,
+    <code>ROUND</code> and <code>RANDOM</code>.</dd>
+    <dt>MOD</dt><dd>Returns the remainder of identifier1 divided by identifier2. The identifiers
+    are integers.</dd>
+    <dt>DIV</dt><dd>Returns the quotient of identifier1 divided by identifier2 with the fractional
+    part discarded.</dd>
+    <dt>ROUND</dt><dd>Returns the value of the identifier, or the result of an expression,
+    rounded to <em>places</em> number of decimal places. The identifier is real; <em>places</em> is an integer.</dd>
+    <dt>RANDOM</dt><dd>Returns a random number between 0 and 1 inclusive. Takes no arguments, but
+    the empty brackets are written.</dd>
+    <dt>Maintainable program</dt><dd>A program the next reader can understand and change: written
+    with meaningful identifiers, comments, procedures and functions, and clear whitespace.</dd>
+    <dt>Meaningful identifier</dt><dd>A name that suggests its own purpose, used for variables,
+    constants, arrays, procedures and functions.</dd>
+    <dt>Comment</dt><dd>Text preceded by <code>//</code>, ignored by the computer, written for the
+    person reading the program.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li>Objectives&nbsp;7 and&nbsp;8, and the bullet lists quoted in sections&nbsp;2 and&nbsp;6,
+    are from <strong>page 28</strong> of the 0478 syllabus for 2026&ndash;2028.</li>
+    <li>The forms of <code>DIV</code> and <code>MOD</code> and the examples
+    <code>DIV(10, 3)</code> and <code>MOD(10, 3)</code> are from <strong>page 40</strong>; the
+    forms of <code>ROUND</code> and <code>RANDOM</code> and the example
+    <code>Value &larr; ROUND(RANDOM() * 6, 0)</code> are from <strong>page 41</strong>; the
+    comment rules and the <code>PROCEDURE SWAP</code> example are from <strong>page 36</strong>.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count on this page is over those.</li>
+    <li>The four library-routine questions are <strong>June 2023 Paper 21 question 4</strong> [4],
+    <strong>June 2023 Paper 23 question 2</strong> [4], <strong>June 2025 Paper 21 question
+    5</strong> [4] and <strong>November 2023 Paper 23 question 2</strong> [1].</li>
+    <li>The five maintainability questions are <strong>June 2023 Paper 21 question 6</strong> [4],
+    <strong>June 2025 Paper 21 question 6(b)</strong> [2], <strong>June 2026 Paper 23 question
+    9</strong> [6], <strong>March 2026 Paper 22 question 4</strong> [1] and <strong>November 2025
+    Paper 23 question 1</strong> [3].</li>
+    <li>The <code>ROUND(RANDOM() &hellip;)</code> idiom is printed in the mark schemes for
+    <strong>June 2024 Papers 21 and 22</strong>, <strong>June 2025 Paper 21</strong> and
+    <strong>November 2025 Papers 22 and 23</strong>.</li>
+    <li>Counting note, and it matters here. The word &ldquo;comment&rdquo; appears in
+    <strong>all 25</strong> Paper&nbsp;2 question papers &mdash; but in <strong>23</strong> of them
+    the only occurrence is the 15-mark question&rsquo;s rubric, <em>&ldquo;You must use pseudocode
+    or program code and add comments to explain how your code works&rdquo;</em>. Only 2 mention
+    commenting anywhere else. So commenting is not <em>asked about</em> in every paper; it is
+    <em>required</em> in every paper, which is a different and stronger claim. Similarly
+    <code>ROUND</code> is in 18 of the 24 mark schemes but only 5 question papers, because it lives
+    in the examiners&rsquo; model answers rather than in the questions.</li>
+    <li>Every count is case-sensitive and whole-word. Without that, &ldquo;Mode&rdquo; and
+    &ldquo;Module&rdquo; would be counted as <code>MOD</code>, &ldquo;Division&rdquo; and
+    &ldquo;individual&rdquo; as <code>DIV</code>, and lower-case &ldquo;random&rdquo; &mdash;
+    ordinary English in 6 of the question papers &mdash; as <code>RANDOM</code>.</li>
+    <li>March 2026 Paper 22 is the only question paper in the set with no published mark scheme. The answer to the multiple choice in section&nbsp;7 comes from its examiner report.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1h"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the purpose of the library routine <code>ROUND</code>.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>It returns a number that is rounded&nbsp;[1]</li><li>to a given number of decimal places&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show the values that <code>RANDOM()</code> can return.</p><div class="o2"><label class="op"><b>A</b><span>Any whole number</span><input type="checkbox"></label><label class="op"><b>B</b><span>0 or 1 only</span><input type="checkbox"></label><label class="op"><b>C</b><span>Numbers from 0 to 1</span><input type="checkbox"></label><label class="op"><b>D</b><span>Numbers from 1 to 10</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the value that each library routine returns.</p><div class="scroll"><table class="nm"><tr><th>Library routine</th><th>Value</th></tr><tr><td><code>ROUND(12.678, 2)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td><code>DIV(100, 7)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td><code>MOD(100, 7)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td><code>ROUND(3.14159, 3)</code></td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 12.68; 14; 2; 3.142. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>A program calculates the cost of an order with the line <code>z ← x * y</code>. The variable <code>x</code> stores the price of one item. Write a more meaningful name for each identifier.</p><div class="scroll"><table class="nm"><tr><th>Identifier</th><th>Better name</th></tr><tr><td><code>x</code></td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td><code>y</code></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td><code>z</code></td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: ItemPrice; Quantity; OrderCost. One mark each. Accept any other meaningful names.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>This program works, but it is difficult to maintain. It calculates the cost of some tickets after a 10% discount. Rewrite it so that it is easier to maintain.</p><pre class="cd">INPUT a
+INPUT b
+c ← a * b * 0.9
+OUTPUT c</pre><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">// Calculates the cost of tickets after a discount
+CONSTANT DiscountRate ← 0.1
+DECLARE TicketPrice : REAL
+DECLARE Quantity : INTEGER
+DECLARE TotalCost : REAL
+OUTPUT "Enter the price of one ticket"
+INPUT TicketPrice
+OUTPUT "Enter the number of tickets"
+INPUT Quantity
+// Take the discount off the full cost
+TotalCost ← TicketPrice * Quantity * (1 - DiscountRate)
+OUTPUT "The total cost is $", TotalCost</pre><ul><li>Meaningful names for all the variables&nbsp;[1]</li><li>Useful comments&nbsp;[1]</li><li>A constant for the discount&nbsp;[1]</li><li>Variables declared with suitable data types&nbsp;[1]</li><li>The program still gives the same result&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>In a game, two dice are rolled. Each dice gives a whole number from 1 to 6. Write pseudocode that rolls both dice and outputs the total.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">Dice1 ← ROUND(RANDOM() * 5, 0) + 1
+Dice2 ← ROUND(RANDOM() * 5, 0) + 1
+OUTPUT "The total is ", Dice1 + Dice2</pre><ul><li>RANDOM() multiplied to give the correct range&nbsp;[1]</li><li>ROUND used to give a whole number from 1 to 6&nbsp;[1]</li><li>A separate random number for each dice&nbsp;[1]</li><li>Total output&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> One random number from 2 to 12. This is not the same as two dice.</p><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A programmer leaves a company, and another person must change the program. Explain why it is important that the program is maintainable.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The new programmer can understand what each part of the code does&nbsp;[1]</li><li>The change can be made faster and with fewer mistakes&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain <b>two</b> ways to make a program easier to maintain.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><p class="sa">“Use clear messages so that the user knows what to type. Add comments.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Identify the part that is about a different idea. Name that idea.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Clear messages for the user&nbsp;[1]. This makes the program user-friendly, not maintainable&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all four marks.</p></div></div><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><p>Any two pairs from:</p><ul><li>Add comments&nbsp;[1], so that another programmer knows what each part does&nbsp;[1]</li><li>Use meaningful identifiers&nbsp;[1], so that the purpose of each variable is clear&nbsp;[1]</li><li>Use procedures and functions&nbsp;[1], so that each part can be changed on its own&nbsp;[1]</li><li>Use constants&nbsp;[1], so that a value is changed in only one place&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1h" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1h as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1g.html">Previous unit<strong>8.1g Procedures and functions</strong></a><a class="nx" href="8.2a.html">Next unit<strong>8.2a One-dimensional arrays</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1h &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: evaluating a library-routine call.
+ *
+ * Everything the first widget claims is DERIVED from the expression it
+ * prints. Nothing is stored beside the expression, so a question and
+ * its answer cannot drift apart — and the distractors are the mistakes
+ * the rules predict, generated from the same numbers.
+ * ---------------------------------------------------------------- */
+var LIB = (function () {
+  "use strict";
+
+  /* NAME(a, b) or NAME() — returns {name, args} or null */
+  function parse(expr) {
+    var m = String(expr).replace(/\s+/g, "").match(/^([A-Z]+)\((.*)\)$/);
+    if (!m) return null;
+    var args = m[2].length
+      ? m[2].split(",").map(function (a) { return Number(a); })
+      : [];
+    if (args.some(function (a) { return isNaN(a); })) return null;
+    return { name: m[1], args: args };
+  }
+
+  /* The value the syllabus says the routine returns. RANDOM has no fixed
+   * value, so it is not evaluated here — the second widget deals with it
+   * by reasoning about ranges instead. */
+  function value(expr) {
+    var c = parse(expr);
+    if (!c) return null;
+    if (c.name === "MOD") {
+      if (c.args.length !== 2) return null;
+      return c.args[0] % c.args[1];
+    }
+    if (c.name === "DIV") {
+      if (c.args.length !== 2) return null;
+      return Math.floor(c.args[0] / c.args[1]);
+    }
+    if (c.name === "ROUND") {
+      if (c.args.length !== 2) return null;
+      var f = Math.pow(10, c.args[1]);
+      /* round half away from zero, which is what "the preceding digit is
+       * >=5 or <5" describes */
+      var v = c.args[0] * f;
+      var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v));
+      return r / f;
+    }
+    return null;
+  }
+
+  /* tidy a computed number for display: no floating-point tails */
+  function show(v) {
+    if (v === null) return "";
+    return String(Math.round(v * 1e6) / 1e6);
+  }
+
+  return { parse: parse, value: value, show: show };
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — what does it return?
+ *
+ * The expression is evaluated by LIB, and so are the distractors: the
+ * answer the OTHER routine would give, the un-rounded value, and the
+ * value rounded to the wrong number of places. Every wrong option is a
+ * real mistake rather than a random number.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var EXPRS = [
+    "MOD(10, 3)",
+    "DIV(10, 3)",
+    "MOD(7, 2)",
+    "DIV(9, 4)",
+    "MOD(20, 5)",
+    "DIV(20, 5)",
+    "ROUND(4.56, 1)",
+    "ROUND(4.56, 0)",
+    "ROUND(4.44, 1)",
+    "ROUND(2.5, 0)",
+  ];
+
+  /* the mistakes the rules predict, as numbers */
+  function wrongFor(expr) {
+    var c = LIB.parse(expr);
+    var out = [];
+    if (c.name === "MOD") {
+      out.push(Math.floor(c.args[0] / c.args[1]));            /* the DIV answer */
+      out.push(c.args[0] / c.args[1]);                        /* the plain division */
+    } else if (c.name === "DIV") {
+      out.push(c.args[0] % c.args[1]);                        /* the MOD answer */
+      out.push(c.args[0] / c.args[1]);                        /* not discarding the fraction */
+    } else {
+      out.push(c.args[0]);                                    /* not rounding at all */
+      out.push(LIB.value("ROUND(" + c.args[0] + ", " + (c.args[1] === 0 ? 1 : 0) + ")"));
+    }
+    return out;
+  }
+
+  function questionFor(expr) {
+    var right = LIB.value(expr);
+    var opts = [LIB.show(right)];
+    wrongFor(expr).forEach(function (w) {
+      var s = LIB.show(w);
+      if (opts.indexOf(s) < 0) opts.push(s);
+    });
+    /* make sure there is always a fourth, and that it is not the answer */
+    var pad = 0;
+    while (opts.length < 4) {
+      pad += 1;
+      var s = LIB.show(right + pad);
+      if (opts.indexOf(s) < 0) opts.push(s);
+    }
+    var c = LIB.parse(expr);
+    var why;
+    if (c.name === "MOD") {
+      why = c.args[0] + " divided by " + c.args[1] + " is " +
+        Math.floor(c.args[0] / c.args[1]) + " remainder " + (c.args[0] % c.args[1]) +
+        ". MOD returns the remainder, so the answer is " + LIB.show(right) +
+        ". DIV would have given you " + Math.floor(c.args[0] / c.args[1]) + ".";
+    } else if (c.name === "DIV") {
+      why = c.args[0] + " divided by " + c.args[1] + " is " +
+        Math.floor(c.args[0] / c.args[1]) + " remainder " + (c.args[0] % c.args[1]) +
+        ". DIV discards the fractional part, so the answer is " + LIB.show(right) +
+        ". MOD would have given you " + (c.args[0] % c.args[1]) + ".";
+    } else {
+      why = "The second number is a count of DECIMAL PLACES, not digits. " +
+        c.args[0] + " to " + c.args[1] + " decimal place" + (c.args[1] === 1 ? "" : "s") +
+        " is " + LIB.show(right) +
+        ", because the digit after that position decides which way it goes.";
+    }
+    return { expr: expr, right: LIB.show(right), opts: opts, why: why };
+  }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    queue = shuffle(EXPRS.map(questionFor));
+    pos = -1; score = 0; asked = 0;
+    el("ev-score").textContent = "Score: 0 / 0";
+    el("ev-bar").style.width = "0%";
+    el("ev-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("ev-expr").textContent = "That is all " + queue.length + ".";
+      el("ev-ask").textContent = score + " out of " + asked + ".";
+      el("ev-opts").innerHTML = "";
+      el("ev-fb").className = "fb";
+      el("ev-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("ev-next").disabled = true;
+    el("ev-expr").textContent = q.expr;
+    el("ev-ask").textContent = "What does this return?";
+    el("ev-fb").className = "fb";
+    var box = el("ev-opts");
+    box.innerHTML = "";
+    shuffle(q.opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("ev-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + q.right + ".</strong> " + q.why;
+    el("ev-score").textContent = "Score: " + score + " / " + asked;
+    el("ev-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("ev-next").disabled = false;
+  }
+
+  el("ev-next").onclick = next;
+  el("ev-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — build the range.
+ *
+ * The showpiece, and it stores no answers. For a wanted range LO…HI the
+ * multiplier must be HI-LO and the offset must be LO, and the page
+ * works that out rather than looking it up. More usefully, it also
+ * works out the range that whatever the student built ACTUALLY
+ * produces, and says so — which is the check they should be doing for
+ * themselves every time they write one of these lines.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { lo: 1, hi: 6, what: "a dice roll", into: "Roll" },
+    { lo: 1, hi: 10, what: "a number for a guessing game", into: "Target" },
+    { lo: 0, hi: 6, what: "the syllabus’s own example", into: "Value" },
+    { lo: 1, hi: 20, what: "how many readings to take", into: "Limit" },
+    { lo: 1, hi: 5, what: "a row of a 5-row grid", into: "XRow" },
+    { lo: 1, hi: 100, what: "a number from 1 to 100", into: "N" },
+  ];
+
+  var task = TASKS[0], slots = [null, null], chosen = [];
+
+  /* the right pieces, derived from the range */
+  function pieces() {
+    var mult = task.hi - task.lo;
+    return ["RANDOM() * " + mult, task.lo === 0 ? "+ 0" : "+ " + task.lo];
+  }
+
+  /* the mistakes the rules predict: the wrong multiplier (HI, or one too
+   * many), and the wrong offset (one too few, or none at all) */
+  function distractors() {
+    var right = pieces();
+    var d = [
+      "RANDOM() * " + task.hi,
+      "RANDOM() * " + (task.hi - task.lo + 1),
+      "+ 0",
+      "+ " + (task.lo + 1),
+    ];
+    var seen = {};
+    return d.filter(function (x) {
+      if (!x || right.indexOf(x) >= 0 || seen[x]) return false;
+      seen[x] = 1;
+      return true;
+    });
+  }
+
+  /* the range a built line actually produces */
+  function rangeOf(mult, off) {
+    var m = Number(String(mult).replace(/^RANDOM\(\) \* /, ""));
+    var o = Number(String(off).replace(/^\+ /, ""));
+    return { lo: o, hi: Math.round(m) + o };
+  }
+
+  function lineFor(mult, off) {
+    var tail = (off && off !== "+ 0") ? " " + off : "";
+    return task.into + " ← ROUND(" + (mult || "…") + ", 0)" + tail;
+  }
+
+  function draw() {
+    var box = el("rg-slots");
+    box.innerHTML = "";
+    slots.forEach(function (s, i) {
+      var d = document.createElement("div");
+      d.className = "slot" + (s ? " filled" : "");
+      d.textContent = s || (i === 0 ? "the multiplier" : "the offset");
+      d.onclick = function () {
+        if (!slots[i]) return;
+        chosen.splice(chosen.indexOf(slots[i]), 1);
+        slots[i] = null;
+        el("rg-fb").className = "fb";
+        draw();
+      };
+      box.appendChild(d);
+    });
+    el("rg-line").textContent = lineFor(slots[0], slots[1]);
+    var tiles = el("rg-tiles");
+    Array.prototype.forEach.call(tiles.children, function (b) {
+      if (chosen.indexOf(b.textContent) >= 0) b.classList.add("used");
+      else b.classList.remove("used");
+    });
+  }
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function load() {
+    task = TASKS[Number(el("rg-task").value)];
+    slots = [null, null];
+    chosen = [];
+    el("rg-target").innerHTML = "Store a whole number from <b>" + task.lo + "</b> to <b>" +
+      task.hi + "</b> in <b>" + task.into + "</b> — " + task.what + ".";
+    el("rg-fb").className = "fb";
+    var tiles = el("rg-tiles");
+    tiles.innerHTML = "";
+    shuffle(pieces().concat(distractors())).forEach(function (p) {
+      var b = document.createElement("button");
+      b.textContent = p;
+      b.onclick = function () {
+        if (chosen.indexOf(p) >= 0) return;
+        var want = /^RANDOM/.test(p) ? 0 : 1;
+        if (slots[want]) return;
+        slots[want] = p;
+        chosen.push(p);
+        el("rg-fb").className = "fb";
+        draw();
+      };
+      tiles.appendChild(b);
+    });
+    draw();
+  }
+
+  function check() {
+    var fb = el("rg-fb");
+    fb.className = "fb show";
+    var boxes = el("rg-slots").children;
+    if (slots.indexOf(null) >= 0) {
+      fb.innerHTML = "<strong>Both slots need filling.</strong> One multiplier and one offset: " +
+        "multiply the random number up to the size of the range, then shift it to where the " +
+        "range starts.";
+      return;
+    }
+    var want = pieces();
+    var got = rangeOf(slots[0], slots[1]);
+    if (slots[0] === want[0] && slots[1] === want[1]) {
+      Array.prototype.forEach.call(boxes, function (b) { b.className = "slot right"; });
+      fb.innerHTML = "<strong>Correct — " + lineFor(want[0], want[1]) + "</strong> gives a whole " +
+        "number from " + task.lo + " to " + task.hi + ". The multiplier is the size of the " +
+        "range, " + task.hi + " − " + task.lo + " = " + (task.hi - task.lo) +
+        ", and the offset is where the range starts.";
+      return;
+    }
+    Array.prototype.forEach.call(boxes, function (b, i) {
+      b.className = "slot " + (slots[i] === want[i] ? "right" : "wrong");
+    });
+    var why;
+    if (got.lo !== task.lo) {
+      why = "Your offset starts the range at " + got.lo + ", not " + task.lo +
+        ". The offset is the lowest number you want.";
+    } else {
+      why = "Your multiplier makes the top of the range " + got.hi + ", not " + task.hi +
+        ". The multiplier is the SIZE of the range, " + task.hi + " − " + task.lo + " = " +
+        (task.hi - task.lo) + ", not the top of it.";
+    }
+    fb.innerHTML = "<strong>You built " + lineFor(slots[0], slots[1]) + ", which gives " +
+      got.lo + " to " + got.hi + ".</strong> " + why;
+  }
+
+  var sel = el("rg-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = t.lo + " to " + t.hi;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("rg-check").onclick = check;
+  el("rg-clear").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: the library routines, maintainable programs, and the
+ * published wording. Every "why" is a mark-scheme line or a sentence
+ * from the syllabus.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- the library routines ---- */
+    { t: "lr", q: "Which library routine returns the remainder of a division?",
+      o: ["MOD", "DIV", "ROUND", "RANDOM"],
+      a: 0, why: "November 2023 Paper 23 question 2, as a multiple choice. MOD is the " +
+        "remainder; DIV is the whole-number part." },
+    { t: "lr", q: "What does <code>DIV(9, 4)</code> return?",
+      o: ["2", "1", "2.25", "3"],
+      a: 0, why: "9 divided by 4 is 2 remainder 1. DIV discards the fractional part, so it " +
+        "returns 2. The published scheme uses this exact example." },
+    { t: "lr", q: "What does <code>ROUND(4.56, 1)</code> return?",
+      o: ["4.6", "5", "4.5", "4.56"],
+      a: 0, why: "The 1 counts decimal places, not digits. To one decimal place, 4.56 is 4.6 " +
+        "— the published example from June 2023 Paper 21." },
+    { t: "lr", q: "What range of numbers does <code>RANDOM()</code> return?",
+      o: ["Between 0 and 1 inclusive", "Between 1 and 10", "Any whole number",
+        "Between 0 and 100"],
+      a: 0, why: "The syllabus: “Returns a random number between 0 and 1 inclusive.” You " +
+        "multiply it up to get the range you want." },
+    { t: "lr", q: "Why is <code>CALL</code> never written in front of <code>MOD</code>?",
+      o: ["Because it is a function, so its call is part of an expression",
+        "Because it is built into the language",
+        "Because it takes two parameters",
+        "Because it returns an integer"],
+      a: 0, why: "A library routine is a function. The syllabus: “The keyword CALL should not " +
+        "be used when calling a function.”" },
+    { t: "lr", q: "Which line stores a whole number from 1 to 6 in <code>Roll</code>?",
+      o: ["Roll ← ROUND(RANDOM() * 5, 0) + 1", "Roll ← ROUND(RANDOM() * 6, 0)",
+        "Roll ← RANDOM() * 6", "Roll ← ROUND(RANDOM() * 6, 0) + 1"],
+      a: 0, why: "The multiplier is the SIZE of the range, 6 − 1 = 5, and the offset is where " +
+        "it starts. Multiplying by 6 and adding 1 gives 1 to 7." },
+
+    /* ---- maintainable programs ---- */
+    { t: "mt", q: "Which of these does <strong>not</strong> help to create a maintainable program?",
+      o: ["Remove blank lines to make the program code shorter",
+        "Use meaningful identifiers for variable names",
+        "Use procedures and functions",
+        "Use the commenting feature provided by the programming language"],
+      a: 0, why: "March 2026 Paper 22 question 4. Blank lines are whitespace, and whitespace is " +
+        "one of the four techniques the examiner accepts." },
+    { t: "mt", q: "A six-mark question asks you to outline two techniques. What is worth a mark " +
+        "before any explanation?",
+      o: ["Naming the technique", "Giving a pseudocode example",
+        "Writing in full sentences", "Saying which is best"],
+      a: 0, why: "June 2026 Paper 23 question 9: “Max two per technique if the technique is not " +
+        "named.” Naming it lifts the cap from two to three." },
+    { t: "mt", q: "Which identifiers does the syllabus say must be meaningful?",
+      o: ["Variables, constants, arrays, and procedures and functions",
+        "Variables only", "Variables and constants only", "Arrays only"],
+      a: 0, why: "Syllabus objective 8: “Use meaningful identifiers for: variables, constants, " +
+        "arrays, procedures and functions.”" },
+    { t: "mt", q: "Six marks, two techniques. How are they distributed?",
+      o: ["Three for each technique", "Six can come from one technique",
+        "Four and two", "One for each of six points, any way round"],
+      a: 0, why: "“Max six marks from any two categories”, and the per-technique cap is three. " +
+        "Everything you know about comments and nothing else earns three of the six." },
+    { t: "mt", q: "Which technique is accepted by the mark scheme but is NOT in the " +
+        "syllabus’s own list?",
+      o: ["Whitespace and indentation", "Meaningful identifiers",
+        "Commenting", "Procedures and functions"],
+      a: 0, why: "The June 2026 scheme accepts whitespace and indentation as a fourth category, " +
+        "although the syllabus’s four bullets do not mention it." },
+    { t: "mt", q: "What does a maintainable program make easier?",
+      o: ["Reading, understanding and changing it later", "Running it faster",
+        "Using less memory", "Getting the right answer"],
+      a: 0, why: "Nothing about maintainability changes what a program does. Every technique is " +
+        "for the next person to read it — very often you." },
+
+    /* ---- the published wording ---- */
+    { t: "qu", q: "Complete the syllabus: “Returns the quotient of identifier1 divided by " +
+        "identifier2 with the …”",
+      o: ["fractional part discarded", "remainder discarded",
+        "result rounded up", "decimal places counted"],
+      a: 0, why: "The definition of DIV, syllabus page 40, verbatim." },
+    { t: "qu", q: "Complete the rubric that appears in every 15-mark question: “You must use " +
+        "pseudocode or program code and …”",
+      o: ["add comments to explain how your code works",
+        "use meaningful identifiers throughout",
+        "indent your selection statements",
+        "declare all your variables"],
+      a: 0, why: "It is in all 25 Paper 2 question papers in the set. Commenting is not usually " +
+        "asked about — it is required." },
+    { t: "qu", q: "How are comments written in this pseudocode?",
+      o: ["Preceded by two forward slashes, to the end of the line",
+        "Between /* and */", "After a single quote", "Inside angle brackets"],
+      a: 0, why: "Syllabus page 36: “Comments are preceded by two forward slashes: //. The " +
+        "comment continues until the end of the line.”" },
+    { t: "qu", q: "Where does the syllabus say a comment normally goes?",
+      o: ["On a separate line before, at the same indentation as, the code it refers to",
+        "At the end of every line",
+        "At the top of the program only",
+        "After the code it refers to"],
+      a: 0, why: "Page 36, verbatim — and a short comment about a single line may go at the end " +
+        "of that line instead." },
+    { t: "qu", q: "The syllabus writes identifiers in which style?",
+      o: ["Mixed case, new words capitalised, e.g. NumberOfPlayers",
+        "All upper case", "All lower case", "Separated by underscores"],
+      a: 0, why: "“Identifiers are in mixed case with upper case letters indicating the " +
+        "beginning of new words, e.g. NumberOfPlayers.”" },
+    { t: "qu", q: "June 2023 Paper 21 asked for two features of a maintainable program. What " +
+        "else did it want?",
+      o: ["A reason why each feature should be used", "A pseudocode example of each",
+        "Which feature is most important", "A third feature"],
+      a: 0, why: "“One mark for each correct feature, max two. One mark for each correct " +
+        "accompanying reason, max two.” A feature and its reason are a pair." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

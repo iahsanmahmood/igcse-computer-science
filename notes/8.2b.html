@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.2b Two-dimensional arrays</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.2b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Two-dimensional arrays</h1>
+    <p class="lede">The same idea with a second number &mdash; and the loop inside a loop that
+    walks it.</p>
+    <div class="meta">
+      <span>Syllabus 8.2 objectives 1&ndash;3</span>
+      <span>2.5 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-picture"><i></i><span>One name, two numbers</span></a></li><li><a href="#sec-declare"><i></i><span>The declaration &mdash; one comma more</span></a></li><li><a href="#sec-whichway"><i></i><span>Which index is the row?</span></a></li><li><a href="#sec-onebox"><i></i><span>Reaching one box</span></a></li><li><a href="#sec-nested"><i></i><span>The loop inside the loop</span></a></li><li><a href="#sec-everypaper"><i></i><span>Why this is the biggest array topic</span></a></li><li><a href="#sec-inspect"><i></i><span>Try it &mdash; row, column, or value?</span></a></li><li><a href="#sec-trace"><i></i><span>Try it &mdash; what does the loop output?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">The same three objectives as 8.2a, in two dimensions &mdash; and one figure
+  that shows why this is the bigger half.</p>
+  <ol class="steps">
+    <li><strong>Read a two-dimensional declaration</strong> and say what each of the two pairs of
+    numbers means.</li>
+    <li><strong>Say which index is the row and which is the column</strong> &mdash; by reading the
+    question, not by guessing.</li>
+    <li><strong>Read and write one element:</strong> <code>Accounts[Row, 2]</code>.</li>
+    <li><strong>Walk the whole array with nested iteration</strong> &mdash; objective 3&rsquo;s own
+    note says <em>&ldquo;including nested iteration&rdquo;</em>.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">Why this is not a small topic</span>
+    <p>Only <strong>5</strong> of the 25 Paper&nbsp;2 question papers print a 2D declaration
+    &mdash; but <strong>21</strong> name a two-dimensional array and <strong>19</strong> hand you
+    one as a table for the 15-mark program question. A student who cannot walk a 2D array is not
+    short of five marks; they are short of most of the biggest question on the paper.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-picture">
+  <h2><span class="num">1</span> One name, two numbers</h2>
+  <p class="subtitle">A 2D array is a table: you say which row, then which column.</p>
+
+  <p>In unit 8.2a one number was enough, because the array was a single row of boxes. A
+  <span class="term">two-dimensional array</span> is a table, so it takes two: the
+  <span class="term">row</span> first, then the <span class="term">column</span>.</p>
+
+  <p class="arrname">Accounts[] &mdash; ARRAY[1:1000, 1:2] OF STRING</p>
+  <div class="grid" style="grid-template-columns:34px 1fr 1fr">
+    <div></div><div class="head">account ID</div><div class="head">customer name</div>
+    <div></div><div class="idx">1</div><div class="idx on">2</div>
+    <div class="idx">1</div><div class="cell">A101</div><div class="cell">Ali</div>
+    <div class="idx">2</div><div class="cell">B204</div><div class="cell">Bea</div>
+    <div class="idx on">3</div><div class="cell">C317</div><div class="cell on">Cem</div>
+    <div class="idx">4</div><div class="cell">D428</div><div class="cell">Dia</div>
+  </div>
+
+  <div class="mps">
+    <div class="mp"><b>ONE NAME</b><span><code>Accounts[]</code> is the whole table &mdash; all
+      1000 rows of it, not one of them.</span></div>
+    <div class="mp"><b>TWO NUMBERS</b><span><code>Accounts[3, 2]</code> is row 3, column 2. Read
+      it aloud: &ldquo;Accounts, row three, column two&rdquo;. It is &ldquo;Cem&rdquo;.</span></div>
+    <div class="mp"><b>ONE TYPE</b><span>Every box holds the same data type. An account ID with
+      letters in it makes the whole table <code>STRING</code>.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Read the picture both ways</span>
+    <p>What is in <code>Accounts[2, 1]</code>? Which cell holds &ldquo;Dia&rdquo;? Until both of
+    those are instant, the rest of this page will be hard work.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-declare">
+  <h2><span class="num">2</span> The declaration &mdash; one comma more</h2>
+  <p class="subtitle">&ldquo;1D and 2D arrays are declared as follows.&rdquo;</p>
+
+  <div class="codeblock"><span class="cap">The forms, as the syllabus prints them &mdash; page 38</span>DECLARE &lt;identifier&gt; : ARRAY[&lt;l&gt;:&lt;u&gt;] OF &lt;data type&gt;
+DECLARE &lt;identifier&gt; : ARRAY[&lt;l1&gt;:&lt;u1&gt;, &lt;l2&gt;:&lt;u2&gt;] OF &lt;data type&gt;
+
+DECLARE NoughtsAndCrosses : ARRAY[1:3, 1:3] OF CHAR</div>
+
+  <p>One comma and a second pair of numbers. That is the whole difference in the syntax.</p>
+
+  <div class="parts">
+    <div class="part"><b>[1:3,</b><span>the <strong>first</strong> pair is the rows &mdash; the
+      first and last row number</span></div>
+    <div class="part"><b>1:3]</b><span>the <strong>second</strong> pair is the columns</span></div>
+    <div class="part"><b>OF CHAR</b><span>the data type of every box, exactly as in 1D</span></div>
+    <div class="part"><b>SIZE</b><span><code>ARRAY[1:50, 1:3]</code> is fifty rows of three
+      &mdash; <strong>150</strong> boxes. Multiply, do not add.</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Also from the syllabus</span>
+    <p><em>&ldquo;Square brackets are used to indicate the array indices.&rdquo;</em> And, for
+    using one: <em>&ldquo;In the main pseudocode statements, only one index value is used for each
+    dimension in the square brackets.&rdquo;</em></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-whichway">
+  <h2><span class="num">3</span> Which index is the row?</h2>
+  <p class="subtitle">Usually records down and fields across &mdash; but the question tells you,
+  so read it.</p>
+
+  <p>In every 2D declaration printed in the 25 Paper&nbsp;2 question papers the first number is
+  big and the second is small. <strong>Rows are records</strong> &mdash; one per person, per
+  account, per name. <strong>Columns are fields</strong> &mdash; the pieces of data about that
+  record.</p>
+
+  <div class="mps">
+    <div class="mp"><b>Jun 2024 P23</b><span><code>ARRAY[1:50, 1:3]</code> &mdash; 50 people, 3
+      fields each: last name, first name, city</span></div>
+    <div class="mp"><b>Jun 2026 P22</b><span><code>ARRAY[1:1000, 1:2]</code> &mdash; 1000
+      customers, 2 fields: account ID and name</span></div>
+    <div class="mp"><b>Nov 2025 P22</b><span><code>ARRAY[1:500, 1:4]</code> &mdash; 500 contacts,
+      4 fields</span></div>
+    <div class="mp"><b>Mar 2026 P22</b><span><code>ARRAY[1:200, 1:2]</code> &mdash; 200 people,
+      last name and first name</span></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">It is a habit, not a law</span>
+    <p>June&nbsp;2023 Paper&nbsp;21&rsquo;s own 15-mark model answer declares
+    <code>ARRAY[1:7, 1:24]</code> &mdash; seven days of 24 hourly readings, so the
+    <em>second</em> number is the big one. And November&nbsp;2023 Paper&nbsp;23 describes an array
+    where <em>&ldquo;each column contains 24 readings for a single day&rdquo;</em> and there are
+    seven columns. The question always says which index is which. <strong>Underline that sentence
+    before you write anything.</strong></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-onebox">
+  <h2><span class="num">4</span> Reaching one box</h2>
+  <p class="subtitle">Exactly as in 8.2a, with a comma.</p>
+
+  <div class="codeblock"><span class="cap">Row first, column second</span>OUTPUT Accounts[3, 2]              <span class="dim">read one box — prints “Cem”</span>
+Name &larr; Accounts[Row, 2]            <span class="dim">read, with a variable row</span>
+Accounts[3, 2] &larr; "Cem"             <span class="dim">write into one box</span>
+NoughtsAndCrosses[2,3] &larr; 'X'       <span class="dim">the syllabus’s own example</span></div>
+
+  <div class="mps">
+    <div class="mp"><b>ON THE RIGHT</b><span>brackets on the right of the arrow <strong>read</strong>
+      a value out of that box</span></div>
+    <div class="mp"><b>ON THE LEFT</b><span>brackets on the left of the arrow choose which box to
+      <strong>write</strong> into</span></div>
+    <div class="mp"><b>THE ORDER</b><span>row, then column &mdash; and the question tells you which
+      is which</span></div>
+  </div>
+
+  <h3>The mistake that always prints the first customer</h3>
+  <p>June&nbsp;2026 Paper&nbsp;22 question&nbsp;5(a), one of four marks. The loop searches a
+  thousand customers and finds the right <em>row</em> &mdash; and then throws it away:</p>
+
+  <div class="rw">
+    <div class="col no">
+      <h4>As printed in the paper</h4>
+      <code>06  FOR Row &larr; 1 TO 1000</code>
+      <code>07      IF AccountID = Accounts[Row, 1]</code>
+      <code>09          OUTPUT &hellip;, Accounts[1, 2]</code>
+      <p>It does not crash. It prints a real name belonging to a real customer &mdash; always the
+      one in row 1, whatever was searched for.</p>
+    </div>
+    <div class="col ok">
+      <h4>The published correction</h4>
+      <code>09          OUTPUT &hellip;, Accounts[Row, 2]</code>
+      <p><em>&ldquo;Line 09 / OUTPUT &ldquo;The customer&rsquo;s name is &rdquo;, Accounts[1, 2]
+      should be OUTPUT &ldquo;The customer&rsquo;s name is &rdquo;, Accounts[Row, 2]&rdquo;</em></p>
+    </div>
+  </div>
+
+  <h3>The same column twice</h3>
+  <p>November&nbsp;2023 Paper&nbsp;22 question&nbsp;4(a). The prompts are different; the column is
+  not:</p>
+
+  <div class="codeblock"><span class="cap">As printed — one of these columns is wrong</span>06  OUTPUT "Enter the name of the city"
+07  INPUT City[Count, 2]
+08  OUTPUT "Enter the name of the country"
+09  INPUT City[Count, 2]</div>
+
+  <div class="mps">
+    <div class="mp"><b>LINE 07</b><span><em>&ldquo;INPUT City[Count, 2] should be INPUT
+      City[Count, 1]&rdquo;</em> &mdash; the city belongs in column 1.</span></div>
+    <div class="mp"><b>WHAT IT DOES</b><span>The city is stored, then the country is written on
+      top of it. Column 1 is left empty for every single city.</span></div>
+    <div class="mp"><b>LINE 01 TOO</b><span><em>&ldquo;DECLARE City ARRAY[1:50, 1:2] OF BOOLEAN
+      should be DECLARE City : ARRAY[1:50, 1:2] OF STRING&rdquo;</em> &mdash; a missing colon and a
+      wrong data type in one line.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Two <code>INPUT</code>s in a row? Read the prompts and check that the columns differ.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-nested">
+  <h2><span class="num">5</span> The loop inside the loop</h2>
+  <p class="subtitle">Objective 3: <em>&ldquo;including nested iteration&rdquo;</em>.</p>
+
+  <p>One loop walks a row of boxes. A table needs a loop for the rows with a loop for the columns
+  inside it. This listing is not ours &mdash; it is the corrected algorithm printed in the
+  June&nbsp;2024 Paper&nbsp;23 mark scheme, and it empties a 50&nbsp;&times;&nbsp;3 array:</p>
+
+  <div class="codeblock"><span class="cap">June 2024 Paper 23 — emptying a 50 &times; 3 array</span>FOR I &larr; 1 TO 50
+    FOR J &larr; 1 TO 3
+        People[I, J] &larr; ""
+    NEXT J
+NEXT I</div>
+
+  <div class="mps">
+    <div class="mp"><b>OUTER</b><span>picks the row and holds it still while the inner loop runs
+      all the way round</span></div>
+    <div class="mp"><b>INNER</b><span>walks every column of that one row &mdash; 3 passes for each
+      of the 50 rows, <strong>150</strong> in all</span></div>
+    <div class="mp"><b>CLOSING</b><span><code>NEXT J</code> before <code>NEXT I</code>. The inner
+      loop must finish inside the outer one.</span></div>
+  </div>
+
+  <p>Trace the first few passes and the order becomes obvious:</p>
+
+  <div class="codeblock"><span class="cap">The order the boxes are reached</span>I = 1, J = 1   →  People[1, 1]
+I = 1, J = 2   →  People[1, 2]
+I = 1, J = 3   →  People[1, 3]
+I = 2, J = 1   →  People[2, 1]      <span class="dim">… and so on, 150 times</span></div>
+
+  <div class="note bad">
+    <span class="lab">The published slip</span>
+    <p>March&nbsp;2026 Paper&nbsp;22 opens <code>FOR Row</code> and closes <code>NEXT Column</code>.
+    That one <em>does</em> stop the program &mdash; which makes it the easiest of the 2D errors to
+    find, and the only one of them that cannot hide.</p>
+  </div>
+
+  <h3>When one loop is enough</h3>
+  <p>Having just learned nested loops, it is tempting to nest everything. June&nbsp;2026
+  Paper&nbsp;22&rsquo;s corrected algorithm searches a thousand customers with <strong>one</strong>
+  loop, because the column never changes &mdash; you always look in the account-ID column:</p>
+
+  <div class="codeblock"><span class="cap">June 2026 Paper 22 — searching a column, with one loop</span>FOR Row &larr; 1 TO 1000
+    IF AccountID = Accounts[Row, 1]
+        THEN OUTPUT "The customer’s name is ", Accounts[Row, 2]
+    ENDIF
+NEXT Row</div>
+
+  <div class="note key">
+    <span class="lab">The rule</span>
+    <p>Nest a loop when <strong>both</strong> indexes vary. If one of them is fixed, one loop is
+    enough.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>What you want to do</th><th>Row</th><th>Column</th><th>Loops</th></tr></thead>
+    <tbody>
+      <tr><td>Empty the whole table</td><td>varies</td><td>varies</td><td>nested</td></tr>
+      <tr><td>Total every number in it</td><td>varies</td><td>varies</td><td>nested</td></tr>
+      <tr><td>Search one column for a value</td><td>varies</td><td>fixed</td><td>one</td></tr>
+      <tr><td>Print one person&rsquo;s whole record</td><td>fixed</td><td>varies</td><td>one</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-everypaper">
+  <h2><span class="num">6</span> Why this is the biggest array topic</h2>
+  <p class="subtitle">Five papers print a declaration. Nineteen give you the table to program
+  against.</p>
+
+  <div class="mps">
+    <div class="mp"><b>21 of 25</b><span>question papers name a two-dimensional array.</span></div>
+    <div class="mp"><b>19 of 25</b><span>hand you one as a table for the 15-mark program question
+      &mdash; the biggest question on the paper.</span></div>
+    <div class="mp"><b>15 of 24</b><span>mark schemes have a nested loop inside their 15-mark model
+      answer, and 19 of 24 print an <code>Array[Row, Column]</code> reference.</span></div>
+    <div class="mp"><b>5 of 25</b><span>print a 2D declaration &mdash; all five inside an
+      identify-and-correct question.</span></div>
+    <div class="mp"><b>None</b><span>of the 25 asks for a 2D declaration on its own. But the 15-mark question in November 2025 Paper 22 needed one inside the program.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">What that means for you</span>
+    <p>You will usually be given the table and expected to walk it, so practise the loop most. Read the rubric: if it says that arrays must be declared, write the 2D declaration first.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-inspect">
+  <h2><span class="num">7</span> Try it &mdash; row, column, or value?</h2>
+  <p class="subtitle">Every answer here is read off the table itself, by the page.</p>
+
+  <div class="widget" id="inspectw">
+    <div class="askcard">
+      <p class="arrname" id="in-name">&nbsp;</p>
+      <div class="grid" id="in-grid"></div>
+      <p class="ask" id="in-ask">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="in-opts"></div>
+    <div id="in-fb" class="fb"></div>
+    <span class="progress"><i id="in-bar"></i></span>
+    <p class="scoreline" id="in-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="in-next" class="primary">Next</button>
+      <button id="in-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-trace">
+  <h2><span class="num">8</span> Try it &mdash; what does the loop output?</h2>
+  <p class="subtitle">The page runs the loop over the table and works the answer out. Every wrong
+  option is one of the published error families.</p>
+
+  <div class="widget" id="tracew">
+    <div class="controls">
+      <label class="fieldlab" for="tr-task">Algorithm</label>
+      <select id="tr-task"></select>
+      <button id="tr-restart" class="ghost">New values</button>
+    </div>
+    <p class="arrname" id="tr-name">&nbsp;</p>
+    <div class="grid" id="tr-grid"></div>
+    <div class="codeblock" id="tr-code">&nbsp;</div>
+    <div class="valbtns" id="tr-opts"></div>
+    <div id="tr-fb" class="fb"></div>
+    <p class="scoreline" id="tr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">The declaration, the two indexes, and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="de">Declaring a table</option>
+        <option value="rc">Rows and columns</option>
+        <option value="ne">Nested loops and errors</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">10</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first two are the ones that are specifically 2D.</p>
+  <ol class="steps">
+    <li><strong>A literal index where the loop variable was meant</strong> &mdash;
+    <code>Accounts[1, 2]</code> instead of <code>Accounts[Row, 2]</code>. June 2026 Paper 22.</li>
+    <li><strong>The same column twice,</strong> so one field is written over another and the first
+    is lost. November 2023 Paper 22.</li>
+    <li><strong>The two indexes swapped:</strong> <code>Thing[Column, Row]</code>. Legal
+    pseudocode, and nonsense.</li>
+    <li><strong>Closing the wrong counter</strong> &mdash; <code>NEXT Column</code> on a
+    <code>FOR Row</code> loop &mdash; or closing the outer loop first. March 2026 Paper 22.</li>
+    <li><strong>A row or column variable declared as anything but <code>INTEGER</code>.</strong></li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Underline the sentence that says which index is which. Then read every bracket aloud
+    &mdash; &ldquo;row, column&rdquo; &mdash; and check that each one is the variable you meant.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <p class="subtitle">The words the examiner uses.</p>
+  <dl class="glossary">
+    <dt>Two-dimensional (2D) array</dt><dd>An array with two indexes: a table of rows and
+    columns, under one name.</dd>
+    <dt>Row</dt><dd>The <strong>first</strong> index. In almost every published question a row
+    is one record &mdash; one person, one account, one name.</dd>
+    <dt>Column</dt><dd>The <strong>second</strong> index. Usually one field of data about the
+    record in that row.</dd>
+    <dt>Element</dt><dd>One box of the table &mdash; the value at a given row and column.</dd>
+    <dt>Nested iteration</dt><dd>A loop inside another loop. The outer one picks the row; the
+    inner one walks that row&rsquo;s columns; the inner one is closed first.</dd>
+    <dt>Rectangular</dt><dd>Every row of a 2D array has the same number of columns, because the
+    declaration gives one pair of column bounds for the whole table.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li>Objectives&nbsp;1 to&nbsp;3 and the note <em>&ldquo;Including nested iteration&rdquo;</em>
+    are from <strong>page 29</strong> of the 0478 syllabus for 2026&ndash;2028. The declaration
+    forms, the <code>NoughtsAndCrosses</code> example and the sentences about square brackets and
+    one index per dimension are from <strong>page 38</strong>.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count on this page is over those.</li>
+    <li>The five printed 2D declarations are <strong>June 2024 Paper 23</strong>
+    <code>ARRAY[1:50, 1:3]</code>, <strong>June 2026 Paper 22</strong>
+    <code>ARRAY[1:1000, 1:2]</code>, <strong>March 2026 Paper 22</strong>
+    <code>ARRAY[1:200, 1:2]</code>, <strong>November 2023 Paper 22</strong>
+    <code>ARRAY[1:50, 1:2]</code> and <strong>November 2025 Paper 22</strong>
+    <code>ARRAY[1:500, 1:4]</code>. All five are inside identify-and-correct questions.</li>
+    <li>The counter-examples are <strong>June 2023 Paper 21</strong>, whose 15-mark model answer
+    declares <code>DECLARE Readings : ARRAY[1:7, 1:24] OF REAL</code>, and
+    <strong>November 2023 Paper 23</strong>, which describes an array whose columns are the days
+    of the week.</li>
+    <li>The corrections quoted in sections&nbsp;4 and&nbsp;5 are <strong>June 2026 Paper 22
+    question 5(a)</strong>, <strong>November 2023 Paper 22 question 4(a)</strong> and
+    <strong>March 2026 Paper 22</strong>. The nested loop in section&nbsp;5 is the corrected
+    algorithm printed in <strong>June 2024 Paper 23 question 4(a)</strong>.</li>
+    <li>Counting note, and it is a sharp one here. The word &ldquo;column&rdquo; appears in
+    <strong>22 of the 24</strong> mark schemes &mdash; but in a mark scheme it nearly always means
+    a <strong>trace-table</strong> column, as in <em>&ldquo;one mark per correct column&rdquo;</em>.
+    Fourteen such phrases against four that are really about a column of an array. A raw count of
+    the word would put this topic in almost every paper for entirely the wrong reason.</li>
+    <li>Similarly, &ldquo;two-dimensional&rdquo; is in 21 question papers but only 5 mark schemes,
+    because the candidate never has to write the words &mdash; they have to use the thing. The
+    figure that matters is the 19 papers that hand over a 2D array for the 15-mark question, and
+    that was counted by looking for a named 2D array within three thousand characters of the
+    15-mark question&rsquo;s own rubric.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.2b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State how many elements the array <code>Grid[1:6, 1:4]</code> has.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>24&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show the element in row 2 and column 5, if the first index is the row.</p><div class="o2"><label class="op"><b>A</b><span><code>Grid[2, 5]</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>Grid[5, 2]</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>Grid[2 + 5]</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>Grid[7]</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>The array <code>Sales[1:3, 1:4]</code> stores the number of books that three shops sold in four weeks. The first index is the shop.</p><div class="scroll"><table class="ctr"><tr><th></th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th></tr><tr><td><b>Shop 1</b></td><td>12</td><td>9</td><td>15</td><td>7</td></tr><tr><td><b>Shop 2</b></td><td>20</td><td>11</td><td>8</td><td>14</td></tr><tr><td><b>Shop 3</b></td><td>6</td><td>18</td><td>10</td><td>13</td></tr></table></div><div class="pt"><div class="l"><span>(a)</span><div><p>State the value of <code>Sales[2, 3]</code>.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 3(a): your answer"></textarea><details><summary aria-label="Question 3(a): show or hide the answer"></summary><div class="an"><p>8&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the element that contains 18.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 3(b): your answer"></textarea><details><summary aria-label="Question 3(b): show or hide the answer"></summary><div class="an"><p>Sales[3, 2]&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(c)</span><div><p>Write a statement that changes the sales of shop 1 in week 4 to 9.</p></div></div><span class="mk">[1]</span><textarea rows="4" class=mono spellcheck=false aria-label="Question 3(c): your answer"></textarea><details><summary aria-label="Question 3(c): show or hide the answer"></summary><div class="an"><pre class="cd">Sales[1, 4] ← 9</pre><p>[1]</p><div class="self" data-m="1" role="group" aria-label="Question 3(c): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">4</b><div><p>The two-dimensional array <code>Mark</code> stores a whole number for each of 30 students in 5 tests. Write pseudocode that declares the array and stores 0 in every element.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Mark : ARRAY[1:30, 1:5] OF INTEGER
+DECLARE Student : INTEGER
+DECLARE Test : INTEGER
+FOR Student ← 1 TO 30
+    FOR Test ← 1 TO 5
+        Mark[Student, Test] ← 0
+    NEXT Test
+NEXT Student</pre><ul><li>ARRAY with the bounds 1:30, 1:5&nbsp;[1]</li><li>OF INTEGER&nbsp;[1]</li><li>Outer loop for 30 students&nbsp;[1]</li><li>Inner loop for 5 tests&nbsp;[1]</li><li>0 stored in the correct element&nbsp;[1]</li><li>Both loops closed in the correct order&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>The array <code>Mark[1:30, 1:5]</code> now contains the marks. Write an algorithm that outputs the average mark for each of the five <b>tests</b>.</p><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">FOR Test ← 1 TO 5
+    Total ← 0
+    FOR Student ← 1 TO 30
+        Total ← Total + Mark[Student, Test]
+    NEXT Student
+    OUTPUT "Average for test ", Test, " is ", Total / 30
+NEXT Test</pre><ul><li>Outer loop for the tests&nbsp;[1]</li><li>Total set to 0 inside the outer loop&nbsp;[1]</li><li>Inner loop for the students&nbsp;[1]</li><li>Correct element added&nbsp;[1]</li><li>Average output after the inner loop, inside the outer loop&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A cinema has 10 rows of 20 seats. The array <code>Booked[1:10, 1:20]</code> stores <code>TRUE</code> if a seat is booked. Write an algorithm that inputs a row and a seat number. If the seat is free, it must book the seat and output “Booked for you”. If not, it must output “Not free”.</p><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT "Enter the row"
+INPUT Row
+OUTPUT "Enter the seat number"
+INPUT Seat
+IF Booked[Row, Seat] = FALSE
+  THEN
+    Booked[Row, Seat] ← TRUE
+    OUTPUT "Booked for you"
+  ELSE
+    OUTPUT "Not free"
+ENDIF</pre><ul><li>Row and seat input with messages&nbsp;[1]</li><li>Correct element tested&nbsp;[1]</li><li>Correct condition for a free seat&nbsp;[1]</li><li>TRUE stored in the element&nbsp;[1]</li><li>Correct message in both cases&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>The array <code>Table[1:4, 1:6]</code> stores numbers. The first index is the row. Write a loop that outputs all the values in row 3.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><pre class="cd">FOR Row ← 1 TO 4
+    OUTPUT Table[Row, 3]
+NEXT Row</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>State what this algorithm outputs. Explain why.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>The values in column 3&nbsp;[1]</li><li>The second index is always 3, and the row changes&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct loop.</p></div></div><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">FOR Column ← 1 TO 6
+    OUTPUT Table[3, Column]
+NEXT Column</pre><ul><li>Loop from 1 to 6&nbsp;[1]</li><li>First index is always 3&nbsp;[1]</li><li>Second index is the loop variable&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.2b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.2b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.2a.html">Previous unit<strong>8.2a One-dimensional arrays</strong></a><a class="nx" href="8.3a.html">Next unit<strong>8.3a File handling</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.2b &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: a table, and the three things you can ask about it.
+ *
+ * Both of the first two widgets DERIVE everything from the table's own
+ * contents. Nothing is stored beside the data, so a question and its
+ * answer cannot drift apart — and the wrong options are produced by
+ * running the BROKEN versions of each algorithm, the ones the published
+ * mark schemes correct, rather than being invented.
+ * ---------------------------------------------------------------- */
+var TAB = (function () {
+  "use strict";
+
+  function at(rows, fromR, fromC, r, c) {
+    var i = r - fromR, j = c - fromC;
+    if (i < 0 || i >= rows.length) return null;
+    if (j < 0 || j >= rows[i].length) return null;
+    return rows[i][j];
+  }
+  /* the first [row, column] holding a value, or null */
+  function find(rows, fromR, fromC, v) {
+    for (var i = 0; i < rows.length; i += 1) {
+      for (var j = 0; j < rows[i].length; j += 1) {
+        if (rows[i][j] === v) return [fromR + i, fromC + j];
+      }
+    }
+    return null;
+  }
+  /* how many boxes a declaration has — multiply, do not add */
+  function boxes(r1, r2, c1, c2) { return (r2 - r1 + 1) * (c2 - c1 + 1); }
+
+  /* the four standard walks over a table */
+  function run(op, rows, arg) {
+    var i, j, t = 0;
+    if (op === "all") {
+      for (i = 0; i < rows.length; i += 1) {
+        for (j = 0; j < rows[i].length; j += 1) t += rows[i][j];
+      }
+      return t;
+    }
+    if (op === "col") {                       /* total one column */
+      for (i = 0; i < rows.length; i += 1) t += rows[i][arg - 1];
+      return t;
+    }
+    if (op === "row") {                       /* total one row */
+      for (j = 0; j < rows[arg - 1].length; j += 1) t += rows[arg - 1][j];
+      return t;
+    }
+    if (op === "count") {                     /* how many boxes pass */
+      for (i = 0; i < rows.length; i += 1) {
+        for (j = 0; j < rows[i].length; j += 1) if (rows[i][j] >= arg) t += 1;
+      }
+      return t;
+    }
+    return null;
+  }
+
+  /* what the published mistakes would produce, named */
+  function slips(op, rows, arg) {
+    var out = [], i, j, t;
+    if (op === "all") {
+      /* one loop instead of two: only the first column is reached */
+      t = 0;
+      for (i = 0; i < rows.length; i += 1) t += rows[i][0];
+      out.push({ v: t, why: "oneloop" });
+      /* a literal row index: row 1 counted over and over */
+      t = 0;
+      for (i = 0; i < rows.length; i += 1) {
+        for (j = 0; j < rows[i].length; j += 1) t += rows[0][j];
+      }
+      out.push({ v: t, why: "literal" });
+    } else if (op === "col") {
+      /* the indexes swapped: the column read as a row */
+      t = 0;
+      if (rows[arg - 1]) {
+        for (j = 0; j < rows[arg - 1].length; j += 1) t += rows[arg - 1][j];
+        out.push({ v: t, why: "swapped" });
+      }
+      /* a literal row: the same box added every time */
+      out.push({ v: rows[0][arg - 1] * rows.length, why: "literal" });
+    } else if (op === "row") {
+      t = 0;
+      for (i = 0; i < rows.length; i += 1) t += rows[i][arg - 1] || 0;
+      out.push({ v: t, why: "swapped" });
+      out.push({ v: rows[arg - 1][0] * rows[arg - 1].length, why: "literal" });
+    } else if (op === "count") {
+      t = 0;
+      for (i = 0; i < rows.length; i += 1) {
+        for (j = 0; j < rows[i].length; j += 1) if (rows[i][j] > arg) t += 1;
+      }
+      out.push({ v: t, why: "strict" });
+      t = 0;
+      for (i = 0; i < rows.length; i += 1) if (rows[i][0] >= arg) t += 1;
+      out.push({ v: t, why: "oneloop" });
+    }
+    return out;
+  }
+
+  return { at: at, find: find, boxes: boxes, run: run, slips: slips };
+}());
+
+/* draw a table into a container, marking one [row, column] */
+function drawTable(box, rows, fromR, fromC, mark, heads) {
+  var width = rows[0].length;
+  box.innerHTML = "";
+  box.style.gridTemplateColumns = "34px repeat(" + width + ", 1fr)";
+  function add(cls, text) {
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = text === undefined ? "" : String(text);
+    box.appendChild(d);
+    return d;
+  }
+  if (heads) {
+    add(null, "");
+    heads.forEach(function (t) { add("head", t); });
+  }
+  add(null, "");
+  for (var j = 0; j < width; j += 1) {
+    add("idx" + (mark && mark[1] === fromC + j ? " on" : ""), fromC + j);
+  }
+  rows.forEach(function (row, i) {
+    add("idx" + (mark && mark[0] === fromR + i ? " on" : ""), fromR + i);
+    row.forEach(function (v, j) {
+      var on = mark && mark[0] === fromR + i && mark[1] === fromC + j;
+      add("cell" + (on ? " on" : ""), v);
+    });
+  });
+}
+
+function shuffle(x) {
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * Widget 1 — row, column, or value?
+ *
+ * Three kinds of question come out of one table: what is at a given
+ * row and column, where a value is, and how many boxes the whole thing
+ * has. The page reads all three off the data.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var SETS = [
+    { name: "Accounts[]", fromR: 1, fromC: 1, heads: ["ID", "name"],
+      rows: [[11, 24], [37, 42], [53, 68], [75, 86]] },
+    { name: "Scores[]", fromR: 1, fromC: 1, heads: ["round 1", "round 2", "round 3"],
+      rows: [[12, 19, 7], [23, 5, 31], [8, 27, 14]] },
+    { name: "Grid[]", fromR: 1, fromC: 1, heads: ["A", "B"],
+      rows: [[4, 9], [16, 25], [36, 49], [64, 81], [100, 121]] },
+  ];
+
+  function questionsFor(set) {
+    var out = [];
+    var nr = set.rows.length, nc = set.rows[0].length;
+    var lastR = set.fromR + nr - 1, lastC = set.fromC + nc - 1;
+    var plain = set.name.replace("[]", "");
+
+    /* 1 — what is at this row and column? */
+    var r = set.fromR + Math.floor(nr / 2), c = set.fromC + nc - 1;
+    var got = TAB.at(set.rows, set.fromR, set.fromC, r, c);
+    out.push({
+      set: set, mark: [r, c], kind: "element",
+      ask: "What is " + plain + "[" + r + ", " + c + "] ?",
+      right: String(got),
+      opts: [String(got),
+        String(TAB.at(set.rows, set.fromR, set.fromC, c, r)),
+        String(TAB.at(set.rows, set.fromR, set.fromC, set.fromR, c)),
+        String(TAB.at(set.rows, set.fromR, set.fromC, r, set.fromC))],
+      why: "The FIRST number is the row and the second is the column, so this is row " + r +
+        ", column " + c + " — " + got + ". Swapping them would ask for row " + c +
+        ", column " + r + ", which is a different box altogether.",
+    });
+
+    /* 2 — where is this value? */
+    var want = set.rows[nr - 1][0];
+    var at = TAB.find(set.rows, set.fromR, set.fromC, want);
+    out.push({
+      set: set, mark: at, kind: "where",
+      ask: "Which row holds the value " + want + " in column " + set.fromC + " ?",
+      right: String(at[0]),
+      opts: [String(at[0]), String(want), String(at[1]), String(at[0] - 1)],
+      why: "The value " + want + " is in row " + at[0] + ", column " + at[1] +
+        ". The question asked for the ROW, which is the first of those two numbers.",
+    });
+
+    /* 3 — how many boxes? */
+    var b = TAB.boxes(set.fromR, lastR, set.fromC, lastC);
+    out.push({
+      set: set, mark: null, kind: "boxes",
+      ask: "How many boxes does ARRAY[" + set.fromR + ":" + lastR + ", " +
+        set.fromC + ":" + lastC + "] have?",
+      right: String(b),
+      opts: [String(b), String(nr + nc), String(nr), String(nc)],
+      why: nr + " rows of " + nc + " columns is " + nr + " × " + nc + " = " + b +
+        " boxes. Multiply, do not add — " + (nr + nc) + " is the commonest wrong answer.",
+    });
+    return out;
+  }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = [];
+    SETS.forEach(function (s) { queue = queue.concat(questionsFor(s)); });
+    queue = shuffle(queue);
+    pos = -1; score = 0; asked = 0;
+    el("in-score").textContent = "Score: 0 / 0";
+    el("in-bar").style.width = "0%";
+    el("in-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("in-ask").textContent = "That is all " + queue.length + " — " + score +
+        " out of " + asked + ".";
+      el("in-opts").innerHTML = "";
+      el("in-fb").className = "fb";
+      el("in-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("in-next").disabled = true;
+    el("in-name").textContent = q.set.name;
+    drawTable(el("in-grid"), q.set.rows, q.set.fromR, q.set.fromC, q.mark, q.set.heads);
+    el("in-ask").textContent = q.ask;
+    el("in-fb").className = "fb";
+    var box = el("in-opts");
+    box.innerHTML = "";
+    var seen = {}, opts = [];
+    q.opts.forEach(function (o) {
+      if (o === "null" || o === "undefined" || seen[o]) return;
+      seen[o] = 1; opts.push(o);
+    });
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("in-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + q.right + ".</strong> " + q.why;
+    el("in-score").textContent = "Score: " + score + " / " + asked;
+    el("in-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("in-next").disabled = false;
+  }
+
+  el("in-next").onclick = next;
+  el("in-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — what does the loop output?
+ *
+ * The showpiece. The page RUNS the loop over the table it has just
+ * drawn, and it also runs the broken versions — one loop instead of
+ * two, a literal index, the two indexes swapped — to produce the wrong
+ * options. Every distractor is a real mistake with a name, so the
+ * feedback can say which mistake it was.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { op: "all", label: "Total the whole table",
+      code: "Total ← 0\nFOR I ← 1 TO R\n    FOR J ← 1 TO C\n        Total ← Total + Table[I, J]\n    NEXT J\nNEXT I\nOUTPUT Total" },
+    { op: "col", arg: 2, label: "Total column 2",
+      code: "Total ← 0\nFOR I ← 1 TO R\n    Total ← Total + Table[I, 2]\nNEXT I\nOUTPUT Total" },
+    { op: "row", arg: 2, label: "Total row 2",
+      code: "Total ← 0\nFOR J ← 1 TO C\n    Total ← Total + Table[2, J]\nNEXT J\nOUTPUT Total" },
+    { op: "count", arg: 20, label: "Count the boxes holding 20 or more",
+      code: "Count ← 0\nFOR I ← 1 TO R\n    FOR J ← 1 TO C\n        IF Table[I, J] >= 20\n            THEN Count ← Count + 1\n        ENDIF\n    NEXT J\nNEXT I\nOUTPUT Count" },
+  ];
+
+  var WHY = {
+    oneloop: "That is what one loop gives you instead of two — it only ever reaches the first " +
+      "column. Both indexes vary here, so the loop must be nested.",
+    literal: "That comes from a literal index where the loop variable was meant, so the same row " +
+      "is used every time. June 2026 Paper 22 publishes exactly this: “Accounts[1, 2] should be " +
+      "Accounts[Row, 2]”.",
+    swapped: "That is the answer with the two indexes swapped — row where the column was meant. " +
+      "Row first, column second, always.",
+    strict: "That answer uses > where the algorithm says >=, so it misses any box holding exactly " +
+      "the threshold.",
+  };
+
+  var task = TASKS[0], rows = [], score = 0, asked = 0, answered = false, right = 0, bad = [];
+
+  /* Values are random, so the same algorithm can be practised over and
+   * over. A fixed table can be supplied in the URL as #values=4,9,2;7,5,1
+   * — rows separated by semicolons — which is how the page is checked: a
+   * widget whose data cannot be pinned down cannot be verified. */
+  function fromHash() {
+    var m = String(location.hash || "").match(/values=([-\d,;]+)/);
+    if (!m) return null;
+    var out = m[1].split(";").map(function (r) {
+      return r.split(",").map(Number).filter(function (x) { return !isNaN(x); });
+    }).filter(function (r) { return r.length; });
+    if (!out.length) return null;
+    var w = out[0].length;
+    return out.every(function (r) { return r.length === w; }) ? out : null;
+  }
+
+  function fresh() {
+    var fixed = fromHash();
+    if (fixed) { rows = fixed.map(function (r) { return r.slice(); }); return; }
+    rows = [];
+    for (var i = 0; i < 4; i += 1) {
+      var r = [];
+      for (var j = 0; j < 3; j += 1) r.push(2 + Math.floor(Math.random() * 28));
+      rows.push(r);
+    }
+  }
+
+  function load() {
+    task = TASKS[Number(el("tr-task").value)];
+    fresh();
+    answered = false;
+    right = TAB.run(task.op, rows, task.arg);
+    bad = TAB.slips(task.op, rows, task.arg);
+    el("tr-name").textContent = "Table[]";
+    drawTable(el("tr-grid"), rows, 1, 1, null, null);
+    el("tr-code").textContent = task.code
+      .replace(/\bR\b/g, String(rows.length))
+      .replace(/\bC\b/g, String(rows[0].length));
+    el("tr-fb").className = "fb";
+
+    var seen = {}, opts = [String(right)];
+    seen[String(right)] = 1;
+    bad.forEach(function (b) {
+      var s = String(b.v);
+      if (!seen[s]) { seen[s] = 1; opts.push(s); }
+    });
+    var pad = 1;
+    while (opts.length < 4) {
+      var s = String(right + pad);
+      if (!seen[s]) { seen[s] = 1; opts.push(s); }
+      pad += 1;
+    }
+    var box = el("tr-opts");
+    box.innerHTML = "";
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === String(right);
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(right)) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("tr-fb");
+    fb.className = "fb show";
+    var msg;
+    if (ok) {
+      msg = "<strong>Correct — " + right + ".</strong> Read every bracket as “row, column” and " +
+        "check that each one is the variable you meant.";
+    } else {
+      var named = null;
+      bad.forEach(function (b) { if (String(b.v) === choice && !named) named = b.why; });
+      msg = "<strong>You chose " + choice + "; the answer is " + right + ".</strong> " +
+        (named ? WHY[named] : "Walk the table one box at a time, and keep the row and the " +
+          "column the right way round.");
+    }
+    fb.innerHTML = msg;
+    el("tr-score").textContent = "Score: " + score + " / " + asked;
+    window.setTimeout(load, 2300);
+  }
+
+  var sel = el("tr-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = t.label;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("tr-restart").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: declaring a table, rows and columns, and nested loops
+ * and errors. Every "why" is a published mark-scheme line or a sentence
+ * from the syllabus.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- declaring ---- */
+    { t: "de", q: "What is the only difference in syntax between a 1D and a 2D declaration?",
+      o: ["A comma and a second pair of numbers", "The word TABLE instead of ARRAY",
+        "Two sets of square brackets", "A second data type"],
+      a: 0, why: "DECLARE X : ARRAY[1:50] OF STRING becomes DECLARE X : ARRAY[1:50, 1:3] OF " +
+        "STRING. One comma, one more pair of bounds." },
+    { t: "de", q: "How many boxes does <code>ARRAY[1:50, 1:3]</code> have?",
+      o: ["150", "53", "50", "3"],
+      a: 0, why: "Fifty rows of three columns is 50 × 3 = 150. Multiply, do not add — 53 is the " +
+        "commonest wrong answer." },
+    { t: "de", q: "How many boxes does the syllabus’s <code>ARRAY[1:3, 1:3]</code> have?",
+      o: ["9", "6", "3", "12"],
+      a: 0, why: "Three rows of three columns — a noughts-and-crosses board, which is the " +
+        "example the syllabus uses on page 38." },
+    { t: "de", q: "In 25 Paper 2 question papers, how many have a question that asks only for a 2D declaration?",
+      o: ["None of them", "About half", "Five", "All of them"],
+      a: 0, why: "Not one, but the 15-mark question in November 2025 Paper 22 needed one inside the program. Five print a declaration — all inside find-the-errors questions — and " +
+        "nineteen hand you a table to program against." },
+    { t: "de", q: "An account ID looks like <code>A101</code>. What data type must the whole " +
+        "table be?",
+      o: ["STRING", "INTEGER", "CHAR", "REAL"],
+      a: 0, why: "Every box of an array is the same data type, and an ID with letters in it is " +
+        "not a number. June 2026 Paper 22 pays a mark for correcting exactly this." },
+    { t: "de", q: "What must be true of every row of a 2D array?",
+      o: ["Every row has the same number of columns", "Every row has a different length",
+        "Rows may hold different data types", "The first row is the headings"],
+      a: 0, why: "The declaration gives one pair of column bounds for the whole table, so it is " +
+        "rectangular. There is nowhere to record a different width for one row." },
+
+    /* ---- rows and columns ---- */
+    { t: "rc", q: "In <code>Table[6, 2]</code>, which number is the column?",
+      o: ["2", "6", "Both", "Neither"],
+      a: 0, why: "Row first, column second. The 6 picks the row and the 2 picks the column " +
+        "within it." },
+    { t: "rc", q: "In almost every published question, what does one ROW of a 2D array hold?",
+      o: ["One record — one person, account or name", "One field of data",
+        "The column headings", "A single value"],
+      a: 0, why: "Rows are records and columns are fields: [1:50, 1:3] is fifty people with " +
+        "three pieces of data each." },
+    { t: "rc", q: "A question says “each column contains 24 readings for a single day”. What " +
+        "should you do?",
+      o: ["Believe the question — the columns are the days",
+        "Assume rows are records as usual", "Swap the array round", "Use a 1D array instead"],
+      a: 0, why: "November 2023 Paper 23, and June 2023 Paper 21’s model answer declares " +
+        "ARRAY[1:7, 1:24]. The habit is rows-are-records; the rule is read the sentence." },
+    { t: "rc", q: "What does <code>Names[5, 1] &larr; \"Ali\"</code> do?",
+      o: ["Writes “Ali” into row 5, column 1", "Reads row 5, column 1",
+        "Compares row 5 with “Ali”", "Creates a new row"],
+      a: 0, why: "Brackets on the LEFT of the arrow choose which box to write into — exactly as " +
+        "in a 1D array, with one more number." },
+    { t: "rc", q: "Why is <code>Thing[Column, Row]</code> dangerous?",
+      o: ["It is legal pseudocode and reads the wrong box",
+        "It will not compile", "Column cannot be an index", "It always returns zero"],
+      a: 0, why: "Swapping them asks for a different box. In a 500 × 4 table it may also ask for " +
+        "a column that does not exist, which at least fails loudly." },
+    { t: "rc", q: "A loop finds the right row, then the program prints " +
+        "<code>Accounts[1, 2]</code>. What happens?",
+      o: ["It always prints the first customer", "It crashes",
+        "It prints nothing", "It prints the right customer"],
+      a: 0, why: "June 2026 Paper 22: “Accounts[1, 2] should be Accounts[Row, 2]”. A literal " +
+        "index throws away the row the loop just found." },
+
+    /* ---- nested loops and errors ---- */
+    { t: "ne", q: "In a nested loop over a table, what does the OUTER loop usually do?",
+      o: ["Picks the row and holds it still", "Walks the columns",
+        "Counts the boxes", "Closes the inner loop"],
+      a: 0, why: "Outer picks the row; inner walks that row’s columns; the inner loop runs all " +
+        "the way round every time the outer one advances once." },
+    { t: "ne", q: "Which <code>NEXT</code> comes first?",
+      o: ["The inner one", "The outer one", "Either", "Neither — one NEXT closes both"],
+      a: 0, why: "The inner loop must finish inside the outer one. March 2026 Paper 22 publishes " +
+        "the error: FOR Row … NEXT Column." },
+    { t: "ne", q: "How many passes does a nested loop make over <code>ARRAY[1:50, 1:3]</code>?",
+      o: ["150", "53", "50", "3"],
+      a: 0, why: "The inner loop runs three times for each of the fifty passes of the outer one." },
+    { t: "ne", q: "You need to search one column of a table for a value. How many loops?",
+      o: ["One — the column is fixed", "Two, always for a 2D array",
+        "Three", "None — use a single statement"],
+      a: 0, why: "Nest a loop when BOTH indexes vary. June 2026 Paper 22’s corrected algorithm " +
+        "searches a thousand customers with one loop." },
+    { t: "ne", q: "Two <code>INPUT</code> lines in a row both read <code>City[Count, 2]</code>. " +
+        "What is wrong?",
+      o: ["The first should be column 1, so the city is lost",
+        "Count is not declared", "INPUT cannot take an index", "Nothing is wrong"],
+      a: 0, why: "November 2023 Paper 22: “INPUT City[Count, 2] should be INPUT City[Count, 1]”. " +
+        "The country is written on top of the city." },
+    { t: "ne", q: "Which 2D error actually stops the program running?",
+      o: ["Closing the loop with the wrong counter name", "A literal index instead of a variable",
+        "The same column twice", "The two indexes swapped in a big table"],
+      a: 0, why: "NEXT Column on a FOR Row loop closes a counter that does not exist. The others " +
+        "run happily and give wrong answers, which is why they are worth marks to spot." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

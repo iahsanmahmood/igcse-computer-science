@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7e Validation, verification and test data</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4F7FA8; --topicbg:#EDF2F7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 7e additions ---------- */
+  .checkgrid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); margin:16px 0}
+  .check{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .check h4{margin:0 0 5px; font-size:15px}
+  .check .asks{font-size:13px; color:var(--muted); margin:0 0 8px; font-style:italic}
+  .check .eg{font-size:13.5px; margin:0}
+  .check.c1{border-color:var(--topic)} .check.c1 h4{color:var(--topic-t)}
+  .check.c2{border-color:var(--des)}   .check.c2 h4{color:var(--des-t)}
+  .check.c3{border-color:var(--cod)}   .check.c3 h4{color:var(--cod-t)}
+  .check.c4{border-color:var(--ana)}   .check.c4 h4{color:var(--ana-t)}
+  .check.c5{border-color:var(--golddk)}.check.c5 h4{color:var(--golddk-t)}
+  .check.c6{border-color:var(--good)}  .check.c6 h4{color:var(--good-t)}
+
+  /* the accepted / rejected number line */
+  .numline{margin:22px 0 26px; position:relative}
+  .nlbar{display:flex; height:34px; border:1.5px solid var(--line); border-radius:7px; overflow:hidden}
+  .nlbar .seg{display:flex; align-items:center; justify-content:center;
+    font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none}
+  .nlbar .rej{background:var(--badbg); color:var(--bad-t); flex:1}
+  .nlbar .acc{background:var(--goodbg); color:var(--good-t); flex:1.6; border-left:1.5px solid var(--line);
+    border-right:1.5px solid var(--line)}
+  .nlmarks{display:flex; margin-top:7px}
+  .nlmark{flex:1; text-align:center; font-size:13px}
+  .nlmark b{display:block; font-family:var(--fm); font-size:15px; color:var(--ink)}
+  .nlmark span{font-family:var(--fd); font-size:13px; font-weight:700;
+    letter-spacing:0; text-transform:none; color:var(--muted)}
+  .nlmark.norm b{color:var(--good-t)} .nlmark.norm span{color:var(--good-t)}
+  .nlmark.abn b{color:var(--bad-t)} .nlmark.abn span{color:var(--bad-t)}
+  .nlmark.ext b{color:var(--golddk-t)} .nlmark.ext span{color:var(--golddk-t)}
+  .nlmark.bnd b{color:var(--topic-t)} .nlmark.bnd span{color:var(--topic-t)}
+
+  /* the four test-data types */
+  .types{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); margin:16px 0}
+  .type{border:1.5px solid var(--line); border-left-width:5px; border-radius:9px;
+    padding:13px 15px; background:var(--white)}
+  .type h4{margin:0 0 5px; font-size:14.5px; text-transform:none; letter-spacing:0}
+  .type p{margin:0; font-size:13.5px}
+  .type.norm{border-color:var(--good)} .type.norm h4{color:var(--good-t)}
+  .type.abn{border-color:var(--bad)} .type.abn h4{color:var(--bad-t)}
+  .type.ext{border-color:var(--golddk)} .type.ext h4{color:var(--golddk-t)}
+  .type.bnd{border-color:var(--topic)} .type.bnd h4{color:var(--topic-t)}
+
+  /* widget: field + bad input */
+  .scenario{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:15px 18px; margin-bottom:14px}
+  .scenario .rule{font-size:13px; color:var(--muted); margin:0 0 8px}
+  .scenario .bad-input{font-family:var(--fm); font-size:17px;
+    color:var(--ink); background:var(--soft); border:1px solid var(--line); border-radius:7px;
+    padding:8px 12px; display:inline-block; margin:0}
+  .sixbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+
+  /* widget: build the test data */
+  .tdrow{display:grid; gap:10px; grid-template-columns:120px 1fr auto; align-items:center;
+    margin-bottom:9px}
+  .tdrow label{font-family:var(--fd); font-size:13px; font-weight:700}
+  .tdrow.norm label{color:var(--good-t)} .tdrow.abn label{color:var(--bad-t)}
+  .tdrow.ext label{color:var(--golddk-t)} .tdrow.bnd label{color:var(--topic-t)}
+  .tdrow input{font:inherit; font-family:var(--fm); font-size:15px;
+    padding:8px 11px; border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); width:100%}
+  .tdrow input:focus{outline:none; border-color:var(--topic)}
+  .tdrow .verdict{font-size:13px; min-width:120px; font-family:var(--fd);
+    font-weight:600}
+  .tdrow .verdict.ok{color:var(--good-t)} .tdrow .verdict.no{color:var(--bad-t)}
+  @media (max-width:620px){ .tdrow{grid-template-columns:1fr} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#426B8D;--q-on:#FFFFFF;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9CB7CE;--tint:#28374E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#28374E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9CB7CE;--q-on:#25304A;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">7e</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 7 Algorithm design and problem-solving</p>
+    <h1>Validation, verification and test data</h1>
+    <p class="lede">Twelve named terms, three objectives, and one distinction &mdash; extreme against boundary &mdash; that costs more marks than anything else in Topic 7.</p>
+    <div class="meta">
+      <span>Syllabus 7, objectives 5(a), 5(b) and 6</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46v18M160 128v26M206 96h44v58M160 200v0" fill="none" stroke="#25304A" stroke-width="5"/><rect x="110" y="12" width="100" height="36" rx="18" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M160 62l50 34-50 34-50-34z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="110" y="154" width="100" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="224" y="154" width="56" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M110 96H56v80h54" fill="none" stroke="#25304A" stroke-width="5"/><text x="160" y="103" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">?</text><path d="M100 168l10 8-10 8M152 146l8 8 8-8M242 146l8 8 8-8" fill="none" stroke="#25304A" stroke-width="4"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-validation"><i></i><span>Validation: is this data sensible?</span></a></li><li><a href="#sec-verification"><i></i><span>Verification: did anything change on the way in?</span></a></li><li><a href="#sec-which"><i></i><span>Try it &mdash; which check catches this?</span></a></li><li><a href="#sec-testdata"><i></i><span>Test data: the four types</span></a></li><li><a href="#sec-build"><i></i><span>Try it &mdash; build the four values</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three objectives. Every term in them has been examined.</p>
+  <ol class="steps">
+    <li>Explain the need for <strong>validation checks</strong> on input data, and describe the
+    checks the syllabus names: range, length, type, presence, format and check digit.</li>
+    <li>Explain the need for <strong>verification checks</strong> on input data, and describe the
+    two it names: visual check and double entry check.</li>
+    <li>Suggest and apply suitable <strong>test data</strong>: normal, abnormal, extreme and
+    boundary &mdash; and say what each piece of test data is for.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Constantly, and every single named term appears. Counts across the 99 Cambridge question
+    papers and mark schemes from 2023 to 2026:</p>
+    <ul>
+      <li><strong>validation 35</strong> &middot; test data 29 &middot; abnormal 22 &middot;
+      verification 19 &middot; range check 18 &middot; extreme 17 &middot; check digit 16 &middot;
+      boundary 15</li>
+      <li>length check 13 &middot; presence check 13 &middot; format check 9 &middot;
+      type check 8 &middot; visual check 8 &middot; double entry check 8</li>
+    </ul>
+    <p>Nothing on that list is safe to skip. The two smallest numbers &mdash; visual check and
+    double entry check &mdash; are the answer to a one-mark multiple choice that has been set at
+    least twice.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-validation">
+  <h2><span class="num">1</span> Validation: is this data sensible?</h2>
+  <p class="subtitle">A check the program itself makes, automatically, as data is entered.</p>
+
+  <p><span class="term">Validation</span> is an automatic check made by a computer program to make
+  sure data entered is <strong>reasonable</strong>. It happens at the moment of input, before the
+  data is used or stored.</p>
+
+  <p>What validation can and cannot do is the whole of this section, so start with it:</p>
+
+  <div class="cards">
+    <div class="card good">
+      <h4>Validation catches</h4>
+      <ul>
+        <li>a date of birth of 31/02/2009</li>
+        <li>an age of 250</li>
+        <li>a name left completely blank</li>
+        <li>&ldquo;banana&rdquo; typed into a price box</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>Validation cannot catch</h4>
+      <ul>
+        <li>a real date that simply is not yours</li>
+        <li>an age of 15 when you are 16</li>
+        <li>somebody else&rsquo;s name, spelled correctly</li>
+        <li>a price of 9.99 when it should be 99.90</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The sentence to learn</span>
+    <p>Validation checks that data is <strong>reasonable</strong>. Verification checks that data has
+    not been <strong>changed</strong> or mistyped. Both of those earn marks, and they are not
+    interchangeable.</p>
+  </div>
+
+  <h3>The six validation checks</h3>
+  <p>Learn each one as a <strong>name</strong>, the <strong>question it asks</strong>, and
+  <strong>one example</strong>. The middle column is what makes them distinguishable under pressure.</p>
+
+  <div class="checkgrid">
+    <div class="check c1"><h4>Range check</h4>
+      <p class="asks">Is it between the allowed limits?</p>
+      <p class="eg">A month must be 1 to 12.</p></div>
+    <div class="check c2"><h4>Length check</h4>
+      <p class="asks">Does it have the right number of characters?</p>
+      <p class="eg">A membership number must be exactly 6 characters.</p></div>
+    <div class="check c3"><h4>Type check</h4>
+      <p class="asks">Is it the right kind of data?</p>
+      <p class="eg">An age must be a whole number, not letters.</p></div>
+    <div class="check c4"><h4>Presence check</h4>
+      <p class="asks">Has anything been entered at all?</p>
+      <p class="eg">An email address must not be left blank.</p></div>
+    <div class="check c5"><h4>Format check</h4>
+      <p class="asks">Is it arranged in the right pattern?</p>
+      <p class="eg">A date must be entered as dd/mm/yyyy.</p></div>
+    <div class="check c6"><h4>Check digit</h4>
+      <p class="asks">Does the extra digit calculated from the rest still match?</p>
+      <p class="eg">The last digit of a barcode or an ISBN.</p></div>
+  </div>
+
+  <h3>Range, length and type are three different questions</h3>
+  <p>These three are the ones that get confused, and separating them is worth a mark almost every
+  time the topic is examined.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Check</th><th>The question it asks</th><th>Good for</th><th>Useless for</th></tr></thead>
+    <tbody>
+      <tr><td>Range</td><td>Is the number between the limits?</td>
+        <td>A month must be 1 to 12.</td>
+        <td>A phone number &mdash; there is no &ldquo;too big&rdquo;.</td></tr>
+      <tr><td>Length</td><td>How many characters are there?</td>
+        <td>A phone number must be 11 digits.</td>
+        <td>A mark out of 100 &mdash; counting its digits proves nothing.</td></tr>
+      <tr><td>Type</td><td>What kind of data is it?</td>
+        <td>An age must be a whole number.</td>
+        <td>Deciding whether that whole number is sensible.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">What the exam actually asks</span>
+    <p>Far more often than &ldquo;define a range check&rdquo;, the question is <strong>&ldquo;which
+    check would you use on this piece of data?&rdquo;</strong> Practise matching the check to the
+    data, not reciting definitions. The widget in section 3 is exactly that drill.</p>
+  </div>
+
+  <h3>The check digit</h3>
+  <p>This is the only validation check with arithmetic behind it, and the only one most students
+  have never met. The June 2026 Paper 23 mark scheme awards three marks for it, in three parts:</p>
+  <ol class="steps">
+    <li>A value to instantly verify the accuracy of data &hellip;</li>
+    <li>&hellip; that is calculated from the input &hellip;</li>
+    <li>&hellip; and an example: the last digit of an ISBN on a book, a barcode, a credit card
+    number, or a parity bit.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The idea in one sentence</span>
+    <p>The last digit is not information &mdash; it is a <strong>test</strong>. It is worked out from
+    all the digits before it, so if any of them is mistyped the sum no longer comes out right and the
+    number is refused.</p>
+  </div>
+  <div class="note">
+    <span class="lab">What you do not need</span>
+    <p>You are not expected to know how the calculation works. The syllabus asks what a check digit
+    <em>is</em> and where it is <em>used</em>. Have one example memorised &mdash; barcode is the
+    easiest.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>One <code>IF</code> statement gives the user only one more chance. Validation needs a <b>loop</b> that repeats until the data is valid.</p><p>Do not describe a check with its own name. “A length check checks the length” earns nothing. Write “it checks the number of characters”.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-verification">
+  <h2><span class="num">2</span> Verification: did anything change on the way in?</h2>
+  <p class="subtitle">Two checks, and a line that is worth marks in both directions.</p>
+
+  <div class="note good">
+    <span class="lab">The published definition</span>
+    <p>&ldquo;To check that the value entered has not changed on input.&rdquo; &mdash; June 2025
+    Paper 22 mark scheme, worth one mark.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Visual check</h4>
+      <ul>
+        <li>A person reads the data back and compares it with the original document, using their
+        eyes.</li>
+        <li>Done by a human, so it is not very reliable &mdash; but it is free and needs no second
+        typing.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Double entry check</h4>
+      <ul>
+        <li>The data is entered twice and the computer compares the two entries.</li>
+        <li>If they do not match, something was mistyped. This is the &ldquo;type your new password
+        again&rdquo; box.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">What verification cannot do</span>
+    <p>A double entry check does not prove the data is <em>correct</em>. Type the same wrong thing
+    twice and it passes happily. Verification catches <strong>mistyping</strong>, not being wrong.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">A real one-mark question</span>
+    <p>November 2024 Paper 21, question 1: &ldquo;Tick one box to show which check is used for
+    verification when data is input&rdquo; &mdash; length check, range check, type check, visual
+    check. The answer is <strong>visual check</strong>. Three of the four options are validation
+    checks; the question is testing one thing only, which is whether you know which side of the line
+    each check sits on.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-which">
+  <h2><span class="num">3</span> Try it &mdash; which check catches this?</h2>
+  <p class="subtitle">The question Cambridge asks most. Twenty scenarios, in random order.</p>
+
+  <div class="widget" id="which">
+    <div class="scenario">
+      <p class="rule" id="w-rule">&nbsp;</p>
+      <p class="bad-input" id="w-input">&nbsp;</p>
+    </div>
+    <div class="sixbtns" id="w-opts"></div>
+    <div id="w-fb" class="fb"></div>
+    <span class="progress"><i id="w-bar"></i></span>
+    <p class="scoreline" id="w-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="w-next" class="primary">Next scenario</button>
+      <button id="w-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-testdata">
+  <h2><span class="num">4</span> Test data: the four types</h2>
+  <p class="subtitle">Learn these as Cambridge prints them, word for word.</p>
+
+  <div class="types">
+    <div class="type norm"><h4>Normal</h4><p>a value that is accepted</p></div>
+    <div class="type abn"><h4>Abnormal</h4><p>a value that is rejected</p></div>
+    <div class="type ext"><h4>Extreme</h4><p>a value that is the highest or lowest value to be
+      <strong>accepted</strong></p></div>
+    <div class="type bnd"><h4>Boundary</h4><p>a value that is the highest or lowest value to be
+      accepted <strong>and the corresponding lowest or highest value to be rejected</strong></p></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The distractor Cambridge printed</span>
+    <p>March 2024 Paper 22 question 2(a) gave <strong>five</strong> descriptions for these four
+    types. The unused one was &ldquo;a value that is the highest or lowest value to be
+    <strong>rejected</strong>&rdquo; &mdash; written to catch anyone who remembers that extreme is
+    about the edge, but not which side of it.</p>
+  </div>
+
+  <h3>Extreme is one value. Boundary is a pair.</h3>
+  <p>This is the single biggest mark-loser in the unit. Take a school system that accepts ages from
+  11 to 18:</p>
+
+  <div class="numline">
+    <div class="nlbar">
+      <div class="seg rej">Rejected</div>
+      <div class="seg acc">Accepted &mdash; ages 11 to 18</div>
+      <div class="seg rej">Rejected</div>
+    </div>
+    <div class="nlmarks">
+      <div class="nlmark bnd"><b>10</b><span>Boundary</span></div>
+      <div class="nlmark ext"><b>11</b><span>Extreme</span></div>
+      <div class="nlmark norm"><b>14</b><span>Normal</span></div>
+      <div class="nlmark ext"><b>18</b><span>Extreme</span></div>
+      <div class="nlmark bnd"><b>19</b><span>Boundary</span></div>
+      <div class="nlmark abn"><b>25</b><span>Abnormal</span></div>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The sentence that fixes it</span>
+    <p>An extreme value is still let <strong>in</strong> &mdash; it is the largest or smallest value
+    that is accepted. A boundary is a <strong>pair</strong> that straddles the line: one just in, one
+    just out. Boundary test data is two values, every time. One number on its own is half an answer.</p>
+  </div>
+
+  <h3>A real mark scheme: whole numbers from &minus;100 to 0</h3>
+  <p>June 2025 Paper 22. Negative ranges make students hesitate, which is exactly why it was set.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Type</th><th>Published answer</th></tr></thead>
+    <tbody>
+      <tr><td>Normal</td><td>&minus;50 &mdash; any integer value between 0 and &minus;100, inclusive</td></tr>
+      <tr><td>Abnormal</td><td>50 &mdash; any value outside the range, <em>or any non-numeric input,
+        or non-integers</em></td></tr>
+      <tr><td>Extreme</td><td>0 &nbsp;//&nbsp; &minus;100</td></tr>
+      <tr><td>Boundary</td><td>1 &nbsp;//&nbsp; 0 &nbsp;//&nbsp; &minus;100 &nbsp;//&nbsp; &minus;101</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note key">
+    <span class="lab">Look at the abnormal line</span>
+    <p>Abnormal is not only &ldquo;a number outside the range&rdquo;. The scheme accepts a letter, and
+    accepts 0.5 &mdash; anything the program should refuse. And the boundary line lists
+    <strong>four</strong> values, because there are two edges and each has a pair.</p>
+  </div>
+
+  <h3>Saying what the test data is for</h3>
+  <p>March 2025 Paper 22 asked for test data in three columns &mdash; the data, its type, and its
+  purpose. The purpose column is where the marks are lost. A password must be at least 10 characters
+  long; the program rejects any that are too short.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Test data</th><th>Type</th><th>Purpose of the test data</th></tr></thead>
+    <tbody>
+      <tr><td>ABC</td><td>Abnormal</td><td>to make sure that the program rejects data that is too
+        short</td></tr>
+      <tr><td>Password1 // Password22</td><td>Boundary</td><td>to make sure that the program rejects
+        data that is only just too short // accepts data that is only just at the correct length</td></tr>
+      <tr><td>CambridgeInternational</td><td>Normal</td><td>to make sure that the program accepts the
+        data</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note good">
+    <span class="lab">The phrase that earns the mark</span>
+    <p>&ldquo;To make sure that the program <strong>rejects</strong> &hellip;&rdquo; or &ldquo;to make
+    sure that the program <strong>accepts</strong> &hellip;&rdquo;. A purpose that never says accept
+    or reject earns nothing &mdash; &ldquo;to test the program&rdquo; is worth no marks at all.</p>
+  </div>
+  <div class="note">
+    <span class="lab">Count the characters</span>
+    <p>&ldquo;Password1&rdquo; is nine characters, one short of ten, so it is rejected.
+    &ldquo;Password22&rdquo; is ten &mdash; the shortest the program accepts. One value either side of
+    the edge, which is what makes them a boundary pair.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-build">
+  <h2><span class="num">5</span> Try it &mdash; build the four values</h2>
+  <p class="subtitle">Pick a rule, type four answers, and have them marked the way the mark scheme
+  would mark them.</p>
+
+  <div class="widget" id="builder">
+    <div class="controls">
+      <label class="fieldlab" for="td-rule">Rule</label>
+      <select id="td-rule" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="0">A school accepts ages from 11 to 18</option>
+        <option value="1">A program accepts whole numbers from &minus;100 to 0</option>
+        <option value="2">A library accepts 1 to 6 books on loan</option>
+        <option value="3">A test mark must be from 0 to 100</option>
+        <option value="4">A month number must be from 1 to 12</option>
+      </select>
+      <button id="td-check" class="primary">Mark my answers</button>
+      <button id="td-clear" class="ghost">Clear</button>
+    </div>
+
+    <div class="tdrow norm">
+      <label for="td-n">Normal</label>
+      <input id="td-n" type="text" inputmode="numeric" placeholder="one value that is accepted">
+      <span class="verdict" id="td-nv"></span>
+    </div>
+    <div class="tdrow abn">
+      <label for="td-a">Abnormal</label>
+      <input id="td-a" type="text" placeholder="one value that is rejected">
+      <span class="verdict" id="td-av"></span>
+    </div>
+    <div class="tdrow ext">
+      <label for="td-e">Extreme</label>
+      <input id="td-e" type="text" inputmode="numeric" placeholder="highest or lowest ACCEPTED">
+      <span class="verdict" id="td-ev"></span>
+    </div>
+    <div class="tdrow bnd">
+      <label for="td-b">Boundary</label>
+      <input id="td-b" type="text" placeholder="two values, e.g. 10 and 11">
+      <span class="verdict" id="td-bv"></span>
+    </div>
+
+    <div id="td-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">6</span> Recall drill</h2>
+  <p class="subtitle">Definitions and the validation / verification line. Four marks a minute.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="all">All of it</option>
+        <option value="val">Validation checks only</option>
+        <option value="ver">Validation vs verification</option>
+        <option value="td">Test data types only</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">7</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first one is worth more than the rest put together.</p>
+  <ol class="steps">
+    <li><strong>Giving one value for boundary test data.</strong> It is a pair &mdash; one just
+    accepted, one just rejected.</li>
+    <li><strong>Thinking an extreme value is outside the range.</strong> It is the largest or
+    smallest value that is still <em>accepted</em>.</li>
+    <li><strong>Confusing validation with verification.</strong> Validation asks whether data is
+    reasonable; verification asks whether it was mistyped.</li>
+    <li><strong>Thinking abnormal means only &ldquo;a number outside the range&rdquo;.</strong>
+    Letters, decimals and empty entries are abnormal too, and mark schemes say so.</li>
+    <li><strong>Writing a purpose that never says accept or reject.</strong> &ldquo;To test the
+    program&rdquo; earns nothing.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Two numbers for boundary. Say accept or reject in every purpose.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">8</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Validation</dt><dd>An automatic check made by a computer program to make sure data entered is
+    reasonable.</dd>
+    <dt>Range check</dt><dd>A validation check that the data is between the allowed limits.</dd>
+    <dt>Length check</dt><dd>A validation check on the number of characters entered.</dd>
+    <dt>Type check</dt><dd>A validation check that the data is the right kind &mdash; a number, a
+    letter, a date.</dd>
+    <dt>Presence check</dt><dd>A validation check that something has been entered at all.</dd>
+    <dt>Format check</dt><dd>A validation check that the data is arranged in the right pattern.</dd>
+    <dt>Check digit</dt><dd>An extra digit calculated from the others, used to verify the accuracy of
+    data &mdash; the last digit of a barcode or an ISBN.</dd>
+    <dt>Verification</dt><dd>A check that the value entered has not changed on input.</dd>
+    <dt>Visual check</dt><dd>A verification check in which a person reads the data back and compares
+    it with the original.</dd>
+    <dt>Double entry check</dt><dd>A verification check in which the data is entered twice and the
+    computer compares the two entries.</dd>
+    <dt>Normal test data</dt><dd>A value that is accepted.</dd>
+    <dt>Abnormal test data</dt><dd>A value that is rejected.</dd>
+    <dt>Extreme test data</dt><dd>A value that is the highest or lowest value to be accepted.</dd>
+    <dt>Boundary test data</dt><dd>A value that is the highest or lowest value to be accepted, and
+    the corresponding lowest or highest value to be rejected.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 7f &mdash; trace tables, finding errors, and
+  writing and amending algorithms.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Everything quoted above is from a published Cambridge paper, not from memory.</p>
+  <ul>
+    <li>The counts in <em>How often is this asked?</em> come from 99 files &mdash; 49 mark schemes
+    and 50 question papers, Cambridge 0478, March / June / November series 2023 to 2026, text
+    extracted with <code>pdftotext -layout</code> and counted case-insensitively.</li>
+    <li>The four test-data definitions, and the unused fifth description, are from
+    <strong>March 2024 Paper 22, question 2(a)</strong> [4].</li>
+    <li>The &minus;100 to 0 answers are from the <strong>June 2025 Paper 22 mark scheme</strong>.</li>
+    <li>&ldquo;To check that the value entered has not changed on input.&rdquo; is from the
+    <strong>June 2025 Paper 22 mark scheme, question 4(a)</strong> [1].</li>
+    <li>The three-column password table is from the <strong>March 2025 Paper 22 mark scheme</strong>.
+    The rule is stated as ten characters because that is the only length consistent with the
+    published boundary pair: Password1 is nine characters and is rejected as &ldquo;only just too
+    short&rdquo;, Password22 is ten and is accepted as &ldquo;only just at the correct
+    length&rdquo;.</li>
+    <li>The multiple choice is <strong>November 2024 Paper 21, question 1</strong> [1].</li>
+    <li>The three check-digit mark points are from the <strong>June 2026 Paper 23 mark scheme,
+    question 3(b)</strong> [3].</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="7e"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 29 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>four</b> validation checks.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any four from:</p><ul><li>Range check&nbsp;[1]</li><li>Length check&nbsp;[1]</li><li>Type check&nbsp;[1]</li><li>Presence check&nbsp;[1]</li><li>Format check&nbsp;[1]</li><li>Check digit&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which one is a verification check.</p><div class="o2"><label class="op"><b>A</b><span>Double entry check</span><input type="checkbox"></label><label class="op"><b>B</b><span>Format check</span><input type="checkbox"></label><label class="op"><b>C</b><span>Presence check</span><input type="checkbox"></label><label class="op"><b>D</b><span>Range check</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>A program accepts a whole number of tickets from 1 to 50. Complete the table.</p><div class="scroll"><table class=""><tr><th>Type of test data</th><th>Example</th><th>Accepted or rejected</th></tr><tr><td>Normal</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>Abnormal</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr><tr><td>Extreme (upper limit)</td><td><input autocomplete="off" aria-label="Question 3, cell 5"></td><td><input autocomplete="off" aria-label="Question 3, cell 6"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>For example:</p><div class="scroll"><table class=""><tr><th>Type of test data</th><th>Example</th><th>Accepted or rejected</th></tr><tr><td>Normal</td><td>20</td><td>Accepted</td></tr><tr><td>Abnormal</td><td>“two”</td><td>Rejected</td></tr><tr><td>Extreme (upper limit)</td><td>50</td><td>Accepted</td></tr></table></div><p>One mark for each example and one for each result.</p><p class="no"><b>Not enough:</b> 51 as extreme data. Extreme data must be accepted.</p><div class="self" data-m="6" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>This algorithm asks for a code that must have six characters. Write the text that is missing from (1), (2) and (3).</p><pre class="cd">REPEAT
+    OUTPUT "Enter the code"
+    INPUT <b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 1">
+    IF LENGTH(Code) <b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 2"> 6
+      THEN
+        OUTPUT "The code must have six characters"
+    ENDIF
+UNTIL <b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 3"></pre><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><ul><li>(1) Code&nbsp;[1]</li><li>(2) &lt;&gt;&nbsp;[1]</li><li>(3) LENGTH(Code) = 6&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A gym asks each new member for their age (16 to 90), a phone number and a postcode such as AB123. Name a different validation check for each item, and describe what it does.</p><span class="mk">[6]</span><textarea rows="8" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>Age: range check&nbsp;[1]. The number must be from 16 to 90&nbsp;[1]</li><li>Phone number: length check, or presence check&nbsp;[1]. It must have the correct number of digits, or it must not be empty&nbsp;[1]</li><li>Postcode: format check&nbsp;[1]. It must have two letters and then three digits&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write an algorithm in pseudocode that inputs a person’s height in metres. The height must be from 0.5 to 2.5. The algorithm must ask again until the height is valid.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT "Enter the height in metres"
+INPUT Height
+WHILE Height &lt; 0.5 OR Height &gt; 2.5 DO
+    OUTPUT "The height must be from 0.5 to 2.5. Try again"
+    INPUT Height
+ENDWHILE</pre><ul><li>Height input with a message&nbsp;[1]</li><li>A loop is used, not only an IF statement&nbsp;[1]</li><li>Both limits tested correctly, using OR&nbsp;[1]</li><li>Error message and a new input inside the loop&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A website checks that an email address has the correct format. It also asks the user to type the address twice. Explain why both checks are needed.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The format check only shows that the address is possible, not that it is the correct one&nbsp;[1]</li><li>Typing it twice finds a spelling mistake, because the two entries do not match&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe how a length check works.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“A length check checks the length of the data.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer earns no marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>It uses the name of the check to describe the check&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>It counts the number of characters that are entered&nbsp;[1]</li><li>The data is rejected if the number is not correct, for example fewer than eight characters in a password&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="7e" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 7e as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="7d.html">Previous unit<strong>7d The standard methods</strong></a><a class="nx" href="7f.html">Next unit<strong>7f Trace tables, finding errors and amending algorithms</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 7e &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — which validation check catches this?
+ *
+ * The exam asks "which check would you use on this piece of data?" far
+ * more often than it asks for a definition, so the drill is built the
+ * way the question is: a rule, a piece of data that breaks it, and six
+ * named checks to choose from. Two scenarios have a second defensible
+ * answer and say so rather than marking it wrong.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var CHECKS = ["Range check", "Length check", "Type check",
+                "Presence check", "Format check", "Check digit"];
+
+  var ITEMS = [
+    { rule: "A month number must be from 1 to 12.", input: "13",
+      ans: "Range check", why: "13 is outside the allowed limits." },
+    { rule: "An email address must be entered.", input: "(nothing typed)",
+      ans: "Presence check", why: "Nothing was entered at all." },
+    { rule: "A date of birth must be typed as dd/mm/yyyy.", input: "2009/14/03",
+      ans: "Format check", also: "Range check",
+      why: "The pattern is wrong. A range check on the month would also catch the 14, and naming both with reasons is a good answer." },
+    { rule: "A price must be a number.", input: "free",
+      ans: "Type check", why: "Letters where a number belongs." },
+    { rule: "A UK postcode has between 5 and 8 characters.", input: "AB",
+      ans: "Length check", why: "Too few characters." },
+    { rule: "A barcode ends in a digit calculated from the others.", input: "9780140 2 7 9 4 4",
+      ans: "Check digit", why: "The calculation no longer matches, so a digit was mistyped." },
+    { rule: "A percentage mark must be from 0 to 100.", input: "150",
+      ans: "Range check", why: "Above the highest allowed value." },
+    { rule: "A mobile number must be 11 digits.", input: "0712345678",
+      ans: "Length check", why: "Ten digits, not eleven. Nothing here is too big or too small, so range is the wrong check." },
+    { rule: "An age must be a whole number.", input: "14.5",
+      ans: "Type check", why: "A decimal where an integer belongs." },
+    { rule: "A surname must be entered.", input: "(left blank)",
+      ans: "Presence check", why: "The field is empty." },
+    { rule: "A car registration is two letters, two digits, then three letters.",
+      input: "A12BCDE", ans: "Format check",
+      why: "One letter where two are required: the arrangement is wrong, even though the length is right." },
+    { rule: "An ISBN ends with a digit worked out from the first twelve.",
+      input: "978-0-14-027944-5", ans: "Check digit",
+      why: "The last digit is a test of the others, not information in its own right." },
+    { rule: "A temperature must be from -40 to 60.", input: "-55",
+      ans: "Range check", why: "Below the lowest allowed value. Negative ranges still have limits." },
+    { rule: "A product code must be exactly 8 characters.", input: "XJ4471205",
+      ans: "Length check", why: "Nine characters, not eight." },
+    { rule: "A quantity ordered must be a number.", input: "two",
+      ans: "Type check", why: "A word, not a number." },
+    { rule: "A time must be typed as hh:mm.", input: "9.30",
+      ans: "Format check", why: "A full stop where a colon belongs: the pattern is wrong." },
+    { rule: "A password field must not be empty.", input: "(nothing typed)",
+      ans: "Presence check", why: "This is the easiest mark in the unit and the one most often left out of a list." },
+    { rule: "A credit card number carries a digit calculated from the rest.",
+      input: "4539 1488 0343 6468", ans: "Check digit",
+      why: "Mistyping any digit makes the calculation fail immediately." },
+    { rule: "A day of the month must be from 1 to 31.", input: "0",
+      ans: "Range check", why: "Below the lowest allowed value." },
+    { rule: "A membership number must be exactly 6 characters.", input: "M1234",
+      ans: "Length check", also: "Format check",
+      why: "Five characters where six are required. A format check would also be defensible if the pattern were specified." },
+  ];
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function restart() {
+    order = shuffle(ITEMS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("w-score").textContent = "Score: 0 / 0";
+    el("w-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("w-rule").textContent = "That is all twenty.";
+      el("w-input").textContent = score + " / " + asked;
+      el("w-opts").innerHTML = "";
+      el("w-fb").className = "fb";
+      el("w-next").disabled = true;
+      return;
+    }
+    var it = ITEMS[order[pos]];
+    answered = false;
+    el("w-next").disabled = true;
+    el("w-rule").textContent = it.rule;
+    el("w-input").textContent = "Entered: " + it.input;
+    el("w-fb").className = "fb";
+    var box = el("w-opts");
+    box.innerHTML = "";
+    CHECKS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = c;
+      b.onclick = function () { pick(c, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = choice === it.ans;
+    var alsoRight = !right && it.also && choice === it.also;
+    if (right || alsoRight) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === it.ans) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("w-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Yes &mdash; " + it.ans + ".</strong> "
+      : alsoRight ? "<strong>" + it.also + " is defensible here, so that counts.</strong> "
+      : "<strong>" + it.ans + ".</strong> ") + it.why;
+    el("w-score").textContent = "Score: " + score + " / " + asked;
+    el("w-bar").style.width = Math.round(asked / ITEMS.length * 100) + "%";
+    el("w-next").disabled = false;
+  }
+
+  el("w-next").onclick = next;
+  el("w-restart").onclick = function () { el("w-next").disabled = false; restart(); };
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — build the four pieces of test data.
+ *
+ * Marked against the published definitions, not against a stored answer
+ * key: normal is any accepted value, abnormal is anything the program
+ * refuses (including a letter or a decimal, which the June 2025 scheme
+ * explicitly allows), extreme is exactly the highest or lowest ACCEPTED
+ * value, and boundary must be TWO values straddling one edge. That last
+ * rule is the whole point of the widget.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var RULES = [
+    { lo: 11, hi: 18, what: "ages" },
+    { lo: -100, hi: 0, what: "whole numbers" },
+    { lo: 1, hi: 6, what: "books on loan" },
+    { lo: 0, hi: 100, what: "marks" },
+    { lo: 1, hi: 12, what: "month numbers" },
+  ];
+
+  function rule() { return RULES[parseInt(el("td-rule").value, 10)]; }
+
+  /* an integer, or null if this is not one */
+  function num(s) {
+    var t = String(s).trim().replace(/−/g, "-");   /* a pasted minus sign */
+    if (!/^-?\d+$/.test(t)) return null;
+    return parseInt(t, 10);
+  }
+
+  function pair(s) {
+    var parts = String(s).replace(/−/g, "-")
+      .split(/\s*(?:,|and|\/\/|\/|;|\s)\s*/i)
+      .map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 0; });
+    return parts.map(num);
+  }
+
+  function say(id, ok, msg) {
+    var v = el(id);
+    v.className = "verdict " + (ok ? "ok" : "no");
+    v.textContent = (ok ? "✓ " : "✗ ") + msg;
+    return ok ? 1 : 0;
+  }
+
+  function mark() {
+    var r = rule(), got = 0, notes = [];
+
+    /* normal */
+    var n = num(el("td-n").value);
+    if (el("td-n").value.trim() === "") { say("td-nv", false, "nothing entered"); }
+    else if (n === null) { say("td-nv", false, "not a number, so it would be rejected"); }
+    else if (n < r.lo || n > r.hi) { say("td-nv", false, "rejected, so that is abnormal"); }
+    else if (n === r.lo || n === r.hi) {
+      got += say("td-nv", true, "accepted — but that is the extreme value");
+      notes.push("Your normal value is also the extreme value. A mark scheme would take it, but choose something in the middle so the two answers are clearly different.");
+    } else { got += say("td-nv", true, "accepted"); }
+
+    /* abnormal */
+    var av = el("td-a").value.trim();
+    var a = num(av);
+    if (av === "") { say("td-av", false, "nothing entered"); }
+    else if (a === null) { got += say("td-av", true, "rejected — not a whole number"); }
+    else if (a >= r.lo && a <= r.hi) { say("td-av", false, "that one is accepted"); }
+    else { got += say("td-av", true, "rejected"); }
+
+    /* extreme */
+    var e = num(el("td-e").value);
+    if (el("td-e").value.trim() === "") { say("td-ev", false, "nothing entered"); }
+    else if (e === null) { say("td-ev", false, "must be a value the program accepts"); }
+    else if (e === r.lo || e === r.hi) { got += say("td-ev", true, "the " + (e === r.lo ? "lowest" : "highest") + " accepted value"); }
+    else if (e === r.lo - 1 || e === r.hi + 1) {
+      say("td-ev", false, "that is just outside");
+      notes.push("Extreme is the highest or lowest value that is still ACCEPTED. " + e + " is rejected, so it is the outer half of a boundary pair, not an extreme value.");
+    } else if (e > r.lo && e < r.hi) {
+      say("td-ev", false, "accepted, but not the edge");
+    } else { say("td-ev", false, "rejected, so that is abnormal"); }
+
+    /* boundary */
+    var bs = pair(el("td-b").value);
+    if (el("td-b").value.trim() === "") { say("td-bv", false, "nothing entered"); }
+    else if (bs.length < 2) {
+      say("td-bv", false, "only one value — a boundary is a pair");
+      notes.push("Boundary test data is TWO values: the highest or lowest value accepted AND the corresponding value that is rejected. One number on its own is half an answer, and this is the most common way marks are lost in this unit.");
+    } else if (bs.indexOf(null) !== -1) {
+      say("td-bv", false, "both values must be numbers");
+    } else {
+      var s = bs.slice(0, 2).sort(function (x, y) { return x - y; });
+      var lowPair = (s[0] === r.lo - 1 && s[1] === r.lo);
+      var hiPair = (s[0] === r.hi && s[1] === r.hi + 1);
+      if (lowPair || hiPair) {
+        got += say("td-bv", true, "a pair across the " + (lowPair ? "lower" : "upper") + " edge");
+      } else {
+        say("td-bv", false, "not a pair across an edge");
+        notes.push("A boundary pair is two values next to each other across one edge: " +
+          (r.lo - 1) + " and " + r.lo + ", or " + r.hi + " and " + (r.hi + 1) + ".");
+      }
+    }
+
+    var fb = el("td-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + got + " / 4.</strong> " +
+      (notes.length ? notes.join(" ") : "All four would be credited.");
+  }
+
+  function clear() {
+    ["td-n", "td-a", "td-e", "td-b"].forEach(function (id) { el(id).value = ""; });
+    ["td-nv", "td-av", "td-ev", "td-bv"].forEach(function (id) {
+      el(id).textContent = ""; el(id).className = "verdict";
+    });
+    el("td-fb").className = "fb";
+  }
+
+  el("td-check").onclick = mark;
+  el("td-clear").onclick = clear;
+  el("td-rule").onchange = clear;
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { g: "val", q: "Which check asks whether anything has been entered at all?",
+      opts: ["Presence check", "Length check", "Format check", "Type check"], a: 0 },
+    { g: "val", q: "Which check asks whether the data is arranged in the right pattern?",
+      opts: ["Format check", "Range check", "Type check", "Check digit"], a: 0 },
+    { g: "val", q: "A phone number is typed with ten digits instead of eleven. Which check catches it?",
+      opts: ["Length check", "Range check", "Type check", "Presence check"], a: 0 },
+    { g: "val", q: "Which check is the only one with a calculation behind it?",
+      opts: ["Check digit", "Range check", "Format check", "Length check"], a: 0 },
+    { g: "val", q: "A price is typed as the word “free”. Which check catches it?",
+      opts: ["Type check", "Length check", "Presence check", "Range check"], a: 0 },
+    { g: "val", q: "What is validation?",
+      opts: ["An automatic check that data entered is reasonable",
+             "A check that data has not changed on input",
+             "A check made by a person reading the data back",
+             "A check that the program produces the right output"], a: 0 },
+    { g: "ver", q: "What is verification?",
+      opts: ["A check that the value entered has not changed on input",
+             "A check that the value entered is reasonable",
+             "A check that the value is within the allowed limits",
+             "A check that something has been entered"], a: 0 },
+    { g: "ver", q: "Which of these is a verification check?",
+      opts: ["Visual check", "Range check", "Length check", "Type check"], a: 0 },
+    { g: "ver", q: "Typing a new password twice is an example of which check?",
+      opts: ["Double entry check", "Presence check", "Format check", "Visual check"], a: 0 },
+    { g: "ver", q: "A double entry check passes. What does that prove?",
+      opts: ["Nothing was mistyped", "The data is correct",
+             "The data is within the allowed range", "The data is in the right format"], a: 0 },
+    { g: "ver", q: "Which pair is the right way round?",
+      opts: ["Validation = reasonable; verification = not changed",
+             "Validation = not changed; verification = reasonable",
+             "Validation = typed twice; verification = within limits",
+             "Validation = read back by a person; verification = automatic"], a: 0 },
+    { g: "td", q: "What is normal test data?",
+      opts: ["A value that is accepted", "A value that is rejected",
+             "The highest or lowest value accepted", "A pair of values across an edge"], a: 0 },
+    { g: "td", q: "What is abnormal test data?",
+      opts: ["A value that is rejected", "A value that is accepted",
+             "The highest value accepted", "A value in the middle of the range"], a: 0 },
+    { g: "td", q: "What is extreme test data?",
+      opts: ["The highest or lowest value to be ACCEPTED",
+             "The highest or lowest value to be REJECTED",
+             "Any value outside the range",
+             "Two values, one accepted and one rejected"], a: 0 },
+    { g: "td", q: "How many values does boundary test data need?",
+      opts: ["Two", "One", "Four", "As many as the range allows"], a: 0 },
+    { g: "td", q: "A program accepts ages 11 to 18. Which is the extreme test data?",
+      opts: ["11", "10", "19", "10 and 11"], a: 0 },
+    { g: "td", q: "A program accepts ages 11 to 18. Which is a boundary pair?",
+      opts: ["18 and 19", "11 and 18", "10 and 19", "14 and 15"], a: 0 },
+    { g: "td", q: "A program accepts whole numbers. Which of these counts as abnormal data?",
+      opts: ["All of these", "A letter", "A decimal such as 0.5", "A number outside the range"], a: 0 },
+    { g: "td", q: "Which purpose would earn the mark?",
+      opts: ["To make sure the program rejects data that is too short",
+             "To test the program", "To check the length", "To see what happens"], a: 0 },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function restart() {
+    var m = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return m === "all" || q.g === m; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    answered = false;
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    /* keep the right answer's text, not its position: the options are
+     * written with the correct one first, so they must be shuffled */
+    var opts = q.opts.map(function (t, i) { return { t: t, right: i === q.a }; });
+    shuffle(opts);
+    opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o.t;
+      b.onclick = function () { pick(o, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(chosen, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    if (chosen.right) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      var isRight = b.textContent === pool[pos].opts[pool[pos].a];
+      if (isRight) b.className = "opt right";
+      else if (b.textContent === chosen.t) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = chosen.right ? "<strong>Correct.</strong>"
+      : "<strong>The answer is: " + pool[pos].opts[pool[pos].a] + "</strong>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 1100);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

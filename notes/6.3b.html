@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.3b Expert systems and machine learning</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4A5C78; --topicbg:#EDF0F6;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+
+  /* --- unit 5.3b ---------------------------------------------------- */
+  .pairgrid{display:grid; grid-template-columns:minmax(150px,1fr) 2fr; gap:8px; margin:12px 0 0}
+  .pairgrid .pname{display:flex; align-items:center; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--soft); font-weight:600; color:var(--ink);
+    font-size:14px}
+  .pairgrid .pslot{padding:8px 12px; border:1px dashed var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; min-height:40px; cursor:pointer;
+    color:var(--muted)}
+  .pairgrid .pslot.filled{border-style:solid; color:var(--body)}
+  .pairgrid .pslot.right{border-color:var(--good); background:var(--goodbg); color:var(--body)}
+  .pairgrid .pslot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--body)}
+  .descbank{display:flex; flex-direction:column; gap:6px; margin:12px 0 0}
+  .descbank .d{padding:8px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; cursor:pointer; text-align:left;
+    font-family:inherit}
+  .descbank .d.sel{border-color:var(--topic); background:var(--topicbg)}
+  .descbank .d.used{opacity:.42; cursor:default}
+  .marksheet{border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:12px 0 0}
+  .marksheet > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--ink); background:var(--soft2)}
+  .marksheet .ans{padding:12px 16px; font-size:14.5px; font-style:italic; color:var(--body)}
+  .scorerow{display:flex; gap:10px; flex-wrap:wrap; padding:0 16px 14px}
+  .scorerow .sb{padding:7px 16px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:14px; cursor:pointer}
+  .scorerow .sb.right{border-color:var(--good); background:var(--goodbg)}
+  .scorerow .sb.wrong{border-color:var(--bad); background:var(--badbg)}
+  .axes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0}
+  .axes .ax{border:1px solid var(--line); border-radius:8px; padding:9px 12px;
+    font-size:13.5px; background:var(--white)}
+  .axes .ax.p{border-left:4px solid var(--topic)}
+  .axes .ax.f{border-left:4px solid var(--golddk)}
+  .sortrow{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0}
+  .sortrow .sb{padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:13.5px; cursor:pointer}
+  .claim{padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--topic);
+    border-radius:8px; background:var(--white); font-size:14.5px; margin:10px 0 0}
+  .never{opacity:.62}
+  td.never{opacity:.62}
+
+
+  /* --- unit 6.3b ---------------------------------------------------- */
+  .cloze{font-size:15.5px; line-height:2.25; color:var(--ink); margin:10px 0 0}
+  .cloze select{font:inherit; font-size:14px; padding:3px 6px; border-radius:7px;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    min-width:150px}
+  .cloze .gapwrap{display:inline-block; position:relative; white-space:nowrap}
+  .cloze .gapno{font-family:var(--fd); font-size:13px;
+    color:var(--topic-t); font-weight:700; margin-right:3px}
+  .cloze .gapwrap.right select{border-color:var(--good); background:var(--goodbg)}
+  .cloze .gapwrap.wrong select{border-color:var(--bad); background:var(--badbg)}
+  .gapkey{display:grid; gap:7px; margin:14px 0 0}
+  .gaprow{display:grid; grid-template-columns:34px 1fr 1fr; gap:12px;
+    align-items:center; border:1.5px solid var(--line); border-radius:9px;
+    padding:9px 13px; background:var(--white); font-size:14px}
+  .gaprow b{font-family:var(--fd); font-size:13px;
+    color:var(--topic-t)}
+  .gaprow.open{border-color:#C9922A; background:#FDF6E6}
+  .gaprow .why{color:var(--muted); font-size:13px}
+  .moves{display:grid; gap:7px; margin:12px 0 0}
+  .mrow{display:grid; grid-template-columns:96px 1fr; gap:12px;
+    align-items:center; border:1.5px solid var(--line); border-radius:9px;
+    padding:9px 13px; background:var(--white); font-size:14px}
+  .mrow .tag{font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; text-align:center;
+    padding:4px 0; border-radius:5px; background:var(--mutedbg); color:#fff}
+  .mrow.gather .tag{background:var(--topic);color:var(--tfg)}
+  .mrow.analyse .tag{background:#5B6CA8}
+  .mrow.adapt .tag{background:var(--good);color:#fff}
+  .mrow.detail .tag{background:var(--mutedbg)}
+  .tally{margin-top:12px; padding:12px 16px; border-radius:9px;
+    border:1.5px solid var(--line); background:var(--white); font-size:15px;
+    color:var(--ink)}
+  .tally.full{border-color:var(--good); background:var(--goodbg)}
+  .tally.short{border-color:var(--bad); background:var(--badbg)}
+
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#4A5C78;--q-on:#FFFFFF;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4A5C78;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#AFB7C4;--tint:#273044;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#273044;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#AFB7C4;--q-on:#25304A;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">6.3b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 6 Automated and emerging technologies</p>
+    <h1>Expert systems and machine learning</h1>
+    <p class="lede">Four components, one path through them — and two papers that disagree about the order.</p>
+    <div class="meta"><span>Syllabus 6.3 objective 3</span><span>90 minutes</span><span>104 marks in 25 Paper&nbsp;1 papers</span><span>Paper 1</span></div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46V24" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="160" cy="18" r="10" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="88" y="46" width="144" height="112" rx="26" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="108" y="72" width="104" height="40" rx="20" fill="#25304A"/><circle cx="138" cy="92" r="9" fill="#F1DFAE"/><circle cx="182" cy="92" r="9" fill="#F1DFAE"/><path d="M136 134h48" fill="none" stroke="#25304A" stroke-width="5"/><path d="M62 78c-12 16-12 34 0 50M40 64c-22 24-22 54 0 78M258 78c12 16 12 34 0 50M280 64c22 24 22 54 0 78" fill="none" stroke="#25304A" stroke-width="5"/><path d="M124 158v24M196 158v24M104 200h112" fill="none" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and in what shape</span></a></li><li><a href="#sec-components"><i></i><span>The four components</span></a></li><li><a href="#sec-cloze"><i></i><span>The path, as two papers print it</span></a></li><li><a href="#sec-disagree"><i></i><span>Why one paper accepts either order</span></a></li><li><a href="#sec-operates"><i></i><span>Describing how it operates</span></a></li><li><a href="#sec-ml"><i></i><span>Machine learning</span></a></li><li><a href="#sec-applied"><i></i><span>Machine learning in a scenario</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where every number on this page comes from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three things, and the second one is where the marks go.</p>
+  <ol>
+    <li>Name the <strong>four components</strong> of an expert system and say
+      what each one holds or does.</li>
+    <li>Describe <strong>how the system operates</strong> &mdash; in at the
+      interface, the inference engine links the facts in the knowledge base to
+      the rules in the rule base, out at the interface.</li>
+    <li>Describe <strong>machine learning</strong>, and explain how a named
+      system uses it.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The one sentence to take away</span>
+    <p>An expert system is a <strong>route, not a list</strong>. In November 2023 Paper 12, naming the four parts earns at most four of the six marks. The other two are for what the parts do.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and in what shape</h2>
+  <p class="subtitle">Counted over the 25 Paper&nbsp;1 papers of 2023&ndash;2026.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the syllabus</th><th>Papers</th><th>Parts</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>All of topic 6</td><td>25 of 25</td><td>82</td><td>219</td></tr>
+        <tr><td>6.1 Automated systems</td><td>14 of 25</td><td>27</td><td>75</td></tr>
+        <tr><td>6.2 Robotics</td><td>10 of 25</td><td>20</td><td>40</td></tr>
+        <tr><td>6.3 Artificial intelligence (6.3a and this page)</td><td>21 of 25</td><td>35</td><td>104</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="shapes"></div>
+  <div class="note key">
+    <span class="lab">Where the marks are</span>
+    <p>Six papers ask how a named system uses machine learning &mdash; more than
+    ask any other single thing in this subtopic. Two more print the whole
+    expert system as a gap-fill, for five marks and seven.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-components">
+  <h2><span class="num">2</span> The four components</h2>
+  <p class="subtitle">March 2024 Paper 12 6(d) [3] — any three of these four words.</p>
+  <div id="parts"></div>
+
+  <div class="note bad">
+    <span class="lab">Facts and rules are not the same thing</span>
+    <p>The <strong>knowledge base</strong> holds the facts &mdash;
+    &ldquo;a list of facts&rdquo; is November&nbsp;2023 Paper&nbsp;13's own
+    phrase. The <strong>rule base</strong> holds the rules for using them. Swap
+    the two and the gap-fill questions catch it every time.</p>
+  </div>
+
+  <h3>What the rule base does</h3>
+  <p>June 2023 Paper 13 7(b) [2]: any two of these three points. The third line is the one
+  nobody writes.</p>
+  <div class="codeblock"><span class="cap">June 2023 Paper 13 7(b), worth [2]</span>Stores the rules for the system<br>... for the inference engine to use<br>Used to link the facts in the knowledge base</div>
+  <div id="rulebase"></div>
+
+  <h3>Which papers ask for the list</h3>
+  <div id="lists"></div>
+
+  <h3>What the inference engine does</h3>
+  <p>Three papers ask, for two marks, three and three. Two moves earn most of the marks: <strong>decide what to ask next</strong>, and
+  <strong>apply the rules to the facts</strong>.</p>
+  <div id="inference"></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-cloze">
+  <h2><span class="num">3</span> The path, as two papers print it</h2>
+  <p class="subtitle">Fill the gaps. The page works each one out from the
+  sentence it is in, then shows you the published answer.</p>
+
+  <div class="widget">
+    <div class="row">
+      <label for="cl-pick">Question</label>
+      <select id="cl-pick"></select>
+      <button class="btn primary" id="cl-mark">Mark it</button>
+      <button class="btn ghost" id="cl-reset">Clear</button>
+    </div>
+    <p class="cap" id="cl-cap">&nbsp;</p>
+    <div class="cloze" id="cl-para"></div>
+    <div class="tally" id="cl-tally" style="display:none">&nbsp;</div>
+    <div class="gapkey" id="cl-key" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-disagree">
+  <h2><span class="num">4</span> Why one paper accepts either order</h2>
+  <p class="subtitle">The most instructive disagreement in the subtopic.</p>
+  <div id="disagree"></div>
+  <div class="note key">
+    <span class="lab">The rule to carry into the exam</span>
+    <p>Read what the sentence names. <strong>Facts</strong> means the knowledge
+    base; <strong>rules</strong> or <strong>logic</strong> means the rule base.
+    Where the sentence names neither, either order is accepted &mdash; and a
+    sentence never uses the same store twice, so fixing one gap fixes the
+    other.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-operates">
+  <h2><span class="num">5</span> Describing how it operates</h2>
+  <p class="subtitle">Two papers ask, for six marks and five. Each scheme lists more points than the marks.</p>
+  <div id="operates"></div>
+  <div class="note warn">
+    <span class="lab">Four of November 2023's points are just the parts</span>
+    <p>&ldquo;It has an interface. It has a knowledge base. It has a rule base.
+    It has an inference engine.&rdquo; Four marks &mdash; and then the answer has to say what they do to reach six.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ml">
+  <h2><span class="num">6</span> Machine learning</h2>
+  <p class="subtitle">June&nbsp;2026 Paper&nbsp;13 6(b) pays one mark for one
+  sentence. Learn that sentence.</p>
+  <div class="note good">
+    <span class="lab">The one-mark definition, verbatim</span>
+    <p>&ldquo;A program that has the ability to automatically adapt its own data
+    and processes.&rdquo;</p>
+  </div>
+  <p>November&nbsp;2023 Paper&nbsp;13 10(b) prints ten points for the same idea,
+  including the two that name the kinds of learning.</p>
+  <div id="mldef"></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-applied">
+  <h2><span class="num">7</span> Machine learning in a scenario</h2>
+  <p class="subtitle">Six papers ask. Pick one and the page labels every
+  published point for you.</p>
+
+  <div class="widget">
+    <div class="row">
+      <label for="sh-pick">Question</label>
+      <select id="sh-pick"></select>
+    </div>
+    <p class="cap" id="sh-cap">&nbsp;</p>
+    <div class="moves" id="sh-rows"></div>
+    <div class="tally" id="sh-tally">&nbsp;</div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Counted over all six schemes</span>
+    <p id="sh-counts">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">8</span> Where this topic loses marks</h2>
+  <ol id="loses"></ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">Ten questions, in a different order every time.</p>
+  <div class="widget">
+    <div class="askcard"><p class="drillq" id="drill-q">&nbsp;</p></div>
+    <div class="opts" id="drill-opts"></div>
+    <div class="fb" id="drill-feedback"></div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+    <div class="controls"><button class="btn ghost" id="drill-restart">Start again</button></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">10</span> Glossary</h2>
+  <dl class="gloss">
+    <dt>Expert system</dt><dd>A program that uses stored facts and rules to
+      reach a diagnosis or decision in one field, in the way a human expert
+      would.</dd>
+    <dt>Knowledge base</dt><dd>The store of facts. November&nbsp;2023
+      Paper&nbsp;13 calls it &ldquo;a list of facts&rdquo;.</dd>
+    <dt>Rule base</dt><dd>The store of rules for the system, for the inference
+      engine to use, used to link the facts in the knowledge base.</dd>
+    <dt>Inference engine</dt><dd>The part that makes the decisions: which
+      question to ask next, and which diagnosis to give.</dd>
+    <dt>Interface</dt><dd>The way data goes in and the result comes out. The
+      only part the user touches.</dd>
+    <dt>Explanation system</dt><dd>A fifth part that one scheme credits &mdash;
+      June&nbsp;2024 Paper&nbsp;12 pays for &ldquo;the explanation system shows
+      how the diagnosis was reached&rdquo;.</dd>
+    <dt>Machine learning</dt><dd>&ldquo;A program that has the ability to
+      automatically adapt its own data and processes.&rdquo;</dd>
+    <dt>Supervised learning</dt><dd>&ldquo;A user tells the system the input and
+      output.&rdquo;</dd>
+    <dt>Unsupervised learning</dt><dd>&ldquo;The system is given the input and
+      needs to work out the output.&rdquo;</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where every number on this page comes from</h2>
+  <ul>
+    <li><strong>The inventory</strong> &mdash; every part of every Paper&nbsp;1
+      paper from 2023 to 2026 whose own question asks about an automated system,
+      a robot or artificial intelligence, counted at its full mark allocation.</li>
+    <li><strong>The components</strong> &mdash; March&nbsp;2024 Paper&nbsp;12 6(d) [3]; the other lists in section 2.</li>
+    <li><strong>The rule base</strong> &mdash; June&nbsp;2023 Paper&nbsp;13 7(b) [2].</li>
+    <li><strong>The inference engine</strong> &mdash; June 2023 Paper 12 9(b) [2]; June 2026 Paper 13 6(d) [3]; June 2025 Paper 12 5(a) [3].</li>
+    <li><strong>The two clozes</strong> &mdash; November&nbsp;2023 Paper&nbsp;13
+      10(a) [5] and November&nbsp;2024 Paper&nbsp;11 9(a) [7], paragraphs and
+      answers both.</li>
+    <li><strong>Operating the system</strong> &mdash; November 2023 Paper 12 10(b) [6]; June 2024 Paper 12 10(b) [5].</li>
+    <li><strong>Machine learning</strong> &mdash; November&nbsp;2023
+      Paper&nbsp;13 10(b); June&nbsp;2026 Paper&nbsp;13 6(b) [1]; and the six
+      applied schemes in section 7, each with its own paper and question
+      number.</li>
+  </ul>
+</section><div id="cs-wq" data-code="6.3b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>four</b> components of an expert system.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Knowledge base&nbsp;[1], rule base&nbsp;[1], inference engine&nbsp;[1], interface&nbsp;[1].</p><div class="self" data-m="4" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which component of an expert system stores the facts.</p><div class="o2"><label class="op"><b>A</b><span>Inference engine</span><input type="checkbox"></label><label class="op"><b>B</b><span>Interface</span><input type="checkbox"></label><label class="op"><b>C</b><span>Knowledge base</span><input type="checkbox"></label><label class="op"><b>D</b><span>Rule base</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>An expert system identifies trees. Write the component that matches each example.</p><div class="scroll"><table class="nm"><tr><th>Example</th><th>Component</th></tr><tr><td>A screen that asks “What shape are the leaves?”</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>“An oak leaf has rounded lobes.”</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>“IF the lobes are rounded AND it has acorns THEN it is an oak.”</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>The part that uses the answers to decide which tree it is</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: interface; knowledge base; rule base; inference engine. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about an expert system or machine learning.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Expert system</th><th class="c">Machine learning</th></tr><tr><td>It uses facts and rules that came from human experts.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It can change its own processes and data.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It improves when it is given more examples.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It has an inference engine.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: expert system, machine learning, machine learning, expert system. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A farmer’s plants have yellow spots. The farmer uses an expert system to find the cause. Describe how the expert system works.</p><span class="mk">[5]</span><textarea rows="6" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>Any five from:</p><ul><li>The interface asks the farmer questions&nbsp;[1]</li><li>The farmer enters the symptoms of the plants&nbsp;[1]</li><li>The inference engine compares the answers with the facts in the knowledge base&nbsp;[1]</li><li>It uses the rules in the rule base&nbsp;[1]</li><li>It decides which question to ask next&nbsp;[1]</li><li>The interface shows the most likely disease&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Give <b>two</b> advantages of this expert system to a farmer who lives far from a city.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>The farmer does not have to travel to see an expert&nbsp;[1]</li><li>It can be used at any time&nbsp;[1]</li><li>It has the knowledge of several experts&nbsp;[1]</li><li>The answer is given quickly, so the plants can be treated sooner&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A photo app learns to recognise cats. Explain how machine learning is used.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The app is given many photographs that are labelled “cat” or “not a cat”&nbsp;[1]</li><li>It finds patterns in the photographs that have cats&nbsp;[1]</li><li>It adapts its own processes when it makes a mistake, so it becomes more accurate&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe the role of the inference engine in an expert system.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It stores all the facts and all the rules.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the <b>two</b> components that the student has described.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Knowledge base&nbsp;[1]. Rule base&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>It applies the rules in the rule base to the facts in the knowledge base&nbsp;[1]</li><li>to decide which question to ask next, or what the result is&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="6.3b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 6.3b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="6.3a.html">Previous unit<strong>6.3a Artificial intelligence: what it is</strong></a><a class="nx" href="7a.html">Next unit<strong>7a The program development life cycle</strong></a></nav></div>
+
+</div>
+
+<script>
+
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+  return out;
+}());
+/* THE #fixed=1 HOOK. With it the page never shuffles, so a checker can drive
+ * every widget deterministically. Without it each student gets a different
+ * order. The hook is read once, here, and nowhere else. */
+function shuffle(x) {
+  if (HASH.fixed) return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function low(s) { return String(s).toLowerCase(); }
+
+
+/* ------------------------------------------------------------------
+ * THE COMPONENTS, and the words a sentence uses to point at each.
+ * ---------------------------------------------------------------- */
+var PARTS = [
+  { id: "knowledge",
+    name: "Knowledge base",
+    store: true,
+    before: /(list of facts|the facts|facts|knowledge)\s*(in|of|from)?\s*(the|a|an)\s*$/i,
+    after: /^\s*(that|which)\s+(contains|holds|stores)[^.]{0,24}(facts|knowledge)/i },
+  { id: "rules",
+    name: "Rule base",
+    store: true,
+    before: /(the rules|rules|logic)\s*(in|of|from)?\s*(the|a|an)\s*$/i,
+    after: /^\s*(that|which)\s+(contains|holds|stores)[^.]{0,24}(rules|logic)/i },
+  { id: "engine",
+    name: "Inference engine",
+    store: false,
+    after: /^\s*(will\s+)?(decides?|applies|apply|makes decisions)\b/i },
+  { id: "interface",
+    name: "Interface",
+    store: false,
+    before: /(into|on|using|through|at)\s+(the|an|a)\s*$/i },
+  { id: "artificial",
+    name: "artificial",
+    store: false,
+    after: /^\s*intelligence\b/i }
+];
+
+function partById(id) {
+  return PARTS.filter(function (p) { return p.id === id; })[0] || null;
+}
+function partName(id) { var p = partById(id); return p ? p.name : "?"; }
+
+/* ------------------------------------------------------------------
+ * THE ENGINE: solve a cloze from the sentence's own words.
+ *
+ * Every gap gets the text that touches it on each side, cut at the
+ * neighbouring gaps. A clue only counts on the side it can belong to:
+ * "applies" after a gap makes that gap the thing doing the applying and
+ * says nothing about the gap after it.
+ *
+ * What is left over is a STORE gap. If one store gap in a sentence is
+ * settled by its own words, the other takes the other store, because a
+ * sentence never uses the same store twice. If neither is settled, both
+ * are OPEN and either order is accepted - which is exactly what November
+ * 2023's scheme prints and November 2024's does not.
+ * ---------------------------------------------------------------- */
+function spans(sentence) {
+  /* for each gap in the sentence: the text before it and after it, cut
+   * at the neighbouring gaps */
+  var out = [], text = "";
+  var gaps = [];
+  sentence.forEach(function (bit) {
+    if (typeof bit === "string") { text += bit; return; }
+    gaps.push({ g: bit.g, before: text });
+    text = "";
+  });
+  gaps.forEach(function (gp, i) {
+    gp.after = (i + 1 < gaps.length) ? gaps[i + 1].before : text;
+    out.push(gp);
+  });
+  return out;
+}
+
+function clueFor(gap) {
+  for (var i = 0; i < PARTS.length; i += 1) {
+    var p = PARTS[i];
+    if (p.before && p.before.test(gap.before)) return p.id;
+    if (p.after && p.after.test(gap.after)) return p.id;
+  }
+  return null;
+}
+
+function solveSentence(sentence) {
+  var gaps = spans(sentence);
+  var found = gaps.map(function (gp) {
+    return { g: gp.g, id: clueFor(gp), before: gp.before, after: gp.after };
+  });
+  /* the store gaps: the ones no clue settled */
+  var open = found.filter(function (f) { return f.id === null; });
+  var fixedStores = found.filter(function (f) {
+    var p = partById(f.id);
+    return p && p.store;
+  }).map(function (f) { return f.id; });
+
+  var stores = PARTS.filter(function (p) { return p.store; }).map(function (p) { return p.id; });
+  open.forEach(function (f) {
+    var left = stores.filter(function (s) { return fixedStores.indexOf(s) < 0; });
+    if (left.length === 1) {
+      /* one store is already spoken for in this sentence, so this gap is
+       * the other one - November 2024's fifth gap */
+      f.accepts = left.slice();
+      f.why = "the sentence already names the " +
+        partName(fixedStores[0]).toLowerCase() + ", and a sentence does not " +
+        "use the same store twice";
+    } else {
+      /* nothing in the sentence says which store is which */
+      f.accepts = stores.slice();
+      f.why = "nothing in the sentence says which store is which, so either " +
+        "is accepted";
+    }
+  });
+  found.forEach(function (f) {
+    if (f.accepts) return;
+    f.accepts = [f.id];
+    f.why = reasonFor(f);
+  });
+  return found;
+}
+
+function reasonFor(f) {
+  var tail = String(f.before).replace(/\s+$/, "").split(/\s+/).slice(-5).join(" ");
+  var headWords = String(f.after).replace(/^\s+/, "").split(/\s+/).slice(0, 5).join(" ");
+  var p = partById(f.id);
+  if (!p) return "";
+  if (p.after && p.after.test(f.after)) {
+    return "\u201c" + headWords + "\u201d follows the gap";
+  }
+  return "\u201c" + tail + "\u201d comes before the gap";
+}
+
+function solve(cloze) {
+  var out = [];
+  cloze.sentences.forEach(function (s) {
+    solveSentence(s).forEach(function (f) { out.push(f); });
+  });
+  out.sort(function (a, b) { return a.g - b.g; });
+  return out;
+}
+
+/* a published answer may print alternatives on //; the page's own answer
+ * has to be one of them, and where the scheme prints two the page has to
+ * have found both */
+function published(cloze, i) {
+  return String(cloze.published[i]).split("//").map(function (x) {
+    return x.trim().toLowerCase();
+  });
+}
+
+var CLOZES = [{
+  id: "c2023",
+  paper: "November 2023 Paper 13 10(a)",
+  marks: 5,
+  bank: ["inference engine", "interface", "knowledge base", "machine learning", "mechanical engine", "output device", "question base", "rule base"],
+  sentences: [
+    ["An expert system has a ", { g: 1 }, " that contains a list of facts."],
+    ["The ", { g: 2 }, " applies the ", { g: 3 }, " to the ", { g: 4 }, " to reach a diagnosis for the repair of the car."],
+    ["The user provides data to the system using an ", { g: 5 }, "."]
+  ],
+  published: ["Knowledge base", "Inference engine", "Rule base // knowledge base", "Knowledge base // rule base", "Interface"]
+}, {
+  id: "c2024",
+  paper: "November 2024 Paper 11 9(a)",
+  marks: 7,
+  bank: ["artificial", "binary", "central processing unit (CPU)", "data", "inference engine", "interface", "knowledge base", "primary storage", "process", "real", "read only memory (ROM)", "rule base"],
+  sentences: [
+    ["An expert system is a type of ", { g: 1 }, " intelligence."],
+    ["The doctor will type data about the symptoms of the illness into the ", { g: 2 }, "."],
+    ["The ", { g: 3 }, " will decide which questions to ask the doctor."],
+    ["It will do this by linking the facts in the ", { g: 4 }, " to the ", { g: 5 }, "."],
+    ["The ", { g: 6 }, " will decide on a diagnosis and this will be output on the ", { g: 7 }, "."]
+  ],
+  published: ["artificial", "interface", "inference engine", "knowledge base", "rule base", "inference engine", "interface"]
+}];
+
+/* ------------------------------------------------------------------ 1 */
+var SHAPES = [
+  ["The components named", "4 papers"],
+  ["What the inference engine does", "3 papers, for 2, 3 and 3 marks"],
+  ["How the whole system operates", "2 papers, for 6 and 5 marks"],
+  ["The system as a gap-fill", "2 papers, for 5 and 7 marks"],
+  ["What machine learning is", "2 papers"],
+  ["How a named system uses machine learning", "6 papers"]
+];
+el("shapes").innerHTML = '<div class="mps">' + SHAPES.map(function (r) {
+  return '<div class="mp"><b>' + esc(r[1]) + "</b><span>" + esc(r[0]) +
+    "</span></div>";
+}).join("") + "</div>";
+
+/* ------------------------------------------------------------------ 2 */
+el("parts").innerHTML = '<div class="mps">' + PARTS.filter(function (p) {
+  return p.id !== "artificial";
+}).map(function (p) {
+  var says = {
+    knowledge: "Stores the facts \u2014 \u201ca list of facts\u201d.",
+    rules: "Stores the rules for the system, for the inference engine to use.",
+    engine: "Makes the decisions: which question to ask next, and which " +
+      "diagnosis to give.",
+    interface: "The way data goes in and the diagnosis comes out."
+  };
+  return '<div class="mp"><b>' + esc(p.name) + "</b><span>" + esc(says[p.id]) +
+    "</span></div>";
+}).join("") + '</div><p class="cap">March 2024 Paper 12 6(d), worth [3]. Any three of the four.</p>';
+
+var RULE_BASE = ["Stores the rules for the system", "... for the inference engine to use", "Used to link the facts in the knowledge base"];
+el("rulebase").innerHTML = '<div class="mps">' + RULE_BASE.map(function (t, i) {
+  return '<div class="mp"><b>' + ["STORES", "FOR WHOM", "WHAT FOR"][i] +
+    "</b><span>" + esc(t) + "</span></div>";
+}).join("") + '</div><p class="cap">June 2023 Paper 13 7(b), worth [2]. Any two of the three.</p>';
+
+var LISTS = [
+  ["June 2023 Paper 12 9(a)", 3, ["Rule base", "Knowledge base", "Interface"]],
+  ["June 2023 Paper 13 7(a)", 2, ["Interface", "Knowledge base"]],
+  ["November 2024 Paper 12 8(b)", 3, ["Knowledge base", "Rule base", "Inference engine"]],
+  ["March 2024 Paper 12 6(d)", 3, ["any three of the four components"]]
+];
+el("lists").innerHTML = '<div class="tablewrap"><table>' +
+  "<thead><tr><th>Paper</th><th>Marks</th><th>What the scheme lists</th></tr></thead><tbody>" +
+  LISTS.map(function (r) {
+    return "<tr><td>" + esc(r[0]) + "</td><td>" + r[1] + "</td><td>" +
+      esc(r[2].join(" \u00b7 ")) + "</td></tr>";
+  }).join("") + "</tbody></table></div>";
+
+var INFERENCE = [
+  ["June 2023 Paper 12 9(b)", 2, ["It makes decisions", "... by applying the rules/logic to the facts/knowledge ...", "... to provide a result/diagnosis"]],
+  ["June 2026 Paper 13 6(d)", 3, ["It takes/uses the data input by the user about the problem", "... search for similar knowledge in the knowledge base", "... applies it to the rule base (to find the solution)", "... decide which question to ask next (if needed)"]],
+  ["June 2025 Paper 12 5(a)", 3, ["The inference engine is used ...", "... to decide which questions to ask the user ...", "... based on the previous data input.", "Symptoms input are located in/compared to knowledge base.", "... then applies the rule base to the knowledge base (to decide the diagnosis)"]]
+];
+el("inference").innerHTML = INFERENCE.map(function (r) {
+  return '<div class="mps"><div class="mp"><b>' + esc(r[0]) + " [" + r[1] +
+    "]</b><span>" + esc(r[2].join("  \u00b7  ")) + "</span></div></div>";
+}).join("");
+
+/* ------------------------------------------------------------------ 3 */
+(function clozeWidget() {
+  var sel = el("cl-pick");
+  sel.innerHTML = CLOZES.map(function (c, i) {
+    return '<option value="' + i + '">' + esc(c.paper) + " [" + c.marks +
+      "]</option>";
+  }).join("");
+
+  function current() { return CLOZES[+sel.value || 0]; }
+
+  function draw() {
+    var c = current();
+    el("cl-cap").textContent = c.paper + ", worth [" + c.marks +
+      "].  Not all the terms in the list are used.";
+    var html = "";
+    c.sentences.forEach(function (s) {
+      s.forEach(function (bit) {
+        if (typeof bit === "string") { html += esc(bit); return; }
+        html += '<span class="gapwrap" data-g="' + bit.g + '">' +
+          '<span class="gapno">' + bit.g + '</span>' +
+          '<select data-g="' + bit.g + '"><option value=""></option>' +
+          c.bank.map(function (t) {
+            return '<option value="' + esc(t) + '">' + esc(t) + "</option>";
+          }).join("") + "</select></span>";
+      });
+      html += " ";
+    });
+    el("cl-para").innerHTML = html;
+    el("cl-tally").style.display = "none";
+    el("cl-key").style.display = "none";
+  }
+
+  el("cl-mark").addEventListener("click", function () {
+    var c = current();
+    var worked = solve(c);
+    var right = 0;
+    worked.forEach(function (f) {
+      var box = el("cl-para").querySelector('select[data-g="' + f.g + '"]');
+      var wrap = box.parentNode;
+      var given = low(box.value);
+      var ok = f.accepts.some(function (id) { return low(partName(id)) === given; });
+      wrap.className = "gapwrap " + (ok ? "right" : "wrong");
+      if (ok) right += 1;
+    });
+    var t = el("cl-tally");
+    t.style.display = "";
+    t.className = "tally " + (right === c.marks ? "full" : "short");
+    t.innerHTML = "<strong>" + right + " of " + c.marks + ".</strong> " +
+      (right === c.marks
+        ? "Every gap is settled by a word in its own sentence."
+        : "Read each sentence again and find the word that names what goes in " +
+          "the gap.");
+
+    var key = el("cl-key");
+    key.style.display = "";
+    key.innerHTML = worked.map(function (f, i) {
+      var open = f.accepts.length > 1;
+      return '<div class="gaprow' + (open ? " open" : "") + '"><b>' + f.g +
+        "</b><span>" + esc(f.accepts.map(partName).join("  or  ")) +
+        '</span><span class="why">' + esc(f.why) + "  \u2014  the scheme says " +
+        esc(c.published[i]) + "</span></div>";
+    }).join("");
+  });
+
+  el("cl-reset").addEventListener("click", draw);
+  sel.addEventListener("change", draw);
+  draw();
+}());
+
+/* ------------------------------------------------------------------ 4 */
+(function disagreement() {
+  var rows = CLOZES.map(function (c) {
+    var worked = solve(c);
+    var open = worked.filter(function (f) { return f.accepts.length > 1; });
+    var alts = c.published.filter(function (p) { return p.indexOf("//") >= 0; });
+    return '<div class="mp"><b>' + esc(c.paper) + "</b><span>" +
+      (open.length
+        ? "Gaps " + open.map(function (f) { return f.g; }).join(" and ") +
+          " take either store, and the scheme prints " + alts.length +
+          " answers with an alternative."
+        : "Every gap is settled by its own sentence, and the scheme prints no " +
+          "alternatives.") +
+      "</span></div>";
+  }).join("");
+  el("disagree").innerHTML = '<div class="mps">' + rows + "</div>";
+}());
+
+/* ------------------------------------------------------------------ 5 */
+var OPERATES = [
+  ["November 2023 Paper 12 10(b)", 6, ["It has an interface ...", "... used to input data/view output", "It has a knowledge base", "It has a rule base", "It has an inference engine", "Applies the rule base to/and the knowledge base to provide output/diagnosis/result/solution/decision", "Decides what to ask next based on the data input"]],
+  ["June 2024 Paper 12 10(b)", 5, ["The user will enter data into the interface // The user will plug the car into an interface // The user is given questions using the interface", "The inference engine will decide which questions to ask", "... by using the previous answers given", "The inference engine will decide on a diagnosis", "... by comparing the data/answers entered to the knowledge base and rule base", "... by calculating which option is most likely if there are multiple", "The interface will output the diagnosis/result", "The explanation system shows how the diagnosis was reached"]]
+];
+el("operates").innerHTML = OPERATES.map(function (r) {
+  return '<h3>' + esc(r[0]) + " [" + r[1] + "]</h3><div class=\"mps\">" +
+    r[2].map(function (pt) {
+      return '<div class="mp"><b>' +
+        (/^It has\b/.test(pt) ? "NAMES A PART" : "SAYS WHAT HAPPENS") +
+        "</b><span>" + esc(pt) + "</span></div>";
+    }).join("") + "</div>";
+}).join("");
+
+/* ------------------------------------------------------------------ 6 */
+var ML_DEF = ["It is a form of artificial intelligence", "Means it can adapt/change (its own processes) // It can edit its own algorithms", "It can edit its own data", "It can be trained", "... this can be supervised/unsupervised", "... meaning it can learn with/without human interaction", "Analyses patterns and stores successful/unsuccessful results ...", "... to influence future decisions", "(Supervised) means a user tells the system the input and output", "(Unsupervised) means the system is given the input and needs to work out the output"];
+el("mldef").innerHTML = '<div class="mps">' + ML_DEF.map(function (t) {
+  return '<div class="mp"><b>' +
+    (/supervised|unsupervised/i.test(t) ? "KINDS" : "WHAT IT DOES") +
+    "</b><span>" + esc(t) + "</span></div>";
+}).join("") + '</div><p class="cap">November 2023 Paper 13 10(b), verbatim.</p>';
+
+/* ------------------------------------------------------------------ 7 */
+/* THE THREE MOVES, as recognisers. A point that names none of them is the
+ * scenario's own detail - and the detail is where most of the marks are. */
+var MOVES = [
+  { id: "gather", name: "Gather", rx: /gather|collect|record|stores?\b/i },
+  { id: "analyse", name: "Analyse",
+    rx: /analys|identify (the )?pattern|patterns|trends|predict/i },
+  { id: "adapt", name: "Adapt", rx: /adapt|chang(e|es|ing)|edit/i }
+];
+var ML = [
+  { id: "robot", paper: "June 2024 Paper 11 8(f)", marks: 4, scene: "a seed-sowing robot",
+    points: ["The robot can now adapt itself by changing its own rules/data/ processes", "The robot will become more efficient", "... as it has a greater knowledge of its surroundings/environment", "... as it can remember where a fence is", "... as it can remember the route it needs to take", "... as it can remember where any obstacles are to avoid", "... as it can remember where to start and stop sowing seeds", "... as it may make fewer errors"] },
+  { id: "weather", paper: "June 2025 Paper 13 6(f)(ii)", marks: 4, scene: "a weather station",
+    points: ["It can adapt its own processes/data.", "It could analyse the data for trends/patterns.", "... and predict future weather patterns based on the patterns.", "Feedback is given on weather predictions.", "... changes future predictions based on this feedback.", "It could learn what weather occurs at certain times of year.", "... and use this to predict what the weather would be like at the same time of year .", "... and adapt its rules/processes for weather predictions."] },
+  { id: "game", paper: "June 2026 Paper 13 6(c)", marks: 3, scene: "a computer game's extra characters",
+    points: ["It could analyse the input actions from the player", "It could analyse past extra characters that performed well", "Create/adapt the actions of an extra character based on past characters/gameplay"] },
+  { id: "search", paper: "March 2025 Paper 12 6(b)", marks: 3, scene: "a search engine",
+    points: ["Changes its data/rules", "... according to feedback/results", "If a result does not give a suitable response this is recorded", "... next time the result is changed", "... to provide more accurate/relevant results in future", "Supervised/unsupervised learning"] },
+  { id: "vacuum", paper: "November 2024 Paper 12 8(c)", marks: 4, scene: "a vacuum cleaner",
+    points: ["It could gather data during vacuuming", "... and adapt its own processes", "... such as where obstacles are placed in the room", "... such as where dirtier areas are", "... such as a path through a room", "... such as the shape of a room", "... such as the most efficient route to vacuum a room", "... so, it knows areas to avoid/concentrate on/use different cleaning tools"] },
+  { id: "voice", paper: "November 2025 Paper 12 7(c)", marks: 4, scene: "a voice assistant",
+    points: ["Gather data from the same/different voices // It can ask a user to say lots of different words", "Analyse/identify patterns in a user's voice", "It can adapt its own processes", "It can learn to identify a user's voice", "Stores successful/unsuccessful voice commands", "It can learn different ways of making the same request", "It can learn the different pronunciations // It can learn different accents", "It can learn by listening to lots of different voices", "It can learn to ignore any background/environmental noise if a user is speaking"] }
+];
+
+function moveOf(point) {
+  for (var i = 0; i < MOVES.length; i += 1) {
+    if (MOVES[i].rx.test(point)) return MOVES[i].id;
+  }
+  return "detail";
+}
+function movesIn(scheme) {
+  var seen = [];
+  scheme.points.forEach(function (pt) {
+    var m = moveOf(pt);
+    if (m !== "detail" && seen.indexOf(m) < 0) seen.push(m);
+  });
+  return seen;
+}
+function countMove(id) {
+  return ML.filter(function (s) { return movesIn(s).indexOf(id) >= 0; }).length;
+}
+
+(function shapeWidget() {
+  var sel = el("sh-pick");
+  sel.innerHTML = ML.map(function (s, i) {
+    return '<option value="' + i + '">' + esc(s.paper) + " \u2014 " +
+      esc(s.scene) + "</option>";
+  }).join("");
+
+  function draw() {
+    var s = ML[+sel.value || 0];
+    el("sh-cap").textContent = s.paper + ", worth [" + s.marks + "] \u2014 " +
+      s.scene + ".";
+    el("sh-rows").innerHTML = s.points.map(function (pt) {
+      var m = moveOf(pt);
+      var name = m === "detail" ? "Detail"
+        : MOVES.filter(function (x) { return x.id === m; })[0].name;
+      return '<div class="mrow ' + m + '"><span class="tag">' + esc(name) +
+        '</span><span>' + esc(pt) + "</span></div>";
+    }).join("");
+    var seen = movesIn(s);
+    var detail = s.points.filter(function (pt) { return moveOf(pt) === "detail"; }).length;
+    el("sh-tally").innerHTML = "<strong>" + s.points.length + " published points: " +
+      seen.length + " of the three moves, " + detail + " of the scenario's own " +
+      "detail.</strong> " +
+      (seen.indexOf("adapt") >= 0
+        ? "It pays for adapting, like all " + ML.length + " of them."
+        : "It does not pay for adapting, which no scheme in the corpus does.");
+  }
+  sel.addEventListener("change", draw);
+  draw();
+}());
+
+el("sh-counts").innerHTML = "Of the " + ML.length + " published schemes, " +
+  countMove("adapt") + " pay for <strong>adapting</strong>, " +
+  countMove("gather") + " for <strong>gathering</strong> data and " +
+  countMove("analyse") + " for <strong>analysing</strong> it. Adapting is the " +
+  "one that is always there, so it is the line to write first \u2014 and then " +
+  "the scenario's own detail, which is where the rest of the marks are.";
+
+/* ------------------------------------------------------------------ 8 */
+var LOSES = [
+  "Putting the rules in the knowledge base. The facts are the knowledge base; " +
+    "the rules are the rule base.",
+  "Listing the four components when the question says DESCRIBE HOW IT " +
+    "OPERATES. In November 2023 Paper 12, a list of the parts earns at most " +
+    "four of the six marks.",
+  "\u201cIt uses machine learning\u201d as a whole answer. It repeats the " +
+    "question and earns nothing.",
+  "Forgetting that the inference engine decides WHAT TO ASK NEXT, not only " +
+    "what the diagnosis is. Two of the three schemes pay for it.",
+  "Choosing a gap's term without reading the sentence. Every gap in both " +
+    "published clozes is settled by a word beside it."
+];
+el("loses").innerHTML = LOSES.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+
+/* ------------------------------------------------------------------ 9 */
+var DRILL = [
+  { q: "What is stored in the knowledge base?",
+    a: "The facts",
+    wrong: ["The rules", "The questions to ask", "The diagnosis"] },
+  { q: "What is stored in the rule base?",
+    a: "The rules for using the facts",
+    wrong: ["A list of facts", "The user's answers", "The explanation"] },
+  { q: "Which component decides which question to ask next?",
+    a: "The inference engine",
+    wrong: ["The interface", "The knowledge base", "The rule base"] },
+  { q: "Which component does the user actually touch?",
+    a: "The interface",
+    wrong: ["The inference engine", "The rule base", "The knowledge base"] },
+  { q: "November 2023 Paper 12 asks you to describe how an expert system " +
+      "operates, for six marks. What is the most you can earn for naming the parts?",
+    a: "Four",
+    wrong: ["Six", "Two", "None"] },
+  { q: "In \u201clinking the facts in the ~ to the ~\u201d, what goes in the " +
+      "first gap?",
+    a: "The knowledge base",
+    wrong: ["The rule base", "The inference engine", "The interface"] },
+  { q: "Why does November 2023's cloze accept either order in two gaps?",
+    a: "Its sentence does not say which store is which",
+    wrong: ["Because both stores hold facts",
+      "Because it is only worth five marks",
+      "Because the terms come from a bank"] },
+  { q: "Machine learning, in the one-mark definition \u2014 what can the " +
+      "program do?",
+    a: "Automatically adapt its own data and processes",
+    wrong: ["Think for itself", "Write its own programs",
+      "Store facts and rules"] },
+  { q: "What does supervised learning mean?",
+    a: "A user tells the system the input and output",
+    wrong: ["The system works the output out for itself",
+      "A user checks the system every day",
+      "The system is trained on one example only"] },
+  { q: "Which move do all six applied schemes pay for?",
+    a: "Adapting its own data, rules or processes",
+    wrong: ["Gathering data", "Analysing patterns", "Being trained"] }
+];
+(function drill() {
+  var order = [], at = 0, score = 0, asked = 0;
+  function start() {
+    order = shuffle(DRILL.map(function (_, i) { return i; }));
+    at = 0; score = 0; asked = 0; draw();
+  }
+  function draw() {
+    var d = DRILL[order[at]];
+    el("drill-q").textContent = d.q;
+    var opts = shuffle([d.a].concat(d.wrong));
+    el("drill-opts").innerHTML = opts.map(function (t) {
+      return '<button class="opt">' + esc(t) + "</button>";
+    }).join("");
+    el("drill-feedback").className = "fb";
+    el("drill-bar").style.width = (at / DRILL.length * 100) + "%";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+  }
+  el("drill-opts").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".opt");
+    if (!b || el("drill-feedback").classList.contains("show")) return;
+    var d = DRILL[order[at]];
+    asked += 1;
+    var okk = b.textContent === d.a;
+    if (okk) score += 1;
+    el("drill-opts").querySelectorAll(".opt").forEach(function (x) {
+      if (x.textContent === d.a) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = okk
+      ? '<div class="note good"><span class="lab">Yes</span><p>Next one coming.</p></div>'
+      : '<div class="note bad"><span class="lab">No</span><p>The answer is <strong>' +
+        esc(d.a) + "</strong>.</p></div>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    setTimeout(function () {
+      at = (at + 1) % DRILL.length;
+      if (at === 0) order = shuffle(order);
+      draw();
+    }, okk ? 700 : 1700);
+  });
+  el("drill-restart").addEventListener("click", start);
+  start();
+}());
+
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

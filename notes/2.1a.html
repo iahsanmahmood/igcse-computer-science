@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.1a Types and Methods of Data Transmission — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#F08A3C; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#F08A3C;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#9A5826;--tint:#FDF0E6;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F9D3B5;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#9A5826;--q-on:#FFFFFF;--q-fill:#F08A3C;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#F08A3C;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F3A163;--tint:#483938;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6E4B39;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F3A163;--q-on:#25304A;--q-fill:#F08A3C;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#F08A3C;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F3A163;--tint:#483938;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6E4B39;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F3A163;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">2.1a</b><div>
+  <div class="kick">Topic 2 · Data transmission · Unit 2.1a</div>
+  <h1>Types and Methods of Data Transmission</h1>
+  <p class="lede">Data does not travel as one long stream. It is chopped into packets, scattered across different routes, and rebuilt at the far end. This unit is how that works — and how to pick the right method for a given job.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 2.1 objectives 1–3</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M78 70C130 70 120 30 165 30S205 70 244 70M78 110H244M78 150C130 150 120 190 165 190S205 150 244 150" fill="none" stroke="#25304A" stroke-width="5"/><rect x="18" y="62" width="62" height="96" rx="12" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="242" y="62" width="62" height="96" rx="12" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M38 140h22M262 140h22" fill="none" stroke="#25304A" stroke-width="5"/><rect x="28" y="74" width="42" height="48" rx="5" fill="#25304A"/><rect x="252" y="74" width="42" height="48" rx="5" fill="#25304A"/><rect x="142" y="15" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="162" y="37" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">1</text><rect x="112" y="95" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="132" y="117" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">2</text><rect x="170" y="175" width="40" height="30" rx="6" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="190" y="197" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#packets"><i></i><span>Why data is broken into packets</span></a></li><li><a href="#structure"><i></i><span>The structure of a packet</span></a></li><li><a href="#switching"><i></i><span>Packet switching</span></a></li><li><a href="#sim"><i></i><span>Packet-switching simulator</span></a></li><li><a href="#serial"><i></i><span>Serial and parallel</span></a></li><li><a href="#duplex"><i></i><span>Simplex, half-duplex and full-duplex</span></a></li><li><a href="#choose"><i></i><span>Choosing a method for a scenario</span></a></li><li><a href="#usb"><i></i><span>The USB interface</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ============================================================= PACKETS -->
+<section id="packets">
+  <div class="sechead"><span class="n">01</span><h2>Why data is broken into packets</h2><span class="obj">Objective 1(a)</span></div>
+
+  <p>The syllabus statement is one line, and it is the mark: <strong>data is broken down into packets to be transmitted.</strong></p>
+
+  <p>The reasons why that is a good idea are what make the rest of the unit make sense:</p>
+
+  <div class="panel g">
+    <h4>Why packets beat one big block</h4>
+    <ul>
+      <li>Small pieces travel more easily through a network than one enormous block.</li>
+      <li>If one packet is corrupted, <strong>only that packet is resent</strong> — not the whole file.</li>
+      <li>Packets can take <strong>different routes</strong>, so a busy or broken link does not stop the transfer.</li>
+      <li>Many users can share the same connection at the same time.</li>
+    </ul>
+  </div>
+
+  <p>Think of posting a 100-page book. As one parcel, losing it means losing the whole book. As 100 envelopes, you re-post one envelope.</p>
+</section>
+
+<!-- =========================================================== STRUCTURE -->
+<section id="structure">
+  <div class="sechead"><span class="n">02</span><h2>The structure of a packet</h2><span class="obj">Objective 1(b)</span></div>
+
+  <p>Every packet has <strong>three parts, in this order</strong>. Labelling them is a standard three-mark question.</p>
+
+  <div class="pkt">
+    <div class="seg h"><b>PACKET HEADER</b><span>the addressing and admin the network needs</span></div>
+    <div class="seg p"><b>PAYLOAD</b><span>the actual data being carried</span></div>
+    <div class="seg t"><b>TRAILER</b><span>marks the end of the packet, and carries the error check</span></div>
+  </div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>The header holds three things</h4>
+      <ul>
+        <li>the <strong>destination address</strong> — where the packet is going;</li>
+        <li>the <strong>packet number</strong> — which piece of the file this is, so it can be put back in order;</li>
+        <li>the <strong>originator's address</strong> — where it came from, so a reply or a resend can be requested.</li>
+      </ul>
+    </div>
+    <div class="panel r">
+      <h4>Where the marks go</h4>
+      <p>Asked for two items in the header, writing <span class="mono">“IP address”</span> twice scores <strong>one</strong> mark, not two. The mark is for saying <em>whose</em> address it is.</p>
+      <p>Say it the way the scheme does: <em>“A packet is split into three different sections — the header, the payload and the trailer.”</em></p>
+    </div>
+  </div>
+
+  <p>The <strong>payload</strong> is this packet's slice of the file — not the whole file. The <strong>trailer</strong> carries the error check, which is the subject of the next unit (2.2).</p>
+</section>
+
+<!-- =========================================================== SWITCHING -->
+<section id="switching">
+  <div class="sechead"><span class="n">03</span><h2>Packet switching</h2><span class="obj">Objective 1(c)</span></div>
+
+  <p>Packets from the same file do not travel together. Each one is routed separately, and they turn up at the far end in whatever order they happen to arrive.</p>
+
+  <pre class="work">sent      <u>1  2  3  4  5  6</u>
+arrived   <b>3  1  5  2  6  4</b>     <i>— and that is completely normal</i></pre>
+
+  <p>The <strong>packet number</strong> in each header is what makes that survivable. Once the last packet has arrived, the numbers put the file back together.</p>
+
+  <div class="panel y">
+    <h4>The seven mark points — memorise these in order</h4>
+    <ol>
+      <li>Data is broken down into packets.</li>
+      <li>Each packet could take a different route.</li>
+      <li>A router controls the route a packet takes …</li>
+      <li>… selecting the shortest or fastest <strong>available</strong> route.</li>
+      <li>Packets may arrive out of order.</li>
+      <li>Once the last packet has arrived, the packets are reordered.</li>
+      <li>If a packet is missing or corrupted, it is requested again.</li>
+    </ol>
+  </div>
+
+  <p>Every one of those is lifted word for word from a published mark scheme, and the question is usually worth <strong>four or five marks</strong>. Two of them are almost always missing from real answers:</p>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>“… available”</h4>
+      <p>Not just the shortest route — the shortest route <em>that is available</em>. The shortest one may be congested or down. That word is the mark.</p>
+    </div>
+    <div class="panel r">
+      <h4>“requested again”</h4>
+      <p>If a packet goes missing or arrives corrupted, it is requested again. A free mark that hardly anyone writes.</p>
+    </div>
+  </div>
+
+  <div class="panel g">
+    <h4>How to write it</h4>
+    <p><strong>Number your points.</strong> One flowing paragraph about the internet blurs the statements together and typically picks up two marks out of five. Five numbered lines pick up five.</p>
+  </div>
+</section>
+
+<!-- ================================================================= SIM -->
+<section id="sim">
+  <div class="sechead"><span class="n">04</span><h2>Packet-switching simulator</h2><span class="obj">Send a file and watch</span></div>
+
+  <p>Press <strong>Send</strong>. The file is split into packets, each one picks its own route through the routers, and they arrive in whatever order they manage. Watch the arrival row fill up out of order — then watch the reorder happen once the last one lands.</p>
+
+  <div class="drill">
+    <div class="row">
+      <button class="go" type="button" id="pkSend">Send the file</button>
+      <button class="go ghost" type="button" id="pkReset">Reset</button>
+      <label class="chk"><input type="checkbox" id="pkDrop"> Lose a packet on the way</label>
+      <span class="score" id="pkPhase">ready</span>
+    </div>
+
+    <div class="netwrap">
+      <svg id="pkSvg" viewBox="0 0 720 260" class="simsvg" role="img" aria-label="A network with two devices and four routers"></svg>
+    </div>
+
+    <div class="lanes">
+      <div class="lane">
+        <div class="lh">Sent, in order</div>
+        <div class="chiprow" id="pkSent"></div>
+      </div>
+      <div class="lane">
+        <div class="lh">Arrived, in the order they got there</div>
+        <div class="chiprow" id="pkArr"></div>
+      </div>
+      <div class="lane">
+        <div class="lh">Reordered, using the packet number</div>
+        <div class="chiprow" id="pkFix"></div>
+      </div>
+    </div>
+
+    <p class="simnote" id="pkNote">Six packets, four routers, and no two journeys the same.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>What to notice</h4>
+    <ul>
+      <li>Run it twice. <strong>The routes change every time</strong> — that is the router picking whatever is fastest at that moment.</li>
+      <li>The arrival row is almost never 1, 2, 3, 4, 5, 6. Out of order is the normal case, not the failure case.</li>
+      <li>The reorder only happens <strong>once the last packet has arrived</strong>. Until then the file is incomplete.</li>
+      <li>Tick <em>Lose a packet</em> and the transfer stalls until the missing one is requested again and re-sent.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================== SERIAL -->
+<section id="serial">
+  <div class="sechead"><span class="n">05</span><h2>Serial and parallel</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>Zoom in from the network to a single cable. The first question is always: <strong>how many wires?</strong></p>
+
+  <div class="two">
+    <div class="panel o">
+      <h4>Serial</h4>
+      <p><strong>One bit at a time, down a single wire.</strong></p>
+      <ul>
+        <li>Bits arrive in order, so they are <strong>not skewed</strong>.</li>
+        <li>Less chance of error, and less crosstalk.</li>
+        <li>Works over a <strong>long distance</strong> — more than about 5 metres.</li>
+        <li>Cheaper: one wire instead of eight.</li>
+      </ul>
+    </div>
+    <div class="panel t">
+      <h4>Parallel</h4>
+      <p><strong>Several bits at the same time, one per wire.</strong></p>
+      <ul>
+        <li><strong>Faster</strong> — multiple bits are sent at the same time down multiple wires.</li>
+        <li>Fine over a <strong>short distance</strong>, where skewing is unlikely.</li>
+        <li>Used inside a computer — the buses between CPU and memory are parallel.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size:17px;margin:26px 0 12px;color:var(--ink)">Skewing — the word the scheme wants</h3>
+
+  <p>Parallel wires are never quite identical, so bits sent at the same instant arrive at slightly different times. The longer the cable, the worse it gets.</p>
+
+  <pre class="work">wire 1   1 ------------------->  <i>arrives</i>
+wire 2   0 -------------------->  <b>arrives late</b>
+wire 3   1 ------------------>    <b>arrives early</b>
+wire 4   1 ------------------->  <i>arrives</i></pre>
+
+  <p>The bits no longer line up, so the receiving device reads them in the wrong order or reads the wrong value altogether. That is <strong>skewing</strong>, and it is why parallel is a short-distance method.</p>
+
+  <div class="panel g">
+    <h4>Two words worth a mark each</h4>
+    <p><strong>Skewing</strong> — <em>“the bits will not be skewed”</em> and <em>“bits are sent in order”</em> are the same mark, said two ways.</p>
+    <p><strong>Crosstalk</strong> — signals in wires running side by side interfere with each other. Another reason parallel struggles over distance.</p>
+  </div>
+<div class="panel o"><h4>From the examiner reports</h4><p>Serial transmission sends <b>bits</b> one at a time. It does not send packets one at a time.</p></div>
+</section>
+
+<!-- ============================================================== DUPLEX -->
+<section id="duplex">
+  <div class="sechead"><span class="n">06</span><h2>Simplex, half-duplex and full-duplex</h2><span class="obj">Objective 2(a)</span></div>
+
+  <p>The second question is always: <strong>which way does the data go?</strong></p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th>Method</th><th>What it means</th><th>Think of</th></tr>
+      <tr><td class="k">simplex</td><td>One direction only. It can never go back the other way.</td><td>A computer to a printer; a television broadcast.</td></tr>
+      <tr><td class="k">half-duplex</td><td>Both directions — but only one direction at a time.</td><td>A walkie-talkie. Saying “over” hands the channel back.</td></tr>
+      <tr><td class="k">full-duplex</td><td>Both directions at the same time.</td><td>A phone call. Both people can talk at once.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel y">
+    <h4>Two separate choices, not five alternatives</h4>
+    <p>Serial-or-parallel and simplex-or-half-or-full are <strong>independent</strong>. Every connection is one of each — for example <em>serial and full-duplex</em>.</p>
+    <p>A question can ask for both, one mark each. A published scheme does exactly that: one mark from serial/parallel, one mark from simplex/half-duplex/full-duplex.</p>
+  </div>
+
+  <p>Half-duplex drawbacks worth naming: transmission may be relatively slow, data cannot be sent and received at the same time, and there may be more data collisions.</p>
+</section>
+
+<!-- ============================================================== CHOOSE -->
+<section id="choose">
+  <div class="sechead"><span class="n">07</span><h2>Choosing a method for a scenario</h2><span class="obj">Objective 2(b) — where the marks are</span></div>
+
+  <p>This is the expensive question, and it is the same move you made in 1.3b with lossy and lossless: <strong>name the method, then give a reason drawn from the scenario itself.</strong></p>
+
+  <div class="panel g">
+    <h4>The sentence frame</h4>
+    <p class="mono" style="color:var(--ink);font-size:15px">&lt;method&gt; is suitable because &lt;fact about the scenario&gt;.</p>
+    <p>“<em>Serial</em> is suitable because the data is travelling more than 5 metres, so with parallel the bits would be skewed.”</p>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th>Method</th><th>Justifications the schemes accept</th></tr>
+      <tr><td class="k">serial</td><td>Data may be travelling a long distance (over 5 metres). Bits will not be skewed / are sent in order. Less chance of error. Less crosstalk. Transmission speed is adequate as not much data is being sent.</td></tr>
+      <tr><td class="k">parallel</td><td>Data is transmitted faster, as multiple bits are sent at the same time / multiple wires are used. Chance of skewing is low because only short-distance transmission is required.</td></tr>
+      <tr><td class="k">simplex</td><td>Data only needs to be sent in one direction. The receiving device does not need to send anything back — not even an error.</td></tr>
+      <tr><td class="k">half / full duplex</td><td>Data needs to go in both directions, so interrupts or notifications of errors can be sent back. Full-duplex when both directions are needed at the same time.</td></tr>
+    </table>
+  </div>
+
+  <div class="panel r">
+    <h4>What scores nothing</h4>
+    <ul>
+      <li>“Serial is better.”</li>
+      <li>“Parallel is faster” with nothing linking it to the scenario.</li>
+      <li>Naming a method with no reason at all — that is one mark out of three or four.</li>
+    </ul>
+  </div>
+
+  <p><strong>Read the scenario for the deciding facts.</strong> They are almost always a distance, an amount of data, or a sentence telling you something gets sent back. A scenario that says “the printer sends a message when it runs out of paper” has just ruled out simplex, and it says so on purpose.</p>
+</section>
+
+<!-- ================================================================= USB -->
+<section id="usb">
+  <div class="sechead"><span class="n">08</span><h2>The USB interface</h2><span class="obj">Objective 3</span></div>
+
+  <p><strong>Universal serial bus.</strong> The name gives you two-thirds of the answer:</p>
+
+  <pre class="work">U   <b>universal</b>   one standard connector, used by every manufacturer
+S   <b>serial</b>      the bits travel one at a time, down a single line
+B   <b>bus</b>         a pathway that carries data between devices</pre>
+
+  <p>Plug a device into the USB port and the computer <strong>detects it automatically and installs or finds the driver</strong> — that is <em>plug and play</em>, and the phrase is a mark. Data is then transmitted serially, and the cable also supplies power to the device.</p>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>Benefits</h4>
+      <ul>
+        <li>It is a universal connection or standard.</li>
+        <li>The cable cannot be inserted the wrong way round.</li>
+        <li>The device is automatically detected and the driver automatically installed.</li>
+        <li>It supports different data transmission speeds.</li>
+        <li>The transmission speed is high, or adequate for the job.</li>
+        <li>It is backward compatible with older USB devices.</li>
+        <li>It supplies power to, or charges, the device.</li>
+        <li>There is little chance of interference or crosstalk.</li>
+      </ul>
+    </div>
+    <div class="panel r">
+      <h4>Drawbacks</h4>
+      <ul>
+        <li>Transmission is slower than a parallel connection.</li>
+        <li>The cable has a maximum useful length of about 5 metres.</li>
+        <li>The wire can get in the way, or limit how far a device can move.</li>
+        <li>Older USB standards support much slower speeds.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>Two rejections printed in the guidance</h4>
+    <p><em>“Fast / faster alone is NE (not enough).”</em> Say what the speed is good for, or that different speeds are supported.</p>
+    <p><em>“Do not accept ‘can be used over long distance’; this is not relevant to the context.”</em> Serial is good over distance in general — a USB <em>cable</em> specifically tops out around 5 metres.</p>
+  </div>
+</section>
+
+<!-- =============================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">09</span><h2>Practice</h2><span class="obj">Unlimited questions</span></div>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="pkt" aria-pressed="true">Packet parts</button>
+      <button class="mode" type="button" data-m="dir" aria-pressed="false">Which duplex</button>
+      <button class="mode" type="button" data-m="sp" aria-pressed="false">Serial or parallel</button>
+      <span class="score" id="dScore">0 correct · 0 attempted</span>
+    </div>
+
+    <div class="qline" id="dQ">&nbsp;</div>
+
+    <div class="row">
+      <input id="dIn" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="go" type="button" id="dCheck">Check</button>
+      <button class="go ghost" type="button" id="dNext">New question</button>
+    </div>
+
+    <div class="verdict" id="dV">&nbsp;</div>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">10</span><h2>Exam technique</h2><span class="obj">How the marks are awarded</span></div>
+
+  <div class="two">
+    <div class="panel p">
+      <h4>Describe</h4>
+      <p>The steps or the parts. Packet switching is the numbered list of five. A packet is header, payload, trailer.</p>
+    </div>
+    <div class="panel g">
+      <h4>Explain / justify</h4>
+      <p>Why this method suits this scenario. A property of the method, <strong>plus</strong> the fact from the question that makes it matter.</p>
+    </div>
+  </div>
+  <div class="two">
+    <div class="panel t">
+      <h4>State / give</h4>
+      <p>One word or phrase. No reason needed, and no extra marks for adding one.</p>
+    </div>
+    <div class="panel y">
+      <h4>Identify</h4>
+      <p>Name it. Serial, parallel, simplex, half-duplex, full-duplex — do not describe it instead.</p>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>The five errors that cost marks</h4>
+    <ul>
+      <li>Writing packet switching as one paragraph instead of separate numbered points.</li>
+      <li>“IP address” twice, instead of destination and originator.</li>
+      <li>Naming a transmission method with no justification.</li>
+      <li>“It is faster” with nothing linking it to the scenario.</li>
+      <li>Forgetting that a connection needs <strong>both</strong> answers — serial/parallel <strong>and</strong> a duplex.</li>
+    </ul>
+  </div>
+
+  <div class="panel g">
+    <h4>The three lists worth memorising</h4>
+    <ol>
+      <li>Header, payload, trailer.</li>
+      <li>Destination address, packet number, originator's address.</li>
+      <li>The seven packet-switching statements, in order.</li>
+    </ol>
+    <p>Between them, those three lists cover roughly half of everything 2.1 has ever been asked.</p>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">11</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div>
+    <p>Describe the structure of a packet. [3]</p>
+    <details><summary>Answer</summary><p>A packet is split into three different sections: the header, the payload and the trailer.</p></details>
+  </div>
+
+  <div class="q"><div class="n">2</div>
+    <p>State the three items held in a packet header. [3]</p>
+    <details><summary>Answer</summary><p>The destination address, the packet number, and the originator's address. “IP address” written twice scores one mark, not two.</p></details>
+  </div>
+
+  <div class="q"><div class="n">3</div>
+    <p>Describe the process of packet switching. [5]</p>
+    <details><summary>Answer</summary><p>Data is broken down into packets. Each packet could take a different route. A router controls the route a packet takes, selecting the shortest or fastest available route. Packets may arrive out of order. Once the last packet has arrived, the packets are reordered. (If a packet is missing or corrupted, it is requested again.)</p></details>
+  </div>
+
+  <div class="q"><div class="n">4</div>
+    <p>Explain why packets arriving out of order does not corrupt the file. [2]</p>
+    <details><summary>Answer</summary><p>Each packet header contains a packet number. Once the last packet has arrived, the receiving device uses those numbers to put the packets back into the correct order.</p></details>
+  </div>
+
+  <div class="q"><div class="n">5</div>
+    <p>Explain why parallel transmission is unsuitable over a long distance. [2]</p>
+    <details><summary>Answer</summary><p>The bits travel down separate wires and arrive at slightly different times, so they become skewed and the receiving device reads the wrong value. There is also more crosstalk between the wires. The longer the cable, the worse both get.</p></details>
+  </div>
+
+  <div class="q"><div class="n">6</div>
+    <p>A security camera sends a continuous video feed to a monitor 30 metres away. The monitor never sends anything back. State the two transmission methods used and justify each. [4]</p>
+    <details><summary>Answer</summary><p><strong>Serial</strong>, because the data travels 30 metres, which is well over 5, so with parallel the bits would be skewed and there would be more chance of error. <strong>Simplex</strong>, because the data only needs to travel in one direction — the monitor never sends anything back.</p></details>
+  </div>
+
+  <div class="q"><div class="n">7</div>
+    <p>Give two benefits of the USB interface. [2]</p>
+    <details><summary>Answer</summary><p>Any two: it is a universal connection or standard; the cable cannot be inserted the wrong way round; the device is automatically detected and the driver automatically installed; different transmission speeds are supported; it is backward compatible; it supplies power to the device; there is little interference or crosstalk. “It is fast” alone is not enough.</p></details>
+  </div>
+
+  <div class="q"><div class="n">8</div>
+    <p>Give one drawback of connecting a mouse by USB cable rather than wirelessly. [1]</p>
+    <details><summary>Answer</summary><p>The wire may get in the way, or limit the movement of the mouse. (Also accepted: transmission is slower than a parallel connection.)</p></details>
+  </div>
+</section><div id="cs-wq" data-code="2.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State <b>one</b> item that is stored in the trailer of a packet.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>The data used to check for errors, or a marker that shows the end of the packet&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>two</b> benefits of using a USB connection.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>The cable can only be connected in the correct way&nbsp;[1]</li><li>The device is detected automatically&nbsp;[1]</li><li>It is an industry standard, so many devices use it&nbsp;[1]</li><li>It can also supply power to the device&nbsp;[1]</li><li>It supports different transmission speeds&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show what is meant by half-duplex transmission.</p><label class="op"><b>A</b><span>Data is sent in one direction only.</span><input type="checkbox"></label><label class="op"><b>B</b><span>Data is sent in both directions, but not at the same time.</span><input type="checkbox"></label><label class="op"><b>C</b><span>Data is sent in both directions at the same time.</span><input type="checkbox"></label><label class="op"><b>D</b><span>Half of the bits are sent on each wire.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write <b>two</b> terms for each description. Choose one from serial and parallel, and one from simplex, half-duplex and full-duplex.</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Terms</th></tr><tr><td>One bit at a time on one wire, in both directions at the same time</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>Several bits at a time on several wires, in one direction only</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>One bit at a time on one wire, in both directions but not at the same time</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: serial, full-duplex; parallel, simplex; serial, half-duplex. One mark for each term.</p><div class="self" data-m="6" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Complete the paragraph. Use words from the list. Not all of the words are needed.</p><p class="wl">encrypted &nbsp;·&nbsp; header &nbsp;·&nbsp; order &nbsp;·&nbsp; packets &nbsp;·&nbsp; payload &nbsp;·&nbsp; reordered &nbsp;·&nbsp; router &nbsp;·&nbsp; routes</p><p class="cz">The data is divided into <input class="gp" autocomplete="off" aria-label="Question 5, gap 1">. The <input class="gp" autocomplete="off" aria-label="Question 5, gap 2"> of each one contains the address of the destination. A <input class="gp" autocomplete="off" aria-label="Question 5, gap 3"> chooses the path for each packet, so the packets can take different <input class="gp" autocomplete="off" aria-label="Question 5, gap 4">. They can arrive out of <input class="gp" autocomplete="off" aria-label="Question 5, gap 5">. When the last packet has arrived, they are <input class="gp" autocomplete="off" aria-label="Question 5, gap 6">.</p><span class="mk">[6]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: packets, header, router, routes, order, reordered. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A security camera is 200 metres from the office. Explain why serial transmission is more suitable than parallel transmission.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Any three from:</p><ul><li>The bits arrive in order, because they are sent one at a time&nbsp;[1]</li><li>In parallel, the bits could be skewed over this distance&nbsp;[1]</li><li>There is less interference, so there are fewer errors&nbsp;[1]</li><li>Only one wire is needed, so the cable is cheaper&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>Inside a computer, data is sent between the CPU and the RAM using parallel transmission. Explain why this is suitable.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The distance is very short, so the bits are unlikely to be skewed&nbsp;[1]</li><li>Several bits are sent at the same time, so the transmission is fast&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe serial simplex transmission.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p class="sa">“Packets are sent one after another along a single wire. The data can go both ways.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>Serial transmission sends bits one at a time, not packets&nbsp;[1]</li><li>Simplex transmission is in one direction only&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>The data is sent one bit at a time&nbsp;[1]</li><li>along a single wire&nbsp;[1]</li><li>in one direction only&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="2.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 2.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="1.3b.html">Previous unit<strong>1.3b Lossy and Lossless Compression</strong></a><a class="nx" href="2.2a.html">Next unit<strong>2.2a Methods of Error Detection</strong></a></nav></div>
+
+<footer>
+  <p>Unit 2.1a — Types and Methods of Data Transmission · Cambridge IGCSE 0478 and O Level 2210 · syllabus 2.1 objectives 1–3.<br>
+  Next: Unit 2.2 — the error detection that lives inside the trailer you met here: parity, checksum, echo check, check digits and ARQ.</p>
+</footer>
+
+</div>
+
+<style>
+/* packet bar */
+.pkt{display:flex;gap:6px;margin:0 0 22px}
+.pkt .seg{flex:1;border-radius:16px;padding:12px 14px;border:1px solid}
+.pkt .seg b{display:block;font-family:var(--fd);font-size:13px;letter-spacing:0;color:var(--ink);margin-bottom:6px}
+.pkt .seg span{font-size:13px;color:var(--ink3);line-height:1.35;display:block}
+.pkt .h{flex:3;border-color:var(--teal);background:rgba(63,191,196,.10)}
+.pkt .p{flex:4;border-color:var(--orange);background:rgba(240,138,60,.10)}
+.pkt .t{flex:2;border-color:var(--purple);background:rgba(139,123,232,.10)}
+@media(max-width:640px){.pkt{flex-direction:column}}
+
+/* simulator */
+.netwrap{margin:4px 0 16px}
+.lanes{display:grid;gap:12px}
+.lane .lh{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);margin-bottom:6px}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap;min-height:34px}
+.pchip{width:34px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;font-weight:700;border:1px solid var(--edge);color:var(--ink3);background:var(--panel2)}
+.pchip.on{border-color:var(--orange);background:rgba(240,138,60,.22);color:var(--ink)}
+.pchip.ok{border-color:var(--green);background:rgba(78,203,143,.20);color:var(--ink)}
+.pchip.lost{border-color:var(--red);background:rgba(208,69,62,.20);color:var(--red-t)}
+.pchip.ghost{opacity:.28}
+.drill label.chk{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);cursor:pointer}
+.drill label.chk input{accent-color:var(--gold);width:auto;padding:0;margin:0;
+  background:transparent;border:0;border-radius:0;font-size:inherit;letter-spacing:0}
+</style>
+
+<script>
+/* --------------------------------------------- packet-switching simulator */
+(function(){
+  var svg = document.getElementById("pkSvg");
+  if (!svg) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var N = 6;                                    /* packets in the file */
+  var R = [[250,55],[250,205],[455,55],[455,205]];
+  var A = [70,130], B = [650,130];
+  var HOPS = [[ -1,0],[-1,1],[0,2],[0,3],[1,2],[1,3],[2,-2],[3,-2]];
+  var COL = ["#F08A3C","#4ECB8F","#3FBFC4","#E8B54A","#8B7BE8","#E87BA4"];
+
+  var sentEl = document.getElementById("pkSent"),
+      arrEl  = document.getElementById("pkArr"),
+      fixEl  = document.getElementById("pkFix"),
+      phase  = document.getElementById("pkPhase"),
+      note   = document.getElementById("pkNote"),
+      dropEl = document.getElementById("pkDrop");
+
+  var timers = [], running = false;
+
+  function el(name, attrs){
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function pos(i){ return i === -1 ? A : (i === -2 ? B : R[i]); }
+
+  function drawHops(){
+    svg.textContent = "";
+    HOPS.forEach(function(hp){
+      var p = pos(hp[0]), q = pos(hp[1]);
+      svg.appendChild(el("line", {x1:p[0], y1:p[1], x2:q[0], y2:q[1],
+        stroke:"#26355A", "stroke-width":1.5}));
+    });
+  }
+
+  function drawNodes(){
+    [[-1,"Device A"],[-2,"Device B"]].forEach(function(d){
+      var p = pos(d[0]);
+      svg.appendChild(el("rect", {x:p[0]-46, y:p[1]-17, width:92, height:34, rx:5,
+        fill:"#16223A", stroke:"#F08A3C", "stroke-width":1.5}));
+      var t = el("text", {x:p[0], y:p[1]+5, "text-anchor":"middle",
+        fill:"#EAF0FB", "font-size":13, "font-family":"Poppins,sans-serif", "font-weight":"700"});
+      t.textContent = d[1];
+      svg.appendChild(t);
+    });
+    R.forEach(function(p, i){
+      svg.appendChild(el("circle", {cx:p[0], cy:p[1], r:19,
+        fill:"#1B2947", stroke:"#26355A", "stroke-width":1.5}));
+      var t = el("text", {x:p[0], y:p[1]+5, "text-anchor":"middle",
+        fill:"#A8B8D4", "font-size":12, "font-family":"Consolas,monospace"});
+      t.textContent = "R" + (i + 1);
+      svg.appendChild(t);
+    });
+  }
+
+  function drawBase(){ drawHops(); drawNodes(); }
+
+  function route(){
+    var first = Math.random() < 0.5 ? 0 : 1;
+    var second = Math.random() < 0.5 ? 2 : 3;
+    return [first, second];
+  }
+
+  function chips(host, list){
+    host.textContent = "";
+    list.forEach(function(c){
+      var d = document.createElement("div");
+      d.className = "pchip" + (c.cls ? " " + c.cls : "");
+      d.textContent = c.n;
+      host.appendChild(d);
+    });
+  }
+
+  function reset(){
+    timers.forEach(clearTimeout); timers = []; running = false;
+    drawBase();
+    var s = [];
+    for (var i = 1; i <= N; i++) s.push({n:i});
+    chips(sentEl, s);
+    chips(arrEl, []);
+    chips(fixEl, []);
+    phase.textContent = "ready";
+    note.textContent = "Six packets, four routers, and no two journeys the same.";
+  }
+
+  function after(ms, fn){ timers.push(setTimeout(fn, ms)); }
+
+  function send(){
+    if (running) return;
+    running = true;
+    drawHops();
+    chips(arrEl, []); chips(fixEl, []);
+    phase.textContent = "sending";
+
+    var lostIdx = dropEl && dropEl.checked ? 1 + Math.floor(Math.random() * N) : 0;
+    var arrived = [], packets = [];
+
+    for (var i = 1; i <= N; i++) {
+      packets.push({ n:i, path:route(), delay: 220 + Math.random() * 1500, lost: i === lostIdx });
+    }
+    packets.sort(function(a, b){ return a.delay - b.delay; });
+
+    /* draw each packet's chosen route */
+    packets.forEach(function(p, k){
+      var pts = [-1].concat(p.path).concat([-2]);
+      after(60 * k, function(){
+        for (var j = 0; j < pts.length - 1; j++) {
+          if (p.lost && j > 1) break;
+          var a = pos(pts[j]), b = pos(pts[j + 1]);
+          svg.appendChild(el("line", {x1:a[0], y1:a[1], x2:b[0], y2:b[1],
+            stroke: p.lost ? "#D0453E" : COL[(p.n - 1) % COL.length],
+            "stroke-width":2.5, "stroke-linecap":"round",
+            "stroke-dasharray": p.lost ? "5 4" : "none", opacity:0.9}));
+        }
+        drawNodes();
+      });
+    });
+
+    /* arrivals, out of order */
+    packets.forEach(function(p){
+      after(p.delay, function(){
+        if (p.lost) return;
+        arrived.push(p.n);
+        chips(arrEl, arrived.map(function(n){ return {n:n, cls:"on"}; }));
+      });
+    });
+
+    var last = packets[packets.length - 1].delay;
+
+    after(last + 400, function(){
+      if (lostIdx) {
+        phase.textContent = "packet missing";
+        note.innerHTML = '<strong style="color:var(--red-t)">Packet ' + lostIdx +
+          ' never arrived.</strong> The file cannot be reordered yet — the receiving device requests it again.';
+        chips(arrEl, arrived.map(function(n){ return {n:n, cls:"on"}; })
+              .concat([{n:lostIdx, cls:"lost"}]));
+        after(1400, function(){
+          arrived.push(lostIdx);
+          phase.textContent = "resent";
+          chips(arrEl, arrived.map(function(n){
+            return {n:n, cls: n === lostIdx ? "ok" : "on"};
+          }));
+          after(700, finish);
+        });
+      } else {
+        finish();
+      }
+      function finish(){
+        phase.textContent = "reordered";
+        var order = arrived.slice().sort(function(a, b){ return a - b; });
+        chips(fixEl, order.map(function(n){ return {n:n, cls:"ok"}; }));
+        var jumbled = arrived.join(" ") !== order.join(" ");
+        note.innerHTML = jumbled
+          ? "Arrived as <span class='mono'>" + arrived.join(" ") + "</span>, reordered to <span class='mono'>" +
+            order.join(" ") + "</span> using the packet number in each header — and only once the last packet had arrived."
+          : "This time they happened to arrive in order. Send it again — they usually do not.";
+        running = false;
+      }
+    });
+  }
+
+  document.getElementById("pkSend").addEventListener("click", send);
+  document.getElementById("pkReset").addEventListener("click", reset);
+  reset();
+})();
+
+/* ------------------------------------------------------------ practice */
+(function(){
+  var mode = "pkt", right = 0, tried = 0, cur = null;
+  var qEl = document.getElementById("dQ"), inp = document.getElementById("dIn"),
+      vEl = document.getElementById("dV"), sEl = document.getElementById("dScore");
+  if (!qEl) return;
+
+  var PKT = [
+    ["Which part of a packet carries the data being sent?", "payload"],
+    ["Which part of a packet comes first?", "header"],
+    ["Which part of a packet comes last?", "trailer"],
+    ["Which part of a packet holds the error check?", "trailer"],
+    ["Which part of a packet holds the destination address?", "header"],
+    ["Which number in the header lets the packets be put back in order?", "packet number"],
+    ["Which device controls the route a packet takes?", "router"],
+    ["What is a file broken down into before it is transmitted?", "packets"]
+  ];
+  var DIR = [
+    ["A computer sends a document to a printer that never replies.", "simplex"],
+    ["A walkie-talkie: one person talks, then the other.", "half-duplex"],
+    ["A phone call where both people talk at once.", "full-duplex"],
+    ["A television broadcast to homes across a country.", "simplex"],
+    ["A video call between two people.", "full-duplex"],
+    ["A printer that sends a message back when it runs out of paper, one way at a time.", "half-duplex"],
+    ["A doorbell camera streaming to a screen that sends nothing back.", "simplex"],
+    ["Two computers exchanging files in both directions simultaneously.", "full-duplex"]
+  ];
+  var SP = [
+    ["A cable running 20 metres across a warehouse.", "serial"],
+    ["The bus between the CPU and RAM on a motherboard.", "parallel"],
+    ["A USB cable from a laptop to a mouse.", "serial"],
+    ["A connection a few centimetres long that must be as fast as possible.", "parallel"],
+    ["A link where the bits must not become skewed over distance.", "serial"],
+    ["A 30-metre run to a security monitor.", "serial"],
+    ["An internal connection inside a computer where speed matters most.", "parallel"],
+    ["A cable to a printer at the far end of a large office.", "serial"]
+  ];
+
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function newQ(){
+    vEl.textContent = " "; vEl.className = "verdict"; inp.value = "";
+    var item;
+    if (mode === "pkt")      { item = pick(PKT); qEl.innerHTML = esc(item[0]); }
+    else if (mode === "dir") { item = pick(DIR); qEl.innerHTML = "Simplex, half-duplex or full-duplex?&nbsp; <em>" + esc(item[0]) + "</em>"; }
+    else                     { item = pick(SP);  qEl.innerHTML = "Serial or parallel?&nbsp; <em>" + esc(item[0]) + "</em>"; }
+    cur = { a: item[1] };
+    if(window.csReady)inp.focus();
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+  function check(){
+    if (!cur) return;
+    var got = norm(inp.value), want = norm(cur.a);
+    if (!got) return;
+    tried++;
+    var ok = got === want ||
+             (want === "packets" && got === "packet") ||
+             (want === "packetnumber" && (got === "number" || got === "thepacketnumber"));
+    if (ok) { right++; vEl.className = "verdict ok"; vEl.innerHTML = "Correct."; }
+    else { vEl.className = "verdict no";
+      vEl.innerHTML = "Not quite — the answer is <span class='mono'>" + esc(cur.a) + "</span>."; }
+    sEl.textContent = right + " correct · " + tried + " attempted";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      mode = b.getAttribute("data-m");
+      right = 0; tried = 0; sEl.textContent = "0 correct · 0 attempted";
+      newQ();
+    });
+  });
+  document.getElementById("dCheck").addEventListener("click", check);
+  document.getElementById("dNext").addEventListener("click", newQ);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  newQ();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

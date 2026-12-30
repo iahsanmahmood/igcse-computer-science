@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10b Building a logic circuit</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#3E7D6B; --topicbg:#EBF4F1;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9BBBB2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#9BBBB2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- logic gates, written for topic 10 --------------------------
+   * Objective 1 is "identify and USE the standard symbols", and the
+   * syllabus prints them in section 4. So the page shows the real
+   * shapes, rendered from the same SVG the decks use — a labelled box
+   * would be teaching the one thing the objective rules out. */
+  .gates{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    margin:18px 0}
+  .gatecard{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px 12px;
+    background:var(--white); text-align:center}
+  .gatecard img{width:118px; height:auto; display:block; margin:0 auto 8px}
+  .gatecard b{display:block; font-family:var(--fd); font-size:15px;
+    color:var(--topic-t); letter-spacing:0}
+  .gatecard span{display:block; font-size:13px; color:var(--muted); margin-top:3px;
+    min-height:2.6em}
+  .gatecard table{margin:9px auto 0; border-collapse:separate; border-spacing:2px;
+    font-family:var(--fm); font-size:13px; min-width:0; width:auto}
+  .gatecard th{--topic-t:#9BBBB2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; padding:2px 8px; border-radius:3px;
+    font-family:var(--fd); font-size:13px; border:0}
+  .gatecard th.o{background:var(--topic);color:var(--tfg)}
+  .gatecard td{background:var(--soft); padding:2px 8px; border-radius:3px; border:0}
+  .gatecard td.o{background:var(--topicbg); font-weight:700; color:var(--ink)}
+
+  .tt{border-collapse:separate; border-spacing:3px; margin:14px 0;
+    font-family:var(--fm); font-size:14px; min-width:0; width:auto}
+  .tt th{--topic-t:#9BBBB2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:6px 14px; border-radius:4px; border:0}
+  .tt th.o{background:var(--topic);color:var(--tfg)}
+  .tt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:6px 14px; text-align:center}
+  .tt tr:nth-child(even) td{background:var(--soft)}
+  .tt td.o{font-weight:700}
+  .tt td.ok{background:var(--goodbg); border-color:var(--good); color:var(--good-t)}
+  .tt td.no{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .tt td.btn{cursor:pointer; user-select:none; font-weight:700; color:var(--muted)}
+  .tt td.btn:hover{border-color:var(--topic); color:var(--ink)}
+  .ttwrap{overflow-x:auto}
+  .exprline{font-family:var(--fm); font-size:17px;
+    color:var(--ink); font-weight:700; margin:0 0 4px}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#3E7D6B;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#397362;--tint:#E6EEEC;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EAF1EF;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#397362;--q-on:#FFFFFF;--q-fill:#3E7D6B;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#3E7D6B;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9BBBB2;--tint:#243741;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#243741;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9BBBB2;--q-on:#25304A;--q-fill:#3E7D6B;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#3E7D6B;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#397362;--tint:#E6EEEC;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EAF1EF;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9BBBB2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">10b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 · Topic 10 Boolean logic</p>
+    <h1>Building a logic circuit</h1>
+    <p class="lede">Count the gates. That number is the mark total &mdash; and it has been, in
+    every logic expression the papers have printed since 2023.</p>
+    <div class="meta">
+      <span>Syllabus 10 objective 3(a)</span>
+      <span>3 hours</span>
+      <span>15 of the 25 Paper&nbsp;2 papers</span>
+      <span>61 gates · 61 marks</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M58 78h54M58 142h54M210 110h36" fill="none" stroke="#25304A" stroke-width="5"/><path d="M110 46h42c40 0 66 28 66 64s-26 64-66 64h-42z" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="26" y="60" width="36" height="36" rx="9" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="44" y="85" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">1</text><rect x="26" y="124" width="36" height="36" rx="9" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="44" y="149" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">1</text><circle cx="270" cy="110" r="24" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M270 68V54M300 80l10-10M300 140l10 10M270 152v14" fill="none" stroke="#25304A" stroke-width="5"/><text x="158" y="118" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">AND</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-question"><i></i><span>The question, word for word</span></a></li><li><a href="#sec-method"><i></i><span>Brackets are the drawing order</span></a></li><li><a href="#sec-rails"><i></i><span>A letter used twice is one rail that branches</span></a></li><li><a href="#sec-not"><i></i><span>NOT a letter, or NOT a whole bracket</span></a></li><li><a href="#sec-marks"><i></i><span>One mark for each correct gate</span></a></li><li><a href="#sec-countw"><i></i><span>Practice &mdash; count the gates</span></a></li><li><a href="#sec-orderw"><i></i><span>Practice &mdash; the drawing order</span></a></li><li><a href="#sec-statement"><i></i><span>Starting from a problem statement</span></a></li><li><a href="#sec-fromtable"><i></i><span>And from a truth table</span></a></li><li><a href="#sec-loses"><i></i><span>Where this question loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>The words this unit uses</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objective 3(a) of syllabus section 10. Unit 10a was the six gates and
+  their tables; 10c is the other direction &mdash; completing a table and writing an expression
+  back out of a circuit.</p>
+  <ol class="steps">
+    <li><strong>Draw a logic circuit from a logic expression</strong>, gate by gate, working
+    from the inside out.</li>
+    <li><strong>Wire a letter used twice as one rail that branches</strong>, not as two separate
+    inputs.</li>
+    <li><strong>Handle a NOT in front of a bracket</strong> differently from a NOT in front of a
+    letter.</li>
+    <li><strong>Count the gates before you draw</strong>, and use that count to check you have
+    read the expression correctly.</li>
+    <li><strong>Build a circuit from a problem statement, and from a truth table.</strong></li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The one figure worth memorising</span>
+    <p>Across the <strong>fourteen</strong> logic expressions the papers have printed since
+    2023, the number of <em>gates</em> equals the number of <em>marks</em> every single time:
+    <strong>61 gates, 61 marks</strong>. Nine of those questions are worth [4] and five are
+    worth [5]. No other question on Paper&nbsp;2 hands you a self-check like that.</p>
+  </div>
+
+  <p>The syllabus wording for this unit is objective 3(a): <em>&ldquo;Use logic gates to create
+  given logic circuits from a: (i) problem statement (ii) logic expression (iii) truth
+  table&rdquo;</em>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-question">
+  <h2><span class="num">1</span> The question, word for word</h2>
+  <p class="subtitle">Fifteen of the 25 Paper&nbsp;2 papers print it, and the wording barely
+  moves between series.</p>
+
+  <div class="codeblock">Consider the logic expression:
+
+      X = (A AND B) XOR (B OR NOT C)
+
+  (a)  Draw a logic circuit for this logic expression.
+
+       Each logic gate must have a maximum of two inputs.
+       Do not simplify this logic expression.                       [4]</div>
+
+  <p>Those last two lines are not boilerplate. Each one is a rule being handed to you, and each
+  one is printed in <strong>all fifteen</strong> circuit questions in the corpus.</p>
+
+  <div class="note key">
+    <span class="lab">&ldquo;A maximum of two inputs&rdquo;</span>
+    <p>If you find yourself wanting one AND gate with three wires going into it, you need
+    <em>two</em> AND gates instead. The syllabus says the same thing twice: <em>&ldquo;All other
+    gates are limited to two inputs&rdquo;</em> and <em>&ldquo;Logic circuits will be limited to
+    a maximum of three inputs and one output&rdquo;</em>.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">&ldquo;Do not simplify&rdquo;</span>
+    <p>All fifteen circuit questions say this &mdash; eight as <em>&ldquo;Do not simplify this
+    logic expression&rdquo;</em>, six as <em>&ldquo;&hellip;the logic expression&rdquo;</em> and
+    one, November 2023 Paper&nbsp;23, as <em>&ldquo;Do not attempt to simplify this logic
+    expression&rdquo;</em>. Simplifying is not just unnecessary. The marks are attached to the
+    gates, so a cleverer circuit with fewer gates scores fewer marks.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-method">
+  <h2><span class="num">2</span> Brackets are the drawing order</h2>
+  <p class="subtitle">You read an expression left to right. You draw it inside out.</p>
+
+  <ol class="steps">
+    <li><strong>Draw the input rails first.</strong> One labelled horizontal line per distinct
+    letter, down the left-hand side. Leave room between them.</li>
+    <li><strong>Find the gate inside the most brackets.</strong> That one is drawn first, and it
+    sits furthest left.</li>
+    <li><strong>Work outwards, one layer at a time.</strong> Each gate takes its inputs from the
+    rails or from the output of a gate already drawn.</li>
+    <li><strong>The gate outside every bracket is last</strong>, furthest right. Its output wire
+    carries the output letter &mdash; copy whichever letter the question printed.</li>
+  </ol>
+
+  <div class="note">
+    <span class="lab">The test</span>
+    <p>Ask of each gate: <em>how many brackets is this inside?</em> The more brackets, the
+    further left it goes. In <code>X = NOT (B OR C) AND D</code> the first gate you
+    <em>see</em> is the NOT, and it is drawn <em>second</em> &mdash; reading order is not
+    drawing order.</p>
+  </div>
+
+  <h3>A worked example</h3>
+  <p>June 2025 Paper&nbsp;21 printed <code>X = (A AND B) XOR (B OR NOT C)</code> for four marks.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Order</th><th>Gate</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1st</td><td>NOT</td><td>Deepest inside the brackets &mdash; it is applied to
+        <code>C</code> before the OR touches it.</td></tr>
+        <tr><td>2nd</td><td>AND, and OR</td><td>The two arms. Either may be drawn first; they are
+        the same depth.</td></tr>
+        <tr><td>3rd</td><td>XOR</td><td>Outside both brackets, so last and furthest right. Its
+        wire carries <code>X</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-rails">
+  <h2><span class="num">3</span> A letter used twice is one rail that branches</h2>
+  <p class="subtitle">The second most common drawing error, after bracket order.</p>
+
+  <p>In <code>X = (A AND B) XOR (B OR NOT C)</code> the letter <code>B</code> appears twice. It
+  is still <strong>one input</strong>. Draw one rail labelled <code>B</code> and put a
+  <strong>junction dot</strong> where a wire branches off it to feed the second gate.</p>
+
+  <p>Drawing two rails both labelled <code>B</code> gives the circuit four inputs, which the
+  question has already ruled out. Worse, it costs marks that the gates themselves had earned:
+  the scheme reads <em>&ldquo;One mark for each correct gate, <strong>with the correct input(s)
+  as shown</strong>&rdquo;</em>, so a gate fed from an invented second rail is a gate without its
+  correct inputs.</p>
+
+  <div class="note good">
+    <span class="lab">Count the letters</span>
+    <p>Count the <em>distinct</em> letters in the expression. That is how many rails you draw,
+    however many times each one appears.</p>
+  </div>
+
+  <h3>The letters are not always A, B and C</h3>
+  <p>Ten of the fourteen printed expressions use <code>A</code>, <code>B</code>, <code>C</code>.
+  The rest use <code>R S T</code> (June 2024 Paper&nbsp;21), <code>P Q R</code> (June 2026
+  Paper&nbsp;23 and November 2024 Paper&nbsp;22) and <code>J K L</code> (November 2025
+  Paper&nbsp;22). The output letter is <code>X</code> in eight papers and <code>Z</code> in six
+  &mdash; never <code>Y</code>. The method does not change; only the labels do.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-not">
+  <h2><span class="num">4</span> NOT a letter, or NOT a whole bracket</h2>
+  <p class="subtitle">The same gate, in a very different place.</p>
+
+  <p>A <code>NOT</code> applies to <strong>whatever is immediately to its right</strong>.</p>
+
+  <div class="cards">
+    <div class="card good">
+      <h4>NOT a letter</h4>
+      <p><code>X = NOT C AND B</code></p>
+      <ul>
+        <li>The NOT sits on the <code>C</code> rail, at the far left.</li>
+        <li>It happens before anything else touches <code>C</code>.</li>
+      </ul>
+    </div>
+    <div class="card good">
+      <h4>NOT a bracket</h4>
+      <p><code>Z = NOT (B OR C) XOR A</code></p>
+      <ul>
+        <li>Build the bracket first.</li>
+        <li>The NOT goes <em>after</em> the OR, inverting its output.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>June 2026 Paper&nbsp;22 printed <code>Z = NOT (B OR NOT C) XOR (A NAND C)</code> for five
+  marks, and it has both kinds in one expression: the inner <code>NOT C</code> sits on the
+  <code>C</code> rail, and the outer <code>NOT</code> comes after the OR.</p>
+
+  <div class="note bad">
+    <span class="lab">Not on this syllabus</span>
+    <p>A NOT in front of a bracket cannot be &ldquo;pushed inside&rdquo; onto each letter. That
+    is De&nbsp;Morgan&rsquo;s law. It appears in 0 of the 25 question papers and 0 of the 24 mark
+    schemes, and here it would simply be a different circuit from the one the scheme is
+    marking.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-marks">
+  <h2><span class="num">5</span> One mark for each correct gate</h2>
+  <p class="subtitle">The published scheme, word for word.</p>
+
+  <div class="mps">
+    <div class="mp"><b>11 OF 24</b><span>&ldquo;One mark for each correct gate, with the correct
+    input(s) as shown&rdquo; &mdash; printed in that exact wording</span></div>
+    <div class="mp"><b>2 MORE</b><span>write &ldquo;with the correct inputs as shown&rdquo;,
+    without the brackets</span></div>
+    <div class="mp"><b>1 MORE</b><span>November 2025 Paper 21 writes &ldquo;One mark per correct
+    gate&rdquo;</span></div>
+    <div class="mp"><b>SO 14 OF 24</b><span>carry the per-gate rule in some wording</span></div>
+  </div>
+
+  <p>Two things follow from that one sentence.</p>
+
+  <p><strong>The marks are independent.</strong> Three gates right out of four is three marks.
+  There is no all-or-nothing anywhere in this question, so a half-finished circuit is always
+  worth drawing &mdash; and so is a circuit you are unsure about.</p>
+
+  <p><strong>&ldquo;As shown&rdquo; means the inputs count too.</strong> The right gate in the
+  right place, fed by the wrong wires, earns nothing.</p>
+
+  <h3>Count the gates before you draw</h3>
+  <p>Across the fourteen logic expressions the papers have printed since 2023, the number of
+  gates equals the mark allocation <strong>every single time</strong>: 61 gates and 61 marks.
+  Nine of the questions are worth <strong>[4]</strong> and five are worth <strong>[5]</strong>.</p>
+
+  <ol class="steps">
+    <li>Underline every gate word in the expression.</li>
+    <li>Count them.</li>
+    <li>Compare with the <code>[n]</code> at the end of the question.</li>
+    <li>If they disagree, you have misread something. Check <em>before</em> you draw.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">What a mismatch usually means</span>
+    <p>A missed <code>NOT</code>. It is the most used gate in the papers &mdash; 22 uses across
+    the fifteen printed expressions, more than any other &mdash; and it is the easiest to skim
+    past, especially a second <code>NOT</code> inside the same bracket.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Said honestly</span>
+    <p>This is a pattern in four years of papers, not a promise from Cambridge. If the count and
+    the marks ever disagree, trust the expression and draw what it says.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-countw">
+  <h2><span class="num">6</span> Practice &mdash; count the gates</h2>
+  <p class="subtitle">Every expression below is one a real paper printed. The page counts them
+  itself, so the answer comes from the expression, not from a stored number.</p>
+
+  <div class="widget">
+    <h3>How many gates?</h3>
+    <div class="askcard">
+      <p class="exprline" id="cg-expr">&nbsp;</p>
+      <p class="scoreline" id="cg-src">&nbsp;</p>
+      <p class="ask" id="cg-ask">How many logic gates does this circuit need?</p>
+    </div>
+    <div class="valbtns opts" id="cg-opts"></div>
+    <div class="fb" id="cg-fb"></div>
+    <span class="progress"><i id="cg-bar"></i></span>
+    <p class="scoreline" id="cg-score">Score: 0 / 0</p>
+    <div class="controls">
+      <button class="btn primary" id="cg-next">Next</button>
+      <button class="btn ghost" id="cg-restart">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-orderw">
+  <h2><span class="num">7</span> Practice &mdash; the drawing order</h2>
+  <p class="subtitle">Click the gates in the order you would draw them: deepest bracket first.
+  Where two gates are the same depth, either order is accepted &mdash; because on paper either
+  is correct.</p>
+
+  <div class="widget">
+    <h3>Which gate first?</h3>
+    <div class="askcard">
+      <p class="exprline" id="or-expr">&nbsp;</p>
+      <p class="ask" id="or-ask">Click the gates in drawing order.</p>
+      <p class="scoreline" id="or-picked">&nbsp;</p>
+    </div>
+    <div class="valbtns opts" id="or-opts"></div>
+    <div class="fb" id="or-fb"></div>
+    <div class="controls">
+      <button class="btn primary" id="or-next">Next expression</button>
+      <button class="btn ghost" id="or-clear">Clear</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-statement">
+  <h2><span class="num">8</span> Starting from a problem statement</h2>
+  <p class="subtitle">One paper in four years has set this &mdash; and it still wanted the
+  expression first.</p>
+
+  <p>November 2025 Paper&nbsp;21 is the only problem-statement circuit question in the corpus. It
+  prints a scenario, then a table of three rules each with a 0 meaning and a 1 meaning, and then
+  asks for <em>the expression</em> <strong>[2]</strong> before it asks for <em>the circuit</em>
+  <strong>[3]</strong>. The expression is always the middle step.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Signal words</th><th>Gate</th></tr></thead>
+      <tbody>
+        <tr><td>and · both · as well as · only if</td><td>AND</td></tr>
+        <tr><td>or · either · at least one</td><td>OR</td></tr>
+        <tr><td>not · unless · without</td><td>NOT</td></tr>
+        <tr><td>neither … nor</td><td>NOR</td></tr>
+        <tr><td>… but not both</td><td>XOR</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The November 2025 Paper&nbsp;21 scenario, worked through</h3>
+  <p>A restaurant gives a discount if the person ordering is either a student or is 65 years or
+  older. The discount can only be given if the amount of the order is $20.00 or over.</p>
+  <ul>
+    <li><code>A</code> &mdash; <strong>0</strong> is a student, <strong>1</strong> is <strong>not</strong> a student</li>
+    <li><code>B</code> &mdash; <strong>0</strong> is under 65, <strong>1</strong> is 65 years or older</li>
+    <li><code>C</code> &mdash; <strong>0</strong> is under $20.00, <strong>1</strong> is $20.00 or over</li>
+  </ul>
+  <p>Look at <code>A</code> first. The table gives a student the value <strong>0</strong>, so
+  &ldquo;a student&rdquo; is <code>NOT A</code>.
+  &ldquo;Either a student <em>or</em> 65 or older&rdquo; gives <code>(NOT A OR B)</code>, and
+  &ldquo;can <em>only</em> be given if &hellip; $20.00 or over&rdquo; gives <code>AND C</code>.
+  So <code>X = (NOT A OR B) AND C</code>: three gates, for three marks. Always read which value means
+  true before you write a letter.</p>
+
+  <div class="note warn">
+    <span class="lab">OR, not XOR</span>
+    <p>A student who is 67 still gets the discount, so being both does not disqualify anybody.
+    Only the words <em>but not both</em> make a sentence XOR. This is the decision the question
+    is really testing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-fromtable">
+  <h2><span class="num">9</span> And from a truth table</h2>
+  <p class="subtitle">On the syllabus. Never once set in four years of papers.</p>
+
+  <p>Objective 3(a) lists three starting points for a circuit: a problem statement, a logic
+  expression, and a <strong>truth table</strong>. Of the fifteen circuit questions in the corpus,
+  fourteen gave an expression and one gave a problem statement. <strong>None has ever given a
+  truth table.</strong></p>
+
+  <p>It is worth five minutes anyway, because it is on the syllabus and because the method is one
+  you already have:</p>
+
+  <ol class="steps">
+    <li>Find the rows where the output is 1.</li>
+    <li>Write one AND term per row, putting NOT on each input that is 0 in that row.</li>
+    <li>Join the terms with OR.</li>
+    <li>Draw the expression you have just written.</li>
+  </ol>
+
+  <div class="note">
+    <span class="lab">Why it is probably never set</span>
+    <p>A three-input table with several 1 rows needs more gates than these circuits normally
+    have. If it is ever set, expect a small table with one or two 1 rows.</p>
+  </div>
+
+<h3>Worked example: from a truth table to a circuit</h3><div class="ttwrap"><table class="tt"><thead><tr><th>A</th><th>B</th><th class="o">X</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="o">0</td></tr><tr><td>0</td><td>1</td><td class="o">1</td></tr><tr><td>1</td><td>0</td><td class="o">1</td></tr><tr><td>1</td><td>1</td><td class="o">0</td></tr></tbody></table></div><p>The output is 1 in two rows.</p><ul><li>A = 0, B = 1 gives <code>(NOT A AND B)</code></li><li>A = 1, B = 0 gives <code>(A AND NOT B)</code></li></ul><p>Join them with OR: <code>X = (NOT A AND B) OR (A AND NOT B)</code></p><div role="img" aria-label="Circuit: NOT A and B go into an AND gate, A and NOT B go into a second AND gate, and both outputs go into an OR gate that gives X"><svg viewBox="0 0 446 206" width="446" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 172H74M74 80V172" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H52M52 34V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 34H112V34.0H126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M166 34.0H220V48.0H234" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 80H220V66.0H234" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 172H112V172.0H126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 126H220V140.0H234" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M166 172.0H220V158.0H234" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M272 57.0H328V94.0H347" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M272 149.0H328V112.0H347" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M384 103.0H414" fill="none" stroke="#4A566B" stroke-width="1.8"/><circle cx="52" cy="34" r="3.6" fill="#1D2430"/><circle cx="74" cy="172" r="3.6" fill="#1D2430"/><path d="M126 18.0L156 34.0L126 50.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="161" cy="34.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="144" y="67.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOT</text><path d="M234 39.0H254A18 18 0 0 1 254 75.0H234Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="252" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">AND</text><path d="M126 156.0L156 172.0L126 188.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="161" cy="172.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="144" y="205.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOT</text><path d="M234 131.0H254A18 18 0 0 1 254 167.0H234Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="252" y="182.0" font-size="11.5" text-anchor="middle" fill="#4A566B">AND</text><path d="M342 85.0H352Q374 87.0 384 103.0Q374 119.0 352 121.0H342Q353 103.0 342 85.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="360" y="136.0" font-size="11.5" text-anchor="middle" fill="#4A566B">OR</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">A</text><text x="18" y="178" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">B</text><text x="428" y="109.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg></div><p>If you recognise the table of a single gate, you can use that gate. This is the table for <strong>XOR</strong>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">10</span> Where this question loses marks</h2>
+  <p class="subtitle">Five of them, and four are drawing habits rather than logic.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>1 · Reading order</h4>
+      <p>Drawing the gate outside the brackets first, on the left, so every wire afterwards has
+      to double back. Usually costs two or three marks, because the inputs end up wrong.</p>
+    </div>
+    <div class="card bad">
+      <h4>2 · A second rail</h4>
+      <p>A repeated letter drawn as two separate inputs. Costs the mark for every gate that rail
+      feeds &mdash; the gates are right, their inputs are not.</p>
+    </div>
+    <div class="card bad">
+      <h4>3 · A missing circle</h4>
+      <p>NAND drawn as AND, NOR drawn as OR. One pen stroke, one mark. The same error as in
+      unit 10a.</p>
+    </div>
+    <div class="card bad">
+      <h4>4 · Simplifying</h4>
+      <p>Fewer gates means fewer marks, and all fifteen circuit questions tell you not to.</p>
+    </div>
+    <div class="card bad">
+      <h4>5 · A three-input gate</h4>
+      <p>One AND with A, B and C all going in. &ldquo;Each logic gate must have a maximum of two
+      inputs&rdquo; &mdash; so use two AND gates.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">Twelve questions. Answer out loud before you click.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Set</label>
+      <select id="drill-mode">
+        <option value="all">All</option>
+        <option value="dr">Drawing</option>
+        <option value="mk">Marks</option>
+        <option value="st">Statements</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">GLOSSARY</span> The words this unit uses</h2>
+  <dl>
+    <dt>Logic circuit</dt>
+    <dd>Gates joined by wires, with up to three inputs and exactly one output.</dd>
+    <dt>Rail</dt>
+    <dd>The horizontal line carrying one input across the circuit. One rail per distinct
+    letter.</dd>
+    <dt>Junction</dt>
+    <dd>The dot marking the place where a wire branches off a rail. Wires that merely cross have
+    no dot and are not connected.</dd>
+    <dt>Arm</dt>
+    <dd>One of the two halves of a bracketed expression, each feeding the final gate. All
+    fourteen printed expressions have exactly two arms.</dd>
+    <dt>Simplify</dt>
+    <dd>Rewriting an expression to use fewer gates. Forbidden here, and penalised, because the
+    marks are attached to the gates as written.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li><strong>The syllabus.</strong> 0478 for 2026, 2027 and 2028, topic 10, page 31.
+    Objective 3(a) is <em>&ldquo;Use logic gates to create given logic circuits from a: (i)
+    problem statement (ii) logic expression (iii) truth table&rdquo;</em>. The guidance adds
+    <em>&ldquo;Circuits must be drawn for the statement given, without simplification&rdquo;</em>
+    and <em>&ldquo;Logic circuits will be limited to a maximum of three inputs and one
+    output&rdquo;</em>.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 24 mark schemes are Paper&nbsp;2</strong>,
+    and that is the denominator of every figure on this page. Every count was taken on text with
+    the line breaks flattened, because the papers wrap these sentences mid-phrase and a
+    line-by-line search undercounts them.</li>
+    <li><strong>15 of the 25</strong> papers print <em>&ldquo;Draw a logic circuit&rdquo;</em>.
+    All fifteen also print <em>&ldquo;Each logic gate must have a maximum of two inputs.&rdquo;</em>
+    and an instruction not to simplify.</li>
+    <li><strong>14 of those 15</strong> open <em>&ldquo;Consider the logic expression:&rdquo;</em>.
+    One, November 2025 Paper&nbsp;21, gives a rules table instead and asks for the expression [2]
+    before the circuit [3]. None gives a truth table.</li>
+    <li><strong>61 gates, 61 marks.</strong> The fourteen printed expressions were parsed and
+    their gates counted, then compared with the mark allocation printed beside each one. They
+    match in all fourteen. Nine questions are worth [4] and five are worth [5]; the
+    problem-statement one is worth [3] because the expression was marked separately.</li>
+    <li><strong>The mark scheme.</strong> <em>&ldquo;One mark for each correct gate, with the
+    correct input(s) as shown&rdquo;</em> appears word for word in <strong>11 of the 24</strong>
+    mark schemes; two write <em>&ldquo;the correct inputs&rdquo;</em> without the brackets and
+    one writes <em>&ldquo;One mark per correct gate&rdquo;</em>, so the rule is there in some
+    wording in 14.</li>
+    <li><strong>The letters.</strong> A/B/C in ten of the fourteen expressions; R/S/T, P/Q/R and
+    J/K/L in the rest. The output is X in eight papers and Z in six.</li>
+    <li><strong>Simplification, A.B notation, De Morgan and Karnaugh maps:</strong> searched
+    across all 49 Paper&nbsp;2 documents. Zero occurrences.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/design-your-own-logic-gates-circuits/" target="_blank" rel="noopener"><strong>Design your own logic circuit &#8599;</strong><span>Turn a written problem into a circuit.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://academo.org/demos/logic-gate-simulator/" target="_blank" rel="noopener"><strong>Logic gate simulator &#8599;</strong><span>Test every row of a truth table on a real circuit.</span><small>Academo · free · opens in a new tab</small></a><a href="https://www.101computing.net/logic-gates-challenges/" target="_blank" rel="noopener"><strong>Logic gate challenges &#8599;</strong><span>Extra practice when the examples here are easy.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="10b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 22 marks, about 25 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the number of inputs that an AND gate can have in this syllabus, and the number of inputs that a NOT gate has.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Two&nbsp;[1]. A NOT gate has one&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which gate is drawn first for the expression X = (A NAND B) OR C.</p><div class="o2"><label class="op"><b>A</b><span>AND</span><input type="checkbox"></label><label class="op"><b>B</b><span>NAND</span><input type="checkbox"></label><label class="op"><b>C</b><span>NOT</span><input type="checkbox"></label><label class="op"><b>D</b><span>OR</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Draw a logic circuit for the expression <b>X = (A AND B) OR NOT C</b>. Do not simplify it.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 3: your answer"></textarea><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><svg viewBox="0 0 360 160" width="360" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 126H96M96 126V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 80H74M74 80V80" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H52M52 34V34" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 34H134V48.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 80H134V66.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M96 126H134V126.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M186 57.0H242V82.5H261" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M188 126.0H242V100.5H261" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M298 91.5H328" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M148 39.0H168A18 18 0 0 1 168 75.0H148Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">AND</text><path d="M148 110.0L178 126.0L148 142.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="183" cy="126.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="159.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOT</text><path d="M256 73.5H266Q288 75.5 298 91.5Q288 107.5 266 109.5H256Q267 91.5 256 73.5Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="274" y="124.5" font-size="11.5" text-anchor="middle" fill="#4A566B">OR</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">A</text><text x="18" y="86" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">B</text><text x="18" y="132" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">C</text><text x="342" y="97.5" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg><p>One mark for each correct gate with the correct inputs.</p><div class="self" data-m="3" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Draw a logic circuit for the expression <b>X = (A XOR B) NAND (B NOR C)</b>. Do not simplify it.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><svg viewBox="0 0 366 206" width="366" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 172H96M96 172V172" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 80H74M74 80V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H52M52 34V34" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 34H134V48.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 80H134V66.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 126H134V140.0H153" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M96 172H134V158.0H153" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M190 57.0H242V94.0H256" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M200 149.0H242V112.0H256" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M304 103.0H334" fill="none" stroke="#4A566B" stroke-width="1.8"/><circle cx="74" cy="80" r="3.6" fill="#1D2430"/><path d="M148 39.0H158Q180 41.0 190 57.0Q180 73.0 158 75.0H148Q159 57.0 148 39.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><path d="M141 39.0Q152 57.0 141 75.0" fill="none" stroke="#1D2430" stroke-width="2"/><text x="166" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">XOR</text><path d="M148 131.0H158Q180 133.0 190 149.0Q180 165.0 158 167.0H148Q159 149.0 148 131.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="195" cy="149.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="182.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOR</text><path d="M256 85.0H276A18 18 0 0 1 276 121.0H256Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="299" cy="103.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="274" y="136.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NAND</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">A</text><text x="18" y="86" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">B</text><text x="18" y="178" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">C</text><text x="348" y="109.0" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg><p>One mark for each correct gate with the correct inputs.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A greenhouse fan (X) is on when the temperature is high (T = 1) and the window is not open (W = 0), or when the switch is on (S = 1), or both.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Write the logic expression.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>X = (T AND NOT W) OR S<br>One mark for each correct gate.</p><div class="self" data-m="3" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Draw the logic circuit.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><svg viewBox="0 0 468 160" width="468" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 80H96M96 80V80" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H74M74 34V34" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 126H52M52 126V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M96 80H134V80.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 34H242V48.0H256" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M188 80.0H242V66.0H256" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M294 57.0H350V82.5H369" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 126H350V100.5H369" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M406 91.5H436" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M148 64.0L178 80.0L148 96.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="183" cy="80.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="113.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOT</text><path d="M256 39.0H276A18 18 0 0 1 276 75.0H256Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="274" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">AND</text><path d="M364 73.5H374Q396 75.5 406 91.5Q396 107.5 374 109.5H364Q375 91.5 364 73.5Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="382" y="124.5" font-size="11.5" text-anchor="middle" fill="#4A566B">OR</text><text x="18" y="132" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">S</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">T</text><text x="18" y="86" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">W</text><text x="450" y="97.5" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg><p>One mark for each correct gate with the correct inputs.</p><div class="self" data-m="3" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><div class="q"><b class="n">6</b><div><p>A safe (X) opens only when the key is turned (K = 1), the code is correct (C = 1) and the alarm is not active (A = 0). Write the logic expression.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>X = (K AND C) AND NOT A<br>One mark for each correct gate.</p><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Draw a logic circuit for the expression <b>X = NOT (A AND B) OR C</b>. Do not simplify it.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p>The student changed NOT (A AND B) to one NAND gate:</p><svg viewBox="0 0 360 160" width="360" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 126H96M96 126V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 80H74M74 80V80" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H52M52 34V34" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 34H134V48.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 80H134V66.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M196 57.0H242V82.5H261" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M96 126H242V100.5H261" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M298 91.5H328" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M148 39.0H168A18 18 0 0 1 168 75.0H148Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="191" cy="57.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NAND</text><path d="M256 73.5H266Q288 75.5 298 91.5Q288 107.5 266 109.5H256Q267 91.5 256 73.5Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="274" y="124.5" font-size="11.5" text-anchor="middle" fill="#4A566B">OR</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">A</text><text x="18" y="86" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">B</text><text x="18" y="132" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">C</text><text x="342" y="97.5" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this circuit does not earn full marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>The circuit must show every gate in the expression: AND, NOT and OR. The student has simplified it&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Draw the correct circuit.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><svg viewBox="0 0 468 160" width="468" style="max-width:100%;height:auto;display:block;margin:6px auto" font-family="Arimo,Arial,sans-serif"><path d="M30 126H96M96 126V126" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 80H74M74 80V80" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M30 34H52M52 34V34" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M52 34H134V48.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M74 80H134V66.0H148" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M186 57.0H242V57.0H256" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M296 57.0H350V82.5H369" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M96 126H350V100.5H369" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M406 91.5H436" fill="none" stroke="#4A566B" stroke-width="1.8"/><path d="M148 39.0H168A18 18 0 0 1 168 75.0H148Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="166" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">AND</text><path d="M256 41.0L286 57.0L256 73.0Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><circle cx="291" cy="57.0" r="5" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="274" y="90.0" font-size="11.5" text-anchor="middle" fill="#4A566B">NOT</text><path d="M364 73.5H374Q396 75.5 406 91.5Q396 107.5 374 109.5H364Q375 91.5 364 73.5Z" fill="#fff" stroke="#1D2430" stroke-width="2" stroke-linejoin="round"/><text x="382" y="124.5" font-size="11.5" text-anchor="middle" fill="#4A566B">OR</text><text x="18" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">A</text><text x="18" y="86" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">B</text><text x="18" y="132" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">C</text><text x="450" y="97.5" font-size="17" font-weight="700" text-anchor="middle" fill="#1D2430">X</text></svg><p>One mark for each correct gate with the correct inputs.</p><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="10b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 10b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="10a.html">Previous unit<strong>10a Logic gates and their truth tables</strong></a><a class="nx" href="10c.html">Next unit<strong>10c Completing a truth table</strong></a></nav></div>
+
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook.
+ *
+ * Two of the three widgets shuffle. A widget whose order cannot be
+ * pinned down cannot be checked against anything, so the page reads
+ * one setting out of the URL:
+ *
+ *   #fixed=1    no shuffling — every queue comes out in source order
+ *
+ * Students never type it. It exists so that check-10b-notes-widgets.js
+ * can drive the real widgets and know what the answer should be.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * The expression engine.
+ *
+ * The widgets below do not store answers. They PARSE the expression
+ * and work the answer out, which is the only way a page like this can
+ * be checked against anything: expect-10b.py parses the same
+ * expressions again in Python, and check-10b.js a third time in
+ * JavaScript, and all three must agree.
+ * ---------------------------------------------------------------- */
+var BIN = ["AND", "OR", "NAND", "NOR", "XOR"];
+
+function tokenise(src) {
+  return String(src).toUpperCase().replace(/[()]/g, " $& ").split(/\s+/).filter(Boolean);
+}
+
+function parseExpr(src) {
+  var s = String(src), out = "X", body = s;
+  var eq = s.indexOf("=");
+  if (eq > 0) { out = s.slice(0, eq).trim(); body = s.slice(eq + 1); }
+  var t = tokenise(body), i = 0;
+
+  function peek() { return t[i]; }
+  function take() { i += 1; return t[i - 1]; }
+
+  function atom() {
+    var k = peek();
+    if (k === "NOT") { take(); return { op: "NOT", x: atom() }; }
+    if (k === "(") {
+      take();
+      var e = expr();
+      if (peek() !== ")") throw new Error("missing a closing bracket");
+      take();
+      return e;
+    }
+    if (!k || !/^[A-Z]$/.test(k)) throw new Error("expected an input letter, found " + k);
+    return { v: take() };
+  }
+  function expr() {
+    var left = atom(), seen = null;
+    while (peek() && BIN.indexOf(peek()) >= 0) {
+      var op = take();
+      if (seen && seen !== op) {
+        throw new Error("two different operators without brackets: " + seen + " and " + op);
+      }
+      seen = op;
+      left = { op: op, l: left, r: atom() };
+    }
+    return left;
+  }
+  var ast = expr();
+  if (i < t.length) throw new Error("unexpected " + t[i]);
+  return { out: out, ast: ast, src: s };
+}
+
+function gatesOf(ast) {
+  var out = [];
+  (function walk(n, depth) {
+    if (n.v) return;
+    if (n.op === "NOT") { walk(n.x, depth + 1); }
+    else { walk(n.l, depth + 1); walk(n.r, depth + 1); }
+    out.push(n);
+  }(ast, 0));
+  return out;
+}
+
+/* a gate's LEVEL is how far it is from the rails: level 1 gates take
+ * only input letters, level 2 takes a level-1 output, and so on. It is
+ * the drawing order and the left-to-right position on the page. */
+function level(n) {
+  if (n.v) return 0;
+  return 1 + (n.op === "NOT" ? level(n.x) : Math.max(level(n.l), level(n.r)));
+}
+
+function gateCount(ast) { return gatesOf(ast).length; }
+
+function varsOf(ast) {
+  var seen = {};
+  (function walk(n) {
+    if (n.v) { seen[n.v] = (seen[n.v] || 0) + 1; return; }
+    if (n.op === "NOT") walk(n.x); else { walk(n.l); walk(n.r); }
+  }(ast));
+  return seen;
+}
+
+function describe(n) {
+  /* a short label for a gate, naming what goes into it */
+  function side(k) { return k.v ? k.v : k.op; }
+  if (n.op === "NOT") return "NOT (" + side(n.x) + ")";
+  return n.op + " (" + side(n.l) + ", " + side(n.r) + ")";
+}
+
+/* ------------------------------------------------------------------
+ * The bank: every expression a Paper 2 has printed since 2023, with
+ * the marks the paper gave it. Nothing here is invented.
+ * ---------------------------------------------------------------- */
+var BANK = [
+  { src: "Z = (NOT A OR B) AND (B XOR C)", paper: "June 2023 Paper 21", marks: 4 },
+  { src: "Z = (R OR NOT T) XOR (NOT S AND T)", paper: "June 2024 Paper 21", marks: 5 },
+  { src: "X = (A AND B) XOR (B OR NOT C)", paper: "June 2025 Paper 21", marks: 4 },
+  { src: "Z = NOT (B OR NOT C) XOR (A NAND C)", paper: "June 2026 Paper 22", marks: 5 },
+  { src: "X = (A OR NOT B) AND (B AND NOT C)", paper: "March 2023 Paper 22", marks: 5 },
+  { src: "X = (A XOR B) AND (NOT B AND C)", paper: "March 2024 Paper 22", marks: 4 },
+  { src: "Z = (A NAND B) XOR (NOT (NOT B NAND C))", paper: "March 2025 Paper 22", marks: 5 },
+  { src: "X = (A NAND NOT B) XOR (A NOR C)", paper: "March 2026 Paper 22", marks: 4 },
+  { src: "Z = (A NAND B) OR NOT (B XOR C)", paper: "November 2023 Paper 22", marks: 4 },
+  { src: "X = (NOT A OR NOT B) OR NOT C", paper: "November 2023 Paper 23", marks: 5 },
+  { src: "X = (NOT P OR Q) NAND (Q XOR R)", paper: "November 2024 Paper 22", marks: 4 },
+  { src: "X = (J XOR NOT K) NAND NOT L", paper: "November 2025 Paper 22", marks: 4 }
+];
+
+/* ------------------------------------------------------------------
+ * Widget 1 — count the gates.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = shuffle(BANK.slice());
+    pos = -1; score = 0; asked = 0;
+    el("cg-score").textContent = "Score: 0 / 0";
+    el("cg-bar").style.width = "0%";
+    el("cg-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("cg-expr").textContent = "Finished.";
+      el("cg-src").textContent = " ";
+      el("cg-ask").textContent = score + " out of " + asked + ".";
+      el("cg-opts").innerHTML = "";
+      el("cg-fb").className = "fb";
+      el("cg-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("cg-next").disabled = true;
+    el("cg-expr").textContent = q.src;
+    el("cg-src").textContent = " ";
+    el("cg-ask").textContent = "How many logic gates does this circuit need?";
+    el("cg-fb").className = "fb";
+
+    var right = gateCount(parseExpr(q.src).ast);
+    var opts = [];
+    for (var v = Math.max(2, right - 2); v <= right + 2 && opts.length < 5; v += 1) opts.push(v);
+    var box = el("cg-opts");
+    box.innerHTML = "";
+    opts.forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = String(v);
+      b.onclick = function () { pick(v, q, right, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, right, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(right)) b.className = "opt right";
+      else if (b.textContent === String(choice)) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var p = parseExpr(q.src);
+    var names = gatesOf(p.ast).map(function (g) { return g.op; }).join(", ");
+    var fb = el("cg-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + right + " gates: " + names +
+      ".</strong> " + q.paper + " printed this expression for <strong>[" + q.marks +
+      "]</strong>" + (right === q.marks
+        ? " — the same number, as it has been in every printed expression since 2023."
+        : ".");
+    el("cg-src").textContent = q.paper;
+    el("cg-score").textContent = "Score: " + score + " / " + asked;
+    el("cg-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("cg-next").disabled = false;
+  }
+
+  el("cg-next").onclick = next;
+  el("cg-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — the drawing order.
+ *
+ * Marked by LEVEL, not by a stored sequence: two gates on the same
+ * level may be drawn in either order, and on paper both are correct,
+ * so the widget must accept both.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var queue = [], pos = -1, picked = [], gates = [], done = false;
+
+  function start() {
+    queue = shuffle(BANK.slice());
+    pos = -1;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) pos = 0;
+    build();
+  }
+
+  function build() {
+    var q = queue[pos];
+    var p = parseExpr(q.src);
+    gates = gatesOf(p.ast).map(function (g, i) {
+      return { i: i, op: g.op, lvl: level(g), label: describe(g) };
+    });
+    picked = [];
+    done = false;
+    el("or-expr").textContent = q.src;
+    el("or-ask").textContent = "Click the " + gates.length +
+      " gates in the order you would draw them.";
+    el("or-picked").textContent = " ";
+    el("or-fb").className = "fb";
+    var box = el("or-opts");
+    box.innerHTML = "";
+    shuffle(gates.slice()).forEach(function (g) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = g.label;
+      b.setAttribute("data-i", String(g.i));
+      b.onclick = function () { pick(g, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(g, b) {
+    if (done || b.disabled) return;
+    /* correct iff no UNPICKED gate has a lower level than this one */
+    var remaining = gates.filter(function (x) {
+      return picked.indexOf(x.i) < 0;
+    });
+    var lowest = remaining.reduce(function (m, x) { return Math.min(m, x.lvl); }, 99);
+    var ok = g.lvl === lowest;
+
+    var fb = el("or-fb");
+    fb.className = "fb show";
+    if (!ok) {
+      done = true;
+      var should = remaining.filter(function (x) { return x.lvl === lowest; })
+        .map(function (x) { return x.label; }).join(" or ");
+      b.className = "opt wrong";
+      fb.innerHTML = "<strong>Not yet.</strong> " + g.label + " is " + g.lvl +
+        " gates away from the rails, and " + should + " is only " + lowest +
+        ". Draw the gate that is inside the most brackets first.";
+      Array.prototype.forEach.call(el("or-opts").children, function (x) { x.disabled = true; });
+      return;
+    }
+    picked.push(g.i);
+    b.className = "opt right";
+    b.disabled = true;
+    el("or-picked").textContent = "So far: " + picked.map(function (i) {
+      return gates[i].label;
+    }).join("  →  ");
+    if (picked.length === gates.length) {
+      done = true;
+      fb.innerHTML = "<strong>All " + gates.length +
+        " in order.</strong> The last one is outside every bracket, so it sits furthest right " +
+        "and its wire carries the output letter.";
+    } else {
+      fb.innerHTML = "<strong>Yes.</strong> " + g.label + " is " + g.lvl +
+        (g.lvl === 1 ? " gate away from the rails — it takes input letters straight in."
+                     : " gates away from the rails.");
+    }
+  }
+
+  el("or-next").onclick = next;
+  el("or-clear").onclick = build;
+  start();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK3 = [
+    { set: "dr", q: "In what order do you draw the gates?",
+      a: "Innermost bracket first, furthest left",
+      w: ["Left to right, as you read it", "The biggest gate first",
+        "Output first, then work backwards"],
+      why: "You read an expression left to right. You draw it inside out." },
+    { set: "dr", q: "A letter appears twice in an expression. How many rails do you draw?",
+      a: "One, with a junction dot where it branches",
+      w: ["Two, one for each appearance", "One for each gate it feeds",
+        "Three, to be safe"],
+      why: "A second rail makes it a four-input circuit and costs the mark for every gate " +
+        "that rail feeds." },
+    { set: "dr", q: "Where does a NOT go when it sits in front of a letter?",
+      a: "On that letter's rail, at the far left",
+      w: ["After the first gate", "At the output", "It does not matter"],
+      why: "A NOT applies to whatever is immediately to its right." },
+    { set: "dr", q: "Where does a NOT go when it sits in front of a bracket?",
+      a: "After the whole bracket has been built",
+      w: ["On each letter inside the bracket", "On the first letter in the bracket",
+        "At the far left"],
+      why: "Pushing it onto each letter is De Morgan's law, which is not on this syllabus " +
+        "and would be a different circuit." },
+    { set: "dr", q: "What is the largest number of inputs a circuit on this syllabus may have?",
+      a: "Three", w: ["Two", "Four", "There is no limit"],
+      why: "“Logic circuits will be limited to a maximum of three inputs and one output.”" },
+    { set: "mk", q: "How is a circuit question marked?",
+      a: "One mark per correct gate, with the correct inputs",
+      w: ["All or nothing", "One mark for the whole circuit", "Two marks per gate"],
+      why: "Printed word for word in eleven of the 24 mark schemes." },
+    { set: "mk", q: "You get three of the four gates right. What do you score?",
+      a: "Three", w: ["Nothing", "One", "Four"],
+      why: "The marks are independent, so a half-finished circuit is always worth drawing." },
+    { set: "mk", q: "What should you do before drawing anything?",
+      a: "Count the gates and compare with the marks",
+      w: ["Draw the rails", "Simplify the expression", "Write out the truth table"],
+      why: "Across the fourteen printed expressions, gates and marks have matched every " +
+        "time — 61 and 61." },
+    { set: "mk", q: "Your gate count and the mark allocation disagree. What has probably happened?",
+      a: "You have missed a NOT",
+      w: ["The paper has a misprint", "You should simplify", "You have counted the brackets"],
+      why: "NOT is used 22 times across the fifteen expressions, more than any other gate, " +
+        "and is the easiest to skim past." },
+    { set: "st", q: "“The fan runs when it is hot and the window is not open.”",
+      a: "X = H AND NOT W",
+      w: ["X = NOT (H AND W)", "X = H NAND W", "X = NOT H AND W"],
+      why: "The NOT sits on W alone. NOT (H AND W) would run the fan on a cold day." },
+    { set: "st", q: "Which words turn an OR into an XOR?",
+      a: "… but not both", w: ["… or either", "… and also", "… at least one"],
+      why: "Without those words, being both is allowed, and that is ordinary OR." },
+    { set: "st", q: "How many of the 25 Paper 2 papers give a truth table to draw a circuit from?",
+      a: "None", w: ["About five", "About ten", "All of them"],
+      why: "Objective 3(a)(iii) allows it; four years of papers have never used it." }
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK3.filter(function (q) { return mode === "all" || q.set === mode; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.a;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : q.a + ".") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 2000);
+  }
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9b SQL</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#A85A7A; --topicbg:#F8EFF3;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- the database table, written for 9a -------------------------
+   * Deliberately NOT the .grid used for arrays in 8.2a/8.2b. A 2D array
+   * is numbered on both axes; a database table is numbered on neither.
+   * Giving them the same drawing is what produces Table[3, 2] in a SQL
+   * answer, which earns nothing anywhere in the corpus. */
+  .dbt{width:100%; border-collapse:separate; border-spacing:3px; margin:16px 0;
+    font-family:var(--fm); font-size:13.5px; min-width:0}
+  .dbt th{--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; font-weight:600; text-align:left; padding:7px 10px; border-radius:4px;
+    border:0; white-space:nowrap}
+  .dbt th.key{background:var(--topic);color:var(--tfg)}
+  .dbt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:7px 10px; white-space:nowrap}
+  .dbt tr:nth-child(even) td{background:var(--soft)}
+  .dbt td.key{background:var(--topicbg); border-color:var(--topic)}
+  .dbt td.on{background:var(--good); color:#fff; border-color:var(--good)}
+  .dbt td.dup{background:var(--badbg); border-color:var(--bad); color:var(--bad-t); font-weight:700}
+  .dbwrap{overflow-x:auto}
+  .dbcap{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--muted); margin:0 0 2px}
+
+  /* the two-question decision path */
+  .path{display:grid; gap:8px; margin:16px 0}
+  .path .step{display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 14px; background:var(--white);
+    font-size:14px}
+  .path .step b{font-family:var(--fd); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:50%; width:26px; height:26px; display:grid;
+    place-items:center}
+  .path .step.stop{border-color:var(--good)} .path .step.stop b{background:var(--good);color:#fff}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#A85A7A;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#944F6B;--tint:#F4EAEE;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#F5EDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#944F6B;--q-on:#FFFFFF;--q-fill:#A85A7A;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#A85A7A;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#D2A9BA;--tint:#3A3044;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#3A3044;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#D2A9BA;--q-on:#25304A;--q-fill:#A85A7A;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#A85A7A;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#944F6B;--tint:#F4EAEE;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#F5EDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#D2A9BA;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">9b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 9 Databases</p>
+    <h1>SQL &mdash; asking the table a question</h1>
+    <p class="lede">Three lines, nine keywords, and a mark for each clause you get right.</p>
+    <div class="meta">
+      <span>Syllabus 9 objective 4</span>
+      <span>4 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 60v98c0 14 24 24 52 24s52-10 52-24V60" fill="#fff" stroke="#25304A" stroke-width="5"/><ellipse cx="88" cy="60" rx="52" ry="22" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M36 94c0 14 24 24 52 24s52-10 52-24M36 127c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="#25304A" stroke-width="5"/><rect x="168" y="38" width="128" height="144" rx="8" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="168" y="38" width="128" height="34" rx="8" fill="#25304A"/><rect x="171" y="106" width="122" height="36" rx="0" fill="#F1DFAE"/><path d="M168 72h128M168 106h128M168 142h128M210 72v110" fill="none" stroke="#25304A" stroke-width="4"/><path d="M224 89h54M224 124h54M224 162h38M184 89h10M184 124h10M184 162h10" fill="none" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-three"><i></i><span>The three lines</span></a></li><li><a href="#sec-clauses"><i></i><span>A mark for each line you get right</span></a></li><li><a href="#sec-conditions"><i></i><span>Conditions &mdash; text, numbers, Booleans</span></a></li><li><a href="#sec-sorting"><i></i><span>ORDER BY, SUM and COUNT</span></a></li><li><a href="#sec-output"><i></i><span>Reading the output</span></a></li><li><a href="#sec-runw"><i></i><span>Try it &mdash; what does this query give back?</span></a></li><li><a href="#sec-buildw"><i></i><span>Try it &mdash; build the query</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-notthis"><i></i><span>Not on this syllabus</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objective 4 of syllabus section 9. Objectives 1 to 3 were unit 9a, and
+  everything here stands on them.</p>
+  <ol class="steps">
+    <li><strong>Read an SQL script</strong> and say in English what it asks for.</li>
+    <li><strong>Complete an SQL script</strong> so that it answers a question given in words
+    &mdash; the syllabus says <em>&ldquo;read, understand and complete structured query language
+    (SQL) scripts to query data stored in a single database table&rdquo;</em>.</li>
+    <li><strong>Write a condition</strong> that matches text, a number or a Boolean field.</li>
+    <li><strong>Give the output</strong> a query produces against a printed table, laid out the
+    way the mark scheme wants.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">Limited to nine things</span>
+    <p>The syllabus guidance for objective 4 begins <em>&ldquo;Limited to:&rdquo;</em> and then
+    lists <strong>SELECT, FROM, WHERE, ORDER BY DESCENDING, ORDER BY ASCENDING, SUM, COUNT, AND,
+    OR</strong>. That is the whole language you need. <strong></strong>All 25 Paper 2 papers have an SQL question, and 23 of them print a <code>SELECT</code> query.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-three">
+  <h2><span class="num">1</span> The three lines</h2>
+  <p class="subtitle">An English sentence with three words changed.</p>
+
+  <p>&ldquo;Show me the title and the price &middot; from the books table &middot; where the
+  author is Hamid.&rdquo; That sentence has three parts, and so does a query:</p>
+
+  <div class="codeblock"><span class="cap">The same sentence, in SQL</span>SELECT Title, Price
+FROM Books
+WHERE Author = "Hamid";</div>
+
+  <div class="mps">
+    <div class="mp"><b>SELECT</b><span>Which <strong>fields</strong> do I want back?</span></div>
+    <div class="mp"><b>FROM</b><span>Which <strong>table</strong> are they in?</span></div>
+    <div class="mp"><b>WHERE</b><span>Which <strong>records</strong> do I want?</span></div>
+  </div>
+
+  <p>SQL is not a programming language in the sense of topic 8. There is no sequence, no
+  selection, no iteration &mdash; you describe <em>what</em> you want and the database works out
+  how to fetch it. That is why a query is three lines and not thirty.</p>
+
+  <div class="note">
+    <span class="lab">Punctuation</span>
+    <p>Commas between the field names, and a <strong>semicolon</strong> at the end. Every query in
+    all 25 papers ends with one. It is not a mark point in any scheme in the corpus &mdash; write
+    it anyway, but do not panic about it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-clauses">
+  <h2><span class="num">2</span> A mark for each line you get right</h2>
+  <p class="subtitle">The single most valuable thing in this unit, and it is not about SQL.</p>
+
+  <p>The mark points for an SQL-writing question are awarded <strong>per clause</strong>. These
+  are March&nbsp;2025 Paper&nbsp;22&rsquo;s four, for one query:</p>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>the first correct field in the <code>SELECT</code> row</span></div>
+    <div class="mp"><b>MP2</b><span>the remaining correct fields in <code>SELECT</code></span></div>
+    <div class="mp"><b>MP3</b><span>correct <code>FROM MajorCity</code></span></div>
+    <div class="mp"><b>MP4</b><span>correct <code>WHERE Capital = TRUE</code></span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">So never leave it blank</span>
+    <p>A query with a perfect <code>SELECT</code> and <code>FROM</code> and a <em>wrong</em>
+    <code>WHERE</code> is <strong>three marks out of four</strong>. A blank is none. There is no
+    other question on Paper&nbsp;2 where being half right pays this well &mdash; and candidates
+    leave it blank.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Two pieces of guidance, June 2026 Paper 22</span>
+    <p><em>&ldquo;Ignore case on field names, but spelling must match names in the table.&rdquo;</em>
+    And: <em>&ldquo;Field names in SELECT line can be in any order.&rdquo;</em> So
+    <code>SELECT</code> is forgiving about case and order, and unforgiving about spelling. Copy
+    the names off the printed table.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-conditions">
+  <h2><span class="num">3</span> Conditions &mdash; text, numbers, Booleans</h2>
+  <p class="subtitle"><code>WHERE</code> is the only clause that needs a decision rather than a
+  copy, so it is where the marks go.</p>
+
+  <div class="rw">
+    <div class="col ok"><h4>Text &mdash; in quotes</h4>
+      <code>WHERE Author = "Hamid"</code>
+      <code>WHERE Continent = "Asia"</code>
+      <p style="font-size:13.5px; margin:8px 0 0">Single quotes are accepted too &mdash;
+      June&nbsp;2025 Paper&nbsp;22&rsquo;s scheme prints both.</p>
+    </div>
+    <div class="col ok"><h4>Numbers &mdash; no quotes</h4>
+      <code>WHERE Price &lt; 10</code>
+      <code>WHERE Lifespan &gt;= 10</code>
+      <p style="font-size:13.5px; margin:8px 0 0">A number in quotes is text, and text does not
+      compare as a number.</p>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">9a decides it</span>
+    <p>The field&rsquo;s <strong>data type</strong> tells you whether to quote. That is what the
+    four questions in unit 9a were for.</p>
+  </div>
+
+  <h3>The six comparisons</h3>
+  <div class="codeblock">=   equal to            &lt;&gt;  not equal to
+&lt;   less than           &gt;   greater than
+&lt;=  less than or equal   &gt;=  greater than or equal</div>
+  <p>The same six as pseudocode in topic 8. <code>&lt;&gt;</code> for &ldquo;not equal&rdquo; is
+  the one that gets forgotten.</p>
+
+  <h3>The Boolean condition &mdash; nine right answers</h3>
+  <p>Every one of these is marked <strong>correct</strong> in a published mark scheme:</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>What its scheme accepts</th></tr></thead>
+      <tbody>
+        <tr><td>June 2023 Paper 21</td><td><code>WHERE SmartTV = YES</code></td></tr>
+        <tr><td>June 2025 Paper 21</td><td><code>WHERE Return = Yes</code></td></tr>
+        <tr><td>June 2024 Paper 23</td><td><code>WHERE Airworthy = Y</code></td></tr>
+        <tr><td>March 2024 Paper 22</td><td><code>WHERE Hoist = TRUE</code></td></tr>
+        <tr><td>March 2025 Paper 22</td><td><code>WHERE Capital = TRUE</code></td></tr>
+        <tr><td>November 2025 Paper 21</td><td><code>WHERE Permission = False</code></td></tr>
+        <tr><td>November 2025 Paper 23</td><td><code>WHERE Returned = "No"</code></td></tr>
+        <tr><td>November 2024 Paper 21</td><td><code>WHERE NOT InStock</code> &mdash; and the same scheme also accepts <code>InStock = No / "No" / False</code></td></tr>
+        <tr><td>June 2024 Paper 22</td><td><code>WHERE News</code> &mdash; the bare field name</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The one rule that survives all nine</span>
+    <p style="font-size:17px"><strong>Look at the table and write what it prints.</strong></p>
+    <p>If the column shows <code>TRUE</code>, write <code>TRUE</code>. If it shows
+    <code>Yes</code>, write <code>Yes</code>. The examiner is marking whether you understood the
+    condition, not whether you guessed a house style &mdash; which is why one scheme prints three
+    different ways to earn the same mark.</p>
+  </div>
+
+  <h3>AND narrows. OR widens.</h3>
+  <p><code>AND</code> means both must be true, so fewer records come back. <code>OR</code> means
+  either may be true, so more do. Same meaning as the logical operators in 8.1d and topic 10.</p>
+
+  <div class="note bad">
+    <span class="lab">Say the field name twice</span>
+    <p><code>WHERE Author = "Hamid" OR "Aslam"</code> is wrong. Each side of an <code>OR</code>
+    needs its own complete condition: <code>WHERE Author = "Hamid" OR Author = "Aslam"</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sorting">
+  <h2><span class="num">4</span> ORDER BY, SUM and COUNT</h2>
+  <p class="subtitle">The other half of the keyword list &mdash; and it is rarer, so here are the
+  figures.</p>
+
+  <p><code>ORDER BY</code> is in <strong>5 of the 25</strong> papers; <code>SUM</code> in
+  <strong>3</strong>; <code>COUNT</code> in <strong>3</strong>. Against <code>SELECT</code>,
+  <code>FROM</code> and <code>WHERE</code> in almost every query. Learn the
+  three lines until they are automatic; then learn these.</p>
+
+  <div class="codeblock"><span class="cap">ORDER BY goes last, after WHERE</span>SELECT Title, Price
+FROM Books
+WHERE Fiction = TRUE
+ORDER BY Price DESC;</div>
+
+  <ul>
+    <li><code>ASC</code> &mdash; smallest first, A to Z. This is the default, so it is usually
+    left off: June&nbsp;2026 Paper&nbsp;23&rsquo;s scheme prints <code>ORDER BY SubjectCode
+    (ASC)</code> with the ASC in brackets for exactly that reason.</li>
+    <li><code>DESC</code> &mdash; largest first, Z to A.</li>
+    <li>The signal in the question is <em>&ldquo;in alphabetical order&rdquo;</em>,
+    <em>&ldquo;sorted by&rdquo;</em>, <em>&ldquo;from highest to lowest&rdquo;</em>. Underline it
+    before you write.</li>
+  </ul>
+
+  <div class="note bad">
+    <span class="lab">A real trap</span>
+    <p>You may sort by a field you did <strong>not</strong> select. Adding it to the
+    <code>SELECT</code> line to &ldquo;make it work&rdquo; hands back a field the question never
+    asked for &mdash; and the question almost always says <em>only</em>.</p>
+  </div>
+
+  <div class="rw">
+    <div class="col ok"><h4>SUM &mdash; adds the values</h4>
+      <code>SELECT SUM(Price)</code><code>FROM Books</code><code>WHERE Fiction = TRUE;</code>
+      <p style="font-size:13.5px; margin:8px 0 0">The field must hold numbers.</p>
+    </div>
+    <div class="col ok"><h4>COUNT &mdash; counts the records</h4>
+      <code>SELECT COUNT(Title)</code><code>FROM Books</code><code>WHERE Fiction = TRUE;</code>
+      <p style="font-size:13.5px; margin:8px 0 0">The field can be anything.</p>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">One number, not a list</span>
+    <p><code>SUM</code> and <code>COUNT</code> give back a single number. That is what makes them
+    different from every other query you write.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-output">
+  <h2><span class="num">5</span> Reading the output</h2>
+  <p class="subtitle">Objective 4&rsquo;s second note: <em>&ldquo;identifying the output given by
+  an SQL statement&rdquo;</em>.</p>
+
+  <p>This is a separate question and a separate skill: run the query in your head and write down
+  what comes back. The surprise is how it is marked. These are November&nbsp;2025
+  Paper&nbsp;22&rsquo;s three mark points, verbatim:</p>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>&ldquo;Correct data &mdash; spelt correctly&rdquo;</span></div>
+    <div class="mp"><b>MP2</b><span>&ldquo;Correct layout &mdash; three columns, with no
+      additional punctuation&rdquo;</span></div>
+    <div class="mp"><b>MP3</b><span>&ldquo;Correct order (vertical and horizontal)&rdquo;</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Two of the three marks are for layout</span>
+    <p>A student who finds exactly the right records and writes them out as a sentence loses two
+    marks of three. Lay the output out as columns and rows, in the <code>SELECT</code> order, with
+    no headings, no commas and no quotation marks.</p>
+  </div>
+
+  <div class="rw">
+    <div class="col ok"><h4>3 / 3</h4>
+      <div class="codeblock" style="margin:0">The Princesses   7.50
+Deep Water       5.99
+Paper Boats      6.25</div>
+    </div>
+    <div class="col no"><h4>1 / 3 &mdash; every value right</h4>
+      <div class="codeblock" style="margin:0">"Deep Water", 5.99; "Paper Boats",
+6.25; "The Princesses", 7.50</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-runw">
+  <h2><span class="num">6</span> Try it &mdash; what does this query give back?</h2>
+  <p class="subtitle">The page runs the query against the table it has drawn. Pin a table with
+  <code>#table=Code,Item,Price;A1,Nut,2.50;A2,Bolt,3.75</code> in the address bar.</p>
+
+  <div class="widget" id="runw">
+    <div class="controls">
+      <button id="rn-restart" class="ghost">New query</button>
+    </div>
+    <div id="rn-table"></div>
+    <div class="codeblock" id="rn-sql">&nbsp;</div>
+    <p class="ask" id="rn-ask">&nbsp;</p>
+    <div class="valbtns" id="rn-opts"></div>
+    <div id="rn-fb" class="fb"></div>
+    <p class="scoreline" id="rn-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-buildw">
+  <h2><span class="num">7</span> Try it &mdash; build the query</h2>
+  <p class="subtitle">Every wrong option is produced by making one of the published mistakes to
+  the right answer. Nothing is invented.</p>
+
+  <div class="widget" id="buildw">
+    <div class="askcard">
+      <p class="ask" id="bd-ask">&nbsp;</p>
+      <p class="arrname" id="bd-fields">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="bd-opts"></div>
+    <div id="bd-fb" class="fb"></div>
+    <span class="progress"><i id="bd-bar"></i></span>
+    <p class="scoreline" id="bd-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="bd-next" class="primary">Next</button>
+      <button id="bd-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">8</span> Recall drill</h2>
+  <p class="subtitle">The clauses, the conditions, and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="cl">The three lines</option>
+        <option value="cond">Conditions</option>
+        <option value="out">Sorting and output</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">9</span> Where marks are lost</h2>
+  <p class="subtitle">Six mistakes &mdash; and not one of them is about not understanding SQL.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>1 &middot; Leaving it blank</h4>
+      <ul><li>The marks are per clause.</li>
+      <li>A wrong <code>WHERE</code> still leaves three of four on the table.</li>
+      <li><strong>Cure:</strong> write the <code>SELECT</code> and <code>FROM</code> lines first,
+      always.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>2 &middot; An extra field in SELECT</h4>
+      <ul><li>Usually dragged in from <code>ORDER BY</code>.</li>
+      <li><strong>Cure:</strong> the question says <em>only</em>. Underline what follows it.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>3 &middot; The wrong Boolean form</h4>
+      <ul><li>Writing <code>= Yes</code> when the table prints <code>TRUE</code>.</li>
+      <li><strong>Cure:</strong> write what the table prints.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>4 &middot; Quotes in the wrong place</h4>
+      <ul><li>Quotes round a number, or none round text.</li>
+      <li><strong>Cure:</strong> the field&rsquo;s data type decides &mdash; that is 9a.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>5 &middot; Field names misspelled</h4>
+      <ul><li>Case is ignored; spelling is not.</li>
+      <li><strong>Cure:</strong> copy them off the printed table, letter by letter.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>6 &middot; An output written as prose</h4>
+      <ul><li>Two of its three marks are for layout.</li>
+      <li><strong>Cure:</strong> columns and rows, no punctuation, <code>SELECT</code> order.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-notthis">
+  <h2><span class="num">10</span> Not on this syllabus</h2>
+  <p class="subtitle">Eleven SQL keywords that earn nothing here.</p>
+
+  <p>Objective 4 says <em>&ldquo;Limited to:&rdquo;</em> and lists nine things. Everything else is
+  out, and all of it was checked against the corpus &mdash; every keyword below appears in
+  <strong>0 of the 25</strong> question papers and <strong>0 of the 24</strong> mark schemes:</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>INSERT &middot; UPDATE &middot; DELETE</h4>
+      <ul><li>They <em>change</em> a table.</li>
+      <li>This syllabus only ever queries one that already exists.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>JOIN</h4>
+      <ul><li>Combines two tables.</li>
+      <li>Objective 4 says <em>&ldquo;a single database table&rdquo;</em>, so there is nothing to
+      join to.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>GROUP BY &middot; DISTINCT &middot; LIKE</h4>
+      <ul><li>Real SQL, and not this syllabus.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>CREATE TABLE</h4>
+      <ul><li>Builds a table. You are never asked to build one.</li>
+      <li>This is why <code>TABLE</code> appears in all 25 papers and as a SQL keyword in
+      none.</li></ul>
+    </div>
+    <div class="card bad">
+      <h4>AVG &middot; MAX &middot; MIN</h4>
+      <ul><li><code>SUM</code> and <code>COUNT</code> are on the list. These three are not.</li></ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Worth saying honestly</span>
+    <p>Every SQL tutorial you will find online starts with <code>CREATE TABLE</code> and
+    <code>INSERT INTO</code>, because that is how you build a database. An hour spent on them buys
+    nothing here. <code>JOIN</code> is the first thing you would meet if you carried on &mdash;
+    and it is worth meeting.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>SQL</dt>
+    <dd>Structured Query Language &mdash; the language used to query data stored in a database
+    table.</dd>
+    <dt>Query</dt>
+    <dd>A request for particular data from a table. It gives back records, or a single number.</dd>
+    <dt>Clause</dt>
+    <dd>One line of a query: the <code>SELECT</code> clause, the <code>FROM</code> clause, the
+    <code>WHERE</code> clause, the <code>ORDER BY</code> clause. Each one earns its own mark.</dd>
+    <dt>Condition</dt>
+    <dd>The test in a <code>WHERE</code> clause that decides which records come back.</dd>
+    <dt>Output</dt>
+    <dd>What a query gives back, laid out as columns and rows in the <code>SELECT</code>
+    order.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">So that every figure on this page can be checked.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Objective 4 is on page 30 of the 2026&ndash;28 syllabus:
+    <em>&ldquo;Read, understand and complete structured query language (SQL) scripts to query data
+    stored in a single database table&rdquo;</em>, with the guidance <em>&ldquo;Limited
+    to:&rdquo;</em> followed by SELECT, FROM, WHERE, ORDER BY DESCENDING, ORDER BY ASCENDING, SUM,
+    COUNT, AND, OR, and the second note <em>&ldquo;Identifying the output given by an SQL
+    statement that will query the given contents of a database table&rdquo;</em>.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 24 mark schemes are Paper&nbsp;2</strong>,
+    and that is the denominator of every figure on this page.</li>
+    <li><strong>23 of 25</strong> papers print a <code>SELECT &hellip; FROM</code> query;
+    <strong>25 of 25</strong> set a database question of some kind. <code>ORDER BY</code> is in
+    <strong>5</strong>, <code>SUM</code> in <strong>3</strong>, <code>COUNT</code> in
+    <strong>3</strong>.</li>
+    <li><strong>The nine Boolean forms</strong> in section 3 are each quoted from the scheme of
+    the paper named beside them.</li>
+    <li><strong>INSERT, UPDATE, DELETE, JOIN, GROUP BY, DISTINCT, LIKE, CREATE, AVG, MAX and
+    MIN:</strong> searched across all 49 Paper&nbsp;2 documents. Zero occurrences of any of them.
+    No paper in the corpus queries two different tables.</li>
+    <li><strong>A warning about counting.</strong> Every keyword on this syllabus is also an
+    ordinary English word, so a case-insensitive search measures the language and not the topic.
+    <code>COUNT</code> appears in <strong>20 of the 25</strong> papers ignoring case but is the
+    SQL function in <strong>three</strong> &mdash; the other seventeen are &ldquo;count&rdquo;,
+    &ldquo;counting&rdquo;, or <code>Count</code> the pseudocode variable from topic&nbsp;8.
+    <code>TABLE</code> appears in <strong>all 25</strong> and as a SQL keyword in
+    <strong>none</strong>, because <code>CREATE TABLE</code> is not on this syllabus and every
+    &ldquo;table&rdquo; in a Paper&nbsp;2 is a trace table. <code>ORDER</code> is 14 against 5, and
+    <code>WHERE</code> matches all 25 as the English word. Every figure on this page is counted
+    case-sensitively.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.w3schools.com/sql/sql_editor.asp" target="_blank" rel="noopener"><strong>SQL editor &#8599;</strong><span>Try SELECT, WHERE, ORDER BY, SUM and COUNT.</span><small>W3Schools · free · opens in a new tab</small></a><a href="https://sqlzoo.net/wiki/SQL_Zoo" target="_blank" rel="noopener"><strong>SQLZoo &#8599;</strong><span>Start with the first SELECT exercises. JOIN is not in this syllabus.</span><small>SQLZoo · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="9b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 26 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Write the SQL keyword that matches each description.</p><div class="scroll"><table class="nm"><tr><th>What it does</th><th>Keyword</th></tr><tr><td>Chooses the fields that are displayed</td><td><input autocomplete="off" aria-label="Question 1, cell 1"></td></tr><tr><td>Names the table</td><td><input autocomplete="off" aria-label="Question 1, cell 2"></td></tr><tr><td>Gives the condition that a record must meet</td><td><input autocomplete="off" aria-label="Question 1, cell 3"></td></tr><tr><td>Sorts the results</td><td><input autocomplete="off" aria-label="Question 1, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>In this order: SELECT; FROM; WHERE; ORDER BY. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which function gives the number of records.</p><div class="o2"><label class="op"><b>A</b><span>ADD</span><input type="checkbox"></label><label class="op"><b>B</b><span>COUNT</span><input type="checkbox"></label><label class="op"><b>C</b><span>SUM</span><input type="checkbox"></label><label class="op"><b>D</b><span>TOTAL</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="note"><p>Questions 3 to 7 use this table, which is called <code>Tours</code>.</p><div class="scroll"><table class=""><tr><th>TourID</th><th>Place</th><th>Days</th><th>Cost</th><th>Guide</th></tr><tr><td>T1</td><td>Lahore</td><td>3</td><td>240</td><td>TRUE</td></tr><tr><td>T2</td><td>Hunza</td><td>6</td><td>520</td><td>TRUE</td></tr><tr><td>T3</td><td>Multan</td><td>2</td><td>150</td><td>FALSE</td></tr><tr><td>T4</td><td>Skardu</td><td>7</td><td>610</td><td>TRUE</td></tr><tr><td>T5</td><td>Swat</td><td>4</td><td>310</td><td>FALSE</td></tr><tr><td>T6</td><td>Murree</td><td>1</td><td>90</td><td>TRUE</td></tr></table></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the output of this query.</p><pre class="cd">SELECT Place, Cost
+FROM Tours
+WHERE Guide = TRUE AND Cost &lt; 300;</pre><span class="mk">[2]</span><textarea rows="3" aria-label="Question 3: your answer"></textarea><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>Lahore 240&nbsp;[1]<br>Murree 90&nbsp;[1]</p><div class="self" data-m="2" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>This query should display the place and cost of all the tours that last at least 4 days, with the most expensive first. Write the text that is missing from (1) to (4).</p><pre class="cd">SELECT Place, Cost
+<b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 1"> Tours
+WHERE Days <b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 2"> 4
+<b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 3"> Cost <b>(4)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 4">;</pre><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>(1) FROM&nbsp;[1]. (2) &gt;=&nbsp;[1]. (3) ORDER BY&nbsp;[1]. (4) DESC&nbsp;[1].</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Write an SQL statement that displays the ID and the place of every tour that has no guide or lasts more than 6 days.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">SELECT TourID, Place
+FROM Tours
+WHERE Guide = FALSE OR Days &gt; 6;</pre><ul><li>SELECT TourID, Place&nbsp;[1]</li><li>FROM Tours&nbsp;[1]</li><li>WHERE with both conditions correct&nbsp;[1]</li><li>The conditions joined with OR&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write an SQL statement that finds the total cost of all the tours that have a guide. State the result.</p><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">SELECT SUM(Cost)
+FROM Tours
+WHERE Guide = TRUE;</pre><ul><li>SELECT SUM(Cost)&nbsp;[1]</li><li>FROM Tours&nbsp;[1]</li><li>WHERE Guide = TRUE&nbsp;[1]</li><li>Result: 1460&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Write an SQL statement that displays the place and the number of days of all the tours that cost more than 300, with the cheapest first.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><pre class="cd">SELECT Place, Days
+WHERE Cost &gt; "300"
+ORDER BY Cost DESC;</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>three</b> mistakes.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>The line FROM Tours is missing&nbsp;[1]</li><li>300 is a number, so it must not have quotation marks&nbsp;[1]</li><li>DESC puts the most expensive first. It should be ASC&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct statement.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">SELECT Place, Days
+FROM Tours
+WHERE Cost &gt; 300
+ORDER BY Cost ASC;</pre><p>One mark for each correct line.</p><div class="self" data-m="4" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="9b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 9b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="9a.html">Previous unit<strong>9a Fields, records, data types and the primary key</strong></a><a class="nx" href="10a.html">Next unit<strong>10a Logic gates and their truth tables</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 9b &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * A query engine for the nine keywords objective 4 allows, and no
+ * others. It is here so the page can RUN a query against the table it
+ * has drawn instead of storing an answer beside it. expect-9b.py runs
+ * the same queries through Python's sqlite3 — a completely separate
+ * implementation written by somebody else — and the two must agree.
+ *
+ * Supported, because the syllabus says "Limited to":
+ *   SELECT <fields> | SUM(f) | COUNT(f)
+ *   FROM <table>
+ *   WHERE <cond> [AND|OR <cond>]
+ *   ORDER BY <field> [ASC|DESC]
+ * A condition is <field> <op> <literal>, or a bare Boolean field.
+ * ---------------------------------------------------------------- */
+var SQL = (function () {
+  "use strict";
+
+  function num(v) {
+    if (typeof v === "number") return v;
+    var s = String(v).trim();
+    return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+  }
+  function truthy(v) {
+    return /^(true|yes|y|1)$/i.test(String(v).trim());
+  }
+  /* compare two cell values: numerically when both look numeric, else as
+   * case-insensitive text. That is what every published scheme does. */
+  function cmp(a, b) {
+    var x = num(a), y = num(b);
+    if (x !== null && y !== null) return x < y ? -1 : (x > y ? 1 : 0);
+    var s = String(a).toLowerCase(), t = String(b).toLowerCase();
+    return s < t ? -1 : (s > t ? 1 : 0);
+  }
+
+  function parseLiteral(tok) {
+    tok = tok.trim();
+    var m = tok.match(/^"([^"]*)"$/) || tok.match(/^'([^']*)'$/);
+    return m ? m[1] : tok;
+  }
+
+  /* one condition: FIELD OP LITERAL, or a bare FIELD (Boolean) */
+  function testOne(heads, row, text) {
+    var t = text.trim();
+    var neg = false;
+    if (/^NOT\s+/i.test(t)) { neg = true; t = t.replace(/^NOT\s+/i, ""); }
+    var m = t.match(/^(\w+)\s*(<=|>=|<>|=|<|>)\s*(.+)$/);
+    if (!m) {
+      var j0 = heads.indexOf(t);
+      if (j0 < 0) throw new Error("unknown field in condition: " + t);
+      var r0 = truthy(row[j0]);
+      return neg ? !r0 : r0;
+    }
+    var j = heads.indexOf(m[1]);
+    if (j < 0) throw new Error("unknown field in condition: " + m[1]);
+    var lit = parseLiteral(m[3]);
+    var c = cmp(row[j], lit);
+    var res;
+    switch (m[2]) {
+      case "=": res = c === 0; break;
+      case "<>": res = c !== 0; break;
+      case "<": res = c < 0; break;
+      case ">": res = c > 0; break;
+      case "<=": res = c <= 0; break;
+      default: res = c >= 0;
+    }
+    return neg ? !res : res;
+  }
+
+  /* AND binds tighter than OR, as everywhere else */
+  function testWhere(heads, row, text) {
+    if (!text) return true;
+    return text.split(/\s+OR\s+/i).some(function (orPart) {
+      return orPart.split(/\s+AND\s+/i).every(function (andPart) {
+        return testOne(heads, row, andPart);
+      });
+    });
+  }
+
+  function run(table, sql) {
+    var s = String(sql).replace(/;\s*$/, "").replace(/\s+/g, " ").trim();
+    var m = s.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER BY\s+(\w+)(?:\s+(ASC|DESC))?)?$/i);
+    if (!m) throw new Error("not a query this syllabus allows: " + sql);
+    var fieldPart = m[1].trim(), where = m[3], orderField = m[4];
+    var desc = /^DESC$/i.test(m[5] || "ASC");
+
+    var rows = table.rows.filter(function (r) {
+      return testWhere(table.heads, r, where);
+    });
+
+    if (orderField) {
+      var oj = table.heads.indexOf(orderField);
+      if (oj < 0) throw new Error("unknown field in ORDER BY: " + orderField);
+      rows = rows.slice().sort(function (a, b) {
+        var c = cmp(a[oj], b[oj]);
+        return desc ? -c : c;
+      });
+    }
+
+    /* SUM / COUNT give one number back, not a list */
+    var agg = fieldPart.match(/^(SUM|COUNT)\s*\(\s*(\w+)\s*\)$/i);
+    if (agg) {
+      var aj = table.heads.indexOf(agg[2]);
+      if (aj < 0) throw new Error("unknown field: " + agg[2]);
+      if (/^COUNT$/i.test(agg[1])) return { single: String(rows.length) };
+      var total = 0;
+      rows.forEach(function (r) {
+        var v = num(r[aj]);
+        if (v === null) throw new Error("SUM over a field that is not numeric: " + agg[2]);
+        total += v;
+      });
+      return { single: (Math.round(total * 100) / 100).toFixed(2) };
+    }
+
+    var want = fieldPart === "*" ? table.heads.slice()
+      : fieldPart.split(",").map(function (f) { return f.trim(); });
+    want.forEach(function (f) {
+      if (table.heads.indexOf(f) < 0) throw new Error("unknown field: " + f);
+    });
+    return {
+      heads: want,
+      rows: rows.map(function (r) {
+        return want.map(function (f) { return r[table.heads.indexOf(f)]; });
+      }),
+    };
+  }
+
+  return { run: run, cmp: cmp, truthy: truthy };
+}());
+
+function shuffle(x) {
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+function drawDb(box, heads, rows) {
+  box.innerHTML = "";
+  var w = document.createElement("div");
+  w.className = "dbwrap";
+  var t = document.createElement("table");
+  t.className = "dbt";
+  var hr = document.createElement("tr");
+  heads.forEach(function (h) {
+    var th = document.createElement("th");
+    th.textContent = h;
+    hr.appendChild(th);
+  });
+  t.appendChild(hr);
+  rows.forEach(function (r) {
+    var tr = document.createElement("tr");
+    r.forEach(function (v) {
+      var td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  w.appendChild(t);
+  box.appendChild(w);
+}
+
+/* render a result the way a mark scheme wants it: columns and rows, no
+ * headings, no punctuation */
+function layout(res) {
+  if (res.single !== undefined) return res.single;
+  if (!res.rows.length) return "(no records)";
+  var widths = res.heads.map(function (h, j) {
+    return Math.max.apply(null, res.rows.map(function (r) { return String(r[j]).length; }));
+  });
+  return res.rows.map(function (r) {
+    return r.map(function (v, j) {
+      return j === r.length - 1 ? String(v) : String(v) + Array(widths[j] - String(v).length + 4).join(" ");
+    }).join("");
+  }).join("\n");
+}
+
+/* ------------------------------------------------------------------
+ * Widget 1 — what does this query give back?
+ *
+ * The page runs the query. It does not look an answer up. The wrong
+ * options are produced by running BROKEN versions of the same query —
+ * the condition inverted, the sort reversed, the WHERE dropped — so
+ * every distractor is a real mistake with a name.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TABLE = {
+    name: "Stock",
+    heads: ["StockID", "Item", "Supplier", "Price", "InStock"],
+    rows: [["ST11", "Nut", "Rashid", "2.50", "TRUE"],
+           ["ST04", "Bolt", "Khan", "3.75", "TRUE"],
+           ["ST22", "Washer", "Rashid", "0.95", "FALSE"],
+           ["ST08", "Screw", "Khan", "2.20", "TRUE"]],
+  };
+
+  function fromHash() {
+    var m = String(location.hash || "").match(/table=([^&]+)/);
+    if (!m) return null;
+    var parts = decodeURIComponent(m[1]).split(";").map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length; });
+    if (parts.length < 2) return null;
+    var heads = parts[0].split(",").map(function (s) { return s.trim(); });
+    var rows = parts.slice(1).map(function (p) {
+      return p.split(",").map(function (s) { return s.trim(); });
+    }).filter(function (r) { return r.length === heads.length; });
+    return rows.length ? { name: "Pinned", heads: heads, rows: rows } : null;
+  }
+
+  /* [the query, the broken versions that make the distractors] */
+  var TASKS = [
+    { sql: 'SELECT Item, Price FROM Stock WHERE Supplier = "Rashid";',
+      slips: [{ why: "cond", sql: 'SELECT Item, Price FROM Stock WHERE Supplier = "Khan";' },
+              { why: "nowhere", sql: "SELECT Item, Price FROM Stock;" },
+              { why: "fields", sql: 'SELECT Item FROM Stock WHERE Supplier = "Rashid";' }] },
+    { sql: "SELECT Item FROM Stock WHERE InStock = TRUE ORDER BY Price ASC;",
+      slips: [{ why: "sort", sql: "SELECT Item FROM Stock WHERE InStock = TRUE ORDER BY Price DESC;" },
+              { why: "cond", sql: "SELECT Item FROM Stock WHERE InStock = FALSE;" },
+              { why: "nosort", sql: "SELECT Item FROM Stock WHERE InStock = TRUE;" }] },
+    { sql: "SELECT COUNT(Item) FROM Stock WHERE InStock = TRUE;",
+      slips: [{ why: "cond", sql: "SELECT COUNT(Item) FROM Stock WHERE InStock = FALSE;" },
+              { why: "nowhere", sql: "SELECT COUNT(Item) FROM Stock;" },
+              { why: "sumcount", sql: "SELECT SUM(Price) FROM Stock WHERE InStock = TRUE;" }] },
+    { sql: "SELECT Item, Supplier FROM Stock WHERE Price < 2.50;",
+      slips: [{ why: "cond", sql: "SELECT Item, Supplier FROM Stock WHERE Price > 2.50;" },
+              { why: "nowhere", sql: "SELECT Item, Supplier FROM Stock;" },
+              { why: "fields", sql: "SELECT Item FROM Stock WHERE Price < 2.50;" }] },
+  ];
+
+  var WHY = {
+    cond: "that is what you get with the condition changed — read the WHERE line again.",
+    nowhere: "that is every record in the table: the WHERE line has been ignored.",
+    fields: "the right records, but not the fields the SELECT line asks for.",
+    sort: "the right records in the wrong order — check ASC against DESC.",
+    nosort: "the right records, but in the table's own order: the ORDER BY has been ignored.",
+    sumcount: "that is SUM, which adds the values. COUNT counts the records.",
+  };
+
+  var table = null, cur = null, score = 0, asked = 0, answered = false;
+
+  function newQuery() {
+    table = fromHash() || TABLE;
+    var t = TASKS[Math.floor(Math.random() * TASKS.length)];
+    /* a pinned table may not suit every task, so fall back to the first
+     * task that runs against it */
+    var picked = null;
+    [t].concat(TASKS).some(function (c) {
+      try {
+        var r = SQL.run(table, c.sql);
+        if (r.single !== undefined || r.rows.length) { picked = c; return true; }
+      } catch (e) { /* try the next */ }
+      return false;
+    });
+    if (!picked) { el("rn-ask").textContent = "No query fits that table."; return; }
+    cur = picked;
+    ask();
+  }
+
+  function ask() {
+    answered = false;
+    drawDb(el("rn-table"), table.heads, table.rows);
+    el("rn-sql").textContent = cur.sql;
+    el("rn-ask").textContent = "What does this query give back?";
+    el("rn-fb").className = "fb";
+    var right = layout(SQL.run(table, cur.sql));
+    var opts = [{ why: "right", text: right }];
+    cur.slips.forEach(function (s) {
+      var txt;
+      try { txt = layout(SQL.run(table, s.sql)); } catch (e) { return; }
+      if (txt === right) return;              /* a slip that is not a slip */
+      if (opts.some(function (o) { return o.text === txt; })) return;
+      opts.push({ why: s.why, text: txt });
+    });
+    var box = el("rn-opts");
+    box.innerHTML = "";
+    shuffle(opts).forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.style.whiteSpace = "pre";
+      b.style.textAlign = "left";
+      b.textContent = o.text;
+      b.onclick = function () { pick(o, right, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice.why === "right";
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice.text) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("rn-fb");
+    fb.className = "fb show";
+    fb.innerHTML = ok
+      ? "<strong>Correct.</strong> The page ran the query against the table above to work " +
+        "that out — it did not look it up."
+      : "<strong>Not that one.</strong> What you picked is " + WHY[choice.why];
+    el("rn-score").textContent = "Score: " + score + " / " + asked;
+    window.setTimeout(newQuery, 2800);
+  }
+
+  el("rn-restart").onclick = newQuery;
+  newQuery();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — build the query.
+ *
+ * The right answer is assembled from the task's own fields, table and
+ * condition; the wrong ones are made by applying the published
+ * mistakes: an extra field in SELECT, quotes round a number, no quotes
+ * round text, the clauses in the wrong order.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { ask: "list only the item and the price of everything supplied by Rashid",
+      sel: ["Item", "Price"], from: "Stock", where: 'Supplier = "Rashid"',
+      extra: "Supplier", bad: "Supplier = Rashid" },
+    { ask: "list only the item of everything that is in stock",
+      sel: ["Item"], from: "Stock", where: "InStock = TRUE",
+      extra: "InStock", bad: 'InStock = "TRUE"' },
+    { ask: "list only the title and the author of every book costing less than 7.00",
+      sel: ["Title", "Author"], from: "Books", where: "Price < 7.00",
+      extra: "Price", bad: 'Price < "7.00"' },
+    { ask: "list only the name and the town of every member who has paid",
+      sel: ["Name", "Town"], from: "Members", where: "Paid = TRUE",
+      extra: "Paid", bad: "Paid = Yes" },
+  ];
+
+  function q(t) {
+    return "SELECT " + t.sel.join(", ") + " FROM " + t.from + " WHERE " + t.where + ";";
+  }
+  function slips(t) {
+    return [
+      { why: "extra", text: "SELECT " + t.sel.concat([t.extra]).join(", ") +
+        " FROM " + t.from + " WHERE " + t.where + ";" },
+      { why: "quote", text: "SELECT " + t.sel.join(", ") + " FROM " + t.from +
+        " WHERE " + t.bad + ";" },
+      { why: "order", text: "SELECT " + t.sel.join(", ") + " WHERE " + t.where +
+        " FROM " + t.from + ";" },
+    ];
+  }
+  var WHY = {
+    extra: "a field in SELECT that the question did not ask for. The question says " +
+      "“only”, and the extra field is usually dragged in from somewhere else in " +
+      "the question.",
+    quote: "the quote marks are wrong. Text goes in quotes; numbers and the values a Boolean " +
+      "column prints do not — the field's data type decides.",
+    order: "the clauses are in the wrong order. It is always SELECT, then FROM, then WHERE.",
+  };
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = shuffle(TASKS.slice());
+    pos = -1; score = 0; asked = 0;
+    el("bd-score").textContent = "Score: 0 / 0";
+    el("bd-bar").style.width = "0%";
+    el("bd-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("bd-ask").textContent = "That is all " + queue.length + " — " + score +
+        " out of " + asked + ".";
+      el("bd-fields").textContent = "";
+      el("bd-opts").innerHTML = "";
+      el("bd-fb").className = "fb";
+      el("bd-next").disabled = true;
+      return;
+    }
+    var t = queue[pos];
+    answered = false;
+    el("bd-next").disabled = true;
+    el("bd-ask").textContent = "Complete the SQL statement to " + t.ask + ".";
+    el("bd-fields").textContent = "table: " + t.from;
+    el("bd-fb").className = "fb";
+    var right = q(t);
+    var opts = [{ why: "right", text: right }].concat(slips(t));
+    var box = el("bd-opts");
+    box.innerHTML = "";
+    shuffle(opts).forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.style.textAlign = "left";
+      b.textContent = o.text;
+      b.onclick = function () { pick(o, right, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice.why === "right";
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice.text) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("bd-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : right) + "</strong> " +
+      (ok ? "SELECT the fields, FROM the table, WHERE the condition."
+          : " What you picked has " + WHY[choice.why]);
+    el("bd-score").textContent = "Score: " + score + " / " + asked;
+    el("bd-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("bd-next").disabled = false;
+  }
+
+  el("bd-next").onclick = next;
+  el("bd-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "cl", q: "What does the SELECT clause decide?",
+      a: "Which fields come back", w: ["Which table is used", "Which records come back",
+        "What order the records are in"],
+      why: "SELECT what, FROM where, WHERE which." },
+    { set: "cl", q: "What does the FROM clause decide?",
+      a: "Which table the data comes from", w: ["Which fields come back",
+        "Which records come back", "Whether the data is sorted"],
+      why: "On this syllabus there is only ever one table to name." },
+    { set: "cl", q: "What does the WHERE clause decide?",
+      a: "Which records come back", w: ["Which fields come back", "Which table is used",
+        "What order the output is in"],
+      why: "It is the only clause that needs a decision rather than a copy." },
+    { set: "cl", q: "A four-mark SQL question is broken into how many mark points?",
+      a: "Four — one per clause, with SELECT worth two",
+      w: ["One — the query is right or wrong", "Two — SELECT and WHERE",
+        "Three — one per line"],
+      why: "March 2025 Paper 22: MP1 first field, MP2 remaining fields, MP3 FROM, MP4 WHERE." },
+    { set: "cl", q: "You cannot work out the condition. What should you do?",
+      a: "Write the query anyway — three of four marks are still there",
+      w: ["Leave it blank", "Guess a condition and cross it out", "Write it in English instead"],
+      why: "A perfect SELECT and FROM with a wrong WHERE is three marks. A blank is none." },
+    { set: "cl", q: "Does the order of the fields after SELECT matter?",
+      a: "No", w: ["Yes — it must match the table", "Yes — alphabetical order",
+        "Only when there are more than two"],
+      why: "June 2026 Paper 22: “Field names in SELECT line can be in any order.”" },
+    { set: "cl", q: "Does the spelling of a field name matter? Does its case?",
+      a: "Spelling yes, case no",
+      w: ["Both matter", "Neither matters", "Case matters, spelling does not"],
+      why: "June 2026 Paper 22: “Ignore case on field names, but spelling must match names " +
+        "in the table.”" },
+    { set: "cond", q: "Which values go in quote marks?",
+      a: "Text", w: ["Numbers", "All of them", "None of them"],
+      why: "The field's data type decides — which is what unit 9a was for." },
+    { set: "cond", q: "The table prints TRUE in a column. How do you write the condition?",
+      a: "= TRUE — write what the table prints",
+      w: ["= Yes, always", "= 1, always", "= “true” in lower case"],
+      why: "Nine different forms are marked right across the corpus. The rule that survives all " +
+        "nine is to copy what the table shows." },
+    { set: "cond", q: "What does <> mean?",
+      a: "Not equal to", w: ["Less than or greater than", "Between two values",
+        "Approximately equal to"],
+      why: "The same six comparisons as pseudocode in topic 8." },
+    { set: "cond", q: "Which returns fewer records — AND or OR?",
+      a: "AND", w: ["OR", "They return the same number", "It depends on the table"],
+      why: "AND means both must be true, so it narrows; OR means either, so it widens." },
+    { set: "cond", q: "Is WHERE Author = “Hamid” OR “Aslam” correct?",
+      a: "No — each side of OR needs its own full condition",
+      w: ["Yes", "Only if the field is text", "Only with AND instead"],
+      why: "It must read WHERE Author = “Hamid” OR Author = “Aslam”." },
+    { set: "out", q: "Where does ORDER BY go in a query?",
+      a: "Last, after WHERE", w: ["First, before SELECT", "Between SELECT and FROM",
+        "Between FROM and WHERE"],
+      why: "SELECT, FROM, WHERE, ORDER BY — always that order." },
+    { set: "out", q: "Which is the default sort direction?",
+      a: "ASC — ascending", w: ["DESC — descending", "There is no default",
+        "It depends on the data type"],
+      why: "June 2026 Paper 23 prints “ORDER BY SubjectCode (ASC)” with ASC in " +
+        "brackets for that reason." },
+    { set: "out", q: "Can you sort by a field you did not SELECT?",
+      a: "Yes", w: ["No", "Only if it is the primary key", "Only when using DESC"],
+      why: "And you should not add it to the SELECT line to “make it work” — the " +
+        "question says only." },
+    { set: "out", q: "What is the difference between SUM and COUNT?",
+      a: "SUM adds the values; COUNT counts the records",
+      w: ["SUM counts records; COUNT adds values", "They do the same thing",
+        "SUM works on text; COUNT works on numbers"],
+      why: "Both give back one number, not a list." },
+    { set: "out", q: "In an output question, how many of the three marks are for layout?",
+      a: "Two", w: ["None", "One", "All three"],
+      why: "November 2025 Paper 22: correct data, correct layout with no additional punctuation, " +
+        "correct order." },
+    { set: "out", q: "How should an output be written?",
+      a: "As columns and rows, with no punctuation",
+      w: ["As a sentence", "As a list separated by commas", "With the field names as headings"],
+      why: "“No additional punctuation” is the scheme's own phrase, and it is strict." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.a;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : q.a + ".") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 2000);
+  }
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.1b The Fetch–Decode–Execute Cycle — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8B54A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+/* ---------------- CPU explorer (3.1 onwards) ---------------- */
+.cpuwrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.cpuwrap svg{width:100%;height:auto;display:block}
+.cpuwrap .hot{cursor:pointer}
+.cpuwrap .hot rect{transition:fill-opacity .12s,stroke-width .12s}
+.cpuwrap .hot:hover rect{fill-opacity:.42;stroke-width:2.4}
+.cpuwrap .hot.sel rect{fill-opacity:.55;stroke-width:2.8}
+.cpuwrap .hot text{pointer-events:none}
+.cpuinfo{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--gold));
+  border-radius:16px;padding:16px 20px;margin-top:16px;min-height:150px}
+.cpuinfo .nm{font-family:var(--fd);font-weight:700;font-size:19px;color:var(--ink)}
+.cpuinfo .ab{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--accent,var(--gold));margin-bottom:6px}
+.cpuinfo .def{color:var(--ink);font-size:16px;margin:10px 0 0}
+.cpuinfo .why{color:var(--ink2);font-size:15px;margin:10px 0 0}
+.cpuinfo .tagrow{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.cpuhint{font-family:var(--mono);font-size:13px;color:var(--ink3);margin:0 0 12px;letter-spacing:0}
+.cpubtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cpubtns button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.cpubtns button:hover{border-color:var(--ink3);color:var(--ink)}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .cpubtns,.cpuhint{display:none} }
+
+/* ---------------- FDE simulator (3.1b) ---------------- */
+.fdewrap{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:18px}
+.fdewrap svg{width:100%;height:auto;display:block}
+.fdebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.fdebar button{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:7px 13px;cursor:pointer}
+.fdebar button:hover:not(:disabled){border-color:var(--ink3);color:var(--ink)}
+.fdebar button.primary{background:var(--gold);border-color:var(--gold);color:#0E1626;font-weight:600}
+.fdebar button:disabled{opacity:.4;cursor:default}
+.fdebar .spacer{flex:1}
+.stagetag{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  padding:4px 10px;border-radius:10px;border:1px solid var(--edge);color:var(--ink3)}
+.stagetag.on{color:#0E1626;font-weight:600}
+.stagetag.fetch.on{background:var(--gold);border-color:var(--gold)}
+.stagetag.decode.on{background:#5A9BE8;border-color:#5A9BE8}
+.stagetag.execute.on{background:var(--red);border-color:var(--red);color:var(--strong)}
+.fdesay{margin:16px 0 0;background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--gold);
+  border-radius:16px;padding:14px 18px}
+.fdesay .n{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.fdesay .t{color:var(--ink);font-size:16px;margin-top:5px}
+.fdesay .w{color:var(--ink2);font-size:14.5px;margin-top:7px}
+.regstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-top:16px}
+.regcell{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:9px 11px;transition:border-color .15s,background .15s}
+.regcell.hot{border-color:var(--gold);background:rgba(232,181,74,.14)}
+.regcell .rn{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.regcell .rv{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--ink);margin-top:3px;word-break:break-all}
+.regcell.hot .rv{color:var(--gold-t)}
+.ramtbl{width:100%;border-collapse:collapse;margin-top:16px;font-family:var(--mono);font-size:13px}
+.ramtbl th{font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);font-weight:400;
+  text-align:left;padding:7px 10px;border-bottom:1px solid var(--edge)}
+.ramtbl td{padding:7px 10px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+.ramtbl tr:last-child td{border-bottom:0}
+.ramtbl tr.hot td{background:rgba(199,123,232,.16);color:var(--ink)}
+.ramtbl td.a{color:var(--ink3);width:1%;white-space:nowrap}
+.buslamps{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.lamp{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  border:1px solid var(--edge);border-radius:10px;padding:5px 10px;color:var(--ink3)}
+.lamp.on{color:#0E1626;font-weight:600}
+.lamp.addr.on{background:var(--gold);border-color:var(--gold)}
+.lamp.data.on{background:var(--teal);border-color:var(--teal)}
+.lamp.ctrl.on{background:var(--orange);border-color:var(--orange)}
+.fdesvg .box{transition:fill-opacity .15s,stroke-width .15s}
+.fdesvg .dim .box{fill-opacity:.07}
+.fdesvg .dim text{fill:#71829F}
+.fdesvg .arrow{opacity:0;transition:opacity .15s}
+.fdesvg .arrow.on{opacity:1}
+.cyclecount{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.drill label.chk{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:15px;
+  color:var(--ink2);text-transform:none;letter-spacing:0;min-width:0}
+.drill label.chk input{width:auto;padding:0;margin:0;background:transparent;border:0;font-size:inherit;letter-spacing:0}
+@media print{ .fdebar,.buslamps{display:none} }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6E3BA;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B5C3E;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.1b</b><div>
+  <div class="kick">Topic 3 · Hardware · Unit 3.1b</div>
+  <h1>The Fetch–Decode–Execute Cycle</h1>
+  <p class="lede">Last unit you learned the cast. Here they act. Every instruction any computer has ever run went through these three stages — and the examiner marks them one movement at a time, so that is how you have to learn them.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 3.1 objective 2(b)</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#shape"><i></i><span>The shape of the whole thing</span></a></li><li><a href="#fetch"><i></i><span>Stage 1 — Fetch</span></a></li><li><a href="#decode"><i></i><span>Stage 2 — Decode</span></a></li><li><a href="#execute"><i></i><span>Stage 3 — Execute</span></a></li><li><a href="#sim"><i></i><span>Run the cycle</span></a></li><li><a href="#whole"><i></i><span>All eight steps in order</span></a></li><li><a href="#draw"><i></i><span>Drawing the diagram</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- =============================================================== SHAPE -->
+<section id="shape">
+  <div class="sechead"><span class="n">01</span><h2>The shape of the whole thing</h2><span class="obj">Objective 2(b)</span></div>
+
+  <p>The CPU does exactly three things, over and over, for as long as the computer is switched on.</p>
+
+  <pre class="work">   <u>FETCH</u>  ->  <u>DECODE</u>  ->  <u>EXECUTE</u>  ->  <i>and round again</i>
+
+   <b>fetch</b>     get the next instruction out of RAM and into the CPU
+   <b>decode</b>    work out what that instruction is asking for
+   <b>execute</b>   actually carry it out</pre>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>Why this matters beyond the marks</h4>
+      <p>This cycle is not something a computer does <em>sometimes</em>. It is what a computer <strong>is</strong>.</p>
+      <p>In unit 3.1c you will meet clock speed. A 3&nbsp;GHz processor performs <strong>three billion of these cycles every second</strong> — that number is literally a count of the loop on this page.</p>
+    </div>
+    <div class="panel y">
+      <h4>What the syllabus asks for</h4>
+      <p>Objective 2(b) wants four things, and it names them:</p>
+      <ul>
+        <li>how instructions and data are fetched from RAM, processed and executed;</li>
+        <li>storing data and addresses into <strong>specific</strong> registers;</li>
+        <li>using <strong>buses</strong> to transmit data, addresses and signals;</li>
+        <li>using <strong>units</strong> to fetch, decode and execute.</li>
+      </ul>
+      <p style="margin-top:10px">The word <em>specific</em> is doing real work. &ldquo;It goes into a register&rdquo; scores nothing. Name which one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== FETCH -->
+<section id="fetch">
+  <div class="sechead"><span class="n">02</span><h2>Stage 1 — Fetch</h2><span class="obj">Five movements</span></div>
+
+  <p>Fetch is five of the cycle's eight steps, which is why it is examined more often than the other two stages put together.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:8%">#</th><th style="width:56%">What happens</th><th>Which bus</th></tr>
+      <tr><td class="k">1</td><td>The address in the <strong>PC</strong> is copied to the <strong>MAR</strong>.</td><td>address bus</td></tr>
+      <tr><td class="k">2</td><td>The <strong>MAR</strong> sends that address to <strong>RAM</strong>.</td><td>address bus</td></tr>
+      <tr><td class="k">3</td><td>The instruction at that address is copied into the <strong>memory data register (MDR)</strong>.</td><td>data bus</td></tr>
+      <tr><td class="k">4</td><td>The <strong>PC is incremented</strong>.</td><td>—</td></tr>
+      <tr><td class="k">5</td><td>The instruction is copied from the <strong>MDR</strong> to the <strong>CIR</strong>.</td><td>data bus</td></tr>
+    </table>
+  </div>
+
+  <div class="panel o">
+    <h4>And underneath all five</h4>
+    <p>The <strong>control unit</strong> is sending control signals along the <strong>control bus</strong> the whole time. That is what makes each movement happen at the right moment, in the right order.</p>
+    <p>It is not step 6. It is the thing making steps 1 to 5 happen.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>Step 4 is a mark point on its own</h4>
+    <p>And it is the one most often left out. Ask yourself what would happen if the PC never changed: the next cycle would fetch <em>the same address</em>, and the same instruction, forever. The program would never move past its first line.</p>
+    <p>The increment is what makes a program run rather than repeat.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>The jump exception — beyond the syllabus</h4>
+    <p>A program normally runs top to bottom because of that increment. When the instruction is a <em>jump</em>, executing it writes a brand-new address into the PC, and the next cycle fetches from there instead.</p>
+    <p>That is how <code class="mono">IF</code> and <code class="mono">WHILE</code> work underneath. You are not examined on it at IGCSE — it is here because it answers the question you were about to ask.</p>
+  </div>
+</section>
+
+<!-- ============================================================== DECODE -->
+<section id="decode">
+  <div class="sechead"><span class="n">03</span><h2>Stage 2 — Decode</h2><span class="obj">One movement, two mark points</span></div>
+
+  <p>The instruction is now sitting in the CIR. It is a pattern of bits, and it means nothing until something works out which operation that pattern stands for.</p>
+
+  <div class="panel y">
+    <h4>What you write</h4>
+    <p>The instruction is in the <strong>current instruction register</strong>, having arrived from the <strong>MDR</strong>. The <strong>control unit decodes it</strong>, using the <strong>instruction set</strong>.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>Name the control unit. Every time.</h4>
+    <p>A published scheme attaches an unusually blunt note to this question: the answer <strong>must clearly state that the CU is decoding the instruction</strong>.</p>
+    <p>That note exists because so many candidates write &ldquo;the instruction is decoded&rdquo; — passive, no agent, no mark. Say who does it.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>The instruction set</h4>
+      <p>A list of all the commands that can be processed by the CPU, in machine code. It is what the control unit looks the bit pattern up against.</p>
+      <p>You meet it properly in unit 3.1c as objective 4. Here it earns you the second decode mark.</p>
+    </div>
+    <div class="panel p">
+      <h4>Opcode and operand</h4>
+      <p>An instruction splits into two halves: the <strong>opcode</strong> (what operation to perform) and the <strong>operand</strong> (what to perform it on).</p>
+      <p>A published scheme accepts &ldquo;the instruction is separated into the opcode and the operand&rdquo; as an <em>alternative</em> to mentioning the instruction set — so this is one route to the mark, not a required answer.</p>
+    </div>
+  </div>
+
+  <pre class="work"><i>one instruction, split in two</i>
+
+   ADD          0110 1101
+   <b>opcode</b>       <b>operand</b>
+   what to do   what to do it to</pre>
+</section>
+
+<!-- ============================================================= EXECUTE -->
+<section id="execute">
+  <div class="sechead"><span class="n">04</span><h2>Stage 3 — Execute</h2><span class="obj">The ALU and the accumulator</span></div>
+
+  <p>This is where the two components you learned in 3.1a finally do their job: the <strong>ALU carries out all the arithmetic and logic operations</strong>, and the <strong>accumulator stores the result of interim calculations</strong>.</p>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:8%">#</th><th style="width:56%">What happens</th><th>Which bus</th></tr>
+      <tr><td class="k">6</td><td>The <strong>CU</strong> decodes the instruction (that was stage 2) and sends a signal to the <strong>ALU</strong> to execute it.</td><td>control bus</td></tr>
+      <tr><td class="k">7</td><td>The <strong>ALU</strong> carries out the arithmetic or logic operation.</td><td>—</td></tr>
+      <tr><td class="k">8</td><td>The <strong>ACC</strong> stores the result.</td><td>data bus</td></tr>
+    </table>
+  </div>
+
+  <div class="panel g">
+    <h4>The published mark points, in the scheme's own words</h4>
+    <ul>
+      <li>Signal is sent from CIR to ALU (to execute).</li>
+      <li>CU sends a signal to RAM to fetch any data needed for the instruction.</li>
+      <li>ACC stores any data needed to execute the instruction.</li>
+      <li>ALU executes the instruction // ALU performs the mathematical or logical operation.</li>
+      <li>CIR is built into the CU.</li>
+      <li>ACC is built into the ALU.</li>
+    </ul>
+    <p style="margin-top:10px">Note the last two: they are marks for stating <em>where a component lives</em>, with no reasoning attached. On a diagram question they are close to free.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>&ldquo;The ALU does it&rdquo; is not an answer</h4>
+    <p>Say <em>what</em> it does — the arithmetic or logic operation — and say <em>where the result goes</em>: the accumulator.</p>
+  </div>
+
+  <div class="panel t">
+    <h4>Execute can go back to RAM</h4>
+    <p>Students assume the fetch stage collected everything. It did not — it collected the <em>instruction</em>. If that instruction names an address whose contents are still in memory, the CU signals RAM during execute to fetch the data as well.</p>
+    <p>Step through the simulator below with <code class="mono">LOAD 200</code> and watch exactly that happen.</p>
+  </div>
+</section>
+
+<!-- ================================================================= SIM -->
+<section id="sim">
+  <div class="sechead"><span class="n">05</span><h2>Run the cycle</h2><span class="obj">Interactive</span></div>
+
+  <p>A three-instruction program sits in RAM at addresses 100 to 102. Step through it one movement at a time and watch the registers change. Keyboard: <strong>&rarr;</strong> to step forward, <strong>&larr;</strong> to step back.</p>
+
+  <div class="fdewrap">
+    <div class="fdebar">
+      <button type="button" id="fb-back">&larr; Back</button>
+      <button type="button" id="fb-step" class="primary">Step &rarr;</button>
+      <button type="button" id="fb-cycle">Finish this cycle</button>
+      <button type="button" id="fb-reset">Reset</button>
+      <span class="spacer"></span>
+      <span class="stagetag fetch" id="tg-fetch">Fetch</span>
+      <span class="stagetag decode" id="tg-decode">Decode</span>
+      <span class="stagetag execute" id="tg-execute">Execute</span>
+    </div>
+
+    <svg class="fdesvg" id="fdesvg" viewBox="0 0 900 300" role="img" aria-label="Fetch decode execute cycle diagram">
+      <defs>
+        <marker id="ah-addr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#E8B54A"/></marker>
+        <marker id="ah-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#3FBFC4"/></marker>
+        <marker id="ah-ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#F08A3C"/></marker>
+      </defs>
+
+      <rect x="10" y="10" width="880" height="190" rx="8" fill="#16223A" fill-opacity=".45" stroke="#26355A" stroke-width="1.4" stroke-dasharray="7 5"/>
+      <text x="24" y="30" fill="#71829F" font-family="Gabarito,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">CPU</text>
+
+      <g id="u-cu" class="unit"><rect class="box" x="30" y="38" width="390" height="66" rx="7" fill="#5A9BE8" fill-opacity=".22" stroke="#5A9BE8" stroke-width="1.5"/>
+        <text x="225" y="70" text-anchor="middle" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="19" font-weight="700">CU</text>
+        <text x="225" y="89" text-anchor="middle" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="11">control unit</text></g>
+      <g id="u-alu" class="unit"><rect class="box" x="440" y="38" width="410" height="66" rx="7" fill="#E8615A" fill-opacity=".22" stroke="#E8615A" stroke-width="1.5"/>
+        <text x="645" y="70" text-anchor="middle" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="19" font-weight="700">ALU</text>
+        <text x="645" y="89" text-anchor="middle" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="11">arithmetic logic unit</text></g>
+
+      <g id="u-pc"><rect class="box" x="30" y="128" width="136" height="56" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="98" y="153" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="14" font-weight="700">PC</text>
+        <text x="98" y="173" text-anchor="middle" fill="#4ECB8F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="15" font-weight="700" id="v-pc">100</text></g>
+      <g id="u-mar"><rect class="box" x="200" y="128" width="136" height="56" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="268" y="153" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="14" font-weight="700">MAR</text>
+        <text x="268" y="173" text-anchor="middle" fill="#4ECB8F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="15" font-weight="700" id="v-mar">—</text></g>
+      <g id="u-mdr"><rect class="box" x="370" y="128" width="136" height="56" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="438" y="153" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="14" font-weight="700">MDR</text>
+        <text x="438" y="173" text-anchor="middle" fill="#4ECB8F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="15" font-weight="700" id="v-mdr">—</text></g>
+      <g id="u-cir"><rect class="box" x="540" y="128" width="136" height="56" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="608" y="153" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="14" font-weight="700">CIR</text>
+        <text x="608" y="173" text-anchor="middle" fill="#4ECB8F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="15" font-weight="700" id="v-cir">—</text></g>
+      <g id="u-acc"><rect class="box" x="710" y="128" width="136" height="56" rx="6" fill="#4ECB8F" fill-opacity=".2" stroke="#4ECB8F" stroke-width="1.5"/>
+        <text x="778" y="153" text-anchor="middle" fill="#EAF0FB" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="14" font-weight="700">ACC</text>
+        <text x="778" y="173" text-anchor="middle" fill="#4ECB8F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="15" font-weight="700" id="v-acc">0</text></g>
+
+      <g id="u-ram"><rect class="box" x="10" y="240" width="880" height="50" rx="8" fill="#C77BE8" fill-opacity=".2" stroke="#C77BE8" stroke-width="1.5"/>
+        <text x="34" y="271" fill="#EAF0FB" font-family="Gabarito,sans-serif" font-size="17" font-weight="700">RAM</text>
+        <text x="106" y="270" fill="#A8B8D4" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="12">main memory &#183; the program and its data live here, outside the CPU</text></g>
+
+      <line class="arrow" id="a1" x1="166" y1="156" x2="200" y2="156" stroke="#E8B54A" stroke-width="2.6" marker-end="url(#ah-addr)"/>
+      <line class="arrow" id="a2" x1="268" y1="184" x2="268" y2="240" stroke="#E8B54A" stroke-width="2.6" marker-end="url(#ah-addr)"/>
+      <line class="arrow" id="a3" x1="438" y1="240" x2="438" y2="184" stroke="#3FBFC4" stroke-width="2.6" marker-end="url(#ah-data)"/>
+      <line class="arrow" id="a5" x1="506" y1="156" x2="540" y2="156" stroke="#3FBFC4" stroke-width="2.6" marker-end="url(#ah-data)"/>
+      <polyline class="arrow" id="a6" points="608,128 608,116 225,116 225,104" fill="none" stroke="#F08A3C" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ah-ctrl)"/>
+      <polyline class="arrow" id="a7" points="225,104 225,116 645,116 645,104" fill="none" stroke="#F08A3C" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ah-ctrl)"/>
+      <line class="arrow" id="a8" x1="778" y1="104" x2="778" y2="128" stroke="#3FBFC4" stroke-width="2.6" marker-end="url(#ah-data)"/>
+      <line class="arrow" id="a9" x1="700" y1="240" x2="778" y2="190" stroke="#3FBFC4" stroke-width="2.6" marker-end="url(#ah-data)"/>
+    </svg>
+
+    <div class="buslamps">
+      <span class="lamp addr" id="l-addr">Address bus</span>
+      <span class="lamp data" id="l-data">Data bus</span>
+      <span class="lamp ctrl" id="l-ctrl">Control bus</span>
+      <span class="cyclecount" id="cyc" style="margin-left:auto;align-self:center">cycle 1 of 3 &#183; step 1 of 8</span>
+    </div>
+
+    <div class="fdesay" id="say" aria-live="polite">
+      <div class="n" id="say-n">Fetch &#183; step 1</div>
+      <div class="t" id="say-t">Press <strong>Step</strong> to begin.</div>
+      <div class="w" id="say-w">The PC starts holding 100 — the address of the program's first instruction.</div>
+    </div>
+
+    <div class="regstrip" id="regstrip">
+      <div class="regcell" data-r="pc"><div class="rn">PC</div><div class="rv" id="c-pc">100</div></div>
+      <div class="regcell" data-r="mar"><div class="rn">MAR</div><div class="rv" id="c-mar">—</div></div>
+      <div class="regcell" data-r="mdr"><div class="rn">MDR</div><div class="rv" id="c-mdr">—</div></div>
+      <div class="regcell" data-r="cir"><div class="rn">CIR</div><div class="rv" id="c-cir">—</div></div>
+      <div class="regcell" data-r="acc"><div class="rn">ACC</div><div class="rv" id="c-acc">0</div></div>
+    </div>
+
+    <table class="ramtbl" id="ramtbl">
+      <tr><th>Address</th><th>Contents</th><th>What it is</th></tr>
+    </table>
+  </div>
+
+  <div class="panel y" style="margin-top:18px">
+    <h4>What to watch for</h4>
+    <ul>
+      <li><strong>Step 4.</strong> The PC jumps to the next address while the instruction is still being fetched — not afterwards.</li>
+      <li><strong>Step 7 of cycle 1.</strong> <code class="mono">LOAD 200</code> has to go back to RAM for its data. Fetch only collected the instruction.</li>
+      <li><strong>Cycle 3.</strong> <code class="mono">STORE 202</code> writes <em>out</em> of the accumulator into RAM. Watch address 202 change.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- =============================================================== WHOLE -->
+<section id="whole">
+  <div class="sechead"><span class="n">06</span><h2>All eight steps in order</h2><span class="obj">Learn this list</span></div>
+
+  <pre class="work"><b>FETCH</b>
+   1   PC -> MAR                the address of the next instruction   <i>address bus</i>
+   2   MAR -> RAM               that address goes out to memory       <i>address bus</i>
+   3   RAM -> MDR               the instruction comes back            <i>data bus</i>
+   4   PC + 1                   nothing travels                       <i>—</i>
+   5   MDR -> CIR               the instruction moves on              <i>data bus</i>
+
+<b>DECODE</b>
+   6   CU decodes the CIR       using the instruction set             <i>control bus</i>
+
+<b>EXECUTE</b>
+   7   ALU carries it out       nothing travels                       <i>—</i>
+   8   result -> ACC            the accumulator holds it              <i>data bus</i></pre>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>Two steps have no arrow</h4>
+      <p>Steps <strong>4</strong> and <strong>7</strong> are things that happen <em>in place</em>: the PC increments itself, and the ALU operates inside itself. Nothing travels, so no bus is named and no arrow is drawn.</p>
+      <p>If you are counting arrows on a diagram and get six, that is why.</p>
+    </div>
+    <div class="panel g">
+      <h4>Step 4 can move</h4>
+      <p>The increment only has to happen after the address has been copied to the MAR. A published scheme gives the mark for &ldquo;the PC is incremented&rdquo; without fixing its position, so listing it at 2 or 3 is equally correct.</p>
+      <p>Step 8 cannot move: you cannot store a result you have not computed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ DRAW -->
+<section id="draw">
+  <div class="sechead"><span class="n">07</span><h2>Drawing the diagram</h2><span class="obj">Four and five marks</span></div>
+
+  <p>The most common high-value version of this question hands you a part-drawn cycle and asks you to complete it. Every mark point is a label or an arrow, so a student who can draw it from memory is collecting marks a student who can only recite cannot.</p>
+
+  <div class="panel g">
+    <h4>What the diagram must show</h4>
+    <ul>
+      <li>The boxes, labelled: <strong>PC, MAR, MDR, CIR, ACC</strong>, plus the <strong>CU</strong>, the <strong>ALU</strong> and <strong>RAM</strong>.</li>
+      <li>The movements, as arrows, each one from a named box to a named box.</li>
+      <li>The <strong>buses</strong>, labelled.</li>
+    </ul>
+  </div>
+
+  <div class="panel y">
+    <h4>The single most useful thing on this page</h4>
+    <p>The mark scheme awards the bus marks <strong>anywhere on the diagram</strong> — its own words are &ldquo;award anywhere for correct use of address bus&rdquo;, and the same for the data and control buses.</p>
+    <p>So label all three buses <em>even on a movement you are unsure of</em>. A rough diagram with three correctly labelled buses beats a tidy one with none.</p>
+  </div>
+
+  <div class="panel r">
+    <h4>Drill it properly</h4>
+    <p>Reading this page is not the same as being able to draw it. Cover the simulator, take a blank sheet, and draw the fetch stage in ninety seconds. Check it. Do it twice more.</p>
+    <p>Three attempts is usually the point at which it becomes automatic — and it stays automatic until the exam.</p>
+  </div>
+</section>
+
+<!-- =============================================================== DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">08</span><h2>Practice</h2><span class="obj">Until it is automatic</span></div>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="step" aria-pressed="true">What happens at step <em>n</em>?</button>
+      <button class="mode" type="button" data-m="bus" aria-pressed="false">Which bus?</button>
+      <button class="mode" type="button" data-m="stage" aria-pressed="false">Which stage?</button>
+      <span class="score" id="score">0 / 0</span>
+    </div>
+
+    <div class="qline" id="qline"><em>Loading&hellip;</em></div>
+
+    <div class="row" id="inputrow">
+      <input id="ans" type="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type your answer">
+      <button class="go" type="button" id="check">Check</button>
+      <button class="go ghost" type="button" id="reveal">Show answer</button>
+      <button class="go ghost" type="button" id="next">Next</button>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <details class="sol"><summary>How this is marked</summary>
+      <p style="margin-top:12px">In <em>which bus</em> and <em>which stage</em> the answer is a single word — address, data, control, or fetch, decode, execute. In <em>what happens at step n</em> you are marked on the two components involved, which are listed for you when you check. In the exam you write the full movement.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">09</span><h2>Exam technique</h2><span class="obj">How the marks come</span></div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:26%">Question type</th><th>What it wants</th></tr>
+      <tr><td class="k">label the diagram</td><td>A part-drawn cycle with boxes or arrows blank. Four or five marks, one per correct movement or label.</td></tr>
+      <tr><td class="k">complete the passage</td><td>A cloze of the whole cycle. One mark per gap, and the gaps are register names.</td></tr>
+      <tr><td class="k">describe the stage</td><td>Three or four marks. One mark per movement — so write movements, not paragraphs.</td></tr>
+      <tr><td class="k">role of one component</td><td>&ldquo;Describe the role of the MAR in the FDE cycle.&rdquo; Name what it holds, and when.</td></tr>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>The five errors that cost marks</h4>
+      <ul>
+        <li>Leaving out &ldquo;the PC is incremented&rdquo;.</li>
+        <li>Naming no bus at all — buses are separate mark points.</li>
+        <li>&ldquo;It is decoded&rdquo; with no agent; the <strong>CU</strong> must be named.</li>
+        <li>Sending the instruction to the CIR on the control bus. It is the <strong>data</strong> bus.</li>
+        <li>Writing prose. One movement per line scores; a paragraph hides the mark points.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>The habit that pays</h4>
+      <p><strong>Number your movements.</strong> The examiner is counting mark points: a numbered list of eight short movements makes them countable, a paragraph makes them hunt.</p>
+      <p>And label all three buses, even where you are unsure — the scheme awards bus marks anywhere.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">10</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div><span class="src">[4]</span>
+    <p>Describe the fetch stage of the fetch–decode–execute cycle.</p>
+    <details><summary>Answer</summary><p>The address in the PC is copied to the MAR, using the address bus. The MAR sends that address to RAM. The instruction at that address is copied into the MDR, using the data bus. The PC is incremented. The instruction is copied from the MDR to the CIR. <em>One mark per movement, maximum four. The control unit's signals on the control bus are creditable anywhere.</em></p></details></div>
+
+  <div class="q"><div class="n">2</div><span class="src">[2]</span>
+    <p>State what happens during the decode stage.</p>
+    <details><summary>Answer</summary><p>The instruction is in the CIR, having been sent there from the MDR. The control unit decodes it, using the instruction set. <em>The CU must be named — a published scheme's guidance says so explicitly.</em></p></details></div>
+
+  <div class="q"><div class="n">3</div><span class="src">[3]</span>
+    <p>Describe the execute stage.</p>
+    <details><summary>Answer</summary><p>A signal is sent from the CIR to the ALU to execute the instruction. The ALU carries out the arithmetic or logic operation. The result is stored in the accumulator. <em>Also creditable: the CU signals RAM to fetch any data the instruction needs.</em></p></details></div>
+
+  <div class="q"><div class="n">4</div><span class="src">[2]</span>
+    <p>Explain why the program counter is incremented during the fetch stage.</p>
+    <details><summary>Answer</summary><p>So that it holds the address of the next instruction, ready for the following cycle. If it did not, the same address would be sent to the MAR every cycle, the same instruction would be fetched, and the program would never move past that line.</p></details></div>
+
+  <div class="q"><div class="n">5</div><span class="src">[1]</span>
+    <p>State which bus carries an instruction from RAM to the MDR.</p>
+    <details><summary>Answer</summary><p>The data bus. <em>Instructions travel on the data bus, not the control bus — this is the commonest bus error in the subtopic.</em></p></details></div>
+
+  <div class="q"><div class="n">6</div><span class="src">[2]</span>
+    <p>Describe the role of the memory address register in the fetch–decode–execute cycle.</p>
+    <details><summary>Answer</summary><p>It stores the address of the memory location that is about to be read from or written to. During fetch it receives that address from the PC and sends it on to RAM.</p></details></div>
+
+  <div class="q"><div class="n">7</div><span class="src">[2]</span>
+    <p>A student writes: &ldquo;The instruction is sent from the MDR to the CIR using the control bus.&rdquo; Identify the error and correct it.</p>
+    <details><summary>Answer</summary><p>The bus is wrong. An instruction is carried on the <strong>data</strong> bus. The control bus carries only control signals, from the control unit to the other components.</p></details></div>
+
+  <div class="q"><div class="n">8</div><span class="src">[3]</span>
+    <p>State which two steps of the cycle involve nothing travelling between components, and explain why each one still matters.</p>
+    <details><summary>Answer</summary><p>Incrementing the PC, and the ALU carrying out the operation. The increment matters because without it the program would repeat its first instruction forever; the ALU's operation matters because it is the actual work the whole cycle exists to perform. <em>One mark for each step named, one for either explanation.</em></p></details></div>
+</section><div id="cs-wq" data-code="3.1b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the component that decodes an instruction, and the register that holds the instruction while it is decoded.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Control unit (CU)&nbsp;[1]. Current instruction register (CIR)&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show what happens first in the fetch stage.</p><label class="op"><b>A</b><span>The address in the PC is copied to the MAR.</span><input type="checkbox"></label><label class="op"><b>B</b><span>The ALU carries out a calculation.</span><input type="checkbox"></label><label class="op"><b>C</b><span>The instruction is copied from the MDR to the CIR.</span><input type="checkbox"></label><label class="op"><b>D</b><span>The result is stored in the ACC.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the numbers 1 to 6 in the table to put the steps in the correct order.</p><div class="scroll"><table class="od"><tr><th>Step</th><th class="c">Number</th></tr><tr><td>The instruction is copied to the CIR.</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>The address in the PC is copied to the MAR.</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>The instruction is executed.</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>The instruction is sent to the MDR on the data bus.</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr><tr><td>The address is sent to RAM on the address bus.</td><td><input autocomplete="off" aria-label="Question 3, cell 5"></td></tr><tr><td>The control unit decodes the instruction.</td><td><input autocomplete="off" aria-label="Question 3, cell 6"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 4, 1, 6, 3, 2, 5. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>The program counter (PC) contains 30. The instruction <code>ADD 7</code> is stored at address 30 in RAM. Complete the table to show the contents of each register at the end of the fetch stage.</p><div class="scroll"><table class="sm"><tr><th>Register</th><th>Contents</th></tr><tr><td>PC</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>MAR</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>MDR</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>CIR</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: 31; 30; ADD 7; ADD 7. One mark each.</p><p class="no"><b>Not enough:</b> 30 for the PC. It is incremented during the fetch stage.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>The instruction at address 72 tells the CPU to load the number that is stored at address 90.</p><div class="pt"><div class="l"><span>(a)</span><div><p>State the value in the PC after the instruction has been fetched.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>73&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Describe how the number is loaded in the execute stage.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><ul><li>The address 90 is placed in the MAR&nbsp;[1] and sent to RAM on the address bus&nbsp;[1]</li><li>The number is sent to the CPU on the data bus and stored in the MDR&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><div class="q"><b class="n">6</b><div><p>An instruction tells the program to go back to address 20. Explain how the PC is used to do this.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The value in the PC is changed to 20&nbsp;[1]</li><li>The next fetch stage then takes the instruction from address 20&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe the fetch stage of the fetch–decode–execute cycle.</p><p class="tm">[4]</p><b>Student’s answer: 1 mark out of 4</b><p class="sa">“The CPU gets an instruction from RAM. It puts it in a register. Then the CPU understands it.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe <b>two</b> ways to improve the answer.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>Name the registers that are used&nbsp;[1]</li><li>Name the buses that are used&nbsp;[1]</li><li>Remove the last sentence. It is about the decode stage, and a computer does not “understand”&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all four marks.</p></div></div><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><p>Any four from:</p><ul><li>The address in the PC is copied to the MAR&nbsp;[1]</li><li>The address is sent to RAM on the address bus&nbsp;[1]</li><li>The instruction is sent to the MDR on the data bus&nbsp;[1]</li><li>The instruction is copied to the CIR&nbsp;[1]</li><li>The PC is incremented&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.1b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.1b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.1a.html">Previous unit<strong>3.1a The CPU and Von Neumann Architecture</strong></a><a class="nx" href="3.1c.html">Next unit<strong>3.1c Cores, Cache, Clock and Embedded Systems</strong></a></nav></div>
+
+<footer>
+  <p>Unit 3.1b — the fetch–decode–execute cycle. Syllabus 3.1 objective 2(b). Next: unit 3.1c, where cores, cache, clock speed and the instruction set turn out to be four different answers to one question — how do we get more of this cycle done per second?</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210 (2026–28) · Beaconhouse Kunhar Campus</p>
+</footer>
+
+</div>
+
+<script>
+/* =================================================== the FDE simulator */
+(function(){
+  /* --- the machine ------------------------------------------------- */
+  var PROGRAM = [
+    {addr:100, text:"LOAD 200",  op:"LOAD",  arg:200, what:"instruction"},
+    {addr:101, text:"ADD 201",   op:"ADD",   arg:201, what:"instruction"},
+    {addr:102, text:"STORE 202", op:"STORE", arg:202, what:"instruction"}
+  ];
+  var DATA0 = [
+    {addr:200, val:14, what:"data"},
+    {addr:201, val:9,  what:"data"},
+    {addr:202, val:0,  what:"data — the answer lands here"}
+  ];
+
+  var reg, ram, ptr;          /* ptr = how many steps have been taken */
+  function fresh(){
+    reg = {pc:100, mar:"—", mdr:"—", cir:"—", acc:0};
+    ram = DATA0.map(function(d){ return {addr:d.addr, val:d.val, what:d.what}; });
+    ptr = 0;
+  }
+  function ramGet(a){ for (var i=0;i<ram.length;i++) if (ram[i].addr===a) return ram[i].val; return 0; }
+  function ramSet(a,v){ for (var i=0;i<ram.length;i++) if (ram[i].addr===a) ram[i].val = v; }
+  function instrAt(a){ for (var i=0;i<PROGRAM.length;i++) if (PROGRAM[i].addr===a) return PROGRAM[i]; return null; }
+
+  var TOTAL = PROGRAM.length * 8;
+
+  /* Each step is a pure function of the machine state: it mutates the
+     registers, says what it is doing and names the bus and the arrow.  */
+  function applyStep(n){                      /* n is 1-based within its cycle */
+    var cycle = Math.floor((ptr) / 8);
+    var ins = PROGRAM[cycle];
+    switch(n){
+      case 1:
+        reg.mar = reg.pc;
+        return {stage:"fetch", bus:"addr", arrow:"a1", hot:["pc","mar"], ramHot:null,
+          t:"The address in the PC is copied to the MAR.",
+          w:"The PC holds " + ins.addr + ", the address of the next instruction. That address travels on the address bus."};
+      case 2:
+        return {stage:"fetch", bus:"addr", arrow:"a2", hot:["mar"], ramHot:ins.addr,
+          t:"The MAR sends that address to RAM.",
+          w:"Memory location " + ins.addr + " is now selected. Still the address bus — addresses only ever travel out of the CPU."};
+      case 3:
+        reg.mdr = ins.text;
+        return {stage:"fetch", bus:"data", arrow:"a3", hot:["mdr"], ramHot:ins.addr,
+          t:"The instruction at that address is copied into the MDR.",
+          w:"“" + ins.text + "” comes back on the data bus. Instructions travel on the DATA bus, not the control bus."};
+      case 4:
+        reg.pc = reg.pc + 1;
+        return {stage:"fetch", bus:null, arrow:null, hot:["pc"], ramHot:null,
+          t:"The PC is incremented.",
+          w:"It now holds " + reg.pc + ", ready for the next cycle. Nothing travels — but this is a mark point in its own right."};
+      case 5:
+        reg.cir = reg.mdr;
+        return {stage:"fetch", bus:"data", arrow:"a5", hot:["mdr","cir"], ramHot:null,
+          t:"The instruction is copied from the MDR to the CIR.",
+          w:"Still the data bus, and this movement happens inside the CPU. Fetch is finished."};
+      case 6:
+        return {stage:"decode", bus:"ctrl", arrow:"a6", hot:["cir"], ramHot:null,
+          t:"The control unit decodes the instruction in the CIR.",
+          w:"It uses the instruction set to work out that “" + ins.op + "” means " + verb(ins) + "."};
+      case 7:
+        if (ins.op === "LOAD" || ins.op === "ADD"){
+          return {stage:"execute", bus:"data", arrow:"a9", hot:["acc"], ramHot:ins.arg,
+            t:"The CU signals RAM for the data the instruction needs.",
+            w:"The instruction named address " + ins.arg + ", and its contents (" + ramGet(ins.arg) + ") are still in memory. Fetch only collected the instruction."};
+        }
+        return {stage:"execute", bus:"ctrl", arrow:"a7", hot:["acc"], ramHot:null,
+          t:"The CU signals the ALU to execute the instruction.",
+          w:"STORE needs no data from memory — the value is already in the accumulator."};
+      case 8:
+        if (ins.op === "LOAD"){
+          reg.acc = ramGet(ins.arg);
+          return {stage:"execute", bus:"data", arrow:"a8", hot:["acc"], ramHot:ins.arg,
+            t:"The accumulator now holds " + reg.acc + ".",
+            w:"LOAD has put the contents of address " + ins.arg + " into the ACC."};
+        }
+        if (ins.op === "ADD"){
+          var before = reg.acc, add = ramGet(ins.arg);
+          reg.acc = before + add;
+          return {stage:"execute", bus:"data", arrow:"a8", hot:["acc"], ramHot:null,
+            t:"The ALU adds, and the accumulator stores the result: " + before + " + " + add + " = " + reg.acc + ".",
+            w:"This is the ALU carrying out an arithmetic operation, and the ACC storing the interim result — the two 3.1a definitions, in action."};
+        }
+        ramSet(ins.arg, reg.acc);
+        return {stage:"execute", bus:"data", arrow:"a8", hot:["acc"], ramHot:ins.arg,
+          t:"The accumulator's value is written into RAM at address " + ins.arg + ".",
+          w:"STORE moves data the other way, out of the CPU. Address " + ins.arg + " now holds " + reg.acc + "."};
+    }
+  }
+
+  function verb(ins){
+    if (ins.op === "LOAD")  return "copy the contents of address " + ins.arg + " into the accumulator";
+    if (ins.op === "ADD")   return "add the contents of address " + ins.arg + " to the accumulator";
+    return "write the accumulator into address " + ins.arg;
+  }
+
+  /* --- rendering ---------------------------------------------------- */
+  var ARROWS = ["a1","a2","a3","a5","a6","a7","a8","a9"];
+  var REGS = ["pc","mar","mdr","cir","acc"];
+  var svg = document.getElementById("fdesvg");
+  var sayN = document.getElementById("say-n"), sayT = document.getElementById("say-t"), sayW = document.getElementById("say-w");
+  var cyc = document.getElementById("cyc");
+
+  function paint(info){
+    REGS.forEach(function(r){
+      var v = String(reg[r]);
+      document.getElementById("v-" + r).textContent = v;
+      document.getElementById("c-" + r).textContent = v;
+      var hot = info && info.hot.indexOf(r) >= 0;
+      document.querySelector('.regcell[data-r="' + r + '"]').classList.toggle("hot", !!hot);
+      document.getElementById("u-" + r).classList.toggle("dim", !!(info && !hot));
+    });
+    ["cu","alu","ram"].forEach(function(u){
+      var on = info && ((u === "cu"  && (info.stage === "decode" || (info.stage === "execute" && info.bus === "ctrl")))
+                     || (u === "alu" && info.stage === "execute")
+                     || (u === "ram" && info.ramHot !== null));
+      document.getElementById("u-" + u).classList.toggle("dim", !!(info && !on));
+    });
+    ARROWS.forEach(function(a){
+      document.getElementById(a).classList.toggle("on", !!(info && info.arrow === a));
+    });
+    ["addr","data","ctrl"].forEach(function(b){
+      document.getElementById("l-" + b).classList.toggle("on", !!(info && info.bus === b));
+    });
+    ["fetch","decode","execute"].forEach(function(st){
+      document.getElementById("tg-" + st).classList.toggle("on", !!(info && info.stage === st));
+    });
+    drawRam(info ? info.ramHot : null);
+
+    if (info){
+      var n = ((ptr - 1) % 8) + 1;
+      sayN.textContent = info.stage.charAt(0).toUpperCase() + info.stage.slice(1) + " · step " + n +
+        (info.bus ? " · " + ({addr:"address bus", data:"data bus", ctrl:"control bus"})[info.bus]
+                  : " · nothing travels");
+      sayT.textContent = info.t;
+      sayW.textContent = info.w;
+    } else {
+      sayN.textContent = "Ready";
+      sayT.textContent = "Press Step to begin.";
+      sayW.textContent = "The PC starts holding 100 — the address of the program's first instruction.";
+    }
+    var cycleNo = Math.min(PROGRAM.length, Math.floor(Math.max(0, ptr - 1) / 8) + 1);
+    var stepNo = ptr === 0 ? 0 : ((ptr - 1) % 8) + 1;
+    cyc.textContent = "cycle " + cycleNo + " of " + PROGRAM.length +
+      (stepNo ? " · step " + stepNo + " of 8" : " · not started");
+    document.getElementById("fb-back").disabled = ptr === 0;
+    document.getElementById("fb-step").disabled = ptr >= TOTAL;
+    document.getElementById("fb-cycle").disabled = ptr >= TOTAL;
+  }
+
+  function drawRam(hot){
+    var rows = PROGRAM.map(function(p){ return {a:p.addr, v:p.text, w:"instruction"}; })
+      .concat(ram.map(function(d){ return {a:d.addr, v:String(d.val), w:d.what}; }));
+    var html = "<tr><th>Address</th><th>Contents</th><th>What it is</th></tr>";
+    rows.forEach(function(r){
+      html += '<tr class="' + (hot === r.a ? "hot" : "") + '"><td class="a">' + r.a +
+              "</td><td>" + r.v + "</td><td>" + r.w + "</td></tr>";
+    });
+    document.getElementById("ramtbl").innerHTML = html;
+  }
+
+  /* replaying from the start is how we step backwards — the machine is
+     deterministic, so there is no undo state to keep in sync */
+  function seek(target){
+    fresh();
+    var info = null;
+    for (var i = 0; i < target; i++){
+      info = applyStep((i % 8) + 1);
+      ptr = i + 1;
+    }
+    ptr = target;
+    paint(target === 0 ? null : info);
+  }
+
+  document.getElementById("fb-step").addEventListener("click", function(){
+    if (ptr >= TOTAL) return;
+    seek(ptr + 1);
+  });
+  document.getElementById("fb-back").addEventListener("click", function(){
+    if (ptr === 0) return;
+    seek(ptr - 1);
+  });
+  document.getElementById("fb-cycle").addEventListener("click", function(){
+    if (ptr >= TOTAL) return;
+    var end = (Math.floor(ptr / 8) + 1) * 8;
+    seek(Math.min(end, TOTAL));
+  });
+  document.getElementById("fb-reset").addEventListener("click", function(){ seek(0); });
+
+  document.addEventListener("keydown", function(e){
+    var sim = document.getElementById("sim");
+    var r = sim.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;      /* only when on screen */
+    if (e.key === "ArrowRight"){ e.preventDefault(); if (ptr < TOTAL) seek(ptr + 1); }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); if (ptr > 0) seek(ptr - 1); }
+  });
+
+  seek(0);
+  window.__fde = { seek: seek, state: function(){ return {reg: reg, ram: ram, ptr: ptr}; }, TOTAL: TOTAL };
+})();
+
+/* ============================================================== drill */
+(function(){
+  var STEPS = [
+    [1, "The address in the PC is copied to the MAR", ["pc","mar"], "addr", "fetch"],
+    [2, "The MAR sends the address to RAM",           ["mar","ram"], "addr", "fetch"],
+    [3, "The instruction is copied into the MDR",     ["ram","mdr"], "data", "fetch"],
+    [4, "The PC is incremented",                      ["pc"],        null,   "fetch"],
+    [5, "The instruction is copied from the MDR to the CIR", ["mdr","cir"], "data", "fetch"],
+    [6, "The control unit decodes the instruction",   ["cu","cir"],  "ctrl", "decode"],
+    [7, "The ALU carries out the operation",          ["alu"],       null,   "execute"],
+    [8, "The result is stored in the accumulator",    ["acc"],       "data", "execute"]
+  ];
+  var BUSNAME = {addr:"address", data:"data", ctrl:"control"};
+
+  var mode = "step", right = 0, asked = 0, cur = null, answered = false;
+  var qline = document.getElementById("qline"), ansEl = document.getElementById("ans");
+  var verdict = document.getElementById("verdict"), score = document.getElementById("score");
+
+  function pick(){
+    answered = false;
+    verdict.textContent = ""; verdict.className = "verdict";
+    ansEl.value = "";
+    var s = STEPS[Math.floor(Math.random() * STEPS.length)];
+    if (mode === "step"){
+      cur = {a: s[1], accept: null, key: s[2]};
+      qline.innerHTML = "<em>What happens at step " + s[0] + "?</em>";
+      ansEl.placeholder = "name the components involved";
+    } else if (mode === "bus"){
+      var withBus = STEPS.filter(function(x){ return x[3]; });
+      s = withBus[Math.floor(Math.random() * withBus.length)];
+      cur = {a: BUSNAME[s[3]] + " bus", accept: [BUSNAME[s[3]], BUSNAME[s[3]] + " bus"], key: null};
+      qline.innerHTML = "<em>" + s[1] + "</em>";
+      ansEl.placeholder = "address, data or control";
+    } else {
+      cur = {a: s[4], accept: [s[4]], key: null};
+      qline.innerHTML = "<em>" + s[1] + "</em>";
+      ansEl.placeholder = "fetch, decode or execute";
+    }
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  function check(){
+    if (answered) return;
+    var given = norm(ansEl.value);
+    if (!given){ verdict.className = "verdict no"; verdict.textContent = "Write something first."; return; }
+    answered = true; asked++;
+    var ok;
+    if (cur.accept) ok = cur.accept.indexOf(given) >= 0;
+    else ok = cur.key.every(function(k){ return given.indexOf(k) >= 0; });
+    if (ok){
+      right++;
+      verdict.className = "verdict ok";
+      verdict.innerHTML = "Correct. " + (cur.key ? "Full movement: " + cur.a + "." : "");
+    } else {
+      verdict.className = "verdict no";
+      verdict.innerHTML = cur.key
+        ? "Not yet. You need <span class=\"mono\">" + cur.key.join(", ").toUpperCase() + "</span>. Full movement: " + cur.a + "."
+        : "Not quite. The answer is <span class=\"mono\">" + cur.a + "</span>.";
+    }
+    score.textContent = right + " / " + asked;
+  }
+
+  function reveal(){
+    if (!answered){ asked++; answered = true; score.textContent = right + " / " + asked; }
+    verdict.className = "verdict no";
+    verdict.innerHTML = "Answer: <span class=\"mono\">" + cur.a + "</span>";
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reveal").addEventListener("click", reveal);
+  document.getElementById("next").addEventListener("click", pick);
+  ansEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); answered ? pick() : check(); }
+  });
+
+  var modes = document.querySelectorAll("button.mode");
+  for (var i = 0; i < modes.length; i++){
+    (function(b){
+      b.addEventListener("click", function(){
+        for (var j = 0; j < modes.length; j++) modes[j].setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", "true");
+        mode = b.getAttribute("data-m");
+        right = 0; asked = 0; score.textContent = "0 / 0";
+        pick();
+      });
+    })(modes[i]);
+  }
+
+  window.__drill = { steps: STEPS };
+  pick();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

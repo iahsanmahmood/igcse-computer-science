@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2a High- and low-level languages</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2E8F63; --topicbg:#E9F5EF;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- logic gates, written for topic 10 --------------------------
+   * Objective 1 is "identify and USE the standard symbols", and the
+   * syllabus prints them in section 4. So the page shows the real
+   * shapes, rendered from the same SVG the decks use — a labelled box
+   * would be teaching the one thing the objective rules out. */
+  .gates{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    margin:18px 0}
+  .gatecard{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px 12px;
+    background:var(--white); text-align:center}
+  .gatecard img{width:118px; height:auto; display:block; margin:0 auto 8px}
+  .gatecard b{display:block; font-family:var(--fd); font-size:15px;
+    color:var(--topic-t); letter-spacing:0}
+  .gatecard span{display:block; font-size:13px; color:var(--muted); margin-top:3px;
+    min-height:2.6em}
+  .gatecard table{margin:9px auto 0; border-collapse:separate; border-spacing:2px;
+    font-family:var(--fm); font-size:13px; min-width:0; width:auto}
+  .gatecard th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; padding:2px 8px; border-radius:3px;
+    font-family:var(--fd); font-size:13px; border:0}
+  .gatecard th.o{background:var(--topic);color:var(--tfg)}
+  .gatecard td{background:var(--soft); padding:2px 8px; border-radius:3px; border:0}
+  .gatecard td.o{background:var(--topicbg); font-weight:700; color:var(--ink)}
+
+  .tt{border-collapse:separate; border-spacing:3px; margin:14px 0;
+    font-family:var(--fm); font-size:14px; min-width:0; width:auto}
+  .tt th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:6px 14px; border-radius:4px; border:0}
+  .tt th.o{background:var(--topic);color:var(--tfg)}
+  .tt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:6px 14px; text-align:center}
+  .tt tr:nth-child(even) td{background:var(--soft)}
+  .tt td.o{font-weight:700}
+  .tt td.ok{background:var(--goodbg); border-color:var(--good); color:var(--good-t)}
+  .tt td.no{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .tt td.btn{cursor:pointer; user-select:none; font-weight:700; color:var(--muted)}
+  .tt td.btn:hover{border-color:var(--topic); color:var(--ink)}
+  .ttwrap{overflow-x:auto}
+  .exprline{font-family:var(--fm); font-size:17px;
+    color:var(--ink); font-weight:700; margin:0 0 4px}
+
+  /* ---- unit 4.2a: the trade-off table, paired ---------------------
+   * Every "difference" question in this unit is marked as a PAIR, so
+   * the page never shows one side of a trade-off without the other. */
+  .pairs{display:grid; gap:8px; margin:16px 0}
+  .pair{display:grid; grid-template-columns:150px 1fr 1fr; gap:10px; align-items:stretch}
+  .pair .ax{display:flex; align-items:center; justify-content:center; text-align:center;
+    background:var(--topic); color:var(--tfg); border-radius:8px; padding:9px 10px;
+    font-family:var(--fd); font-size:13px; font-weight:700}
+  .pair .side{border:1.5px solid var(--line); border-radius:8px; padding:10px 13px;
+    background:var(--white); font-size:13.5px; color:var(--ink)}
+  .pair .side.hi{border-color:var(--topic)}
+  .pair .side.lo{border-color:var(--des)}
+  .pair .head{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--muted); text-align:center; padding:0}
+  @media (max-width:700px){ .pair{grid-template-columns:1fr} .pair .ax{text-align:left; justify-content:flex-start} }
+
+  .asmrow{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:16px 0}
+  .asmrow .box{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--white)}
+  .asmrow .box b{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:var(--muted); margin-bottom:6px}
+  .asmrow .box code{font-size:17px; font-weight:700; color:var(--ink)}
+  .asmrow .box.lang{border-color:var(--topic)} .asmrow .box.tr{border-color:var(--good)}
+
+  /* ---- unit 4.1b: the sequence, and the word fill ------------------
+   * The sequence IS the answer to three Paper 1 questions, each marked
+   * one point per step, so the page shows it as an ordered list the
+   * student can read down and a widget that makes them rebuild it. */
+  ol.steps li.decision{border-color:var(--golddk); background:var(--tstbg)}
+  ol.steps li.decision::before{background:var(--golddk);color:#fff}
+  ol.steps li.branch{background:var(--white)}
+  ol.steps li.branch::before{background:var(--mutedbg)}
+  ol.steps li .note{margin:6px 0 0; padding:0; background:none; border:0;
+    font-size:13.5px; color:var(--muted)}
+
+  .order{display:grid; gap:7px; margin:14px 0}
+  .order .slot{display:grid; grid-template-columns:34px 1fr; gap:11px; align-items:center;
+    border:1.5px dashed var(--line); border-radius:9px; padding:9px 12px; min-height:46px;
+    background:var(--white); font-size:14px; color:var(--muted)}
+  .order .slot.filled{border-style:solid; border-color:var(--good); color:var(--ink)}
+  .order .slot b{font-family:var(--fd); font-size:13px; color:#fff;
+    background:var(--mutedbg); border-radius:5px; padding:4px 0; text-align:center}
+  .order .slot.filled b{background:var(--good);color:#fff}
+
+  .fill{font-size:15.5px; line-height:2.2; color:var(--ink); margin:14px 0}
+  .fill .gap{display:inline-block; min-width:124px; border-bottom:2px solid var(--topic);
+    text-align:center; font-weight:700; color:var(--muted); padding:0 6px; cursor:default}
+  .fill .gap.on{background:var(--topicbg); border-radius:4px 4px 0 0}
+  .fill .gap.done{color:var(--good-t); border-color:var(--good)}
+  .terms{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0}
+  .terms .opt{font-size:13.5px; padding:7px 11px; text-align:center}
+  .terms .opt.used{opacity:.4}
+</style>
+</head><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#25724F;--q-on:#FFFFFF;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2E8F63;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#8AC0A8;--tint:#213A40;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#213A40;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#8AC0A8;--q-on:#25304A;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">4.2a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 · Topic 4 Software</p>
+    <h1>High- and low-level languages; assembly and assemblers</h1>
+    <p class="lede">Two kinds of programming language, four trade-offs between them, and the one
+    word that costs a mark if you write the other.</p>
+    <div class="meta">
+      <span>Syllabus 4.2 objectives 1–2</span>
+      <span>1.5 hours</span>
+      <span>Paper 1</span>
+      <span>high-level in 11 of 25 papers</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 112l118 42-118 42-118-42z" fill="#25304A" stroke="#25304A" stroke-width="5"/><path d="M160 68l118 42-118 42-118-42z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M160 24l118 42-118 42-118-42z" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M130 66l30-11 30 11-30 11z" fill="#25304A"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-two"><i></i><span>Written for you, or written for the machine?</span></a></li><li><a href="#sec-trade"><i></i><span>The four trade-offs</span></a></li><li><a href="#sec-sortw"><i></i><span>Practice &mdash; high-level, low-level, or both</span></a></li><li><a href="#sec-pairw"><i></i><span>Practice &mdash; finish the difference</span></a></li><li><a href="#sec-asm"><i></i><span>Assembly language and mnemonics</span></a></li><li><a href="#sec-asmr"><i></i><span>Assembly, assembler &mdash; and the mark between them</span></a></li><li><a href="#sec-why"><i></i><span>Why anyone still writes in assembly</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where these facts come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objectives 1 and 2 of syllabus section 4.2. Compilers, interpreters and
+  the IDE are unit 4.2b; the operating system and interrupts are 4.1.</p>
+  <ol class="steps">
+    <li><strong>Say what a high-level language and a low-level language are</strong>, in the
+    words the mark schemes use.</li>
+    <li><strong>Give the differences between them as pairs</strong> &mdash; both sides of each
+    trade-off, never one. This is where the marks are.</li>
+    <li><strong>Say what assembly language is</strong>, and why it uses mnemonics.</li>
+    <li><strong>Name the translator assembly language needs</strong>, and spell it the way the
+    mark scheme wants it.</li>
+    <li><strong>Choose the right kind of language for a given job</strong> and justify the
+    choice &mdash; for a 3D game, for a washing machine, for a vending machine.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">Why this short unit matters</span>
+    <p><code>high-level language</code> appears in <strong>11 of the 25</strong> Paper&nbsp;1
+    papers and <code>low-level language</code> in <strong>10</strong>. Between them that is the
+    most frequently examined pair in the whole of topic&nbsp;4 &mdash; more often than the
+    operating system, more often than interrupts.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-two">
+  <h2><span class="num">1</span> Written for you, or written for the machine?</h2>
+  <p class="subtitle">One question separates them, and it is not how hard they look.</p>
+
+  <p>A computer can act on one thing only: <span class="term">machine code</span> &mdash; binary
+  instructions. Everything else has to be translated into it first. So a programming language is
+  really a compromise, and the question is always the same one: is this language written to be
+  convenient for the <strong>programmer</strong>, or to be close to the <strong>machine</strong>?</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>High-level &mdash; written for the programmer</h4>
+      <ul>
+        <li>English-like statements</li>
+        <li>portable &mdash; the same program runs on any computer</li>
+        <li>easier to read, write and debug</li>
+        <li>cannot manipulate the hardware directly</li>
+        <li>Python, Java, C#, Visual Basic</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Low-level &mdash; written for the machine</h4>
+      <ul>
+        <li>close to the language processed by computers</li>
+        <li>may use mnemonics</li>
+        <li>not portable &mdash; written for one machine's hardware</li>
+        <li>can manipulate the hardware directly</li>
+        <li>assembly language, machine code</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">There are only two</span>
+    <p>A low-level language is <strong>assembly language</strong> or <strong>machine
+    code</strong>. June 2026 Paper&nbsp;12 asked for those two examples for two marks, and there
+    is no third. The points listed above for a low-level language include the June 2023 Paper&nbsp;11
+    mark scheme's own answer to &ldquo;describe what is meant by a low level language&rdquo;,
+    which wanted any two of them for two marks.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>A computer <b>executes</b> code. It does not “understand” it.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-trade">
+  <h2><span class="num">2</span> The four trade-offs</h2>
+  <p class="subtitle">The syllabus names these four. Every difference question comes from one of
+  them.</p>
+
+  <p>The syllabus's own guidance for objective 1 lists exactly four things to compare:
+  <em>ease of reading and writing code</em> (with the note &ldquo;e.g. low-level is hard to
+  read&rdquo;), <em>ease of debugging code</em>, <em>machine independence</em>, and <em>direct
+  manipulation of hardware</em>. Learn them as pairs, because that is how they are marked.</p>
+
+  <div class="pairs" id="trade-table"></div>
+
+  <div class="note bad">
+    <span class="lab">The cap that catches people</span>
+    <p>June 2026 Paper&nbsp;13 question 5(b) asked for <em>two differences</em> between a
+    high-level and a low-level language, worth [4], and its mark scheme says: <strong>&ldquo;Any
+    four from (Max 2 per language type)&rdquo;</strong>. Two excellent points about high-level
+    languages alone score 2 out of 4. A difference has two sides, and the word that proves you
+    wrote both is <strong>but</strong>.</p>
+  </div>
+
+  <div class="rw">
+    <div class="col no">
+      <h4>Half a difference</h4>
+      <p>&ldquo;A high-level language is easier to read.&rdquo;</p>
+      <p>&ldquo;A low-level language can control the hardware.&rdquo;</p>
+    </div>
+    <div class="col ok">
+      <h4>A whole one</h4>
+      <p>&ldquo;A high-level language uses English-like statements, <strong>but</strong> a
+      low-level language is hard for humans to read.&rdquo;</p>
+      <p>&ldquo;A high-level language cannot manipulate the hardware directly, <strong>but</strong>
+      a low-level language can.&rdquo;</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortw">
+  <h2><span class="num">3</span> Practice &mdash; high-level, low-level, or both</h2>
+  <p class="subtitle">Ten claims. Say which kind of language each one is about.</p>
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="cl-count">&nbsp;</p>
+      <p class="ask" id="cl-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="cl-opts"></div>
+    <div class="fb" id="cl-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" id="cl-next">Next</button>
+      <button class="btn ghost" id="cl-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="cl-bar"></i></span>
+    <p class="scoreline" id="cl-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-pairw">
+  <h2><span class="num">4</span> Practice &mdash; finish the difference</h2>
+  <p class="subtitle">You are given one side. Choose the other, and you have a whole mark
+  point.</p>
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="pr-kind">&nbsp;</p>
+      <p class="ask" id="pr-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="pr-opts"></div>
+    <div class="fb" id="pr-fb"></div>
+    <div class="controls" style="margin-top:14px">
+      <button class="btn primary" id="pr-next">Next</button>
+      <button class="btn ghost" id="pr-restart">Start again</button>
+    </div>
+    <span class="progress"><i id="pr-bar"></i></span>
+    <p class="scoreline" id="pr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-asm">
+  <h2><span class="num">5</span> Assembly language and mnemonics</h2>
+  <p class="subtitle">Objective 2, and the shortest route to understanding why it exists.</p>
+
+  <p>Here is one instruction, written twice:</p>
+
+  <div class="codeblock"><span class="cap">The same instruction, twice</span>10100001  00000100      &larr;  machine code
+LDA  4                  &larr;  assembly language</div>
+
+  <p>Nobody can read the first one. Everybody can read the second, once they know that
+  <code>LDA</code> means &ldquo;load&rdquo;. That short word is a <span class="term">mnemonic</span>:
+  a word standing for one machine-code instruction. <code>LDA</code>, <code>ADD</code>,
+  <code>STA</code>, <code>JMP</code>. One mnemonic, one instruction, one line &mdash; which is
+  also why a low-level program normally has one instruction per line.</p>
+
+  <div class="mps">
+    <div class="mp"><b>WHAT IT IS</b><span>A low-level language &mdash; close to the language
+    the computer processes, written for one machine.</span></div>
+    <div class="mp"><b>MNEMONICS</b><span>Short words standing for machine-code instructions,
+    so a person can read and write them.</span></div>
+    <div class="mp"><b>WHAT IT IS FOR</b><span>Communicating directly with the computer
+    hardware &mdash; which is why embedded systems are written in it.</span></div>
+  </div>
+
+  <p>Those three sentences are the November 2025 Paper&nbsp;12 mark scheme's own answer to
+  &ldquo;Describe what is meant by assembly language&rdquo;, which wanted <em>any two</em> of
+  them for two marks. Learn all three, so you can afford to be wrong once.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-asmr">
+  <h2><span class="num">6</span> Assembly, assembler &mdash; and the mark between them</h2>
+  <p class="subtitle">The two words look alike, and the mark scheme will not accept one for the
+  other.</p>
+
+  <div class="asmrow">
+    <div class="box lang"><b>The language</b><code>assembly language</code></div>
+    <div class="box tr"><b>The translator</b><code>assembler</code></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The scheme's own guidance</span>
+    <p>June 2026 Paper&nbsp;11, question 5(b): <em>&ldquo;Assembler. Mark the first answer given.
+    Do not accept &lsquo;assembly&rsquo;.&rdquo;</em> That is Cambridge printing, in its own
+    guidance column, that this exact slip loses the mark.</p>
+  </div>
+
+  <p><strong>&ldquo;Mark the first answer given&rdquo; matters too.</strong> A candidate who
+  writes <em>&ldquo;assembly &mdash; I mean assembler&rdquo;</em> is marked on the first word and
+  gets nothing. Cross out and rewrite; never hedge.</p>
+
+  <p>The question comes up in this shape often: <em>&ldquo;Give the name of the translator that
+  will be used&rdquo;</em> (November 2024 Paper&nbsp;11, [1]), <em>&ldquo;Identify the translator
+  needed for assembly language&rdquo;</em> (November 2025 Paper&nbsp;12, [1]), and March 2025
+  Paper&nbsp;12 wanted the language and its translator together for [2].</p>
+
+  <div class="note">
+    <span class="lab">And machine code?</span>
+    <p>Machine code needs no translator at all. It is already the instructions the processor
+    runs.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-why">
+  <h2><span class="num">7</span> Why anyone still writes in assembly</h2>
+  <p class="subtitle">Four papers, three kinds of machine, one question.</p>
+
+  <p>The scenario is always the same shape: a small machine built to do one job. November 2024
+  Paper&nbsp;11 used a washing machine, November 2025 Paper&nbsp;12 a coffee machine, June 2026
+  Paper&nbsp;12 a vending machine, and June 2023 Paper&nbsp;11 a vending machine before that.
+  All four are embedded systems, and all four asked why a low-level language was chosen.</p>
+
+  <div class="mps">
+    <div class="mp"><b>THE HARDWARE</b><span>More control over manipulating the hardware, and
+    machine-specific instructions are available.</span></div>
+    <div class="mp"><b>MEMORY</b><span>The program is more memory efficient &mdash; which
+    matters on a machine that has very little memory.</span></div>
+    <div class="mp"><b>SPEED</b><span>Quicker to execute, because it is already close to the
+    language the processor runs.</span></div>
+    <div class="mp"><b>NO NEED TO BE PORTABLE</b><span>A washing machine's program will never
+    run on anything else, so the best argument for a high-level language is worth nothing
+    here.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The answer students miss</span>
+    <p>The fourth one. Portability is the headline advantage of a high-level language, and in an
+    embedded system it is simply irrelevant &mdash; which is itself a reason for choosing the
+    other kind.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">8</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and the first two are one word each.</p>
+  <ol class="steps">
+    <li><strong>Writing &ldquo;assembly&rdquo; where the translator was wanted.</strong> The
+    mark scheme says, in its own guidance, not to accept it.</li>
+    <li><strong>Calling Python a low-level language</strong> because it is &ldquo;close to the
+    computer&rdquo;. It is close to <em>you</em>.</li>
+    <li><strong>Writing one side of a difference.</strong> Half a sentence earns at most half
+    the marks, and the scheme caps it at two per language type.</li>
+    <li><strong>Giving a third example of a low-level language.</strong> There are two: assembly
+    language and machine code.</li>
+    <li><strong>&ldquo;It is faster&rdquo; without saying faster at what.</strong> A low-level
+    language is faster to <em>execute</em>; a high-level language is faster to <em>write</em>.
+    Say which.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">Twelve questions, in three sets. No notes.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Set</label>
+      <select id="drill-mode">
+        <option value="all">Everything</option>
+        <option value="def">The two kinds</option>
+        <option value="tr">Trade-offs</option>
+        <option value="asm">Assembly and assemblers</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">10</span> Glossary</h2>
+  <p class="subtitle">Six words. Three of them you have to supply yourself in an exam.</p>
+  <dl class="glossary">
+    <dt>High-level language</dt>
+    <dd>A programming language written to be convenient for the programmer: English-like,
+    portable, easier to read, write and debug. It cannot manipulate the hardware directly.</dd>
+    <dt>Low-level language</dt>
+    <dd>A programming language close to the language the computer processes. It may use
+    mnemonics, is not portable, and can manipulate the hardware directly. The two examples are
+    assembly language and machine code.</dd>
+    <dt>Machine code</dt>
+    <dd>The binary instructions a processor acts on directly. It needs no translator.</dd>
+    <dt>Assembly language</dt>
+    <dd>A low-level language that uses mnemonics, used to communicate directly with the computer
+    hardware.</dd>
+    <dt>Mnemonic</dt>
+    <dd>A short word standing for one machine-code instruction &mdash; <code>LDA</code>,
+    <code>ADD</code>, <code>STA</code>.</dd>
+    <dt>Assembler</dt>
+    <dd>The translator that converts an assembly language program into machine code. Not
+    &ldquo;assembly&rdquo;.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">11</span> Where these facts come from</h2>
+  <p class="subtitle">Every figure on this page, and what it was counted against.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for 2026, 2027 and
+    2028, section 4.2 objectives 1 and 2, page 20. Objective 1 is <em>&ldquo;Explain what is
+    meant by a high-level language and a low-level language, including the advantages and
+    disadvantages of each&rdquo;</em>, with the guidance naming four things to compare:
+    <em>&ldquo;ease of reading and writing code, e.g. low-level is hard to read&rdquo;</em>,
+    <em>&ldquo;ease of debugging code&rdquo;</em>, <em>&ldquo;machine independence&rdquo;</em>
+    and <em>&ldquo;direct manipulation of hardware&rdquo;</em>. Objective 2 is
+    <em>&ldquo;Understand that assembly language is a form of low-level language that uses
+    mnemonics, and that an assembler is needed to translate an assembly language program into
+    machine code&rdquo;</em>.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 25 mark schemes are Paper&nbsp;1</strong>, and that is the denominator of every figure on this page. Topics 7 to
+    10 use the Paper&nbsp;2 half of the same corpus; do not mix the two. Every count was taken
+    on text with the line breaks and the dotted answer lines flattened, because the papers wrap
+    mid-sentence and put half a page of dots between a question and its mark allocation.</li>
+    <li><strong>How often.</strong> <code>high-level language</code> appears in 11 of the 25
+    Paper&nbsp;1 papers and <code>low-level language</code> in 10. In the mark schemes the
+    figures are 6 and 7.</li>
+    <li><strong>The words you have to supply.</strong> <code>assembler</code> is in 1 of the 25 papers and 5 of the 25 schemes. <code>mnemonic</code> is in 1 paper and 5 schemes.
+    <code>machine code</code> is in 4 papers and 10 schemes. Each is an answer rather than a
+    question, which is exactly why each has to be learnt as a phrase.</li>
+    <li><strong>The trade-offs in the papers.</strong> <code>machine independence</code> appears
+    in 4 papers and 5 schemes; direct manipulation of the hardware in 2 papers and 6 schemes;
+    debugging in 5 papers and 11 schemes.</li>
+    <li><strong>The four-mark differences question</strong> in section&nbsp;2 is June 2026
+    Paper&nbsp;13 question 5(b), and the cap quoted from it &mdash; <em>&ldquo;Any four from
+    (Max 2 per language type)&rdquo;</em> &mdash; is its mark scheme's own wording. The
+    &ldquo;which would you choose&rdquo; question is March 2023 Paper&nbsp;12 question 2(a),
+    also [4].</li>
+    <li><strong>The assembler guidance</strong> is quoted verbatim from the June 2026
+    Paper&nbsp;11 mark scheme, question 5(b).</li>
+    <li><strong>A warning about counting.</strong> The words <em>high-level</em> and
+    <em>low-level</em> also turn up in questions that have nothing to do with programming
+    languages &mdash; the June 2026 Paper&nbsp;12 scheme writes &ldquo;low-level or high-level
+    access is TV&rdquo; in a question about file permissions. The figures above count papers
+    containing the full phrase <code>high-level language</code> or <code>low-level
+    language</code>, not the bare words.</li>
+  </ul>
+</section><div id="cs-wq" data-code="4.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>two</b> types of low-level language.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Machine code&nbsp;[1] and assembly language&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Name the type of translator that changes assembly language into machine code.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Assembler&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which statement about a high-level language is correct.</p><label class="op"><b>A</b><span>It can be used on different types of computer.</span><input type="checkbox"></label><label class="op"><b>B</b><span>It does not need to be translated.</span><input type="checkbox"></label><label class="op"><b>C</b><span>It is written in mnemonics.</span><input type="checkbox"></label><label class="op"><b>D</b><span>It is written in binary.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement describes a high-level language or a low-level language.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">High-level</th><th class="c">Low-level</th></tr><tr><td>It is closer to human language, so it is easier to read.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It can directly manipulate the hardware.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>One statement can do the work of many machine code instructions.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It is written for one type of processor.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr><tr><td>It can use mnemonics such as LDD.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 9"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 10"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: high-level, low-level, high-level, low-level, low-level. One mark for each correct row.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write high-level language, assembly language or machine code for each instruction.</p><div class="scroll"><table class="nm"><tr><th>Instruction</th><th>Type</th></tr><tr><td><code>10110000 01100001</code></td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td><code>ADD #5</code></td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td><code>Total = Total + 5</code></td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: machine code; assembly language; high-level language. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A team is writing a homework app. The app must run on phones from several different manufacturers. Explain <b>two</b> reasons why the team should use a high-level language.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>It is portable&nbsp;[1], so the same code can be used for different phones&nbsp;[1]</li><li>It is easier to read and write&nbsp;[1], so the team can work together and finish the app faster&nbsp;[1]</li><li>It is easier to debug&nbsp;[1], so errors in the app can be corrected quickly&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A programmer writes the code for a hearing aid. The hearing aid has a small battery and very little memory. Explain <b>two</b> reasons why a low-level language is suitable.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>The program uses less memory&nbsp;[1], so it fits in the hearing aid&nbsp;[1]</li><li>The program can be more efficient and run faster&nbsp;[1], so there is no delay in the sound, or the battery lasts longer&nbsp;[1]</li><li>It can directly control the hardware&nbsp;[1], such as the microphone and the speaker&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain why a program written in a high-level language must be translated.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“Because the computer does not understand English.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain what is wrong with this answer.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>A high-level language is not English, and a computer does not “understand”. It executes instructions&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>The processor can only execute machine code&nbsp;[1]</li><li>so the high-level code must be converted into machine code by a translator&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="4.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 4.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="4.1b.html">Previous unit<strong>4.1b Interrupts and the interrupt service routine</strong></a><a class="nx" href="4.2b.html">Next unit<strong>4.2b Compilers, interpreters and the IDE</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; unit 4.2a</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-42a-notes-widgets.js can drive them and know the answers.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * The data. The trade-off table and both widgets are built from these
+ * two arrays, so the table and the practice cannot drift apart — and
+ * expect-42a.py reads them back out and checks them against the
+ * syllabus and the mark schemes independently.
+ * ---------------------------------------------------------------- */
+
+/* the four trade-offs, in the syllabus's own order. Each is a PAIR,
+ * because that is how June 2026 Paper 13 marks a difference. */
+var TRADEOFFS = [
+  { axis: "Reading and writing",
+    high: "English-like statements, several instructions in one line.",
+    low: "Hard to read; normally one instruction per line." },
+  { axis: "Debugging",
+    high: "Easier to debug, and you are less likely to make a mistake.",
+    low: "Harder to find and correct errors." },
+  { axis: "Machine independence",
+    high: "Portable — the same program runs on any computer.",
+    low: "Not portable; written for one machine's hardware." },
+  { axis: "The hardware",
+    high: "Cannot manipulate the hardware directly.",
+    low: "Can manipulate the hardware directly, and is memory efficient." }
+];
+
+/* kind is "high", "low" or "both". The reason is what a two-mark
+ * version of the question pays for. */
+var CLAIMS = [
+  { text: "It can manipulate the hardware directly.", kind: "low",
+    why: "being close to the machine is the whole point of a low-level language" },
+  { text: "The same program will run on any computer.", kind: "high",
+    why: "that is machine independence, and it is a high-level language's headline advantage" },
+  { text: "It normally has one instruction per line.", kind: "low",
+    why: "one mnemonic stands for one machine-code instruction" },
+  { text: "It is easier to debug.", kind: "high",
+    why: "you can read it, so you can see what is wrong with it" },
+  { text: "It is more memory efficient.", kind: "low",
+    why: "nothing is added by a translator that you did not write yourself" },
+  { text: "It uses English-like statements.", kind: "high",
+    why: "it is written to be convenient for the programmer, not the processor" },
+  { text: "It has to be translated before the computer can run it.", kind: "both",
+    why: "only machine code needs no translation — assembly needs an assembler, and a " +
+      "high-level language needs a compiler or an interpreter" },
+  { text: "It may use mnemonics.", kind: "low",
+    why: "a mnemonic is a short word standing for one machine-code instruction" },
+  { text: "A programmer is less likely to make a mistake writing in it.", kind: "high",
+    why: "the March 2023 Paper 12 scheme gives this as a reason for choosing one" },
+  { text: "It can be used to write a program for an embedded system that needs " +
+      "machine-specific instructions.", kind: "low",
+    why: "the washing machine, the coffee machine and the vending machine questions all " +
+      "wanted this" }
+];
+
+/* ---------------------------------------------------- the trade-off table */
+(function () {
+  var box = document.getElementById("trade-table");
+  var head = document.createElement("div");
+  head.className = "pair";
+  head.innerHTML = "<div class=\"head\"></div><div class=\"head\">High-level</div>" +
+    "<div class=\"head\">Low-level</div>";
+  box.appendChild(head);
+  TRADEOFFS.forEach(function (t) {
+    var row = document.createElement("div");
+    row.className = "pair";
+    var ax = document.createElement("div"); ax.className = "ax"; ax.textContent = t.axis;
+    var hi = document.createElement("div"); hi.className = "side hi"; hi.textContent = t.high;
+    var lo = document.createElement("div"); lo.className = "side lo"; lo.textContent = t.low;
+    row.appendChild(ax); row.appendChild(hi); row.appendChild(lo);
+    box.appendChild(row);
+  });
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — high-level, low-level, or both.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var LABEL = { high: "High-level", low: "Low-level", both: "Both" };
+  var pool = [], pos = 0, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    pool = shuffle(CLAIMS.slice());
+    pos = 0; score = 0; asked = 0;
+    el("cl-score").textContent = "Score: 0 / 0";
+    el("cl-bar").style.width = "0%";
+    show();
+  }
+
+  function show() {
+    answered = false;
+    var q = pool[pos];
+    el("cl-count").textContent = "Claim " + (pos + 1) + " of " + pool.length;
+    el("cl-ask").textContent = q.text;
+    el("cl-fb").className = "fb";
+    var box = el("cl-opts");
+    box.innerHTML = "";
+    ["high", "low", "both"].forEach(function (k) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.setAttribute("data-kind", k);
+      b.textContent = LABEL[k];
+      b.onclick = function () { pick(k, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(k, b) {
+    if (answered) return;
+    answered = true;
+    var q = pool[pos];
+    asked += 1;
+    var right = k === q.kind;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("cl-opts").children, function (x) {
+      x.disabled = true;
+      if (x.getAttribute("data-kind") === q.kind) x.className = "opt right";
+    });
+    var fb = el("cl-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct — " : "<strong>Not quite — ") +
+      LABEL[q.kind] + ".</strong> " + q.why.charAt(0).toUpperCase() + q.why.slice(1) + ".";
+    el("cl-score").textContent = "Score: " + score + " / " + asked;
+    el("cl-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+  }
+
+  el("cl-next").onclick = function () { pos = (pos + 1) % pool.length; show(); };
+  el("cl-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — finish the difference. One side is given; choose the
+ * other. Both directions, so the drilling matches the question.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var pool = [], pos = 0, score = 0, asked = 0, answered = false;
+
+  function build() {
+    var qs = [];
+    TRADEOFFS.forEach(function (t, i) {
+      qs.push({ i: i, givenSide: "high", given: t.high, answer: t.low });
+      qs.push({ i: i, givenSide: "low", given: t.low, answer: t.high });
+    });
+    return qs;
+  }
+
+  function restart() {
+    pool = shuffle(build());
+    pos = 0; score = 0; asked = 0;
+    el("pr-score").textContent = "Score: 0 / 0";
+    el("pr-bar").style.width = "0%";
+    show();
+  }
+
+  function show() {
+    answered = false;
+    var q = pool[pos];
+    var other = q.givenSide === "high" ? "low-level" : "high-level";
+    el("pr-kind").textContent = "Finish the difference — what is the " + other +
+      " half?";
+    /* the two sides are noun phrases, not clauses, so they are shown as a
+     * labelled pair rather than forced into one sentence — an earlier draft
+     * read "A high-level language english-like statements, several
+     * instructions in one line" */
+    el("pr-ask").textContent = (q.givenSide === "high" ? "High-level" : "Low-level") +
+      " — " + q.given;
+    el("pr-fb").className = "fb";
+    /* the distractors are the other three answers on the SAME side, so a
+     * student cannot pick by noticing which option is about the right
+     * kind of language */
+    var wrong = TRADEOFFS.map(function (t, j) {
+      return j === q.i ? null : (q.givenSide === "high" ? t.low : t.high);
+    }).filter(Boolean);
+    var opts = shuffle([q.answer].concat(wrong));
+    var box = el("pr-opts");
+    box.innerHTML = "";
+    opts.forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, b, q); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b, q) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = t === q.answer;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("pr-opts").children, function (x) {
+      x.disabled = true;
+      if (x.textContent === q.answer) x.className = "opt right";
+    });
+    var fb = el("pr-fb");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+      "The trade-off is <strong>" + TRADEOFFS[q.i].axis.toLowerCase() + "</strong>. As a " +
+      "pair: <em>High-level — " + TRADEOFFS[q.i].high + " Low-level — " +
+      TRADEOFFS[q.i].low + "</em> Both halves together are one whole mark point; either " +
+      "half on its own is not.";
+    el("pr-score").textContent = "Score: " + score + " / " + asked;
+    el("pr-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+  }
+
+  el("pr-next").onclick = function () { pos = (pos + 1) % pool.length; show(); };
+  el("pr-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "def", q: "What is a low-level language?",
+      a: "A language close to the one the computer processes",
+      w: ["A language that only runs on cheap hardware",
+        "A language used for simple programs only",
+        "A language with fewer commands than usual"],
+      why: "The mark scheme's wording: “close to the language processed by computers”." },
+    { set: "def", q: "Name the two examples of a low-level language.",
+      a: "Assembly language and machine code",
+      w: ["Python and machine code", "Assembly language and Java",
+        "Machine code and binary code"],
+      why: "There is no third. June 2026 Paper 12 asked for these two for two marks." },
+    { set: "def", q: "Which of these is a high-level language?",
+      a: "Python", w: ["Machine code", "Assembly language", "An assembler"],
+      why: "An assembler is not a language at all — it is a translator." },
+    { set: "def", q: "What does a computer actually act on?",
+      a: "Machine code", w: ["Assembly language", "A high-level language", "Mnemonics"],
+      why: "Everything else has to be translated into it first." },
+    { set: "tr", q: "Which kind of language is machine independent?",
+      a: "High-level", w: ["Low-level", "Neither of them", "Only machine code"],
+      why: "Portability is a high-level language's headline advantage." },
+    { set: "tr", q: "Which kind can manipulate the hardware directly?",
+      a: "Low-level", w: ["High-level", "Neither of them", "Both equally"],
+      why: "It is one of the four trade-offs the syllabus names." },
+    { set: "tr", q: "A difference question is worth [4]. How many marks can you get " +
+        "writing only about high-level languages?",
+      a: "Two — the scheme caps it per language type",
+      w: ["Four, if both points are correct", "None, the answer is incomplete",
+        "Three, with one mark lost"],
+      why: "June 2026 Paper 13: “Any four from (Max 2 per language type)”." },
+    { set: "tr", q: "“It is faster.” Faster at what, for a low-level language?",
+      a: "Faster to execute", w: ["Faster to write", "Faster to debug",
+        "Faster to translate"],
+      why: "A high-level language is faster to write; a low-level one is faster to run." },
+    { set: "asm", q: "What is a mnemonic?",
+      a: "A short word standing for one machine-code instruction",
+      w: ["A way of remembering the four trade-offs",
+        "A comment the programmer adds to the code",
+        "A name given to a stored variable"],
+      why: "LDA, ADD, STA, JMP — one mnemonic, one instruction, one line." },
+    { set: "asm", q: "What translates assembly language into machine code?",
+      a: "An assembler", w: ["A compiler", "An interpreter", "Assembly"],
+      why: "The scheme's guidance says in writing: do not accept “assembly”." },
+    { set: "asm", q: "A student writes “assembly” where the translator was wanted. " +
+        "What happens?",
+      a: "No mark — the scheme rules it out by name",
+      w: ["Full mark, it is close enough", "Half a mark for the right idea",
+        "A mark, if the spelling is right"],
+      why: "June 2026 Paper 11: “Do not accept ‘assembly’.”" },
+    { set: "asm", q: "Which needs no translator at all?",
+      a: "Machine code", w: ["Assembly language", "A high-level language",
+        "Every program needs one"],
+      why: "It is already the instructions the processor runs." }
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    answered = false;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = t;
+      b.onclick = function () { pick(t, b, q); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(t, b, q) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = t === q.a;
+    if (right) { score += 1; b.className = "opt right"; } else { b.className = "opt wrong"; }
+    Array.prototype.forEach.call(el("drill-opts").children, function (x) {
+      x.disabled = true;
+      if (x.textContent === q.a) x.className = "opt right";
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = (right ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") +
+      q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 2000);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

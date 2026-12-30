@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.3a File handling</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .widget > .ask{font-size:17px; color:var(--ink); margin:14px 0 10px;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- the file drawing, written for 8.3a -------------------------
+   * The reason it exists is objective 2's own note: "read and write a
+   * line of text". A class that has only read about files does not know
+   * what a LINE is, and therefore cannot work out how many READFILEs a
+   * file needs. Drawn, with the pointer on a row, the question answers
+   * itself. */
+  .fileb{margin:14px 0 6px; max-width:420px}
+  .fileb .tab{display:inline-block; background:var(--topic); color:var(--tfg);
+    font-family:var(--fm); font-size:13px; font-weight:700;
+    border-radius:6px 6px 0 0; padding:4px 12px}
+  .fileb .body{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border:1px solid var(--topic); border-radius:0 8px 8px 8px;
+    padding:8px 0; overflow:hidden}
+  .fileb .ln{font-family:var(--fm); font-size:14.5px;
+    color:#E7ECF5; padding:3px 14px 3px 30px; position:relative; white-space:pre}
+  .fileb .ln.at{background:var(--topic); color:var(--tfg)}
+  .fileb .ln.at::before{content:"\25B8"; position:absolute; left:12px; font-weight:700}
+  .fileb .ln.done{color:var(--muted)}
+  .fileb.good .tab{background:var(--good);color:#fff} .fileb.good .body{border-color:var(--good)}
+  .fileb.good .ln.at{background:var(--good);color:#fff}
+  .filerow{display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start}
+  .filerow > *{flex:1 1 260px; min-width:0}
+  .varbox{background:var(--soft2); border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; font-family:var(--fm); font-size:14.5px;
+    color:var(--ink)}
+  .varbox b{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    display:block; color:var(--muted); margin-bottom:4px}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.3a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>File handling</h1>
+    <p class="lede">Where the data goes when the program stops &mdash; and the four lines that
+    put it there.</p>
+    <div class="meta">
+      <span>Syllabus 8.3 objectives 1&ndash;2</span>
+      <span>2 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-why"><i></i><span>Everything you have written so far forgets</span></a></li><li><a href="#sec-forms"><i></i><span>Four keywords. That is the whole topic.</span></a></li><li><a href="#sec-open"><i></i><span>OPENFILE &mdash; and there are only two modes</span></a></li><li><a href="#sec-rw"><i></i><span>READFILE and WRITEFILE &mdash; file first, variable second</span></a></li><li><a href="#sec-close"><i></i><span>CLOSEFILE &mdash; the mark people leave on the table</span></a></li><li><a href="#sec-copy"><i></i><span>The syllabus&rsquo;s own worked example</span></a></li><li><a href="#sec-shape"><i></i><span>The four-line answer</span></a></li><li><a href="#sec-filename"><i></i><span>The same filename, every line</span></a></li><li><a href="#sec-build"><i></i><span>Try it &mdash; which statement is right?</span></a></li><li><a href="#sec-walk"><i></i><span>Try it &mdash; walk the file</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-notthis"><i></i><span>Not on this syllabus</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">The whole of syllabus 8.3 is two objectives, and they are short.</p>
+  <ol class="steps">
+    <li><strong>Say why a program stores data in a file</strong> &mdash; in the words that earn
+    the mark. Objective 1 is <em>&ldquo;understand the purpose of storing data in a file to be
+    used by a program&rdquo;</em>, and it has been asked on its own in four papers.</li>
+    <li><strong>Open a file in the right mode</strong>, and know what <code>FOR WRITE</code> does
+    to what was already in it.</li>
+    <li><strong>Read a line into a variable, and write a variable out</strong> &mdash; with the
+    two arguments the right way round.</li>
+    <li><strong>Close the file</strong>, and never lose the mark for the filename.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The smallest topic, and the best return</span>
+    <p>8.3 is the smallest topic on the whole syllabus by exam weight &mdash; about
+    <strong>0.7 marks a paper</strong>. It is still worth two hours, for two reasons.
+    <strong>Eleven of the 25</strong> Paper&nbsp;2 question papers set a file question, and when
+    it is the code it is worth <strong>3 to 5 marks</strong>. And the answer is the
+    <strong>same four lines every single time</strong>: nine published mark schemes, one shape.
+    Nothing else on this paper is that reliable.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-why">
+  <h2><span class="num">1</span> Everything you have written so far forgets</h2>
+  <p class="subtitle">Objective 1 &mdash; and it is examined on its own, for 1 or 2 marks.</p>
+
+  <p>A program fills an array with thirty marks. The program stops. Where are the thirty marks?</p>
+
+  <p><strong>Gone.</strong> Every variable and every array you have written in topic 8 lives in
+  <span class="term">RAM</span>, and RAM is <span class="term">volatile</span>: no power, no
+  contents. Everything you have built so far has been thrown away at the end of every run.</p>
+
+  <p>The disk is <span class="term">secondary storage</span>, and it is
+  <span class="term">non-volatile</span> &mdash; it holds what is on it with no power at all. A
+  <span class="term">file</span> is a named lump of data sitting there. It was there before your
+  program started and it is there after your program stops.</p>
+
+  <div class="note key">
+    <span class="lab">The whole topic in one line</span>
+    <p>A file is how a program&rsquo;s data outlives the program.</p>
+  </div>
+
+  <h3>The four reasons &mdash; in Cambridge&rsquo;s own words</h3>
+  <p>Objective 1 has been asked four times across the 25 papers, and the accepted answers are a
+  closed set of four. These are lifted from the published schemes, not paraphrased:</p>
+
+  <div class="mps">
+    <div class="mp"><b>KEEP</b><span>The data is stored <strong>permanently</strong> &mdash; a
+      non-volatile copy, not lost if the machine or the program is switched off or crashes.</span></div>
+    <div class="mp"><b>REUSE</b><span>The data can be <strong>used again later</strong> &mdash;
+      recalled on the next run, or read by a different program.</span></div>
+    <div class="mp"><b>MOVE</b><span>The data can be <strong>transferred to another
+      computer</strong>, or shared with someone else.</span></div>
+    <div class="mp"><b>BACKUP</b><span>Another <strong>copy</strong> can be made and kept
+      elsewhere.</span></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">This earns nothing</span>
+    <p>&ldquo;So that it is saved.&rdquo; That is the question repeated back. Every one of the four
+    above says <em>why</em> saving helps. Learn two of them and a spare &mdash; the question is
+    only ever worth 1 or 2 marks, so nobody needs all four.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-forms">
+  <h2><span class="num">2</span> Four keywords. That is the whole topic.</h2>
+  <p class="subtitle">The complete pseudocode surface of syllabus 8.3, from page 48.</p>
+
+  <div class="codeblock"><span class="cap">The forms, as the syllabus prints them &mdash; page 48</span>OPENFILE  &lt;File identifier&gt; FOR &lt;File mode&gt;
+READFILE  &lt;File identifier&gt;, &lt;Variable&gt;
+WRITEFILE &lt;File identifier&gt;, &lt;Variable&gt;
+CLOSEFILE &lt;File identifier&gt;</div>
+
+  <div class="note key">
+    <span class="lab">The pattern that stops most errors</span>
+    <p>Every single one of the four names the <strong>file first</strong>. The file identifier is
+    always the first argument, whichever direction the data is going.</p>
+  </div>
+
+  <p>The syllabus says what that identifier is: <em>&ldquo;The file identifier will be the name of
+  the file with data type string.&rdquo;</em> A string &mdash; which is why it takes quote marks.
+  And on why the first line exists at all: <em>&ldquo;It is good practice to explicitly open a
+  file, stating the mode of operation, before reading from or writing to it.&rdquo;</em></p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-open">
+  <h2><span class="num">3</span> OPENFILE &mdash; and there are only two modes</h2>
+  <p class="subtitle"><code>READ</code>, or <code>WRITE</code>. That is the complete list.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">To get data out of it</span>OPENFILE "Marks.txt" FOR READ</div>
+    <div class="codeblock"><span class="cap">To put data into it</span>OPENFILE "Marks.txt" FOR WRITE</div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">FOR WRITE destroys</span>
+    <p>The syllabus: <em>&ldquo;A new file will be created and any existing data in the file will
+    be lost.&rdquo;</em> Open a file of a hundred names <code>FOR WRITE</code> and all hundred are
+    gone. It does <strong>not</strong> add to the end &mdash; there is no mode on this syllabus
+    that adds to the end.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">One mode at a time</span>
+    <p><em>&ldquo;A file should be opened in only one mode at a time.&rdquo;</em> So to copy
+    something from one file to another you open <strong>two files</strong> &mdash; one
+    <code>FOR READ</code>, one <code>FOR WRITE</code>. That is exactly what the syllabus&rsquo;s own
+    example in section&nbsp;6 does.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-rw">
+  <h2><span class="num">4</span> READFILE and WRITEFILE &mdash; file first, variable second</h2>
+  <p class="subtitle">The argument order is a published exam distractor.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Disk &rarr; variable</span>READFILE  "Marks.txt", Mark</div>
+    <div class="codeblock"><span class="cap">Variable &rarr; disk</span>WRITEFILE "Marks.txt", Mark</div>
+  </div>
+
+  <p>The data moves in opposite directions &mdash; but the two statements have the
+  <strong>same shape</strong>. The file is the first argument in both. That is precisely why
+  candidates swap them: they write the arguments in the order the data flows, and for
+  <code>WRITEFILE</code> that gives the wrong answer.</p>
+
+  <div class="note key">
+    <span class="lab">It is a published distractor</span>
+    <p>March 2025 Paper&nbsp;22 question&nbsp;2 is a one-mark multiple choice, and option&nbsp;C is
+    <code>WRITEFILE Name, Hotels.txt</code> &mdash; the right keyword with the arguments the wrong
+    way round. Cambridge prints that option because they see it in scripts.</p>
+  </div>
+
+  <h3>One READFILE reads one line</h3>
+  <p>Objective 2&rsquo;s own note says <em>&ldquo;read and write single items of data, read and
+  write a line of text&rdquo;</em>. A file is a stack of lines, and each
+  <code>READFILE</code> takes the next one and moves the pointer down:</p>
+
+  <div class="filerow">
+    <div>
+      <div class="fileb">
+        <span class="tab">Names.txt</span>
+        <div class="body">
+          <div class="ln at">Ali</div>
+          <div class="ln">Sara</div>
+          <div class="ln">Bilal</div>
+        </div>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted)">The pointer starts on line 1.</p>
+    </div>
+    <div>
+      <div class="codeblock" style="margin-top:0">READFILE "Names.txt", Name   <span class="dim">// Name is "Ali"</span>
+READFILE "Names.txt", Name   <span class="dim">// Name is "Sara"</span>
+READFILE "Names.txt", Name   <span class="dim">// Name is "Bilal"</span></div>
+      <p>Three names out of that file needs three <code>READFILE</code>s &mdash; or one inside a
+      loop. Notice the second one <strong>overwrites</strong> the first: if you want to keep all
+      three you need three variables, or an array.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-close">
+  <h2><span class="num">5</span> CLOSEFILE &mdash; the mark people leave on the table</h2>
+  <p class="subtitle">It is its own mark point in eight of the nine published schemes.</p>
+
+  <div class="codeblock"><span class="cap">One argument &mdash; the file</span>CLOSEFILE "Marks.txt"</div>
+
+  <p>In a real program, closing the file finishes the job: until it is closed, what you wrote may
+  still be sitting in a buffer rather than on the disk, and the file is locked against other use.
+  In the exam it matters for a blunter reason &mdash; it is a <strong>separate mark point</strong>:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>What its scheme prints</th></tr></thead>
+      <tbody>
+        <tr><td>June 2023 Paper 23</td><td>&ldquo;MP4 correct use of CLOSEFILE&rdquo;</td></tr>
+        <tr><td>June 2024 Paper 21</td><td>&ldquo;MP5 Correct use of CLOSEFILE&rdquo;</td></tr>
+        <tr><td>June 2024 Paper 23</td><td>&ldquo;MP3 Closing the text file after writing&rdquo;</td></tr>
+        <tr><td>June 2026 Paper 21</td><td>&ldquo;Correct closing of file <strong>not used, penalise once</strong>&rdquo;</td></tr>
+        <tr><td>June 2026 Paper 22</td><td>&ldquo;Correct statement to close Names.txt&rdquo;</td></tr>
+        <tr><td>November 2024 Paper 22</td><td>&ldquo;Closing of <strong>both</strong> text files&rdquo;</td></tr>
+        <tr><td>November 2025 Paper 21</td><td>&ldquo;closing Attendance.txt&rdquo;</td></tr>
+        <tr><td>November 2025 Paper 23</td><td>&ldquo;correctly closing the file&rdquo;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The habit that never loses it</span>
+    <p>Write the <code>OPENFILE</code> and the <code>CLOSEFILE</code> down together, as a pair,
+    <em>before</em> you write the middle. A line that is already on the page cannot be forgotten
+    under pressure.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-copy">
+  <h2><span class="num">6</span> The syllabus&rsquo;s own worked example</h2>
+  <p class="subtitle">Copy one line of text from one file to another &mdash; page 48, verbatim.</p>
+
+  <div class="codeblock"><span class="cap">Syllabus page 48</span>DECLARE LineOfText : STRING
+OPENFILE "FileA.txt" FOR READ
+OPENFILE "FileB.txt" FOR WRITE
+READFILE "FileA.txt", LineOfText
+WRITEFILE "FileB.txt", LineOfText
+CLOSEFILE "FileA.txt"
+CLOSEFILE "FileB.txt"</div>
+
+  <div class="filerow">
+    <div>
+      <div class="fileb good">
+        <span class="tab">FileA.txt</span>
+        <div class="body"><div class="ln at">Hello there</div></div>
+      </div>
+      <div class="varbox"><b>LineOfText &mdash; in RAM</b>"Hello there"</div>
+      <div class="fileb">
+        <span class="tab">FileB.txt</span>
+        <div class="body"><div class="ln">Hello there</div></div>
+      </div>
+    </div>
+    <div>
+      <p><strong>The variable is the stepping stone.</strong> Data cannot go from disk to disk
+      directly. It comes off the disk into RAM, and then back out to the disk. That is the only
+      reason the <code>DECLARE</code> line is there.</p>
+      <p><strong>Two files opened, two files closed.</strong> One is open <code>FOR READ</code> and
+      the other <code>FOR WRITE</code>, because a file can only be open in one mode at a time.</p>
+      <div class="note warn">
+        <span class="lab">The plural is in the mark scheme</span>
+        <p>November 2024 Paper&nbsp;22 is this question done for real, and one of its mark points
+        is <em>&ldquo;Closing of <strong>both</strong> text files&rdquo;</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-shape">
+  <h2><span class="num">7</span> The four-line answer</h2>
+  <p class="subtitle">Nine mark schemes. One shape. Learn the shape, not nine answers.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">Write a username into a file</span>DECLARE Name : STRING
+OUTPUT "Enter your username"
+INPUT Name
+<span class="hl">OPENFILE "Username.txt" FOR WRITE</span>
+<span class="hl">WRITEFILE "Username.txt", Name</span>
+<span class="hl">CLOSEFILE "Username.txt"</span></div>
+    <div class="codeblock"><span class="cap">Read one back &mdash; two words different</span>DECLARE StudentAttendance : INTEGER
+
+<span class="hl">OPENFILE "Attendance.txt" FOR READ</span>
+<span class="hl">READFILE "Attendance.txt", StudentAttendance</span>
+OUTPUT StudentAttendance
+<span class="hl">CLOSEFILE "Attendance.txt"</span></div>
+  </div>
+
+  <p>Those two listings differ in exactly <strong>two words</strong>: <code>FOR WRITE</code> became
+  <code>FOR READ</code>, and <code>WRITEFILE</code> became <code>READFILE</code>. Everything else
+  &mdash; the declaration, the filename in all three lines, the close &mdash; is identical.</p>
+
+  <h3>The five mark points, pooled from all nine schemes</h3>
+  <div class="mps">
+    <div class="mp"><b>DECLARE</b><span>&ldquo;Declaration of an appropriately named
+      variable&rdquo;. <code>StudentAttendance</code> earns it; <code>X</code> does not.</span></div>
+    <div class="mp"><b>OPEN</b><span>The right file, in the <strong>right mode</strong>.</span></div>
+    <div class="mp"><b>READ / WRITE</b><span>The right keyword <em>and</em> the right variable.
+      November 2025 Paper 21 marks those as <strong>two separate points</strong>.</span></div>
+    <div class="mp"><b>CLOSE</b><span>Its own mark in eight of the nine schemes.</span></div>
+    <div class="mp"><b>FILENAME</b><span>&ldquo;Correct use of filename Quotations.txt
+      <em>throughout</em>&rdquo; &mdash; the same name in every line.</span></div>
+  </div>
+
+  <p>Three or four of those five, every time, for 3 to 5 marks. June 2026 Paper&nbsp;22 adds two
+  useful notes of its own: <em>&ldquo;Filename and variable name must be consistent
+  throughout&rdquo;</em> and <em>&ldquo;Ignore case&rdquo;</em>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-filename">
+  <h2><span class="num">8</span> The same filename, every line</h2>
+  <p class="subtitle">The cheapest mark in the topic, and the one most often dropped.</p>
+
+  <div class="rw">
+    <div class="col no">
+      <h4>Loses a mark</h4>
+      <code>OPENFILE "Quotes.txt" FOR WRITE</code>
+      <code>WRITEFILE "Quotation.txt", Saying</code>
+      <code>CLOSEFILE "Quotes.txt"</code>
+      <p style="font-size:13.5px; margin:8px 0 0">Three lines, two different names &mdash; and
+      neither is the name the question gave.</p>
+    </div>
+    <div class="col ok">
+      <h4>Earns it</h4>
+      <code>OPENFILE "Quotations.txt" FOR WRITE</code>
+      <code>WRITEFILE "Quotations.txt", Saying</code>
+      <code>CLOSEFILE "Quotations.txt"</code>
+      <p style="font-size:13.5px; margin:8px 0 0">One name, spelled the same way, three times
+      &mdash; copied off the question paper.</p>
+    </div>
+  </div>
+
+  <h3>What about the quote marks?</h3>
+  <p>The published schemes genuinely disagree, so here is the whole picture and then the rule:</p>
+  <ul>
+    <li>The <strong>syllabus</strong> writes <code>OPENFILE "FileA.txt" FOR READ</code> &mdash;
+    with quotes &mdash; and says the identifier has data type string.</li>
+    <li><strong>June 2026 Paper 22</strong> says <em>&ldquo;Accept single or double quotes for the
+    filename&rdquo;</em> and also <em>&ldquo;If Names.txt not used, or quotes are missing, penalise
+    once&rdquo;</em>.</li>
+    <li><strong>November 2024 Paper 21</strong> and <strong>November 2025 Paper 23</strong> print <code>OPENFILE MyPassword.txt FOR
+    WRITE</code> with <strong>no</strong> quotes, and mark it right.</li>
+  </ul>
+
+  <div class="note good">
+    <span class="lab">The rule that is never wrong</span>
+    <p>Use double quotes, every time. They match the syllabus, they are accepted in every scheme
+    in the corpus, and in June 2026 Paper&nbsp;22 they were <em>required</em>. Leaving them out is
+    sometimes fine and sometimes penalised &mdash; do not gamble on which paper you are sitting.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-build">
+  <h2><span class="num">9</span> Try it &mdash; which statement is right?</h2>
+  <p class="subtitle">Every wrong option here is produced by applying one of the published error
+  families to the right answer. Nothing is invented.</p>
+
+  <div class="widget" id="buildw">
+    <div class="askcard">
+      <p class="ask" id="bd-ask">&nbsp;</p>
+      <div id="bd-file"></div>
+    </div>
+    <div class="valbtns" id="bd-opts"></div>
+    <div id="bd-fb" class="fb"></div>
+    <span class="progress"><i id="bd-bar"></i></span>
+    <p class="scoreline" id="bd-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="bd-next" class="primary">Next</button>
+      <button id="bd-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-walk">
+  <h2><span class="num">10</span> Try it &mdash; walk the file</h2>
+  <p class="subtitle">The page reads the file it has drawn and works the answer out. Change the
+  file with <strong>New file</strong>, or pin one with <code>#values=Ali,Sara,Bilal</code> in the
+  address bar.</p>
+
+  <div class="widget" id="walkw">
+    <div class="controls">
+      <label class="fieldlab" for="wk-task">Question type</label>
+      <select id="wk-task"></select>
+      <button id="wk-restart" class="ghost">New file</button>
+    </div>
+    <div id="wk-file"></div>
+    <div class="codeblock" id="wk-code">&nbsp;</div>
+    <p class="ask" id="wk-ask">&nbsp;</p>
+    <div class="valbtns" id="wk-opts"></div>
+    <div id="wk-fb" class="fb"></div>
+    <p class="scoreline" id="wk-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">The four keywords, the two modes, and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="wh">Why a file at all</option>
+        <option value="kw">Keywords and modes</option>
+        <option value="mk">Mark points and mistakes</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">12</span> Where marks are lost</h2>
+  <p class="subtitle">Five mistakes &mdash; and not one of them is about understanding files.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>1 &middot; No CLOSEFILE</h4>
+      <ul>
+        <li>Its own mark point in eight of the nine published schemes.</li>
+        <li>June 2026 Paper 21: &ldquo;Correct closing of file not used, penalise once&rdquo;.</li>
+        <li><strong>Cure:</strong> write the open/close pair first, fill in the middle after.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>2 &middot; Arguments swapped</h4>
+      <ul>
+        <li><code>WRITEFILE Name, "Hotels.txt"</code> &mdash; published as a distractor in March
+        2025 Paper 22.</li>
+        <li><strong>Cure:</strong> the file is first in all four keywords, whichever way the data
+        is going.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>3 &middot; The filename drifts</h4>
+      <ul>
+        <li>Spelled two ways, or a name the question never gave.</li>
+        <li>Its own mark in June 2023 Paper 23 and June 2026 Paper 22.</li>
+        <li><strong>Cure:</strong> copy it off the question paper once, then reuse it.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>4 &middot; Wrong mode</h4>
+      <ul>
+        <li><code>FOR WRITE</code> when you meant to read &mdash; which also <em>erases the file
+        you were asked to read</em>.</li>
+        <li><strong>Cure:</strong> say which direction the data is going before you write the
+        <code>OPENFILE</code>.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>5 &middot; A keyword that does not exist</h4>
+      <ul>
+        <li><code>STOREFILE</code> was option D in March 2025 Paper 22.</li>
+        <li>So are <code>APPEND</code> and <code>EOF</code>, brought in from A Level.</li>
+        <li><strong>Cure:</strong> there are four. Those are not among them.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Notice what they have in common</span>
+    <p>Not one of the five is about understanding files. They are all carelessness &mdash; which
+    is exactly what makes them expensive. The question is not hard; that is the problem.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-notthis">
+  <h2><span class="num">13</span> Not on this syllabus</h2>
+  <p class="subtitle">Two keywords you may meet elsewhere that earn nothing here.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>EOF</h4>
+      <ul>
+        <li>Tests whether you have reached the end of a file.</li>
+        <li>Not in the 0478 pseudocode guide.</li>
+        <li><strong>0 of 25</strong> Paper 2 question papers; <strong>0 of 24</strong> mark
+        schemes.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>APPEND</h4>
+      <ul>
+        <li>A third mode that adds to the end instead of erasing.</li>
+        <li>Also A Level (9618).</li>
+        <li><strong>0 of 25</strong> and <strong>0 of 24</strong>. This syllabus has two modes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The fair question &mdash; and the honest answer</span>
+    <p>&ldquo;Then how do I read a file when I don&rsquo;t know how long it is?&rdquo; On this
+    syllabus you are never asked to. Every published question reads one line, or a number of lines
+    the question itself tells you. <code>EOF</code> is real and it is the first thing you meet in
+    file handling at A&nbsp;Level &mdash; learn the four keywords properly now and that lesson will
+    take ten minutes.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">14</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>File</dt>
+    <dd>A named collection of data held in secondary storage, which exists independently of any
+    program that uses it.</dd>
+    <dt>Volatile</dt>
+    <dd>Loses its contents when the power is removed. RAM &mdash; and therefore every variable and
+    every array &mdash; is volatile.</dd>
+    <dt>Non-volatile</dt>
+    <dd>Keeps its contents with no power. Secondary storage, where files live.</dd>
+    <dt>File identifier</dt>
+    <dd>The name of the file, with data type <code>STRING</code>. It is the first argument of all
+    four keywords.</dd>
+    <dt>File mode</dt>
+    <dd>How the file is being opened: <code>READ</code> or <code>WRITE</code>. A file may be open
+    in only one mode at a time.</dd>
+    <dt>Line of text</dt>
+    <dd>One row of a text file, and the unit a single <code>READFILE</code> or
+    <code>WRITEFILE</code> handles.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">So that every figure on this page can be checked.</p>
+  <ul>
+    <li><strong>The syllabus.</strong> Objectives 1 and 2 are on page 29 of the 2026&ndash;28
+    syllabus; the four pseudocode forms, the two modes, the one-mode-at-a-time rule and the
+    FileA&nbsp;&rarr;&nbsp;FileB worked example are all on page 48. Everything in quotation marks
+    attributed to the syllabus is verbatim from those two pages.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 24 mark schemes are Paper&nbsp;2</strong>,
+    and that is the denominator of every figure on this page. (March 2026 Paper 22 is the only question paper with no published mark scheme, which is why the two counts differ by one.)</li>
+    <li><strong>11 of 25 set a file question;</strong> 9 of the 24 mark schemes print the
+    keywords. <code>OPENFILE</code> appears in <strong>0 of the 25 question papers</strong> &mdash;
+    the keyword is never in the question, because the candidate is the one who writes it. The same
+    shape as <code>FUNCTION</code> in unit 8.1g.</li>
+    <li><strong>Objective 1 on its own:</strong> June 2024 P21 7(a) [2], June 2026 P22 7(a) [1],
+    November 2023 P23 3(b) [2], November 2024 P21 8(c) [2]. The four reasons in section 1 are
+    quoted from the June 2026 P22, June 2024 P21 and November 2023 P23 schemes.</li>
+    <li><strong>The multiple choice</strong> in section 4 is March 2025 Paper 22 question 2, worth
+    one mark, with its four options as printed.</li>
+    <li><strong>EOF and APPEND:</strong> searched across all 49 Paper&nbsp;2 documents. Zero
+    occurrences of either, in either the question papers or the mark schemes.</li>
+    <li><strong>A warning about counting.</strong> A search for the bare word <code>WRITE</code>
+    matches <strong>16 of the 25</strong> question papers &mdash; but in fifteen of them the match
+    is the page rubric <em>&ldquo;DO NOT WRITE IN THIS MARGIN&rdquo;</em>, which occurs
+    <strong>1,165 times</strong> across the set. Any frequency claim about file handling built on
+    the words READ or WRITE is measuring the stationery. The figures above are counted on
+    <code>OPENFILE</code>, <code>READFILE</code>, <code>WRITEFILE</code>, <code>CLOSEFILE</code>,
+    &ldquo;.txt&rdquo; and the objective-1 question stems instead.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.3a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>two</b> modes that can be used when a file is opened. State what each one is for.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>READ&nbsp;[1]: to get data from the file&nbsp;[1]</li><li>WRITE&nbsp;[1]: to store data in the file&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show the statement that must be used when a program has finished with a file.</p><div class="o2"><label class="op"><b>A</b><span><code>CLOSEFILE</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>ENDFILE</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>OPENFILE</code></span><input type="checkbox"></label><label class="op"><b>D</b><span><code>STOPFILE</code></span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>This algorithm stores a score in a file. Write the word that is missing from (1) to (4).</p><pre class="cd"><b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 3, gap 1"> "Score.txt" FOR <b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 3, gap 2">
+<b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 3, gap 3"> "Score.txt", HighScore
+<b>(4)</b><input class="gp" autocomplete="off" aria-label="Question 3, gap 4"> "Score.txt"</pre><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>(1) OPENFILE&nbsp;[1]. (2) WRITE&nbsp;[1]. (3) WRITEFILE&nbsp;[1]. (4) CLOSEFILE&nbsp;[1].</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>This algorithm should read a name from a file and output it. There are <b>three</b> errors. Write the correct algorithm.</p><pre class="cd">OPENFILE "Name.txt" FOR WRITE
+READFILE "Name.txt"
+OUTPUT Name
+CLOSEFILE</pre><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><pre class="cd">OPENFILE "Name.txt" FOR READ
+READFILE "Name.txt", Name
+OUTPUT Name
+CLOSEFILE "Name.txt"</pre><ul><li>FOR READ&nbsp;[1]</li><li>The variable Name added to READFILE&nbsp;[1]</li><li>The file name added to CLOSEFILE&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Write an algorithm that asks the user for their favourite film and stores it in the file <code>Film.txt</code>.</p><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Film : STRING
+OUTPUT "Enter your favourite film"
+INPUT Film
+OPENFILE "Film.txt" FOR WRITE
+WRITEFILE "Film.txt", Film
+CLOSEFILE "Film.txt"</pre><ul><li>Message for the user&nbsp;[1]</li><li>Film input&nbsp;[1]</li><li>File opened for writing&nbsp;[1]</li><li>Film written to the file&nbsp;[1]</li><li>File closed&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>The file <code>Best.txt</code> stores the highest score in a game. The variable <code>Score</code> stores the score of the last player. Write an algorithm that reads the highest score. If <code>Score</code> is higher, it must be stored in the file and “New record” must be output.</p><span class="mk">[7]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">DECLARE Best : INTEGER
+OPENFILE "Best.txt" FOR READ
+READFILE "Best.txt", Best
+CLOSEFILE "Best.txt"
+IF Score &gt; Best
+  THEN
+    OPENFILE "Best.txt" FOR WRITE
+    WRITEFILE "Best.txt", Score
+    CLOSEFILE "Best.txt"
+    OUTPUT "New record"
+ENDIF</pre><ul><li>File opened for reading&nbsp;[1]</li><li>Highest score read into a variable&nbsp;[1]</li><li>File closed before it is opened again&nbsp;[1]</li><li>Score compared with the highest score&nbsp;[1]</li><li>File opened for writing inside the IF statement&nbsp;[1]</li><li>New score written&nbsp;[1]</li><li>File closed and message output&nbsp;[1]</li></ul><div class="self" data-m="7" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button><button type=button aria-pressed=false>7</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain why a program stores data in a file.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“So that it is saved in RAM and you can use it.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer is wrong.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>A file is stored in secondary storage, not in RAM. Data in RAM is lost when the program ends or the power is off&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><ul><li>The data is kept permanently, after the program has ended&nbsp;[1]</li><li>It can be used again later, or by another program&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.3a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.3a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.2b.html">Previous unit<strong>8.2b Two-dimensional arrays</strong></a><a class="nx" href="9a.html">Next unit<strong>9a Fields, records, data types and the primary key</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.3a &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: the four statement forms, and the error families that are
+ * actually published.
+ *
+ * Every wrong option on this page is MADE by applying one of these
+ * families to the right answer. Nothing is typed in by hand, so a
+ * distractor cannot drift away from the mistake it is supposed to
+ * represent — and the feedback can name which mistake it was.
+ *
+ * The families, and where each one is attested:
+ *   swap    the two arguments the wrong way round
+ *           — March 2025 Paper 22 q2 option C
+ *   kw      the other direction's keyword
+ *           — March 2025 Paper 22 q2 option A
+ *   fake    a keyword that does not exist
+ *           — March 2025 Paper 22 q2 option D (STOREFILE)
+ *   mode    the wrong file mode, which for WRITE also erases the file
+ *   nomode  OPENFILE with the mode left off altogether
+ * ---------------------------------------------------------------- */
+var FILEOPS = (function () {
+  "use strict";
+  function q(s) { return '"' + s + '"'; }
+
+  function rightUse(t) {
+    return (t.dir === "read" ? "READFILE " : "WRITEFILE ") + q(t.file) + ", " + t.v;
+  }
+  function rightOpen(t) {
+    return "OPENFILE " + q(t.file) + " FOR " + (t.dir === "read" ? "READ" : "WRITE");
+  }
+  function rightClose(t) { return "CLOSEFILE " + q(t.file); }
+
+  /* the three wrong forms of a READFILE/WRITEFILE line */
+  function useSlips(t) {
+    var kw = t.dir === "read" ? "READFILE " : "WRITEFILE ";
+    var other = t.dir === "read" ? "WRITEFILE " : "READFILE ";
+    return [
+      { why: "swap", text: kw + t.v + ", " + q(t.file) },
+      { why: "kw", text: other + q(t.file) + ", " + t.v },
+      { why: "fake", text: (t.dir === "read" ? "GETFILE " : "STOREFILE ") + q(t.file) + ", " + t.v },
+    ];
+  }
+  /* the three wrong forms of an OPENFILE line */
+  function openSlips(t) {
+    var m = t.dir === "read" ? "READ" : "WRITE";
+    var other = t.dir === "read" ? "WRITE" : "READ";
+    return [
+      { why: "mode", text: "OPENFILE " + q(t.file) + " FOR " + other },
+      { why: "nomode", text: "OPENFILE " + q(t.file) },
+      { why: "swap", text: "OPENFILE FOR " + m + " " + q(t.file) },
+    ];
+  }
+  function closeSlips(t) {
+    return [
+      { why: "fake", text: "ENDFILE " + q(t.file) },
+      { why: "swap", text: "CLOSEFILE FOR " + (t.dir === "read" ? "READ" : "WRITE") },
+      { why: "nomode", text: "CLOSEFILE" },
+    ];
+  }
+
+  var WHY = {
+    swap: "the two arguments the wrong way round. Every one of the four keywords names the " +
+      "FILE first — March 2025 Paper 22 printed this exact mistake as option C.",
+    kw: "the keyword for the other direction. READFILE takes data OUT of a file; WRITEFILE " +
+      "puts it in.",
+    fake: "a keyword that does not exist. There are four: OPENFILE, READFILE, WRITEFILE, " +
+      "CLOSEFILE. March 2025 Paper 22 used STOREFILE as a distractor for exactly this.",
+    mode: "the wrong mode. Opening a file FOR WRITE when you meant to read it also erases " +
+      "everything that was in it.",
+    nomode: "incomplete. The syllabus says to open a file “stating the mode of " +
+      "operation”, and every keyword needs its file identifier.",
+  };
+
+  return {
+    rightUse: rightUse, rightOpen: rightOpen, rightClose: rightClose,
+    useSlips: useSlips, openSlips: openSlips, closeSlips: closeSlips,
+    WHY: WHY,
+  };
+}());
+
+function shuffle(x) {
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* draw a text file into a container */
+function drawFile(box, name, lines, at, cls) {
+  box.innerHTML = "";
+  var w = document.createElement("div");
+  w.className = "fileb" + (cls ? " " + cls : "");
+  var tab = document.createElement("span");
+  tab.className = "tab";
+  tab.textContent = name;
+  w.appendChild(tab);
+  var body = document.createElement("div");
+  body.className = "body";
+  if (!lines.length) {
+    var e = document.createElement("div");
+    e.className = "ln done";
+    e.textContent = "(empty)";
+    body.appendChild(e);
+  }
+  lines.forEach(function (t, i) {
+    var d = document.createElement("div");
+    d.className = "ln" + (at === i + 1 ? " at" : (at && i + 1 < at ? " done" : ""));
+    d.textContent = t;
+    body.appendChild(d);
+  });
+  w.appendChild(body);
+  box.appendChild(w);
+}
+
+/* ------------------------------------------------------------------
+ * Widget 1 — which statement is right?
+ *
+ * A task is {file, v, dir, what}. The page builds the correct statement
+ * for it and then produces the three distractors by running the error
+ * families above. The feedback names the family, so a student who picks
+ * the swapped version is told it is the swapped version.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { file: "Quotations.txt", v: "Saying", dir: "write",
+      what: "store the saying held in Saying", lines: [] },
+    { file: "Attendance.txt", v: "StudentAttendance", dir: "read",
+      what: "read a line into StudentAttendance", lines: ["94"] },
+    { file: "Names.txt", v: "Name", dir: "read",
+      what: "read the next name into Name", lines: ["Ali", "Sara", "Bilal"] },
+    { file: "Username.txt", v: "NewUser", dir: "write",
+      what: "store the username held in NewUser", lines: [] },
+  ];
+
+  function questionsFor(t) {
+    var F = FILEOPS, out = [];
+    out.push({
+      t: t, ask: "Which line OPENS " + t.file + " so that you can " +
+        (t.dir === "read" ? "read from" : "write to") + " it?",
+      right: F.rightOpen(t), slips: F.openSlips(t),
+      extra: t.dir === "write"
+        ? "Opening it FOR WRITE also clears it — which is what you want when you are " +
+          "storing something new."
+        : "A file may be open in only one mode at a time.",
+    });
+    out.push({
+      t: t, ask: "Which line is used to " + t.what + "?",
+      right: F.rightUse(t), slips: F.useSlips(t),
+      extra: "File first, variable second — in both directions.",
+    });
+    out.push({
+      t: t, ask: "Which line CLOSES " + t.file + "?",
+      right: F.rightClose(t), slips: F.closeSlips(t),
+      extra: "Closing the file is its own mark point in eight of the nine published schemes.",
+    });
+    return out;
+  }
+
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = [];
+    TASKS.forEach(function (t) { queue = queue.concat(questionsFor(t)); });
+    queue = shuffle(queue);
+    pos = -1; score = 0; asked = 0;
+    el("bd-score").textContent = "Score: 0 / 0";
+    el("bd-bar").style.width = "0%";
+    el("bd-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("bd-ask").textContent = "That is all " + queue.length + " — " + score +
+        " out of " + asked + ".";
+      el("bd-opts").innerHTML = "";
+      el("bd-file").innerHTML = "";
+      el("bd-fb").className = "fb";
+      el("bd-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("bd-next").disabled = true;
+    el("bd-ask").textContent = q.ask;
+    drawFile(el("bd-file"), q.t.file, q.t.lines, q.t.lines.length ? 1 : 0,
+      q.t.dir === "read" ? "good" : "");
+    el("bd-fb").className = "fb";
+    var box = el("bd-opts");
+    box.innerHTML = "";
+    var all = [{ why: "right", text: q.right }].concat(q.slips);
+    var seen = {}, opts = [];
+    all.forEach(function (o) {
+      if (seen[o.text]) return;
+      seen[o.text] = 1; opts.push(o);
+    });
+    shuffle(opts).forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o.text;
+      b.onclick = function () { pick(o, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice.why === "right";
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.right) b.className = "opt right";
+      else if (b.textContent === choice.text) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("bd-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + q.right + ".</strong> " +
+      (ok ? q.extra : "What you picked is " + FILEOPS.WHY[choice.why]);
+    el("bd-score").textContent = "Score: " + score + " / " + asked;
+    el("bd-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("bd-next").disabled = false;
+  }
+
+  el("bd-next").onclick = next;
+  el("bd-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — walk the file.
+ *
+ * The page draws a file and then answers questions about it by reading
+ * its own drawing. A widget whose data cannot be pinned down cannot be
+ * verified against anything, so a fixed file can be supplied in the URL
+ * as #values=Ali,Sara,Bilal and the checker uses exactly that.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var POOL = [
+    ["Ali", "Sara", "Bilal", "Zara"],
+    ["94", "88", "71"],
+    ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    ["red", "green", "blue"],
+  ];
+  var NAME = "Names.txt", VAR = "Item";
+
+  function fromHash() {
+    var m = String(location.hash || "").match(/values=([^&]+)/);
+    if (!m) return null;
+    var out = decodeURIComponent(m[1]).split(",").map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length; });
+    return out.length ? out : null;
+  }
+
+  var TASKS = [
+    {
+      id: "after",
+      label: "What is in the variable?",
+      make: function (L) {
+        var k = Math.min(L.length, 2 + Math.floor(Math.random() * Math.max(1, L.length - 1)));
+        var code = [];
+        for (var i = 0; i < k; i += 1) code.push('READFILE "' + NAME + '", ' + VAR);
+        return {
+          at: k,
+          code: 'OPENFILE "' + NAME + '" FOR READ\n' + code.join("\n"),
+          ask: "After those " + k + " READFILEs, what is in " + VAR + "?",
+          right: L[k - 1],
+          opts: [L[k - 1], L[0], L[k] === undefined ? L[L.length - 1] : L[k],
+            String(k)],
+          why: "Each READFILE takes the NEXT line and moves the pointer down one. " + k +
+            " reads lands on line " + k + ", which is “" + L[k - 1] + "”. The " +
+            "earlier reads are gone — each one overwrote the last.",
+        };
+      },
+    },
+    {
+      id: "howmany",
+      label: "How many READFILEs?",
+      make: function (L) {
+        var k = 1 + Math.floor(Math.random() * L.length);
+        return {
+          at: k,
+          code: 'OPENFILE "' + NAME + '" FOR READ\nREADFILE "' + NAME + '", ' + VAR +
+            "\n<em>… repeated how many times?</em>",
+          ask: "How many READFILEs does it take before " + VAR + " holds “" +
+            L[k - 1] + "”?",
+          right: String(k),
+          opts: [String(k), String(k + 1), String(L.length), "1"],
+          why: "“" + L[k - 1] + "” is on line " + k + ", and one READFILE reads " +
+            "one line, so it takes " + k + ".",
+        };
+      },
+    },
+    {
+      id: "erase",
+      label: "What does FOR WRITE do?",
+      make: function (L) {
+        return {
+          at: 0,
+          code: 'OPENFILE "' + NAME + '" FOR WRITE\nCLOSEFILE "' + NAME + '"',
+          ask: "The file above holds " + L.length + " lines. After those two statements run, " +
+            "how many lines does it hold?",
+          right: "0",
+          opts: ["0", String(L.length), String(L.length + 1), "1"],
+          why: "The syllabus: “a new file will be created and any existing data in the " +
+            "file will be lost”. Opening FOR WRITE wipes it — all " + L.length +
+            " lines are gone, and nothing was written back.",
+        };
+      },
+    },
+    {
+      id: "count",
+      label: "How many lines?",
+      make: function (L) {
+        return {
+          at: 0,
+          code: 'OPENFILE "' + NAME + '" FOR READ\n<em>… read every line …</em>\nCLOSEFILE "' + NAME + '"',
+          ask: "How many READFILEs are needed to read every line of this file?",
+          right: String(L.length),
+          opts: [String(L.length), String(L.length - 1), String(L.length + 1), "1"],
+          why: "One READFILE reads one line, and the file has " + L.length + " lines, so it " +
+            "takes " + L.length + " of them — which is why this is normally a loop.",
+        };
+      },
+    },
+  ];
+
+  var lines = [], cur = null, score = 0, asked = 0, answered = false;
+
+  var sel = el("wk-task");
+  TASKS.forEach(function (t) {
+    var o = document.createElement("option");
+    o.value = t.id; o.textContent = t.label;
+    sel.appendChild(o);
+  });
+
+  function newFile() {
+    var pinned = fromHash();
+    lines = pinned ? pinned.slice() : POOL[Math.floor(Math.random() * POOL.length)].slice();
+    ask();
+  }
+
+  function ask() {
+    var t = TASKS.filter(function (x) { return x.id === sel.value; })[0] || TASKS[0];
+    cur = t.make(lines);
+    answered = false;
+    drawFile(el("wk-file"), NAME, lines, cur.at, "");
+    el("wk-code").innerHTML = cur.code;
+    el("wk-ask").textContent = cur.ask;
+    el("wk-fb").className = "fb";
+    var box = el("wk-opts");
+    box.innerHTML = "";
+    var seen = {}, opts = [];
+    cur.opts.forEach(function (o) {
+      o = String(o);
+      if (o === "undefined" || o === "null" || seen[o]) return;
+      seen[o] = 1; opts.push(o);
+    });
+    shuffle(opts).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === cur.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === cur.right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("wk-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + cur.right + ".</strong> " + cur.why;
+    el("wk-score").textContent = "Score: " + score + " / " + asked;
+    window.setTimeout(ask, 2100);
+  }
+
+  sel.onchange = ask;
+  el("wk-restart").onclick = newFile;
+  newFile();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "wh", q: "Why does a program store data in a file?",
+      a: "So the data is kept permanently, after the program stops",
+      w: ["So the program runs faster", "So the data takes up less space",
+        "So the program needs less RAM to run"],
+      why: "A file is non-volatile. June 2026 Paper 22: “So the data is stored " +
+        "permanently // provides a non-volatile copy”." },
+    { set: "wh", q: "Which of these earns NO mark for “give one reason to store data in a file”?",
+      a: "So that the data is saved",
+      w: ["So the data can be transferred to another computer",
+        "So the data can be used again later", "So a backup copy exists"],
+      why: "“So that it is saved” repeats the question back. The mark is for saying " +
+        "WHY saving helps." },
+    { set: "wh", q: "What happens to an array’s contents when the program stops?",
+      a: "They are lost — RAM is volatile",
+      w: ["They are written to disk automatically", "They stay in RAM until the computer restarts",
+        "They are moved to the hard disk by the operating system"],
+      why: "This is the whole reason file handling exists on the syllabus." },
+    { set: "kw", q: "How many file-handling keywords does this syllabus have?",
+      a: "Four", w: ["Three", "Five", "Six"],
+      why: "OPENFILE, READFILE, WRITEFILE, CLOSEFILE — and nothing else." },
+    { set: "kw", q: "Which modes can a file be opened in on this syllabus?",
+      a: "READ and WRITE", w: ["READ, WRITE and APPEND", "INPUT and OUTPUT",
+        "READ, WRITE and EOF"],
+      why: "Two only. APPEND is A Level (9618) and appears in 0 of the 25 Paper 2 papers." },
+    { set: "kw", q: "What is the FIRST argument of every one of the four keywords?",
+      a: "The file identifier", w: ["The variable", "The file mode", "The data type"],
+      why: "The file is always named first — which is why the swapped form is such a " +
+        "common mistake." },
+    { set: "kw", q: "A file holds 100 names. You open it FOR WRITE. What happens to them?",
+      a: "They are all lost — a new file is created",
+      w: ["They stay, and new data is added to the end", "They stay, and new data overwrites line 1",
+        "The statement fails because the file already exists"],
+      why: "The syllabus: “A new file will be created and any existing data in the file " +
+        "will be lost.”" },
+    { set: "kw", q: "How many lines does one READFILE read?",
+      a: "One", w: ["All of them", "As many as fit in the variable", "None — it opens the file"],
+      why: "Objective 2: “read and write a line of text”. Three lines needs three " +
+        "READFILEs, or a loop." },
+    { set: "kw", q: "Can a file be open FOR READ and FOR WRITE at the same time?",
+      a: "No — one mode at a time", w: ["Yes, if you open it twice",
+        "Yes, that is what FOR READWRITE does", "Only if it is a text file"],
+      why: "The syllabus: “A file should be opened in only one mode at a time.” To " +
+        "copy between files you open two files." },
+    { set: "mk", q: "Which line stores the contents of Total in Scores.txt?",
+      a: "WRITEFILE \"Scores.txt\", Total",
+      w: ["WRITEFILE Total, \"Scores.txt\"", "READFILE \"Scores.txt\", Total",
+        "STOREFILE \"Scores.txt\", Total"],
+      why: "This is March 2025 Paper 22 question 2 with the names changed. Its three wrong " +
+        "options are the swapped arguments, the wrong keyword and an invented keyword." },
+    { set: "mk", q: "Which mark point do candidates most often drop in a file question?",
+      a: "Closing the file", w: ["Declaring the variable", "Opening the file", "The INPUT statement"],
+      why: "CLOSEFILE is its own mark point in eight of the nine published schemes. June 2026 " +
+        "Paper 21: “Correct closing of file not used, penalise once.”" },
+    { set: "mk", q: "Why does “correct use of filename throughout” have its own mark?",
+      a: "The same filename must appear in every line that uses the file",
+      w: ["Because filenames must end in .txt", "Because the filename must be in capitals",
+        "Because the filename must match the variable name"],
+      why: "June 2023 Paper 23: “MP5 correct use of filename Quotations.txt throughout.”" },
+    { set: "mk", q: "Should you put quote marks round the filename?",
+      a: "Yes — always, it is never wrong",
+      w: ["No — they are never accepted", "Only in OPENFILE", "Only if the name has a space in it"],
+      why: "The syllabus uses them, every scheme accepts them, and June 2026 Paper 22 " +
+        "penalises leaving them out." },
+    { set: "mk", q: "Which of these is NOT on the 0478 syllabus?",
+      a: "EOF", w: ["OPENFILE", "CLOSEFILE", "READFILE"],
+      why: "EOF appears in 0 of the 25 Paper 2 question papers and 0 of the 24 mark schemes. " +
+        "It is A Level." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.a;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : q.a + ".") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

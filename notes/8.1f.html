@@ -1,0 +1,1660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1f Nested statements</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.1f additions ---------- */
+  /* the four combinations */
+  .combos{display:grid; gap:13px; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); margin:16px 0}
+  .combo{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:13px 15px; background:var(--white)}
+  .combo h4{margin:0 0 4px; font-size:15px; font-family:var(--fm)}
+  .combo p{margin:0; font-size:13px; color:var(--muted)}
+  .combo.c1{border-color:#6E6AA8} .combo.c1 h4{color:var(--h6E6AA8)}
+  .combo.c2{border-color:#2A9D9A} .combo.c2 h4{color:var(--h2A9D9A)}
+  .combo.c3{border-color:#C9922A} .combo.c3 h4{color:var(--hC9922A)}
+  .combo.c4{border-color:#C25380} .combo.c4 h4{color:var(--hC25380)}
+
+  /* write versus read */
+  .naming{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); margin:16px 0}
+  .naming .side{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .naming .side.a{border-color:var(--good)} .naming .side.a h4{color:var(--good-t)}
+  .naming .side.b{border-color:var(--golddk)} .naming .side.b h4{color:var(--golddk-t)}
+  .naming h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .naming p{margin:0; font-size:14.5px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:88px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:3px 0; text-align:center}
+
+  /* the opener / closer pairs */
+  .pairs{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin:16px 0}
+  .pairx{border:1.5px solid var(--line); border-radius:9px; padding:10px 13px; background:var(--white);
+    font-family:var(--fm); font-size:14px; color:var(--ink);
+    display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .pairx em{font-style:normal; color:var(--topic-t); font-weight:700}
+
+  /* a listing drawn with its nesting rails, built by the page */
+  .nest{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-radius:9px; padding:14px 10px 14px 12px; margin:14px 0;
+    overflow-x:auto; font-family:var(--fm); font-size:13px}
+  .nline{display:flex; align-items:stretch; min-height:21px; white-space:pre}
+  .nline.hit{background:rgba(232,181,74,.20); border-radius:4px}
+  .ngut{flex:0 0 26px; text-align:right; padding-right:8px; color:#C3CBDC; font-size:13px;
+    line-height:21px; user-select:none}
+  .nrail{flex:0 0 9px; margin-right:1px; position:relative}
+  .nrail i{position:absolute; left:2px; top:0; bottom:0; width:3px; border-radius:2px; display:block}
+  .nrail.r0 i{background:#8E8ACB} .nrail.r1 i{background:#4FBDB9}
+  .nrail.r2 i{background:#DDAE4A} .nrail.r3 i{background:#D97B9C}
+  .ncode{color:#E7EDF7; line-height:21px; padding-left:4px}
+  .nest .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* the closer-matching widget */
+  .blanks{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:14px 0}
+  .blank{background:var(--white); border:1px solid var(--line); border-radius:9px; padding:11px 13px}
+  .blank span{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:var(--muted); margin-bottom:6px}
+  .blank select{width:100%}
+  .blank.right{border-color:var(--good); background:var(--goodbg)}
+  .blank.wrong{border-color:var(--bad); background:var(--badbg)}
+
+  .target{font-size:16px; color:var(--ink); font-family:var(--fd); margin:0 0 12px}
+  .target b{color:var(--topic-t)}
+
+  /* the depth-and-count widget */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:14px 18px; margin-bottom:14px}
+  .askcard .q{font-size:16px; color:var(--ink); margin:0; font-family:var(--fd)}
+  .askcard .hintline{font-size:13px; color:var(--muted); margin:8px 0 0}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:14.5px; text-align:center}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1f</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Nested statements</h1>
+    <p class="lede">One structure inside another &mdash; and the closing lines where the marks are
+    won and lost.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objective 5</span>
+      <span>2 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>Nested means inside</span></a></li><li><a href="#sec-depth"><i></i><span>How deep may you go?</span></a></li><li><a href="#sec-indent"><i></i><span>The indentation rule, and the syllabus&rsquo;s nested IF</span></a></li><li><a href="#sec-iteration"><i></i><span>Nested iteration</span></a></li><li><a href="#sec-count"><i></i><span>How many times does the inner line run?</span></a></li><li><a href="#sec-marks"><i></i><span>Where the marks are</span></a></li><li><a href="#sec-wrong"><i></i><span>When nesting is the wrong structure</span></a></li><li><a href="#sec-read"><i></i><span>Reading four levels</span></a></li><li><a href="#sec-try"><i></i><span>Try it &mdash; depth and count</span></a></li><li><a href="#sec-close"><i></i><span>Try it &mdash; close the loops</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">One objective, one sentence long &mdash; and a cap on it that most people
+  read too quickly.</p>
+  <ol class="steps">
+    <li>Understand and use <strong>nested statements</strong> &mdash; including nested selection
+    and nested iteration.</li>
+    <li>Read a nested algorithm and say, for any line, which structures that line is inside.</li>
+    <li>Write nested iteration, closing <strong>both</strong> loops correctly.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <ul>
+      <li>The numbered listings printed in <strong>10 of the 25</strong> Paper&nbsp;2 question
+      papers contain nesting. Two of those go three levels or deeper.</li>
+      <li>The phrase &ldquo;nested iteration&rdquo; is in <strong>12 of the 24</strong> Paper&nbsp;2
+      mark schemes &mdash; and in <strong>9</strong> of those it is on an R1/R2/R3 requirement line
+      of the <strong>15-mark question</strong>, naming a technique the solution must show.</li>
+      <li>The phrase &ldquo;nested selection&rdquo; is in <strong>none</strong> of them.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <span class="lab">What that gap means</span>
+    <p>Nested <strong>iteration</strong> is something you are expected to <em>write</em>, and it is
+    the backbone of the long program question. Nested <strong>selection</strong> is something you
+    are expected to <em>read</em> &mdash; and once, to recognise as the wrong structure and remove.
+    Section&nbsp;7 is that question.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Nothing here is new syntax</span>
+    <p>Every keyword in this unit came from unit&nbsp;8.1b or unit&nbsp;8.1c. What is new is
+    keeping track of which structure you are inside, and closing them in the right order.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> Nested means inside</h2>
+  <p class="subtitle">A complete statement that sits inside the body of another one.</p>
+
+  <p>A <span class="term">nested statement</span> is a statement that is one of the statements of
+  another statement. The inner one must open <strong>and close</strong> entirely inside the outer
+  one. Structures may be nested; they may never overlap.</p>
+
+  <div class="note good">
+    <span class="lab">The brackets test</span>
+    <p>It works exactly like brackets in Mathematics. <code>( [ ] )</code> nests.
+    <code>( [ ) ]</code> does not, and neither does a <code>FOR</code> closed after the
+    <code>IF</code> that was opened inside it.</p>
+  </div>
+
+  <h3>The four combinations</h3>
+  <div class="combos">
+    <div class="combo c1"><h4>IF inside IF</h4>
+      <p>nested selection &mdash; the syllabus&rsquo;s own worked example</p></div>
+    <div class="combo c2"><h4>IF inside FOR</h4>
+      <p>a test inside a loop &mdash; the commonest shape in the papers</p></div>
+    <div class="combo c3"><h4>FOR inside FOR</h4>
+      <p>nested iteration &mdash; rows and columns, and every sort</p></div>
+    <div class="combo c4"><h4>FOR inside IF</h4>
+      <p>a loop that only runs when something is true</p></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The syllabus&rsquo;s words</span>
+    <p>Objective&nbsp;5 is one line &mdash; <em>&ldquo;Understand and use nested
+    statements&rdquo;</em> &mdash; and the guidance beside it is
+    <em>&ldquo;Including nested selection and iteration&rdquo;</em>.</p>
+  </div>
+
+  <h3>Every opener has exactly one closer</h3>
+  <div class="pairs">
+    <div class="pairx"><span>IF</span><em>ENDIF</em></div>
+    <div class="pairx"><span>FOR</span><em>NEXT &lt;identifier&gt;</em></div>
+    <div class="pairx"><span>WHILE</span><em>ENDWHILE</em></div>
+    <div class="pairx"><span>REPEAT</span><em>UNTIL &lt;condition&gt;</em></div>
+    <div class="pairx"><span>CASE OF</span><em>ENDCASE</em></div>
+  </div>
+  <p><code>THEN</code>, <code>ELSE</code> and <code>OTHERWISE</code> are not in that list. They open
+  nothing, so they never add a level.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-depth">
+  <h2><span class="num">2</span> How deep may you go?</h2>
+  <p class="subtitle">The syllabus answers this, and the answer has one word in it that most people
+  miss.</p>
+
+  <div class="note key">
+    <span class="lab">Syllabus page 28, objective 5</span>
+    <p><em>&ldquo;Candidates will not be required to <strong>write</strong> more than three levels
+    of nested statements.&rdquo;</em></p>
+  </div>
+
+  <div class="naming">
+    <div class="side a">
+      <h4>What you write</h4>
+      <p>Three levels is the most you will be asked to produce. If your answer needs a fourth,
+      re-read the question &mdash; you have probably misread it.</p>
+    </div>
+    <div class="side b">
+      <h4>What you read</h4>
+      <p>No limit is stated. November 2023&ndash;2025 papers print algorithms four levels deep and
+      ask you to find errors in them. Section&nbsp;8 is one of those.</p>
+    </div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Before you write the inner structure, say what the outer one is and what closes it. Then
+    write the closing keyword <strong>immediately</strong>, and fill the body in afterwards. Almost
+    every mark lost in this unit is a closing line, not an opening one.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-indent">
+  <h2><span class="num">3</span> The indentation rule, and the syllabus&rsquo;s nested IF</h2>
+  <p class="subtitle">One sentence of rule, and one worked example printed in full.</p>
+
+  <div class="note key">
+    <span class="lab">Syllabus, pseudocode section, page 42</span>
+    <p><em>&ldquo;When IF statements are nested, the nesting should continue the indentation of two
+    spaces.&rdquo;</em></p>
+  </div>
+
+  <p>Indentation does not <em>make</em> the structure &mdash; the keywords do that. It is how a
+  reader sees the structure, and an examiner who cannot follow your structure cannot credit it. Two
+  spaces per level, continued.</p>
+
+  <div class="codeblock"><span class="cap">Syllabus &mdash; example: nested IF statements</span>IF ChallengerScore &gt; ChampionScore
+  THEN
+    IF ChallengerScore &gt; HighestScore
+      THEN
+        OUTPUT ChallengerName, " is champion and highest scorer"
+      ELSE
+        OUTPUT Player1Name, " is the new champion"
+    ENDIF
+  ELSE
+    OUTPUT ChampionName, " is still the champion"
+    IF ChampionScore &gt; HighestScore
+      THEN
+        OUTPUT ChampionName, " is also the highest scorer"
+    ENDIF
+ENDIF</div>
+
+  <ul>
+    <li>Two <code>IF</code>s are nested inside the outer one &mdash; one in its <code>THEN</code>
+    branch and one in its <code>ELSE</code> branch. Three <code>IF</code>s, three
+    <code>ENDIF</code>s.</li>
+    <li><em>&ldquo;champion and highest scorer&rdquo;</em> needs <strong>both</strong> conditions to
+    be true. Nesting is how you say AND without writing AND.</li>
+    <li><code>THEN</code> and <code>ELSE</code> are indented two spaces because the syllabus calls
+    them <em>&ldquo;a continuation of the IF statement rather than separate statements&rdquo;</em>.
+    They are not a level.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lab">Read published examples critically</span>
+    <p>This example outputs <code>ChallengerName</code> in one branch and
+    <code>Player1Name</code> in the other, although both branches are about the challenger. The
+    syllabus prints it that way. Meaningful, consistent identifiers are objective&nbsp;8 &mdash;
+    and a good reason to read any example with your eyes open rather than copying it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-iteration">
+  <h2><span class="num">4</span> Nested iteration</h2>
+  <p class="subtitle">The syllabus&rsquo;s second worked example. Watch where each total is set to
+  zero.</p>
+
+  <div class="codeblock"><span class="cap">Syllabus &mdash; example: nested FOR loops</span>Total &larr; 0
+FOR Row &larr; 1 TO MaxRow
+    RowTotal &larr; 0
+    FOR Column &larr; 1 TO 10
+        RowTotal &larr; RowTotal + Amount[Row, Column]
+    NEXT Column
+    OUTPUT "Total for Row ", Row, " is ", RowTotal
+    Total &larr; Total + RowTotal
+NEXT Row
+OUTPUT "The grand total is ", Total</div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Line</th><th>Where it sits</th><th>Why there</th></tr></thead>
+    <tbody>
+      <tr><td><code>Total &larr; 0</code></td><td>outside both loops</td>
+        <td>the grand total has to survive every row.</td></tr>
+      <tr><td><code>RowTotal &larr; 0</code></td><td>inside the outer loop, outside the inner one</td>
+        <td>a fresh total for each row. Above the outer loop the rows would run into one another;
+        inside the inner loop every row total would be the last value only.</td></tr>
+      <tr><td>the row <code>OUTPUT</code></td><td>inside the outer loop, after the inner one closes</td>
+        <td>one line per row. Inside the inner loop it would print ten times per row.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">This is unit 8.1d, one level down</span>
+    <p>&ldquo;Set the total to zero before the loop&rdquo; &mdash; but <strong>which</strong>
+    loop? That single question is the whole of nested totalling, and it is where most of the marks
+    in the 15-mark question are quietly lost.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">The 2D array is unit 8.2</span>
+    <p><code>Amount[Row, Column]</code> is a two-dimensional array, which you meet later. It is
+    there to give the inner loop something to do; the nesting is what matters today.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-count">
+  <h2><span class="num">5</span> How many times does the inner line run?</h2>
+  <p class="subtitle">Multiply. The inner loop starts again from the beginning on every pass of the
+  outer one.</p>
+
+  <div class="codeblock"><span class="cap">Three and four</span>FOR Row &larr; 1 TO 3
+    FOR Column &larr; 1 TO 4
+        OUTPUT Row, " ", Column
+    NEXT Column
+NEXT Row</div>
+
+  <ul>
+    <li>The outer loop runs <strong>3</strong> times.</li>
+    <li>The inner loop runs <strong>4</strong> times &mdash; every single time the outer one
+    runs.</li>
+    <li>The <code>OUTPUT</code> line therefore runs <strong>3 &times; 4 = 12</strong> times.</li>
+  </ul>
+
+  <div class="note bad">
+    <span class="lab">The common error</span>
+    <p>3 + 4 = 7. The inner loop does not carry on from where it stopped; it restarts in full on
+    every pass of the outer one.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Two different counts in one algorithm</span>
+    <p>In the syllabus&rsquo;s nested <code>FOR</code> example the adding line runs
+    <code>MaxRow &times; 10</code> times and the row <code>OUTPUT</code> runs <code>MaxRow</code>
+    times. Always ask <strong>which line</strong> is being counted before you answer.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-marks">
+  <h2><span class="num">6</span> Where the marks are</h2>
+  <p class="subtitle">Three published mark points pay for the nesting itself.</p>
+
+  <div class="mps">
+    <div class="mp"><b>Mar 2024 P22</b><span>question 3(b) [4] &mdash;
+      <em>&ldquo;use of inner and outer loop&rdquo;</em></span></div>
+    <div class="mp"><b>Nov 2025 P22</b><span>question 2(b)(i) [4], MP4 &mdash;
+      <em>&ldquo;Correct termination of both loops.&rdquo;</em></span></div>
+    <div class="mp"><b>Nov 2025 P23</b><span>question 5(b) [2] &mdash;
+      <em>&ldquo;remove nested IF and have single IF statements&rdquo;</em></span></div>
+  </div>
+
+  <h3>March 2024 Paper 22 question 3(b) [4]</h3>
+  <p>The question is <em>&ldquo;Write an algorithm in pseudocode to sort the array Values[1:50]
+  into ascending order&rdquo;</em>. Its five published mark points, for four marks:</p>
+  <ul>
+    <li>use of inner and outer loop</li>
+    <li>correct use of loops</li>
+    <li>checking adjacent values in array &hellip;</li>
+    <li>&hellip; swap if required</li>
+    <li>correct stopping condition</li>
+  </ul>
+  <p>The <strong>first</strong> of those is for the shape alone &mdash; two loops, one inside the
+  other, both closed. You can earn it before anything inside the loops is right. Write the shape
+  first.</p>
+
+  <h3>November 2025 Paper 22 question 2(b)(i) [4]</h3>
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>Appropriate parameter in PROCEDURE line</span></div>
+    <div class="mp"><b>MP2</b><span>Correct index outer loop termination value; must use Number as
+      stated in question</span></div>
+    <div class="mp"><b>MP3</b><span>Correct array reference in INPUT</span></div>
+    <div class="mp"><b>MP4</b><span>Correct termination of both loops.</span></div>
+  </div>
+
+  <div class="codeblock"><span class="cap">The published answer</span>PROCEDURE NewData(Number : INTEGER)
+    FOR Row &larr; 1 TO Number
+        FOR Column &larr; 1 TO 4
+            INPUT Contacts[Row, Column]
+        NEXT Column
+    NEXT Row
+ENDPROCEDURE</div>
+
+  <div class="note good">
+    <span class="lab">A quarter of the question, for closing them</span>
+    <p>MP4 is awarded for <code>NEXT Column</code> and <code>NEXT Row</code> being right and in the
+    right order. Write the closing lines the moment you write the opening ones.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">And MP2 is an old friend</span>
+    <p><em>&ldquo;must use Number as stated in question&rdquo;</em> &mdash; the loop&rsquo;s limit
+    has to come from the data, not from a number you typed. The same rule as
+    <code>LENGTH(Word)</code> in unit&nbsp;8.1e.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-wrong">
+  <h2><span class="num">7</span> When nesting is the wrong structure</h2>
+  <p class="subtitle">November 2025 Paper 23 question 5 &mdash; you traced this algorithm in
+  unit&nbsp;8.1b.</p>
+
+  <div class="codeblock"><span class="cap">The published algorithm</span>01 Lowest &larr; 900
+02 Highest &larr; 1
+03 FOR Count &larr; 1 TO 5
+04     INPUT Number
+05     IF Number &lt; Lowest
+06       THEN
+07         Lowest &larr; Number
+08       ELSE
+09         IF Number &gt; Highest
+10           THEN
+11             Highest &larr; Number
+12         ENDIF
+13     ENDIF
+14 NEXT Count</div>
+
+  <p>Trace it with 563, 21, 376, 99, 400 and <code>Highest</code> finishes on 400, although 563 was
+  entered first. Here is why, structurally: 563 is below the starting <code>Lowest</code>, so it
+  takes the <code>THEN</code> branch &mdash; and therefore never reaches the <code>ELSE</code>,
+  where the <code>Highest</code> test lives. A number that sets a new lowest can never also be
+  tested for highest.</p>
+
+  <div class="note good">
+    <span class="lab">The published correction, verbatim</span>
+    <p><em>&ldquo;replace ELSE on line 08 with ENDIF and remove ENDIF on line 13 / remove nested IF
+    and have single IF statements for Highest/Lowest&rdquo;</em></p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The test to apply</span>
+    <p>Must <strong>both</strong> things always be checked? Then they are two separate
+    <code>IF</code>s. Nest only when the inner question is worth asking <em>solely because</em> the
+    outer one went that way.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">The only time a scheme mentions a nested IF</span>
+    <p>Across all 24 Paper&nbsp;2 mark schemes this is the one mention of a nested
+    <code>IF</code> &mdash; and it tells the candidate to take it out.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-read">
+  <h2><span class="num">8</span> Reading four levels</h2>
+  <p class="subtitle">November 2025 Paper 22 question 2(a). [5] Six published errors, five
+  marks.</p>
+
+  <p>This is the proof of the rule in section&nbsp;2. The cap of three levels is on what you
+  <strong>write</strong>. This algorithm is four deep &mdash; <code>WHILE</code>, then
+  <code>REPEAT</code>, then <code>IF</code>, then <code>FOR</code> &mdash; and candidates had to
+  read it and find five errors in it.</p>
+
+  <div class="codeblock"><span class="cap">Lines 09 to 23, as printed</span>09 WHILE Continue
+10     Row &larr; 1
+11     OUTPUT "Enter a first name "
+12     OUTPUT FirstName
+13     REPEAT
+14         IF Contacts[Row, 1] = FirstName
+15           THEN
+16             FOR Column &larr; 1 TO 4
+17                 OUTPUT Contacts[Row, 1]
+18             NEXT Column
+19             Stop &larr; TRUE
+20           ELSE
+21             Row &larr; Row + 1
+22         ENDIF
+23     NEXT Stop OR Row &gt; 500</div>
+
+  <div class="note bad">
+    <span class="lab">The error that belongs to this unit</span>
+    <p><em>&ldquo;Line 23 / NEXT Stop OR Row &gt; 500 should be UNTIL Stop OR Row &gt;
+    500&rdquo;</em> &mdash; the author closed the wrong construct. <code>NEXT</code> closes a
+    <code>FOR</code>. What is open at that point is the <code>REPEAT</code>, and a
+    <code>REPEAT</code> is closed by <code>UNTIL</code>.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">How to catch it in your own work</span>
+    <p>Read the closing keywords from the bottom upwards and pair each one with its opener. The
+    pairs must nest. They may never cross.</p>
+  </div>
+
+  <h3>The one stem in 25 papers that says &ldquo;nested&rdquo;</h3>
+  <p><strong>March 2026 Paper 22 question 5(b)</strong>: <em>&ldquo;Write the pseudocode for an
+  algorithm, using nested iteration, to output the contents of Names[]&rdquo;</em>, where
+  <code>Names[]</code> is declared <code>ARRAY[1:200, 1:2] OF STRING</code>.</p>
+
+  <div class="codeblock"><span class="cap">Our analysis &mdash; not a published mark scheme</span>FOR Row &larr; 1 TO 200
+    FOR Column &larr; 1 TO 2
+        OUTPUT Names[Row, Column]
+    NEXT Column
+NEXT Row</div>
+
+  <div class="note warn">
+    <span class="lab">Why that label is there</span>
+    <p>March 2026 Paper 22 is the only one of the fifty question papers in our set with no published mark scheme. Analysis is not a mark scheme, and it should never be dressed
+    up as one.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-try">
+  <h2><span class="num">9</span> Try it &mdash; depth and count</h2>
+  <p class="subtitle">The rails and the depths are worked out from the keywords, and the run counts
+  are worked out by running the loops. Nothing here is stored.</p>
+
+  <div class="widget" id="depthw">
+    <div class="controls">
+      <label class="fieldlab" for="dw-task">Listing</label>
+      <select id="dw-task"></select>
+      <button id="dw-rails" class="ghost">Show the rails</button>
+      <button id="dw-restart" class="ghost">Restart</button>
+    </div>
+    <div class="nest" id="dw-code"></div>
+    <div class="askcard">
+      <p class="q" id="dw-q">&nbsp;</p>
+      <p class="hintline" id="dw-hint">&nbsp;</p>
+    </div>
+    <div class="valbtns" id="dw-opts"></div>
+    <div id="dw-fb" class="fb"></div>
+    <span class="progress"><i id="dw-bar"></i></span>
+    <p class="scoreline" id="dw-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-close">
+  <h2><span class="num">10</span> Try it &mdash; close the loops</h2>
+  <p class="subtitle">The marks in this unit are on the closing lines. Choose the keyword that
+  belongs in each blank.</p>
+
+  <div class="widget" id="closew">
+    <div class="controls">
+      <label class="fieldlab" for="cw-task">Algorithm</label>
+      <select id="cw-task"></select>
+      <button id="cw-check" class="primary">Check</button>
+      <button id="cw-clear" class="ghost">Clear</button>
+    </div>
+    <p class="target" id="cw-target">&nbsp;</p>
+    <div class="nest" id="cw-code"></div>
+    <div class="blanks" id="cw-blanks"></div>
+    <div id="cw-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">The rule, the arithmetic and the published wording.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="wh">What nesting is</option>
+        <option value="it">Nested iteration</option>
+        <option value="se">Nested selection, and when not to nest</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">12</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and four of them are on the closing lines.</p>
+  <ol class="steps">
+    <li><strong>Closing the loops in the wrong order</strong>, so they cross instead of
+    nesting.</li>
+    <li><strong><code>NEXT</code> naming the wrong identifier</strong> &mdash; <code>NEXT Row</code>
+    closing <code>FOR Column</code>.</li>
+    <li><strong>Using <code>NEXT</code> to close a <code>REPEAT</code></strong>, or
+    <code>ENDWHILE</code> to close a <code>FOR</code> &mdash; a published error.</li>
+    <li><strong>Zeroing a total in the wrong loop</strong>, so it either runs on across rows or is
+    wiped on every pass.</li>
+    <li><strong>Adding the two loop counts instead of multiplying them.</strong></li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Write the closing line the moment you write the opening one, and fill the body in between.
+    Then read the closers from the bottom upwards and pair each with its opener &mdash; the pairs
+    must nest, never cross.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">13</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Nested statement</dt><dd>A statement that is one of the statements of another statement,
+    opening and closing entirely inside it.</dd>
+    <dt>Nested selection</dt><dd>A selection statement inside another selection statement.</dd>
+    <dt>Nested iteration</dt><dd>A loop inside another loop.</dd>
+    <dt>Level / depth</dt><dd>How many structures a line is inside. A line outside every structure
+    is at depth&nbsp;0.</dd>
+    <dt>Outer loop</dt><dd>The loop that contains the other one. It runs fewer times.</dd>
+    <dt>Inner loop</dt><dd>The loop inside. It runs in full on every pass of the outer loop, so the
+    line inside it runs outer&nbsp;&times;&nbsp;inner times.</dd>
+    <dt>Termination</dt><dd>Closing a structure with the right keyword: <code>ENDIF</code>,
+    <code>NEXT &lt;identifier&gt;</code>, <code>ENDWHILE</code>, <code>UNTIL</code>,
+    <code>ENDCASE</code>. A published mark point in its own right.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1g &mdash; procedures and functions.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>Objective&nbsp;5, its guidance <em>&ldquo;Including nested selection and iteration&rdquo;</em>
+    and the sentence <em>&ldquo;Candidates will not be required to write more than three levels of
+    nested statements&rdquo;</em> are from <strong>page 28</strong> of the 0478 syllabus for
+    2026&ndash;2028.</li>
+    <li>The indentation sentence and both worked examples &mdash; nested <code>IF</code> statements
+    and nested <code>FOR</code> loops &mdash; are from the pseudocode section of the same syllabus,
+    pages <strong>42</strong> and <strong>44</strong>.</li>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November 2023 to 2026. 25 of the question papers and 24 of the
+    mark schemes are Paper&nbsp;2, and every count above is over those.</li>
+    <li>Nesting depth was computed from the <strong>keywords</strong> of each numbered listing, not
+    from its indentation: indentation does not survive text extraction reliably, and a listing is
+    nested if its keywords say so.</li>
+    <li><strong>March 2024 Paper 22 question 3(b)</strong> [4] supplies the mark point
+    <em>&ldquo;use of inner and outer loop&rdquo;</em> and its four companions.</li>
+    <li><strong>November 2025 Paper 22</strong> supplies both the four-level listing and its
+    published error list from question 2(a) [5], and the four mark points and model answer of
+    question 2(b)(i) [4].</li>
+    <li><strong>November 2025 Paper 23 question 5</strong> supplies the nested-<code>IF</code>
+    algorithm and the published correction at 5(b) [2].</li>
+    <li><strong>March 2026 Paper 22 question 5(b)</strong> supplies the only stem in the 25 papers
+    that names nested iteration. Its mark scheme is <strong>not</strong> in our set &mdash; it is the only one of the fifty question papers without one &mdash; so the
+    answer shown for it is labelled as analysis.</li>
+    <li>Counting note: the bare word &ldquo;nested&rdquo; appears in 14 of the 24 Paper&nbsp;2 mark
+    schemes, but in <strong>9</strong> of those only as band-descriptor language on an R1/R2/R3
+    requirement line of the 15-mark question. The figures above keep those two uses apart, because
+    a count of the word alone would say nesting is everywhere without saying where.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1f"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a nested statement.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>A selection or iteration statement that is inside another one&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show how many times the inside line of this algorithm runs: <code>FOR A ← 1 TO 4</code> contains <code>FOR B ← 1 TO 5</code>, which contains one <code>OUTPUT</code>.</p><div class="o2"><label class="op"><b>A</b><span>4</span><input type="checkbox"></label><label class="op"><b>B</b><span>5</span><input type="checkbox"></label><label class="op"><b>C</b><span>9</span><input type="checkbox"></label><label class="op"><b>D</b><span>20</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>D</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the six values that this algorithm outputs, in order.</p><pre class="cd">FOR A ← 1 TO 3
+    FOR B ← 1 TO 2
+        OUTPUT A * B
+    NEXT B
+NEXT A</pre><span class="mk">[3]</span><textarea rows="4" aria-label="Question 3: your answer"></textarea><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>1 2&nbsp;[1], 2 4&nbsp;[1], 3 6&nbsp;[1]</p><div class="self" data-m="3" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Three lines are missing from the end of this algorithm. Write them in the correct order.</p><pre class="cd">WHILE Total &lt; 100 DO
+    FOR Game ← 1 TO 3
+        INPUT Points
+        IF Points &gt; 0
+          THEN
+            Total ← Total + Points</pre><span class="mk">[3]</span><textarea rows="4" aria-label="Question 4: your answer"></textarea><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>ENDIF&nbsp;[1], NEXT Game&nbsp;[1], ENDWHILE&nbsp;[1]</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A class has 28 students. Each student has marks for 5 tests. Write an algorithm that inputs the marks and outputs the average mark of each student.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">FOR Student ← 1 TO 28
+    Total ← 0
+    FOR Test ← 1 TO 5
+        OUTPUT "Enter the mark"
+        INPUT Mark
+        Total ← Total + Mark
+    NEXT Test
+    Average ← Total / 5
+    OUTPUT "Average for student ", Student, " is ", Average
+NEXT Student</pre><ul><li>Outer loop for 28 students&nbsp;[1]</li><li>Total set to 0 inside the outer loop&nbsp;[1]</li><li>Inner loop for 5 tests&nbsp;[1]</li><li>Mark input and added inside the inner loop&nbsp;[1]</li><li>Average calculated after the inner loop&nbsp;[1]</li><li>Average output inside the outer loop&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A user has three chances to enter the password <code>Blue7</code>. Write an algorithm that outputs “Welcome” if the password is correct. If all three attempts are wrong, it must output “Locked”.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">Attempts ← 0
+Correct ← FALSE
+REPEAT
+    OUTPUT "Enter the password"
+    INPUT Password
+    Attempts ← Attempts + 1
+    IF Password = "Blue7"
+      THEN
+        Correct ← TRUE
+    ENDIF
+UNTIL Correct = TRUE OR Attempts = 3
+IF Correct = TRUE
+  THEN
+    OUTPUT "Welcome"
+  ELSE
+    OUTPUT "Locked"
+ENDIF</pre><ul><li>Attempts and Correct given starting values&nbsp;[1]</li><li>Password input inside the loop&nbsp;[1]</li><li>Attempts counted&nbsp;[1]</li><li>Password tested inside the loop&nbsp;[1]</li><li>Loop stops after a correct password or three attempts&nbsp;[1]</li><li>Correct message output after the loop&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Four teams each play six games. Write an algorithm that inputs the scores and outputs the total for each team.</p><p class="tm">[5]</p><b>Student’s answer: 4 marks out of 5</b><pre class="cd">Total ← 0
+FOR Team ← 1 TO 4
+    FOR Game ← 1 TO 6
+        INPUT Score
+        Total ← Total + Score
+    NEXT Game
+    OUTPUT Total
+NEXT Team</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the mistake and its effect.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>Total is set to 0 only once, before the outer loop&nbsp;[1]</li><li>The totals of the earlier teams are added to the total of each later team&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct algorithm.</p></div></div><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">FOR Team ← 1 TO 4
+    Total ← 0
+    FOR Game ← 1 TO 6
+        INPUT Score
+        Total ← Total + Score
+    NEXT Game
+    OUTPUT Total
+NEXT Team</pre><ul><li>Outer loop&nbsp;[1]</li><li>Total set to 0 inside the outer loop&nbsp;[1]</li><li>Inner loop&nbsp;[1]</li><li>Score input and added&nbsp;[1]</li><li>Total output after the inner loop&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1f" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1f as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1e.html">Previous unit<strong>8.1e String handling</strong></a><a class="nx" href="8.1g.html">Next unit<strong>8.1g Procedures and functions</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1f &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Shared: the nesting machinery, written once for both widgets.
+ *
+ * Depth is computed from the KEYWORDS, never from the spaces in the
+ * source, and the run counts are produced by actually running the loops
+ * rather than by storing a number beside each line. So nothing on this
+ * page can drift away from the listing it is describing: change a line
+ * and every depth, rail and count changes with it.
+ * ---------------------------------------------------------------- */
+var NEST = (function () {
+  "use strict";
+  var OPEN = /^(IF|FOR|WHILE|REPEAT|CASE\s+OF)\b/;
+  var CLOSE = /^(ENDIF|NEXT|ENDWHILE|UNTIL|ENDCASE)\b/;
+
+  /* An opener belongs to the level it opens and a closer to the level it
+   * closes, so a FOR and its NEXT come out at the same depth. A line
+   * outside every structure is -1 here and is shown as depth 0. */
+  function depths(lines) {
+    var stack = [];
+    return lines.map(function (raw) {
+      var t = String(raw).trim();
+      if (OPEN.test(t)) { var d = stack.length; stack.push(t.split(/\s+/)[0]); return d; }
+      if (CLOSE.test(t)) { stack.pop(); return stack.length; }
+      return stack.length - 1;
+    });
+  }
+
+  /* what is open on each line, innermost last */
+  function stacks(lines) {
+    var stack = [], out = [];
+    lines.forEach(function (raw) {
+      var t = String(raw).trim();
+      if (OPEN.test(t)) { stack.push(t); out.push(stack.slice()); return; }
+      if (CLOSE.test(t)) { out.push(stack.slice()); stack.pop(); return; }
+      out.push(stack.slice());
+    });
+    return out;
+  }
+
+  /* the keyword that closes a given opener, derived from the opener
+   * itself — which is why the “close the loops” widget never has to
+   * store an answer */
+  function closerFor(openLine) {
+    var t = String(openLine).trim();
+    var m;
+    if ((m = t.match(/^FOR\s+(\w+)/))) return "NEXT " + m[1];
+    if (/^WHILE\b/.test(t)) return "ENDWHILE";
+    if (/^REPEAT\b/.test(t)) return "UNTIL";
+    if (/^IF\b/.test(t)) return "ENDIF";
+    if (/^CASE\s+OF\b/.test(t)) return "ENDCASE";
+    return null;
+  }
+
+  /* How many times does each line actually run? Produced by executing the
+   * listing, not by multiplying numbers off the page. Only FOR loops with
+   * integer literal bounds and plain statements are runnable; anything
+   * else returns null and the widget then asks a depth question about
+   * that listing instead of a count question. */
+  function runCounts(lines) {
+    var i;
+    for (i = 0; i < lines.length; i += 1) {
+      var t = lines[i].trim();
+      if (!t.length) continue;
+      if (/^(WHILE|REPEAT|IF|CASE\s+OF|ELSE|THEN|ENDIF|ENDWHILE|UNTIL|ENDCASE)\b/.test(t)) return null;
+      if (/^FOR\b/.test(t) && !/^FOR\s+\w+\s*←\s*\d+\s+TO\s+\d+\s*$/.test(t)) return null;
+    }
+    var counts = lines.map(function () { return 0; });
+    var pair = {}, stack = [];
+    lines.forEach(function (l, k) {
+      var t = l.trim();
+      if (/^FOR\b/.test(t)) stack.push(k);
+      else if (/^NEXT\b/.test(t)) { var o = stack.pop(); pair[o] = k; pair[k] = o; }
+    });
+    if (stack.length) return null;
+    var pc = 0, guard = 0, state = {};
+    while (pc < lines.length && guard < 20000) {
+      guard += 1;
+      var t = lines[pc].trim();
+      var m;
+      if ((m = t.match(/^FOR\s+(\w+)\s*←\s*(\d+)\s+TO\s+(\d+)\s*$/))) {
+        counts[pc] += 1;
+        state[pc] = { at: Number(m[2]), to: Number(m[3]) };
+        pc = state[pc].at <= state[pc].to ? pc + 1 : pair[pc] + 1;
+        continue;
+      }
+      if (/^NEXT\b/.test(t)) {
+        counts[pc] += 1;
+        var st = state[pair[pc]];
+        st.at += 1;
+        pc = st.at <= st.to ? pair[pc] + 1 : pc + 1;
+        continue;
+      }
+      if (t.length) counts[pc] += 1;
+      pc += 1;
+    }
+    if (guard >= 20000) return null;
+    return counts;
+  }
+
+  /* draw a listing: line numbers down the left, one rail per open level */
+  function render(el, lines, o) {
+    o = o || {};
+    var d = depths(lines);
+    var maxd = Math.max.apply(null, d.concat([0]));
+    el.innerHTML = "";
+    if (o.cap) {
+      var cap = document.createElement("span");
+      cap.className = "cap";
+      cap.textContent = o.cap;
+      el.appendChild(cap);
+    }
+    lines.forEach(function (l, i) {
+      var row = document.createElement("div");
+      row.className = i === o.hit ? "nline hit" : "nline";
+      var g = document.createElement("span");
+      g.className = "ngut";
+      g.textContent = o.numbers === false ? "" : String(i + 1 + (o.from || 0)).padStart(2, "0");
+      row.appendChild(g);
+      for (var k = 0; k <= maxd; k += 1) {
+        var r = document.createElement("span");
+        r.className = "nrail";
+        r.classList.add("r" + (k % 4));
+        if (o.rails !== false && d[i] >= k && l.trim().length) {
+          r.appendChild(document.createElement("i"));
+        }
+        row.appendChild(r);
+      }
+      var c = document.createElement("span");
+      c.className = "ncode";
+      c.textContent = l;
+      row.appendChild(c);
+      el.appendChild(row);
+    });
+  }
+
+  return {
+    depths: depths, stacks: stacks, closerFor: closerFor,
+    runCounts: runCounts, render: render,
+  };
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — depth and count.
+ *
+ * Every question is generated from the listing, and every answer is
+ * computed: the depth from the keyword stack, the run count by running
+ * the loops. The distractors are the mistakes the rules predict —
+ * counting THEN as a level, putting a closer outside its own structure,
+ * and adding the two loop counts instead of multiplying them.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var TASKS = [
+    { name: "A loop with a test inside it",
+      lines: [
+        "Count ← 0",
+        "REPEAT",
+        "    INPUT Score",
+        "    IF Score > 50",
+        "      THEN",
+        "        Count ← Count + 1",
+        "    ENDIF",
+        "UNTIL Count = 10",
+        "OUTPUT Count",
+      ] },
+    { name: "Three rows, four columns",
+      lines: [
+        "FOR Row ← 1 TO 3",
+        "    FOR Column ← 1 TO 4",
+        '        OUTPUT Row, " ", Column',
+        "    NEXT Column",
+        "NEXT Row",
+      ] },
+    { name: "Five students, four tests",
+      lines: [
+        "FOR Student ← 1 TO 5",
+        "    FOR Test ← 1 TO 4",
+        "        INPUT Mark",
+        "    NEXT Test",
+        "    OUTPUT Student",
+        "NEXT Student",
+      ] },
+    { name: "The syllabus’s nested IF",
+      lines: [
+        "IF ChallengerScore > ChampionScore",
+        "  THEN",
+        "    IF ChallengerScore > HighestScore",
+        "      THEN",
+        '        OUTPUT ChallengerName, " is champion"',
+        "      ELSE",
+        '        OUTPUT Player1Name, " is the new champion"',
+        "    ENDIF",
+        "  ELSE",
+        '    OUTPUT ChampionName, " is still the champion"',
+        "ENDIF",
+      ] },
+    { name: "Three levels",
+      lines: [
+        "Total ← 0",
+        "FOR Row ← 1 TO 6",
+        "    FOR Column ← 1 TO 2",
+        "        INPUT Value",
+        "        IF Value > 0",
+        "          THEN",
+        "            Total ← Total + Value",
+        "        ENDIF",
+        "    NEXT Column",
+        "NEXT Row",
+        "OUTPUT Total",
+      ] },
+  ];
+
+  var task = TASKS[0], queue = [], pos = -1, score = 0, asked = 0;
+  var answered = false, showRails = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  /* build this listing's questions, answers and all */
+  function build(t) {
+    var lines = t.lines;
+    var d = NEST.depths(lines);
+    var counts = NEST.runCounts(lines);
+    var qs = [];
+    lines.forEach(function (l, i) {
+      if (!l.trim().length) return;
+      qs.push({
+        kind: "depth", line: i, right: d[i] + 1,
+        q: "How deep is line " + String(i + 1).padStart(2, "0") + "?",
+        hint: "Count the structures the line is inside. A line inside nothing is depth 0.",
+        why: whyDepth(lines, i, d),
+      });
+      /* NEXT lines are asked about too. Not only is "how many times does
+       * NEXT Column run?" a fair question — it is the inner loop's total —
+       * but leaving them out meant the page could compute their counts
+       * wrongly and nothing on the page would ever show it. */
+      if (counts && !/^FOR\b/.test(l.trim())) {
+        qs.push({
+          kind: "count", line: i, right: counts[i],
+          q: "How many times does line " + String(i + 1).padStart(2, "0") + " run?",
+          hint: "Multiply the loops it is inside. The inner loop restarts in full on every " +
+            "pass of the outer one.",
+          why: whyCount(lines, i, counts[i]),
+        });
+      }
+    });
+    return qs;
+  }
+
+  function whyDepth(lines, i, d) {
+    var t = lines[i].trim();
+    if (/^(THEN|ELSE|OTHERWISE)\b/.test(t)) {
+      return "THEN and ELSE are a continuation of the IF rather than separate statements, so " +
+        "they carry the IF’s own depth and never add a level.";
+    }
+    if (/^(ENDIF|NEXT|ENDWHILE|UNTIL|ENDCASE)\b/.test(t)) {
+      return "A line that CLOSES a structure sits at that structure’s own level, not inside it — " +
+        "it is the structure’s last line.";
+    }
+    if (d[i] < 0) {
+      return "This line is outside every structure, so its depth is 0 and no rail runs " +
+        "beside it.";
+    }
+    var open = NEST.stacks(lines)[i].map(function (s) { return s.split(/\s+/)[0]; });
+    return "It is inside " + open.join(", then ") + " — " + open.length + " open structure" +
+      (open.length === 1 ? "" : "s") + ", so depth " + open.length +
+      ". The rails beside the line show the same count.";
+  }
+
+  function whyCount(lines, i, c) {
+    var open = NEST.stacks(lines)[i].filter(function (s) { return /^FOR\b/.test(s); });
+    if (!open.length) return "No loop encloses this line, so it runs once.";
+    var parts = open.map(function (s) {
+      var m = s.match(/^FOR\s+\w+\s*←\s*(\d+)\s+TO\s+(\d+)/);
+      return String(Number(m[2]) - Number(m[1]) + 1);
+    });
+    return parts.join(" × ") + " = " + c + ". The inner loop starts again from the beginning on " +
+      "every pass of the one outside it.";
+  }
+
+  function optionsFor(q, lines) {
+    var opts = [q.right];
+    var cand = [];
+    if (q.kind === "depth") {
+      cand = [q.right + 1, q.right - 1, q.right + 2, 0, 1, 2, 3];
+    } else {
+      var open = NEST.stacks(lines)[q.line].filter(function (s) { return /^FOR\b/.test(s); });
+      var trips = open.map(function (s) {
+        var m = s.match(/^FOR\s+\w+\s*←\s*(\d+)\s+TO\s+(\d+)/);
+        return Number(m[2]) - Number(m[1]) + 1;
+      });
+      if (trips.length > 1) {
+        cand.push(trips.reduce(function (x, y) { return x + y; }, 0));   /* added, not multiplied */
+        cand.push(trips[0]);                                             /* outer only */
+        cand.push(trips[trips.length - 1]);                              /* inner only */
+      }
+      cand.push(q.right + 1, q.right - 1, q.right * 2, 1);
+    }
+    cand.forEach(function (c) {
+      if (c === null || c === undefined) return;
+      if (c < 0 || c !== Math.round(c)) return;
+      if (opts.indexOf(c) >= 0) return;
+      if (opts.length < 4) opts.push(c);
+    });
+    var pad = 1;
+    while (opts.length < 4) {
+      if (opts.indexOf(q.right + pad) < 0) opts.push(q.right + pad);
+      pad += 1;
+    }
+    return opts.slice(0, 4);
+  }
+
+  function draw(hit) {
+    NEST.render(el("dw-code"), task.lines, {
+      cap: task.name, hit: hit, rails: showRails,
+    });
+  }
+
+  function restart() {
+    task = TASKS[Number(el("dw-task").value)];
+    queue = shuffle(build(task));
+    pos = -1; score = 0; asked = 0;
+    el("dw-score").textContent = "Score: 0 / 0";
+    el("dw-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      draw(-1);
+      el("dw-q").textContent = "That is every line — " + score + " out of " + asked + ".";
+      el("dw-hint").textContent = "Pick another listing, or restart this one.";
+      el("dw-opts").innerHTML = "";
+      el("dw-fb").className = "fb";
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    draw(q.line);
+    el("dw-q").textContent = q.q;
+    el("dw-hint").textContent = q.hint;
+    el("dw-fb").className = "fb";
+    var box = el("dw-opts");
+    box.innerHTML = "";
+    shuffle(optionsFor(q, task.lines)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = String(v);
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(q.right)) b.className = "opt right";
+      else if (b.textContent === String(choice)) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("dw-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") + "line " +
+      String(q.line + 1).padStart(2, "0") + " is " + q.right +
+      (q.kind === "depth" ? "." : " times.") + "</strong> " + q.why;
+    el("dw-score").textContent = "Score: " + score + " / " + asked;
+    el("dw-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    window.setTimeout(next, 2100);
+  }
+
+  var sel = el("dw-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = t.name;
+    sel.appendChild(o);
+  });
+  sel.onchange = restart;
+  el("dw-restart").onclick = restart;
+  el("dw-rails").onclick = function () {
+    showRails = !showRails;
+    el("dw-rails").textContent = showRails ? "Hide the rails" : "Show the rails";
+    draw(pos >= 0 && pos < queue.length ? queue[pos].line : -1);
+  };
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — close the loops.
+ *
+ * The showpiece, and it stores no answers at all. Each task is an
+ * algorithm with some of its closing lines blanked out; the correct
+ * keyword for every blank is DERIVED by walking the listing with a
+ * keyword stack, so the answer is whatever the structure above the blank
+ * requires. Change a FOR’s identifier and the expected NEXT changes with
+ * it.
+ *
+ * This is the thing two published mark schemes pay for on its own —
+ * "use of inner and outer loop" and "Correct termination of both loops."
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BLANK = "▁▁▁▁▁▁▁▁";
+
+  var TASKS = [
+    { name: "Five students, four tests",
+      target: "Close both loops.",
+      lines: [
+        "FOR Student ← 1 TO 5",
+        "    Total ← 0",
+        "    FOR Test ← 1 TO 4",
+        "        INPUT Mark",
+        "        Total ← Total + Mark",
+        "    ?",
+        "    OUTPUT Total",
+        "?",
+      ] },
+    { name: "A test inside a loop",
+      target: "Close the selection, then the loop.",
+      lines: [
+        "Count ← 0",
+        "FOR Index ← 1 TO 20",
+        "    INPUT Number",
+        "    IF Number > 50",
+        "      THEN",
+        "        Count ← Count + 1",
+        "    ?",
+        "?",
+        "OUTPUT Count",
+      ] },
+    { name: "A search that stops early",
+      target: "This one mixes a REPEAT with an IF. Read what is open at each blank.",
+      lines: [
+        "Row ← 1",
+        "REPEAT",
+        "    IF Names[Row] = Wanted",
+        "      THEN",
+        "        Found ← TRUE",
+        "    ?",
+        "    Row ← Row + 1",
+        "? Found = TRUE OR Row > 500",
+      ] },
+    { name: "Rows and columns",
+      target: "Both NEXT lines are blank. Which identifier goes with which?",
+      lines: [
+        "FOR Row ← 1 TO 200",
+        "    FOR Column ← 1 TO 2",
+        "        OUTPUT Names[Row, Column]",
+        "    ?",
+        "?",
+      ] },
+    { name: "A loop inside a selection",
+      target: "The loop only runs when the selection says so.",
+      lines: [
+        "IF Ready = TRUE",
+        "  THEN",
+        "    FOR Count ← 1 TO 10",
+        "        OUTPUT Count",
+        "    ?",
+        "?",
+      ] },
+    { name: "The bubble sort",
+      target: "March 2024 Paper 22 question 3(b) — three levels, three blanks.",
+      lines: [
+        "Last ← 50",
+        "REPEAT",
+        "    Swap ← FALSE",
+        "    FOR Index ← 1 TO Last - 1",
+        "        IF Values[Index] > Values[Index + 1]",
+        "          THEN",
+        "            Temp ← Values[Index]",
+        "            Values[Index] ← Values[Index + 1]",
+        "            Values[Index + 1] ← Temp",
+        "            Swap ← TRUE",
+        "        ?",
+        "    ?",
+        "    Last ← Last - 1",
+        "? NOT Swap",
+      ] },
+  ];
+
+  /* every closing keyword that appears anywhere, so the choices do not
+   * give the game away by being task-specific */
+  var POOL = ["ENDIF", "ENDWHILE", "UNTIL", "ENDCASE",
+    "NEXT Student", "NEXT Test", "NEXT Index", "NEXT Row", "NEXT Column", "NEXT Count"];
+
+  var task = TASKS[0], chosen = {};
+
+  /* walk the listing and work out what each blank must be */
+  function expected(lines) {
+    var stack = [], want = {};
+    lines.forEach(function (raw, i) {
+      var t = raw.trim();
+      if (/^\?/.test(t)) {
+        var opener = stack.pop();
+        want[i] = opener ? NEST.closerFor(opener) : null;
+        return;
+      }
+      if (/^(IF|FOR|WHILE|REPEAT|CASE\s+OF)\b/.test(t)) { stack.push(t); return; }
+      if (/^(ENDIF|NEXT|ENDWHILE|UNTIL|ENDCASE)\b/.test(t)) { stack.pop(); }
+    });
+    return want;
+  }
+
+  function filled() {
+    return task.lines.map(function (l, i) {
+      if (!/^\s*\?/.test(l)) return l;
+      var indent = l.match(/^\s*/)[0];
+      var tail = l.replace(/^\s*\?/, "");
+      return indent + (chosen[i] || BLANK) + tail;
+    });
+  }
+
+  function draw() {
+    NEST.render(el("cw-code"), filled(), { cap: task.name, rails: false });
+  }
+
+  function load() {
+    task = TASKS[Number(el("cw-task").value)];
+    chosen = {};
+    el("cw-target").innerHTML = "<b>" + task.name + "</b> &mdash; " + task.target;
+    el("cw-fb").className = "fb";
+    var box = el("cw-blanks");
+    box.innerHTML = "";
+    task.lines.forEach(function (l, i) {
+      if (!/^\s*\?/.test(l)) return;
+      var d = document.createElement("div");
+      d.className = "blank";
+      var lab = document.createElement("span");
+      lab.textContent = "Line " + String(i + 1).padStart(2, "0");
+      var sel = document.createElement("select");
+      var first = document.createElement("option");
+      first.value = "";
+      first.textContent = "choose…";
+      sel.appendChild(first);
+      POOL.forEach(function (k) {
+        var o = document.createElement("option");
+        o.value = k;
+        o.textContent = k;
+        sel.appendChild(o);
+      });
+      sel.onchange = function () {
+        if (sel.value) chosen[i] = sel.value; else delete chosen[i];
+        d.className = "blank";
+        el("cw-fb").className = "fb";
+        draw();
+      };
+      d.appendChild(lab);
+      d.appendChild(sel);
+      d.setAttribute("data-line", String(i));
+      box.appendChild(d);
+    });
+    draw();
+  }
+
+  function check() {
+    var want = expected(task.lines);
+    var fb = el("cw-fb");
+    var blanks = Array.prototype.slice.call(el("cw-blanks").children);
+    var missing = blanks.filter(function (d) {
+      return !chosen[Number(d.getAttribute("data-line"))];
+    });
+    fb.className = "fb show";
+    if (missing.length) {
+      fb.innerHTML = "<strong>" + missing.length + " blank" +
+        (missing.length > 1 ? "s are" : " is") + " still empty.</strong> " +
+        "Every opener needs its own closer.";
+      return;
+    }
+    var wrong = [];
+    blanks.forEach(function (d) {
+      var i = Number(d.getAttribute("data-line"));
+      var ok = chosen[i] === want[i];
+      d.className = ok ? "blank right" : "blank wrong";
+      if (!ok) wrong.push({ i: i, got: chosen[i], want: want[i] });
+    });
+    if (!wrong.length) {
+      fb.innerHTML = "<strong>All closed correctly.</strong> Read them from the bottom upwards " +
+        "and every pair nests inside the one before it. This is what “Correct termination of " +
+        "both loops” is awarded for — a whole mark out of four in November 2025 Paper 22 " +
+        "question 2(b)(i).";
+      return;
+    }
+    var parts = wrong.map(function (w) {
+      var openerLine = openerOf(task.lines, w.i);
+      return "line " + String(w.i + 1).padStart(2, "0") + " closes <code>" +
+        openerLine.trim().split(/\s+/).slice(0, 2).join(" ") + "</code>, so it needs <code>" +
+        w.want + "</code>, not <code>" + w.got + "</code>";
+    });
+    fb.innerHTML = "<strong>" + wrong.length + " of " + blanks.length +
+      " not right.</strong> " + parts.join("; ") + ".";
+  }
+
+  function openerOf(lines, blankIndex) {
+    var stack = [];
+    for (var i = 0; i < lines.length; i += 1) {
+      var t = lines[i].trim();
+      if (/^\?/.test(t)) {
+        var o = stack.pop();
+        if (i === blankIndex) return o || "";
+        continue;
+      }
+      if (/^(IF|FOR|WHILE|REPEAT|CASE\s+OF)\b/.test(t)) stack.push(t);
+      else if (/^(ENDIF|NEXT|ENDWHILE|UNTIL|ENDCASE)\b/.test(t)) stack.pop();
+    }
+    return "";
+  }
+
+  var sel = el("cw-task");
+  TASKS.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = t.name;
+    sel.appendChild(o);
+  });
+  sel.onchange = load;
+  el("cw-check").onclick = check;
+  el("cw-clear").onclick = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Three pools: what nesting is, nested iteration, and nested selection
+ * with the question of when not to nest. Every “why” is either a
+ * published mark-scheme line or a sentence from the syllabus.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    /* ---- what nesting is ---- */
+    { t: "wh", q: "What is a nested statement?",
+      o: ["A statement that is one of the statements of another statement",
+        "A statement written on more than one line",
+        "A statement that calls itself",
+        "Two statements joined by AND"],
+      a: 0, why: "The inner one must open AND close entirely inside the outer one. Structures " +
+        "may be nested; they may never overlap." },
+    { t: "wh", q: "The syllabus says you will not be required to ____ more than three levels of " +
+        "nested statements.",
+      o: ["write", "read", "trace", "understand"],
+      a: 0, why: "The word is “write”. Nothing limits how deep an algorithm you are given to " +
+        "read may be — November 2025 Paper 22 prints four levels." },
+    { t: "wh", q: "How many levels does THEN add?",
+      o: ["None", "One", "Two", "One, but only inside a loop"],
+      a: 0, why: "The syllabus calls THEN and ELSE “a continuation of the IF statement rather " +
+        "than separate statements”, which is why they are indented two spaces and not four." },
+    { t: "wh", q: "The syllabus says nesting should continue the indentation of how many spaces?",
+      o: ["Two", "Four", "One tab", "It does not say"],
+      a: 0, why: "“When IF statements are nested, the nesting should continue the indentation " +
+        "of two spaces.”" },
+    { t: "wh", q: "What is the depth of a line that CLOSES a structure — its ENDIF or NEXT?",
+      o: ["The same as the structure it closes", "One more than the structure it closes",
+        "Zero", "One less than the line above it"],
+      a: 0, why: "A closer is the structure’s own last line, so it sits at that structure’s " +
+        "level — not inside it and not outside it." },
+    { t: "wh", q: "Which of these is NOT a valid pairing?",
+      o: ["REPEAT … NEXT", "REPEAT … UNTIL", "WHILE … ENDWHILE", "FOR … NEXT"],
+      a: 0, why: "NEXT closes a FOR. Using it to close a REPEAT is a published error — " +
+        "November 2025 Paper 22, line 23." },
+
+    /* ---- nested iteration ---- */
+    { t: "it", q: "An outer loop runs 3 times and an inner loop runs 4 times. How many times does " +
+        "a line inside the inner loop run?",
+      o: ["12", "7", "4", "3"],
+      a: 0, why: "Three fours. The inner loop does not carry on from where it stopped — it " +
+        "restarts in full on every pass of the outer one." },
+    { t: "it", q: "In the syllabus’s nested FOR example, where is RowTotal set to zero?",
+      o: ["Inside the outer loop, outside the inner one", "Before both loops",
+        "Inside the inner loop", "After both loops"],
+      a: 0, why: "A fresh total for each row. Before both loops the rows would run into one " +
+        "another; inside the inner loop every row total would be the last value only." },
+    { t: "it", q: "March 2024 Paper 22 question 3(b) is marked out of four. What is its FIRST " +
+        "mark point?",
+      o: ["use of inner and outer loop", "correct stopping condition",
+        "swap if required", "checking adjacent values in array"],
+      a: 0, why: "A mark for the shape alone — two loops, one inside the other, both closed. " +
+        "You can earn it before anything inside the loops is right." },
+    { t: "it", q: "November 2025 Paper 22 question 2(b)(i) MP4 reads “Correct termination of ____”.",
+      o: ["both loops", "the outer loop", "the procedure", "the array"],
+      a: 0, why: "A whole mark, out of four, for closing both loops correctly. Write the " +
+        "closing line the moment you write the opening one." },
+    { t: "it", q: "MP2 of that same question says the outer loop’s termination value “must use " +
+        "Number as stated in question”. Why does that matter?",
+      o: ["The limit must come from the data, not a number you typed",
+        "Number is a reserved word", "The loop would not compile otherwise",
+        "It makes the loop run faster"],
+      a: 0, why: "The same rule as LENGTH(Word) in unit 8.1e: hard-coding a limit makes the " +
+        "algorithm work for one set of data only." },
+    { t: "it", q: "In a nested FOR, which line runs FEWEST times?",
+      o: ["A line in the outer loop but after the inner one closes",
+        "A line inside the inner loop", "The inner FOR line", "They all run equally often"],
+      a: 0, why: "A line in the outer loop runs once per pass of the outer loop. A line inside " +
+        "the inner loop runs outer × inner times." },
+
+    /* ---- nested selection, and when not to nest ---- */
+    { t: "se", q: "How many of the 24 Paper 2 mark schemes use the phrase “nested selection”?",
+      o: ["None", "Three", "Twelve", "All of them"],
+      a: 0, why: "Nested selection is something you are asked to READ. Nested iteration is the " +
+        "one you are asked to write — its phrase is in 12 of the 24." },
+    { t: "se", q: "The only nested IF a Paper 2 mark scheme mentions is one it tells you to…",
+      o: ["remove", "indent", "comment", "convert to a CASE statement"],
+      a: 0, why: "November 2025 Paper 23 question 5(b): “remove nested IF and have single IF " +
+        "statements for Highest/Lowest”." },
+    { t: "se", q: "In that algorithm, why can a number that sets a new Lowest never set Highest?",
+      o: ["The Highest test is inside the ELSE, which that number never reaches",
+        "Highest is initialised to 1", "The loop ends too early",
+        "Lowest and Highest are the same variable"],
+      a: 0, why: "Nesting means the inner question is only asked when the outer one went that " +
+        "way. Here both questions must always be asked." },
+    { t: "se", q: "When should two tests be nested rather than written as two separate IFs?",
+      o: ["When the inner question is worth asking only because the outer one was true",
+        "Whenever there are two conditions", "When the conditions use the same variable",
+        "Never — two IFs are always safer"],
+      a: 0, why: "Nesting says AND without writing AND. If both things must always be checked, " +
+        "they are two separate IFs." },
+    { t: "se", q: "In the syllabus’s nested IF example, what must be true for “champion and " +
+        "highest scorer” to be output?",
+      o: ["Both conditions", "Either condition", "Only the first condition",
+        "Only the second condition"],
+      a: 0, why: "It sits inside the THEN of the outer IF and the THEN of the inner one, so it " +
+        "needs both." },
+    { t: "se", q: "How do you check your own closing keywords?",
+      o: ["Read them from the bottom upwards and pair each with its opener",
+        "Count that there are as many as the openers", "Check the indentation lines up",
+        "Run the program"],
+      a: 0, why: "Counting is not enough — the pairs must also nest rather than cross. Reading " +
+        "upwards is what catches NEXT Row closing FOR Column." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = text;
+      b.onclick = function () { pick(b.innerHTML, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.innerHTML === right) b.className = "opt right";
+      else if (b.innerHTML === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1900);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

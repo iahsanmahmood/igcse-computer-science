@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.3a Primary storage: RAM, ROM and virtual memory</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --gold:#E8B54A; --golddk:#B9791B; --goldbg:#FDF6E6;
+    --ram:#2A9D9A; --rambg:#E8F5F4;
+    --rom:#C25380; --rombg:#FBEDF2;
+    --sec:#3E6FB8; --secbg:#EBF1FA;
+    --vm:#C9922A; --vmbg:#FDF4E4;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb);
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  /* ---------- masthead ---------- */
+  header.top{background:var(--white); border-bottom:4px solid var(--gold); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--gold-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--gold-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  h4{font-size:15px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.92em;
+    background:var(--soft2); border-radius:4px; padding:1px 5px; color:var(--ink)}
+
+  /* ---------- call-outs ---------- */
+  .note{border-left:5px solid var(--sec); background:var(--secbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--gold); background:var(--goldbg)}
+  .note.warn{border-color:var(--golddk); background:var(--goldbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--sec-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)}
+  .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ram{border-color:var(--ram)} .card.rom{border-color:var(--rom)}
+  .card.vm{border-color:var(--vm)} .card.sec{border-color:var(--sec)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ram h4{color:var(--ram-t)} .card.rom h4{color:var(--rom-t)}
+  .card.vm h4{color:var(--vm-t)} .card.sec h4{color:var(--sec-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  /* ---------- tables ---------- */
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--ram-t:#77C0BE;--rom-t:#DFA6BD;--sec-t:#A2BADD;--vm-t:#D8B166;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+  td.ramc{color:var(--ram-t)} td.romc{color:var(--rom-t)}
+
+  /* ---------- step list ---------- */
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--gold); color:#fff; font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- boot flow ---------- */
+  .flow{display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:16px 0}
+  .flow .fstep{flex:1 1 150px; border:1.5px solid var(--line); border-top-width:5px;
+    border-radius:8px; padding:12px; text-align:center; background:var(--white)}
+  .flow .fstep b{display:block; font-family:var(--fd); font-size:14px; margin-bottom:5px}
+  .flow .fstep small{color:var(--body); font-size:13px; line-height:1.45; display:block}
+
+  /* ---------- widget shell ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 14px; cursor:pointer; transition:.12s}
+  button:hover{border-color:var(--gold)}
+  button.primary{background:var(--gold); border-color:var(--gold); color:#fff}
+  button.primary:hover{filter:brightness(.94)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  button.pagebtn{min-width:52px; font-family:var(--fm)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border:1.5px solid var(--line);
+    border-radius:8px; background:var(--white); color:var(--ink)}
+
+  /* ---------- simulator layout ---------- */
+  .simgrid{display:grid; gap:18px; grid-template-columns:1fr auto 1fr; align-items:start}
+  @media(max-width:760px){ .simgrid{grid-template-columns:1fr} .simgutter{display:none} }
+  .membox{border:2px solid var(--ram); border-radius:10px; background:var(--white); overflow:hidden}
+  .membox.vmbox{border-color:var(--vm); border-style:dashed}
+  .membox .mhead{background:var(--ram); color:#fff; padding:8px 12px;
+    font-family:var(--fd); font-weight:700; font-size:13.5px;
+    display:flex; justify-content:space-between; align-items:center}
+  .membox.vmbox .mhead{background:var(--vm)}
+  .membox .msub{font-size:13px; color:var(--muted); padding:7px 12px 2px}
+  .membox .cells{padding:8px 12px 12px}
+  .cell{border:1px solid var(--line); border-radius:6px; padding:9px 11px; margin-bottom:7px;
+    font-family:var(--fm); font-size:13.5px; background:var(--soft);
+    display:flex; justify-content:space-between; align-items:center; transition:.18s}
+  .cell.empty{background:transparent; border-style:dashed; color:var(--faint)}
+  .cell.hot{background:var(--ram); border-color:var(--ram); color:#fff; font-weight:700}
+  .membox.vmbox .cell.hot{background:var(--vm); border-color:var(--vm)}
+  .cell .age{font-size:13px; opacity:.72; font-family:var(--fd)}
+  .simgutter{display:flex; flex-direction:column; justify-content:center; gap:10px;
+    min-width:132px; text-align:center; padding-top:52px}
+  .simgutter .ar{font-size:13px; font-family:var(--fd); font-weight:700}
+  .simgutter .ar.out{color:var(--vm-t)} .simgutter .ar.in{color:var(--ram-t)}
+
+  .stats{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); margin:16px 0 0}
+  .stat{background:var(--white); border:1px solid var(--line); border-radius:9px; padding:11px 13px}
+  .stat b{display:block; font-family:var(--fd); font-size:23px; color:var(--ink); line-height:1.1}
+  .stat span{font-size:13px; color:var(--muted); text-transform:none; letter-spacing:0}
+  .log{background:var(--white); border:1px solid var(--line); border-radius:9px; padding:12px 14px;
+    margin-top:14px; max-height:168px; overflow-y:auto; font-size:13.5px}
+  .log div{padding:3px 0; border-bottom:1px solid var(--soft)}
+  .log div:last-child{border-bottom:0}
+  .log .hit{color:var(--good-t)} .log .miss{color:var(--bad-t)} .log .sys{color:var(--muted)}
+
+  /* ---------- drill ---------- */
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--gold); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0; padding-left:0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{
+    body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px}
+    .widget{break-inside:avoid} button{display:none}
+  }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--rambg:#E8F4F4;--rombg:#F8ECF1;--secbg:#EAEFF7;--vmbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--ram-t:#1E716F;--rom-t:#A3466C;--sec-t:#3966A9;--vm-t:#815D1B;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--ram:#17807D;--vm:#966410;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--goldbg:#46423B;--rambg:#203D4B;--rombg:#3F2E46;--secbg:#243451;--vmbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--gold-t:#E8B54A;--golddk-t:#D5AF76;--ram-t:#77C0BE;--rom-t:#DFA6BD;--sec-t:#A2BADD;--vm-t:#D8B166;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--ram:#17807D;--vm:#966410;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--rambg:#E8F4F4;--rombg:#F8ECF1;--secbg:#EAEFF7;--vmbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--ram-t:#1E716F;--rom-t:#A3466C;--sec-t:#3966A9;--vm-t:#815D1B;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--ram:#17807D;--vm:#966410;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--ram-t:#77C0BE;--rom-t:#DFA6BD;--sec-t:#A2BADD;--vm-t:#D8B166;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.3a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 3 Hardware</p>
+    <h1>Primary storage: RAM, ROM and virtual memory</h1>
+    <p class="lede">What the CPU can reach directly — and what happens when it runs out of room.</p>
+    <div class="meta">
+      <span>Syllabus 3.3, objectives 1 and 4</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-primary"><i></i><span>What primary storage is</span></a></li><li><a href="#sec-ram"><i></i><span>RAM — random access memory</span></a></li><li><a href="#sec-rom"><i></i><span>ROM — read only memory</span></a></li><li><a href="#sec-both"><i></i><span>Why a computer needs both</span></a></li><li><a href="#sec-compare"><i></i><span>RAM and ROM side by side</span></a></li><li><a href="#sec-vm"><i></i><span>Virtual memory</span></a></li><li><a href="#sec-sim"><i></i><span>Try it — the virtual memory simulator</span></a></li><li><a href="#sec-thrash"><i></i><span>The price of virtual memory</span></a></li><li><a href="#sec-beyond"><i></i><span>Beyond the syllabus</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">These four statements are the whole unit. Everything below serves one of them.</p>
+  <ol class="steps">
+    <li>Explain what primary storage is, and why the CPU needs it.</li>
+    <li>Describe the role of RAM and the role of ROM in a computer system.</li>
+    <li>Explain the differences between RAM and ROM — and why a computer needs both.</li>
+    <li>Describe what virtual memory is, how it is created and used, and why it is necessary.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">How this unit is examined</span>
+    <p>Objectives 1 and 2 appear as 1–2 mark recall questions. Objectives 3 and 4 are where the
+    longer items live: a <strong>4-mark compare</strong> on RAM and ROM, and a <strong>4–6 mark
+    describe or explain</strong> on virtual memory. Subtopic 3.3 as a whole is the heaviest-scoring
+    part of Topic 3.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-primary">
+  <h2><span class="num">1</span> What primary storage is</h2>
+  <p class="subtitle">The memory the CPU can reach directly.</p>
+
+  <p><span class="term">Primary storage</span> is the memory that the CPU can access
+  <strong>directly</strong>. It holds the data and instructions that are in use at this moment.
+  It is made up of <strong>RAM</strong> and <strong>ROM</strong>.</p>
+
+  <p>That word <em>directly</em> is the one that earns the mark. The CPU cannot reach into a hard
+  disk or an SSD. If a program is stored there, nothing happens until a copy of it has been brought
+  up into primary storage.</p>
+
+  <div class="note">
+    <span class="lab">Link back to 3.1</span>
+    <p>In the fetch–decode–execute cycle you met in unit 3.1b, the MAR sent an address to
+    &ldquo;memory&rdquo; and the MDR carried the contents back. That memory <em>is</em> primary
+    storage. This unit opens up that one word and finds two different things inside it.</p>
+  </div>
+
+  <h3>Primary and secondary storage compared</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>&nbsp;</th><th>Primary storage</th><th>Secondary storage</th></tr></thead>
+    <tbody>
+      <tr><td>Reached by the CPU</td><td>Directly</td><td>Not directly — contents must be copied into primary storage first</td></tr>
+      <tr><td>Speed</td><td>Fast</td><td>Much slower</td></tr>
+      <tr><td>Typical capacity</td><td>Smaller — gigabytes</td><td>Larger — hundreds of gigabytes or terabytes</td></tr>
+      <tr><td>What it is</td><td>RAM and ROM</td><td>Hard disk drive, SSD, optical disc, USB drive</td></tr>
+      <tr><td>Purpose</td><td>Holds what is in use now</td><td>More permanent storage of data and programs</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="subtitle">Secondary storage is covered in full in unit 3.3b. It appears here only as a
+  contrast — and because virtual memory, later in this unit, borrows space from it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ram">
+  <h2><span class="num">2</span> RAM — random access memory</h2>
+  <p class="subtitle">Whatever the computer is using right now is held here.</p>
+
+  <div class="cards">
+    <div class="card ram">
+      <h4>What RAM is like</h4>
+      <ul>
+        <li><strong>Volatile</strong> — its contents are lost when the power is turned off</li>
+        <li>Can be <strong>read from and written to</strong></li>
+        <li>A <strong>temporary</strong> store — its contents change constantly</li>
+        <li>Larger than ROM — typically several gigabytes</li>
+      </ul>
+    </div>
+    <div class="card ram">
+      <h4>What RAM holds</h4>
+      <ul>
+        <li>The data and files currently in use</li>
+        <li>The application software currently running</li>
+        <li>The parts of the operating system that are in use</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The mistake almost everyone makes</span>
+    <p>RAM is <strong>not</strong> where files are saved. Saving a file writes it to
+    <em>secondary</em> storage. RAM only holds what is in use right now — pull the plug and it is
+    gone. If your answer contains the words &ldquo;saved in RAM&rdquo;, it is wrong.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">About the name</span>
+    <p>&ldquo;Random access&rdquo; means any location can be reached equally quickly, in any order.
+    It does <strong>not</strong> mean the contents are random.</p>
+  </div>
+
+  <h3>More RAM, better performance</h3>
+  <p>The more RAM a computer has, the more data and instructions it can hold at once, so the less
+  often it has to fetch things from slow secondary storage. That is why adding RAM is the usual
+  advice for a computer that feels sluggish — and why it is relevant to virtual memory later in
+  this unit.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-rom">
+  <h2><span class="num">3</span> ROM — read only memory</h2>
+  <p class="subtitle">The instructions that are always there, even after a power cut.</p>
+
+  <p>Start from the problem rather than the definition. The instant you press the power button,
+  RAM is empty — it was wiped when the power went off. But the CPU has to fetch an instruction
+  from somewhere. That somewhere has to be reachable directly by the CPU, and it has to have
+  survived the power being off. That is exactly ROM.</p>
+
+  <div class="cards">
+    <div class="card rom">
+      <h4>What ROM is like</h4>
+      <ul>
+        <li><strong>Non-volatile</strong> — its contents are kept when the power is turned off</li>
+        <li><strong>Read only</strong> — it cannot be written to in normal use</li>
+        <li>A <strong>permanent</strong> store — its contents do not change</li>
+        <li>Much smaller than RAM — typically a few megabytes</li>
+      </ul>
+    </div>
+    <div class="card rom">
+      <h4>What ROM holds</h4>
+      <ul>
+        <li>The <strong>start-up instructions</strong> the computer needs the moment it is switched on</li>
+        <li>These are often called the <strong>BIOS</strong>, the <strong>bootstrap loader</strong>
+            or the <strong>boot file</strong> — any of those names is acceptable in an answer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Not true</span>
+    <p>ROM does <strong>not</strong> store the operating system. The OS is held on secondary storage
+    and is copied into RAM during start-up. ROM holds only the small set of instructions that gets
+    that process going.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-both">
+  <h2><span class="num">4</span> Why a computer needs both</h2>
+  <p class="subtitle">Each does a job the other cannot do.</p>
+
+  <div class="flow">
+    <div class="fstep" style="border-top-color:#7E8A9C"><b>Power on</b><small>RAM is empty — it holds nothing at all</small></div>
+    <div class="fstep" style="border-top-color:#C25380"><b>ROM</b><small>The CPU fetches the start-up instructions from ROM</small></div>
+    <div class="fstep" style="border-top-color:#7E8A9C"><b>Hardware check</b><small>The start-up instructions test the hardware</small></div>
+    <div class="fstep" style="border-top-color:#3E6FB8"><b>Load the OS</b><small>The operating system is copied from secondary storage</small></div>
+    <div class="fstep" style="border-top-color:#2A9D9A"><b>RAM</b><small>The OS, and then everything you open, runs from RAM</small></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">In one line</span>
+    <p><strong>ROM gets the machine started. RAM keeps it running.</strong></p>
+  </div>
+
+  <div class="cards">
+    <div class="card rom">
+      <h4>Could a computer use only ROM?</h4>
+      <ul>
+        <li>No — nothing could be changed or stored while the computer is working</li>
+        <li>You could not type a document or open a file</li>
+      </ul>
+    </div>
+    <div class="card ram">
+      <h4>Could a computer use only RAM?</h4>
+      <ul>
+        <li>No — at switch-on RAM is empty, so there would be no instructions to start from</li>
+        <li>The computer could never boot</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-compare">
+  <h2><span class="num">5</span> RAM and ROM side by side</h2>
+  <p class="subtitle">Learn this table. Any four of these rows is a four-mark answer.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-ramrom">
+    <thead><tr><th>&nbsp;</th><th>RAM</th><th>ROM</th></tr></thead>
+    <tbody>
+      <tr><td>Volatility</td><td class="ramc">Volatile — contents lost when the power is off</td><td class="romc">Non-volatile — contents kept when the power is off</td></tr>
+      <tr><td>Can it be written to?</td><td>Read from and written to</td><td>Read from only</td></tr>
+      <tr><td>What it holds</td><td>Data, files, parts of the operating system and software currently in use</td><td>The start-up instructions (BIOS / bootstrap loader)</td></tr>
+      <tr><td>Permanent or temporary?</td><td>Temporary — contents change constantly</td><td>Permanent — contents do not change</td></tr>
+      <tr><td>Typical capacity</td><td>Larger — several gigabytes</td><td>Much smaller — a few megabytes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Exam technique</span>
+    <p>A <strong>difference</strong> needs both halves. &ldquo;RAM is volatile&rdquo; scores nothing
+    on its own, because it does not say anything about ROM. &ldquo;RAM is volatile
+    <strong>whereas</strong> ROM is non-volatile&rdquo; scores.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-vm">
+  <h2><span class="num">6</span> Virtual memory</h2>
+  <p class="subtitle">What happens when RAM runs out — and why the computer does not simply stop.</p>
+
+  <h3>What it is</h3>
+  <p><span class="term">Virtual memory</span> is an area of <strong>secondary storage</strong> that
+  is used <strong>as if it were RAM</strong>, when the RAM is full.</p>
+  <p>It is <strong>created</strong> by the operating system, which sets aside part of the hard disk
+  drive or solid-state drive for the purpose. Nothing is plugged in; no extra RAM has been fitted.
+  The computer still has exactly as much real RAM as it had before.</p>
+
+  <div class="note key">
+    <span class="lab">Three phrases your definition must contain</span>
+    <p>secondary storage &middot; used as if it were RAM &middot; when the RAM is full</p>
+  </div>
+
+  <h3>How it works</h3>
+  <ol class="steps">
+    <li>Data and instructions are divided into fixed-size blocks called <strong>pages</strong>.</li>
+    <li>The pages currently being used are held in <strong>RAM</strong>.</li>
+    <li>The CPU needs a page that is <strong>not</strong> in RAM.</li>
+    <li>A page that is not currently needed is moved <strong>out</strong> of RAM into virtual
+        memory, and the required page is moved <strong>in</strong>.</li>
+    <li>A record is kept of where each page is currently held.</li>
+  </ol>
+  <p>Moving pages between RAM and virtual memory like this is called <strong>paging</strong>, or
+  <strong>swapping</strong>. The syllabus puts it simply: <em>pages of data are transferred between
+  RAM and virtual memory when needed</em>.</p>
+
+  <div class="note">
+    <span class="lab">Three terms you may meet — and none of them is required</span>
+    <p>The record of where each page is held is usually called a <strong>page table</strong>;
+    asking for a page that is not in RAM is a <strong>page fault</strong>; and swapping so hard
+    that nothing else gets done is <strong>disk thrashing</strong>. Across all 99 Cambridge question
+    papers and mark schemes from 2023 to 2026, not one of those three terms appears even once. Use them if they help you
+    remember the idea — but never in place of describing what actually happens.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">A term you may meet</span>
+    <p>When the CPU asks for a page that is not in RAM, that event is sometimes called a
+    <strong>page fault</strong>. The term is not required by the 0478 syllabus — &ldquo;the page the
+    CPU needs is not in RAM&rdquo; always earns the mark. Use the term if you like it, but never
+    instead of the explanation.</p>
+  </div>
+
+  <h3>Why it is necessary</h3>
+  <ul>
+    <li>RAM is <strong>limited</strong>, and it cannot be increased while the computer is running.</li>
+    <li>Without virtual memory, a program larger than the free RAM could not be loaded at all, and
+    opening too many programs at once would simply fail.</li>
+    <li>With virtual memory, programs larger than the available RAM can still run, and more programs
+    can be open at the same time.</li>
+  </ul>
+
+  <div class="note good">
+    <span class="lab">The 8 GB / 12 GB puzzle</span>
+    <p>A computer with 8&nbsp;GB of RAM can open a 12&nbsp;GB video project. Only the pages being
+    worked on are held in RAM; the rest sit in virtual memory on the drive, and pages are swapped in
+    and out as the user moves around the project.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sim">
+  <h2><span class="num">7</span> Try it — the virtual memory simulator</h2>
+  <p class="subtitle">Watch pages move between RAM and virtual memory, and see what happens when RAM is too small.</p>
+
+  <p>The program below is split into eight pages. Only a few of them fit in RAM at once. Click a page
+  to make the CPU ask for it — or run the preset sequence and watch. When RAM is full and a new page
+  is needed, the page that has gone <strong>longest without being used</strong> is swapped out to
+  make room.</p>
+
+  <div class="widget">
+    <h3>Paging simulator</h3>
+    <div class="controls">
+      <label class="fieldlab" for="vm-frames">RAM size</label>
+      <select id="vm-frames">
+        <option value="2">2 pages</option>
+        <option value="3" selected>3 pages</option>
+        <option value="4">4 pages</option>
+        <option value="5">5 pages</option>
+      </select>
+      <button id="vm-run" class="primary">Run preset sequence</button>
+      <button id="vm-step" class="ghost">Next access</button>
+      <button id="vm-reset" class="ghost">Reset</button>
+    </div>
+
+    <div class="controls" id="vm-pagebtns"></div>
+
+    <div class="simgrid">
+      <div class="membox" id="vm-rambox">
+        <div class="mhead"><span>RAM</span><span id="vm-ramcount"></span></div>
+        <div class="msub">pages held in RAM right now</div>
+        <div class="cells" id="vm-ramcells"></div>
+      </div>
+      <div class="simgutter">
+        <div class="ar out">&#8594; swapped out</div>
+        <div class="ar in">&#8592; swapped in</div>
+      </div>
+      <div class="membox vmbox" id="vm-vmbox">
+        <div class="mhead"><span>VIRTUAL MEMORY</span><span id="vm-vmcount"></span></div>
+        <div class="msub">an area of secondary storage</div>
+        <div class="cells" id="vm-vmcells"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="vm-stat-acc">0</b><span>Accesses</span></div>
+      <div class="stat"><b id="vm-stat-hit">0</b><span>Already in RAM</span></div>
+      <div class="stat"><b id="vm-stat-miss">0</b><span>Not in RAM</span></div>
+      <div class="stat"><b id="vm-stat-swap">0</b><span>Pages swapped out</span></div>
+      <div class="stat"><b id="vm-stat-rate">0%</b><span>Accesses not in RAM</span></div>
+    </div>
+
+    <div class="log" id="vm-log"></div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Now try this</span>
+    <p>Reset, set RAM to <strong>5 pages</strong> and run the preset sequence. Note the number of
+    swaps. Then reset, set RAM to <strong>2 pages</strong> and run the same sequence. The work the
+    computer was asked to do has not changed at all — only the amount of RAM. Compare the two swap
+    counts. That difference is the whole argument for buying more RAM.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-thrash">
+  <h2><span class="num">8</span> The price of virtual memory</h2>
+  <p class="subtitle">It buys capability, not speed.</p>
+
+  <p>Secondary storage is far slower to access than RAM. Every page that is swapped costs time, and
+  that time is spent instead of doing useful work.</p>
+
+  <p>If the RAM is very full and many programs are competing for it, the computer can end up
+  swapping pages almost constantly — so much so that little real work gets done and the whole
+  machine feels frozen. This is called <span class="term">disk thrashing</span>. The term itself is
+  not required by the 0478 syllabus, so describe the <em>effect</em> rather than relying on the
+  label: <em>the computer spends most of its time swapping pages instead of executing
+  instructions</em>.</p>
+
+  <div class="cards">
+    <div class="card vm">
+      <h4>Advantage</h4>
+      <ul>
+        <li>Programs larger than the available RAM can still be run</li>
+        <li>More programs can be open at the same time</li>
+        <li>The user is not forced to close work in order to open something new</li>
+      </ul>
+    </div>
+    <div class="card sec">
+      <h4>Disadvantage</h4>
+      <ul>
+        <li>It is slower, because secondary storage takes much longer to access than RAM</li>
+        <li>Heavy swapping can slow the computer dramatically (disk thrashing)</li>
+        <li>Frequent writing can shorten the life of a solid-state drive</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Why not just buy more RAM?</span>
+    <p>RAM costs money, and a motherboard has a maximum amount it can take. And even with more RAM
+    fitted, it can still fill up — so virtual memory is still needed.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-beyond">
+  <h2><span class="num">9</span> Beyond the syllabus</h2>
+  <p class="subtitle">Four terms you may meet elsewhere. None of them is examined at IGCSE.</p>
+
+  <p>Older textbooks and most websites will tell you about types of RAM and types of ROM. They are
+  not in the Cambridge IGCSE 0478 syllabus — they belong to A Level Computer Science 9618. They are
+  listed here so that you recognise the names and do not worry that you have missed something.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-beyond">
+    <thead><tr><th>Term</th><th>What it means</th><th>Where it is used</th></tr></thead>
+    <tbody>
+      <tr><td>DRAM</td><td>Dynamic RAM — must be refreshed thousands of times a second; cheaper, higher density</td><td>The main RAM in a computer</td></tr>
+      <tr><td>SRAM</td><td>Static RAM — does not need refreshing; faster, more expensive, lower density</td><td>Cache memory inside the CPU</td></tr>
+      <tr><td>PROM</td><td>Programmable ROM — blank when made, can be written to once and then becomes read only</td><td>Firmware set once at manufacture</td></tr>
+      <tr><td>EPROM</td><td>Erasable programmable ROM — can be erased with ultraviolet light and reprogrammed</td><td>Firmware that may need updating</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Important</span>
+    <p>Do not use these four terms in place of an answer to the question that was actually asked. An
+    IGCSE question about RAM wants volatile, read and write, holds what is in use — not DRAM.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">10</span> Where marks are lost</h2>
+  <p class="subtitle">Five habits that cost marks on this topic every year.</p>
+  <ol class="steps">
+    <li>Writing &ldquo;RAM is volatile&rdquo; as a difference. A difference needs both sides.</li>
+    <li>Saying files are &ldquo;saved in RAM&rdquo;. Saving is to secondary storage.</li>
+    <li>Answering &ldquo;describe how virtual memory works&rdquo; with a definition instead of the paging process.</li>
+    <li>Writing &ldquo;it&rdquo; in a question about two components, so the examiner cannot tell which one you mean.</li>
+    <li>Giving one point for a two-mark question, or two points for a four-mark question.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The fix</span>
+    <p>Count the marks before you write. Name the component in every sentence. If the question says
+    <em>describe</em>, give the process. And in any virtual memory answer, use the word
+    <strong>pages</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">Two modes. No notes. Answer out loud before you click.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Mode</label>
+      <select id="drill-mode">
+        <option value="ramrom">RAM or ROM?</option>
+        <option value="vmem">Virtual memory</option>
+        <option value="mixed">Mixed</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+
+    <div class="drillq">
+      <p class="qtext" id="drill-question">Loading…</p>
+      <div class="opts" id="drill-options"></div>
+      <div class="fb" id="drill-feedback"></div>
+      <div class="progress"><i id="drill-bar"></i></div>
+      <div class="scoreline" id="drill-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Primary storage</dt><dd>The memory that the CPU can access directly. It is made up of RAM and ROM.</dd>
+    <dt>Secondary storage</dt><dd>Storage that the CPU cannot access directly, used for more permanent storage of data and programs.</dd>
+    <dt>Volatile</dt><dd>Loses its contents when the power is turned off.</dd>
+    <dt>Non-volatile</dt><dd>Keeps its contents when the power is turned off.</dd>
+    <dt>RAM</dt><dd>Random access memory. Volatile, can be read from and written to, holds the data, files and software currently in use.</dd>
+    <dt>ROM</dt><dd>Read only memory. Non-volatile, read only, holds the start-up instructions.</dd>
+    <dt>BIOS / bootstrap loader</dt><dd>The start-up instructions held in ROM and run when the computer is switched on.</dd>
+    <dt>Virtual memory</dt><dd>An area of secondary storage used as if it were RAM, when the RAM is full.</dd>
+    <dt>Page</dt><dd>A fixed-size block of data or instructions, the unit that is moved between RAM and virtual memory.</dd>
+    <dt>Paging / swapping</dt><dd>Moving pages between RAM and virtual memory as they are needed.</dd>
+    <dt>Page table</dt><dd>The usual name for the record of where every page is held. Not a required 0478 term.</dd>
+    <dt>Disk thrashing</dt><dd>So much time is spent swapping pages that little useful work is done. Not a required 0478 term.</dd>
+  </dl>
+</section><div id="cs-wq" data-code="3.3a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by volatile storage.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Its contents are lost when the power is turned off&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>one</b> example of what is stored in ROM.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>The start-up instructions, such as the BIOS or the bootloader&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show why RAM is primary storage.</p><label class="op"><b>A</b><span>It can store more data than a hard disk.</span><input type="checkbox"></label><label class="op"><b>B</b><span>It is the cheapest type of storage.</span><input type="checkbox"></label><label class="op"><b>C</b><span>It is accessed directly by the CPU.</span><input type="checkbox"></label><label class="op"><b>D</b><span>It keeps its data when the power is off.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about RAM or ROM.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">RAM</th><th class="c">ROM</th></tr><tr><td>It holds the programs and data that are in use.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>Its contents cannot be changed in normal use.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It is non-volatile.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>A computer can run more programs at once if there is more of it.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: RAM, ROM, ROM, RAM. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Complete the paragraph about virtual memory. Use words from the list. Not all of the words are needed.</p><p class="wl">cloud &nbsp;·&nbsp; CPU &nbsp;·&nbsp; needed &nbsp;·&nbsp; pages &nbsp;·&nbsp; RAM &nbsp;·&nbsp; ROM &nbsp;·&nbsp; secondary &nbsp;·&nbsp; volatile</p><p class="cz">When <input class="gp" autocomplete="off" aria-label="Question 5, gap 1"> is full, part of the <input class="gp" autocomplete="off" aria-label="Question 5, gap 2"> storage is used as virtual memory. The data is divided into <input class="gp" autocomplete="off" aria-label="Question 5, gap 3">. Pages that are not <input class="gp" autocomplete="off" aria-label="Question 5, gap 4"> now are moved to virtual memory. They are moved back when the <input class="gp" autocomplete="off" aria-label="Question 5, gap 5"> needs them.</p><span class="mk">[5]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: RAM, secondary, pages, needed, CPU. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A student has a video editor and 30 browser tabs open. The laptop becomes very slow.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><ul><li>RAM is full, so virtual memory is used&nbsp;[1]</li><li>Pages are moved between RAM and secondary storage again and again&nbsp;[1]</li><li>Secondary storage is slower to access than RAM&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Suggest <b>one</b> change to the hardware that would help.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><p>Add more RAM&nbsp;[1].</p><p class="no"><b>Not enough:</b> “Get a bigger hard disk”. This does not make access faster.</p><div class="self" data-m="1" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">7</b><div><p>There is a power cut while a student is writing an essay. The essay has not been saved. Explain why the essay is lost, but the computer can still start again.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The essay was in RAM&nbsp;[1], which is volatile&nbsp;[1]</li><li>The start-up instructions are in ROM&nbsp;[1], which is non-volatile&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe <b>two</b> differences between RAM and ROM.</p><p class="tm">[4]</p><b>Student’s answer: 2 marks out of 4</b><p class="sa">“RAM is volatile. ROM can only be read.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why the answer earns only half of the marks.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>Each sentence describes only one side of a difference&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all four marks.</p></div></div><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>RAM is volatile&nbsp;[1], whereas ROM is non-volatile&nbsp;[1]</li><li>RAM can be read from and written to&nbsp;[1], whereas ROM can only be read from&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.3a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.3a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.2a.html">Previous unit<strong>3.2a Input and Output Devices, and Sensors</strong></a><a class="nx" href="3.3b.html">Next unit<strong>3.3b Secondary storage: magnetic, optical and solid-state</strong></a></nav></div>
+
+<footer>
+  Unit 3.3a &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Beaconhouse Kunhar Campus<br>
+  Next: unit 3.3b — secondary storage (magnetic, optical and solid-state).
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+   * Virtual memory paging simulator
+   * Replacement policy: least recently used (LRU).
+   * All state lives in SIM; the DOM is redrawn from it each time, so the
+   * displayed state can never drift from the model.
+   * ========================================================== */
+  var NPAGES = 8;
+  var PRESET = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5];
+
+  var SIM = {
+    frames: 3,
+    ram: [],        /* page numbers currently in RAM, no particular order   */
+    used: {},       /* page -> access tick, for LRU                         */
+    tick: 0,
+    acc: 0, hit: 0, miss: 0, swap: 0,
+    seqPos: 0,
+    log: [],
+    lastIn: null, lastOut: null
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  function reset() {
+    SIM.frames = parseInt(el("vm-frames").value, 10);
+    SIM.ram = [];
+    SIM.used = {};
+    SIM.tick = 0;
+    SIM.acc = 0; SIM.hit = 0; SIM.miss = 0; SIM.swap = 0;
+    SIM.seqPos = 0;
+    SIM.log = [];
+    SIM.lastIn = null; SIM.lastOut = null;
+    pushLog("sys", "Reset. RAM holds " + SIM.frames + " pages. All 8 pages are in virtual memory.");
+    draw();
+  }
+
+  function pushLog(kind, text) {
+    SIM.log.unshift({ kind: kind, text: text });
+    if (SIM.log.length > 40) SIM.log.pop();
+  }
+
+  /* the one place the model changes */
+  function access(page) {
+    SIM.acc += 1;
+    SIM.tick += 1;
+    SIM.lastIn = null; SIM.lastOut = null;
+
+    if (SIM.ram.indexOf(page) !== -1) {
+      SIM.hit += 1;
+      SIM.used[page] = SIM.tick;
+      pushLog("hit", "CPU needs page " + page + " — already in RAM, no swap needed.");
+      draw();
+      return;
+    }
+
+    SIM.miss += 1;
+    if (SIM.ram.length < SIM.frames) {
+      SIM.ram.push(page);
+      SIM.used[page] = SIM.tick;
+      SIM.lastIn = page;
+      pushLog("miss", "CPU needs page " + page + " — not in RAM. RAM has a free space, so page "
+        + page + " is loaded in.");
+    } else {
+      /* evict the least recently used page */
+      var victim = SIM.ram[0];
+      for (var i = 1; i < SIM.ram.length; i++) {
+        if (SIM.used[SIM.ram[i]] < SIM.used[victim]) victim = SIM.ram[i];
+      }
+      SIM.ram[SIM.ram.indexOf(victim)] = page;
+      delete SIM.used[victim];
+      SIM.used[page] = SIM.tick;
+      SIM.swap += 1;
+      SIM.lastIn = page; SIM.lastOut = victim;
+      pushLog("miss", "CPU needs page " + page + " — not in RAM and RAM is full. Page " + victim
+        + " is swapped out to virtual memory; page " + page + " is swapped in.");
+    }
+    draw();
+  }
+
+  function draw() {
+    var ramCells = el("vm-ramcells");
+    var vmCells = el("vm-vmcells");
+    var i, d;
+
+    ramCells.innerHTML = "";
+    for (i = 0; i < SIM.frames; i++) {
+      d = document.createElement("div");
+      var pg = SIM.ram[i];
+      if (pg === undefined) {
+        d.className = "cell empty";
+        d.textContent = "empty";
+      } else {
+        d.className = "cell" + (pg === SIM.lastIn ? " hot" : "");
+        d.innerHTML = "<span>page " + pg + "</span><span class='age'>last used: "
+          + SIM.used[pg] + "</span>";
+      }
+      ramCells.appendChild(d);
+    }
+
+    vmCells.innerHTML = "";
+    for (i = 1; i <= NPAGES; i++) {
+      if (SIM.ram.indexOf(i) !== -1) continue;
+      d = document.createElement("div");
+      d.className = "cell" + (i === SIM.lastOut ? " hot" : "");
+      d.innerHTML = "<span>page " + i + "</span>";
+      vmCells.appendChild(d);
+    }
+
+    el("vm-ramcount").textContent = SIM.ram.length + " / " + SIM.frames;
+    el("vm-vmcount").textContent = (NPAGES - SIM.ram.length) + " pages";
+
+    el("vm-stat-acc").textContent = SIM.acc;
+    el("vm-stat-hit").textContent = SIM.hit;
+    el("vm-stat-miss").textContent = SIM.miss;
+    el("vm-stat-swap").textContent = SIM.swap;
+    el("vm-stat-rate").textContent = SIM.acc === 0 ? "0%"
+      : Math.round((SIM.miss / SIM.acc) * 100) + "%";
+
+    var logBox = el("vm-log");
+    logBox.innerHTML = "";
+    SIM.log.forEach(function (entry) {
+      var row = document.createElement("div");
+      row.className = entry.kind;
+      row.textContent = entry.text;
+      logBox.appendChild(row);
+    });
+
+    el("vm-step").disabled = SIM.seqPos >= PRESET.length;
+  }
+
+  function buildPageButtons() {
+    var box = el("vm-pagebtns");
+    box.innerHTML = "";
+    var lab = document.createElement("span");
+    lab.className = "fieldlab";
+    lab.textContent = "CPU needs:";
+    box.appendChild(lab);
+    for (var i = 1; i <= NPAGES; i++) {
+      (function (pageNo) {
+        var b = document.createElement("button");
+        b.className = "pagebtn";
+        b.textContent = "p" + pageNo;
+        b.setAttribute("data-page", String(pageNo));
+        b.addEventListener("click", function () { access(pageNo); });
+        box.appendChild(b);
+      })(i);
+    }
+  }
+
+  el("vm-frames").addEventListener("change", reset);
+  el("vm-reset").addEventListener("click", reset);
+  el("vm-step").addEventListener("click", function () {
+    if (SIM.seqPos < PRESET.length) { access(PRESET[SIM.seqPos]); SIM.seqPos += 1; }
+    el("vm-step").disabled = SIM.seqPos >= PRESET.length;
+  });
+  el("vm-run").addEventListener("click", function () {
+    reset();
+    PRESET.forEach(function (pg) { access(pg); });
+    SIM.seqPos = PRESET.length;
+    pushLog("sys", "Preset sequence finished: " + PRESET.join(", ") + ".");
+    draw();
+  });
+
+  buildPageButtons();
+  reset();
+
+  /* ============================================================
+   * Recall drill
+   * ========================================================== */
+  var BANK = {
+    ramrom: [
+      { q: "Which one loses its contents when the power is turned off?",
+        o: ["RAM", "ROM", "Both", "Neither"], a: 0,
+        why: "RAM is volatile. ROM is non-volatile, so it keeps its contents." },
+      { q: "Which one holds the start-up instructions?",
+        o: ["RAM", "ROM", "Secondary storage", "The CPU"], a: 1,
+        why: "ROM holds the start-up instructions — the BIOS or bootstrap loader." },
+      { q: "Which one can be both read from and written to?",
+        o: ["ROM only", "RAM only", "Both", "Neither"], a: 1,
+        why: "RAM can be read from and written to. ROM is read only in normal use." },
+      { q: "Where are the parts of the operating system that are currently in use held?",
+        o: ["ROM", "RAM", "The hard disk", "The control unit"], a: 1,
+        why: "RAM holds whatever is in use now, including the parts of the OS being used." },
+      { q: "You save a document. Where is it written to?",
+        o: ["RAM", "ROM", "Secondary storage", "The page table"], a: 2,
+        why: "Saving writes to secondary storage. RAM only holds what is in use right now." },
+      { q: "Which is described as a permanent store whose contents do not change?",
+        o: ["RAM", "ROM", "Virtual memory", "Cache"], a: 1,
+        why: "ROM is permanent and read only. RAM is temporary and changes constantly." },
+      { q: "Primary storage is defined as the memory that the CPU can…",
+        o: ["access directly", "access through the hard disk", "never access", "only write to"], a: 0,
+        why: "Directly is the mark-earning word. Secondary storage must be copied in first." },
+      { q: "Which statement is a properly stated difference?",
+        o: ["RAM is volatile", "ROM is read only",
+            "RAM is volatile whereas ROM is non-volatile", "RAM is bigger"], a: 2,
+        why: "A difference must say something about both. One-sided statements score nothing." }
+    ],
+    vmem: [
+      { q: "Virtual memory is an area of…",
+        o: ["RAM used as ROM", "secondary storage used as if it were RAM",
+            "ROM used as if it were RAM", "cache inside the CPU"], a: 1,
+        why: "It is secondary storage — part of the HDD or SSD — used as if it were RAM." },
+      { q: "What are the fixed-size blocks moved between RAM and virtual memory called?",
+        o: ["sectors", "frames", "pages", "blocks"], a: 2,
+        why: "Pages. This is the word that earns the mark in a virtual memory answer." },
+      { q: "Virtual memory is created by…",
+        o: ["fitting extra RAM", "the operating system setting aside part of the drive",
+            "the CPU", "the user installing a program"], a: 1,
+        why: "The OS sets aside an area of secondary storage. No extra RAM is fitted." },
+      { q: "Why is virtual memory necessary?",
+        o: ["It makes the computer faster",
+            "RAM is limited, so programs larger than the free RAM could not otherwise run",
+            "It replaces the hard disk", "It stores the start-up instructions"], a: 1,
+        why: "It buys capability, not speed — it lets you run what would not otherwise fit." },
+      { q: "What is the main disadvantage of virtual memory?",
+        o: ["It uses up ROM", "It is slower, because secondary storage is slow to access",
+            "It deletes files", "It needs more CPU cores"], a: 1,
+        why: "Every swap costs time, because secondary storage is far slower than RAM." },
+      { q: "What keeps a record of where each page is currently held?",
+        o: ["the MAR", "the page table", "the accumulator", "the BIOS"], a: 1,
+        why: "The page table records whether each page is in RAM or in virtual memory." },
+      { q: "A computer is swapping pages so constantly that little useful work is done. This is called…",
+        o: ["paging", "buffering", "disk thrashing", "fetching"], a: 2,
+        why: "Disk thrashing. Not a required 0478 term — describe the effect to be safe." },
+      { q: "A computer has 8 GB of RAM and opens a 12 GB project. What is happening?",
+        o: ["The RAM has grown to 12 GB",
+            "Only the pages in use are in RAM; the rest are in virtual memory",
+            "The project is stored in ROM", "The CPU compresses the project"], a: 1,
+        why: "Pages in use sit in RAM; the rest sit in virtual memory and are swapped as needed." }
+    ]
+  };
+  BANK.mixed = BANK.ramrom.concat(BANK.vmem);
+
+  var DRILL = { list: [], i: 0, score: 0, answered: false };
+
+  function shuffle(a) {
+    var out = a.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function startDrill() {
+    var mode = el("drill-mode").value;
+    DRILL.list = shuffle(BANK[mode]);
+    DRILL.i = 0; DRILL.score = 0; DRILL.answered = false;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb";
+    fb.innerHTML = "";
+    DRILL.answered = false;
+
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-question").textContent = "Done — " + DRILL.score + " out of " + DRILL.list.length + ".";
+      el("drill-options").innerHTML = "";
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "Go again";
+      again.addEventListener("click", startDrill);
+      el("drill-options").appendChild(again);
+      el("drill-bar").style.width = "100%";
+      el("drill-score").textContent = DRILL.score === DRILL.list.length
+        ? "Every one. Move on to the worksheet."
+        : "Look back at the ones you missed before the worksheet.";
+      return;
+    }
+
+    var item = DRILL.list[DRILL.i];
+    el("drill-question").textContent = (DRILL.i + 1) + ". " + item.q;
+    var box = el("drill-options");
+    box.innerHTML = "";
+    item.o.forEach(function (text, idx) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function () { answer(idx, b); });
+      box.appendChild(b);
+    });
+    el("drill-bar").style.width = Math.round((DRILL.i / DRILL.list.length) * 100) + "%";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  function answer(idx, btn) {
+    if (DRILL.answered) return;
+    DRILL.answered = true;
+    var item = DRILL.list[DRILL.i];
+    var buttons = el("drill-options").querySelectorAll("button");
+    var correct = idx === item.a;
+    if (correct) DRILL.score += 1;
+
+    for (var k = 0; k < buttons.length; k++) {
+      if (k === item.a) buttons[k].className = "opt right";
+      else if (k === idx) buttons[k].className = "opt wrong";
+      buttons[k].disabled = true;
+    }
+    void btn;
+
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>"
+      + (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1c Iteration</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.1c additions ---------- */
+  /* the three loop cards */
+  .loops{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .loop{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .loop h4{margin:0 0 3px; font-size:15px; font-family:var(--fm)}
+  .loop .gloss{font-size:13px; color:var(--muted); margin:0 0 10px}
+  .loop .when{font-size:13.5px; margin:0}
+  .loop.l1{border-color:#6E6AA8} .loop.l1 h4{color:var(--h6E6AA8)}
+  .loop.l2{border-color:#2A9D9A} .loop.l2 h4{color:var(--h2A9D9A)}
+  .loop.l3{border-color:var(--golddk)} .loop.l3 h4{color:var(--golddk-t)}
+
+  /* keyword rows under a form */
+  .keys{display:grid; gap:9px; margin:16px 0}
+  .key-row{display:grid; grid-template-columns:150px 1fr; gap:14px; align-items:start;
+    border:1px solid var(--line); border-left:5px solid var(--topic); border-radius:8px;
+    padding:11px 14px; background:var(--white)}
+  .key-row b{font-family:var(--fm); font-size:13.5px; color:var(--topic-t)}
+  @media (max-width:560px){ .key-row{grid-template-columns:1fr} }
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:52px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:3px 0; text-align:center}
+
+  /* widget 1: the counter card */
+  .loopcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .loopcard .frag{font-family:var(--fm); font-size:18px;
+    color:var(--ink); margin:0}
+  .loopcard .ask{font-size:14px; color:var(--muted); margin:9px 0 0}
+  .countbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+  .countbtns .opt{font-family:var(--fm); font-size:16px; text-align:center}
+
+  /* widget 2: the stepper */
+  .runner{display:grid; gap:14px; grid-template-columns:1fr 300px; align-items:start}
+  @media (max-width:780px){ .runner{grid-template-columns:1fr} }
+  .listing{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-radius:9px; padding:12px 0; overflow-x:auto}
+  .listing .ln{display:flex; gap:12px; padding:2px 16px; white-space:pre;
+    font-family:var(--fm); font-size:13px; color:#E7EDF7}
+  .listing .ln i{color:var(--h6A7890); font-style:normal; min-width:20px; text-align:right}
+  .listing .ln.on{background:rgba(232,181,74,.22)}
+  .listing .ln.skip{color:#5D6B85}
+  .state{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:14px 16px}
+  .state h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none;
+    color:var(--topic-t)}
+  .vars{display:grid; gap:6px; margin-bottom:12px}
+  .var{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center;
+    background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:5px 10px;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .var b{font-weight:700}
+  .var.changed{background:var(--goodbg); border-color:var(--good)}
+  .outbox{background:var(--soft); border:1px solid var(--line); border-radius:6px;
+    padding:8px 10px; min-height:62px; font-family:var(--fm);
+    font-size:13px; color:var(--ink); white-space:pre-wrap}
+  .steplog{background:var(--white); border:1px solid var(--line); border-radius:8px;
+    padding:11px 14px; font-size:14px; margin:12px 0}
+  .passes{font-family:var(--fd); font-size:13px; color:var(--muted);
+    margin:10px 0 0}
+  .passes b{color:var(--ink)}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1c</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Iteration</h1>
+    <p class="lede">Three ways to make a program repeat itself &mdash; and the one question Cambridge
+    reliably asks about them.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objective 4(c)</span>
+      <span>4 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-why"><i></i><span>Why loops exist</span></a></li><li><a href="#sec-for"><i></i><span>Count-controlled: FOR &hellip; NEXT</span></a></li><li><a href="#sec-while"><i></i><span>Pre-condition: WHILE &hellip; DO &hellip; ENDWHILE</span></a></li><li><a href="#sec-repeat"><i></i><span>Post-condition: REPEAT &hellip; UNTIL</span></a></li><li><a href="#sec-describe"><i></i><span>The question that is actually about iteration</span></a></li><li><a href="#sec-choosing"><i></i><span>Choosing a loop</span></a></li><li><a href="#sec-convert"><i></i><span>Converting one loop into another</span></a></li><li><a href="#sec-howmany"><i></i><span>Try it &mdash; how many times does it run?</span></a></li><li><a href="#sec-runner"><i></i><span>Try it &mdash; run the loop one line at a time</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">One objective, three loops, and a question that has been set twice in almost
+  the same words.</p>
+  <ol class="steps">
+    <li>Understand and use the concept of <strong>iteration</strong>, including
+    <strong>count-controlled</strong>, <strong>pre-condition</strong> and
+    <strong>post-condition</strong> loops.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Counted over the 25 Paper&nbsp;2 question papers from 2023 to 2026:</p>
+    <ul>
+      <li><code>FOR &hellip; TO</code> appears in <strong>18</strong>,
+      <code>WHILE &hellip; DO</code> in <strong>10</strong>, <code>REPEAT &hellip; UNTIL</code> in
+      <strong>10</strong>.</li>
+      <li>A loop appears in the pseudocode of <strong>23 of the 25</strong>.</li>
+      <li>In the 24 Paper&nbsp;2 <em>mark schemes</em>, <code>FOR</code> appears in
+      <strong>all 24</strong>.</li>
+      <li><code>STEP</code> is in the syllabus but in only <strong>2</strong> question papers and
+      <strong>1</strong> mark scheme.</li>
+    </ul>
+  </div>
+
+  <div class="note good">
+    <span class="lab">And one question that really is about iteration</span>
+    <p>&ldquo;Describe two types of iteration&rdquo; has been set <strong>twice</strong> &mdash;
+    March 2024 Paper&nbsp;22 and June 2026 Paper&nbsp;21 &mdash; and both times it was worth
+    <strong>four marks</strong>: one for naming each type, one for describing it. Section&nbsp;5 is
+    that question, and it is the most revisable four marks in the whole of Topic&nbsp;8.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Everywhere else</span>
+    <p>Loops turn up inside other questions &mdash; the algorithms you trace, the errors you find,
+    the amendments you write. So you need to <strong>read</strong> a loop as fluently as you write
+    one.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-why">
+  <h2><span class="num">1</span> Why loops exist</h2>
+  <p class="subtitle">Because writing the same line five hundred times is not a program.</p>
+
+  <p>A program that inputs five numbers and outputs each one can be written as ten lines of
+  sequence. A program that does it for five hundred numbers cannot &mdash; and if the number ever
+  changes, every one of those lines has to be rewritten.</p>
+
+  <p><span class="term">Iteration</span> means repeating a set of statements. The syllabus lists
+  three kinds, and the difference between them is simply <strong>how the program knows when to
+  stop</strong>.</p>
+
+  <div class="loops">
+    <div class="loop l1"><h4>FOR &hellip; NEXT</h4>
+      <p class="gloss">count-controlled</p>
+      <p class="when">You already know how many times. The loop counts for you.</p></div>
+    <div class="loop l2"><h4>WHILE &hellip; ENDWHILE</h4>
+      <p class="gloss">pre-condition</p>
+      <p class="when">You do not know how many times, and it may need to be none.</p></div>
+    <div class="loop l3"><h4>REPEAT &hellip; UNTIL</h4>
+      <p class="gloss">post-condition</p>
+      <p class="when">You do not know how many times, but it must happen at least once.</p></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Cambridge&rsquo;s own umbrella word</span>
+    <p>WHILE and REPEAT together are called <strong>condition-controlled</strong> loops, and
+    Cambridge uses that phrase in question stems &mdash; June 2025 Paper&nbsp;21 says &ldquo;using a
+    condition-controlled loop&rdquo;. Learn the word; a question may use it instead of naming a
+    keyword.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-for">
+  <h2><span class="num">2</span> Count-controlled: FOR &hellip; NEXT</h2>
+  <p class="subtitle">A counter, a start, an end &mdash; and the counter goes up on its own.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The form</span>FOR &lt;identifier&gt; &larr; &lt;value1&gt; TO &lt;value2&gt;
+    &lt;statements&gt;
+NEXT &lt;identifier&gt;</div>
+    <div class="codeblock"><span class="cap">A real one</span>FOR Count &larr; 1 TO 10
+    OUTPUT "Please enter a name"
+NEXT Count</div>
+  </div>
+
+  <div class="keys">
+    <div class="key-row"><b>the counter</b><div>must be <strong>a variable of data type
+      INTEGER</strong>. The syllabus says so in those words.</div></div>
+    <div class="key-row"><b>NEXT</b><div>carries the <strong>same identifier</strong> as the
+      <code>FOR</code>. That pairing is what tells a reader which loop just closed.</div></div>
+    <div class="key-row"><b>it counts for you</b><div>a line inside a <code>FOR</code> loop that
+      adds one to the counter is an <strong>error</strong>. You only do that in a
+      <code>WHILE</code> or a <code>REPEAT</code>.</div></div>
+  </div>
+
+  <h3>Three rules the syllabus states outright</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The loop</th><th>How many times the body runs</th><th>The syllabus sentence</th></tr></thead>
+    <tbody>
+      <tr><td><code>FOR N &larr; 1 TO 10</code></td><td>10</td>
+        <td>the variable is assigned each of the integer values from value1 to value2,
+        <strong>inclusive</strong></td></tr>
+      <tr><td><code>FOR N &larr; 0 TO 10</code></td><td>11</td>
+        <td>the same rule &mdash; count the zero</td></tr>
+      <tr><td><code>FOR N &larr; 7 TO 7</code></td><td>1</td>
+        <td>if value1 = value2, the statements will be <strong>executed once</strong></td></tr>
+      <tr><td><code>FOR N &larr; 5 TO 1</code></td><td>0</td>
+        <td>if value1 &gt; value2, the statements will <strong>not be executed</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Where this costs marks</span>
+    <p>In a trace table. A candidate who meets <code>FOR Count &larr; 5 TO 1</code> and assumes the
+    loop counts down fills in five rows that never happen, and loses the whole column. It does not
+    count backwards. It simply does not run.</p>
+  </div>
+
+  <h3>STEP</h3>
+  <div class="codeblock"><span class="cap">With an increment</span>FOR &lt;identifier&gt; &larr; &lt;value1&gt; TO &lt;value2&gt; STEP &lt;increment&gt;
+    &lt;statements&gt;
+NEXT &lt;identifier&gt;</div>
+
+  <ul>
+    <li><code>FOR N &larr; 1 TO 10 STEP 3</code> gives 1, 4, 7, 10.</li>
+    <li><code>FOR N &larr; 1 TO 9 STEP 3</code> gives 1, 4, 7 and stops &mdash; the syllabus:
+    <em>if it goes past value2, the loop terminates</em>.</li>
+    <li>The increment <strong>can be negative</strong>, and that is the only way a
+    <code>FOR</code> loop counts down: <code>FOR N &larr; 10 TO 1 STEP -1</code>.</li>
+  </ul>
+
+  <div class="note warn">
+    <span class="lab">An honest note</span>
+    <p><code>STEP</code> appears in 2 of the 25 question papers and 1 of the 24 mark schemes. Learn
+    what it does so it cannot surprise you in a trace table &mdash; and spend your revision minutes
+    on the three loop forms instead.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-while">
+  <h2><span class="num">3</span> Pre-condition: WHILE &hellip; DO &hellip; ENDWHILE</h2>
+  <p class="subtitle">It tests first, so it may never run at all.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The form</span>WHILE &lt;condition&gt; DO
+    &lt;statements&gt;
+ENDWHILE</div>
+    <div class="codeblock"><span class="cap">From the syllabus</span>WHILE Number &gt; 9 DO
+    Number &larr; Number &ndash; 9
+ENDWHILE</div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;The condition is tested before the statements, and the statements will only be
+    executed if the condition evaluates to TRUE. After the statements have been executed, the
+    condition is tested again. The loop terminates when the condition evaluates to FALSE.&rdquo;</em></p>
+    <p><em>&ldquo;The statements will not be executed if, on the first test, the condition evaluates
+    to FALSE.&rdquo;</em></p>
+  </div>
+
+  <p>That last sentence is the whole of pre-condition. With <code>Number</code> holding 25 the
+  example above runs twice, leaving 7. With <code>Number</code> holding 4 it runs
+  <strong>not at all</strong> &mdash; and the answer is still right, because 4 is already less than
+  9. Section&nbsp;9 lets you watch both.</p>
+
+  <div class="keys">
+    <div class="key-row"><b>DO</b><div>is part of the line: <code>WHILE &lt;condition&gt; DO</code>.
+      It is not optional and it is not on its own line.</div></div>
+    <div class="key-row"><b>ENDWHILE</b><div>closes it &mdash; not <code>ENDIF</code> and not
+      <code>NEXT</code>. Both have been printed in its place as planted errors.</div></div>
+    <div class="key-row"><b>something must change</b><div>whatever the condition tests must change
+      inside the loop, or the condition stays true for ever and the program never stops.</div></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The condition says KEEP GOING, not STOP</span>
+    <p>This is the single most expensive mistake in the unit. <code>WHILE</code> means &ldquo;keep
+    going while this is true&rdquo;. If you find yourself writing the condition that describes when
+    you want to <em>stop</em>, you have written an <code>UNTIL</code> condition in a
+    <code>WHILE</code> loop &mdash; and June 2026 Paper&nbsp;21 printed exactly that as an error to
+    find. Section&nbsp;11 has it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-repeat">
+  <h2><span class="num">4</span> Post-condition: REPEAT &hellip; UNTIL</h2>
+  <p class="subtitle">It acts first, so it always runs at least once.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The form</span>REPEAT
+    &lt;statements&gt;
+UNTIL &lt;condition&gt;</div>
+    <div class="codeblock"><span class="cap">From the syllabus</span>REPEAT
+    OUTPUT "Please enter the password"
+    INPUT Password
+UNTIL Password = "Secret"</div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The syllabus, verbatim</span>
+    <p><em>&ldquo;The statements in the loop will be executed at least once. The condition is tested
+    after the statements are executed, and if it evaluates to TRUE, the loop terminates, otherwise
+    the statements are executed again.&rdquo;</em></p>
+  </div>
+
+  <p>Look at the word <strong>terminates</strong>. <code>UNTIL</code> says <em>stop when this
+  becomes true</em>; <code>WHILE</code> says <em>keep going while this is true</em>. They are
+  opposite conditions for the same job, which is why swapping one for the other is a planted
+  error.</p>
+
+  <p>The syllabus&rsquo;s own example is the perfect illustration: you cannot know a password is
+  wrong before you have asked for it. The body <em>must</em> run once.</p>
+
+  <div class="note key">
+    <span class="lab">The commonest REPEAT in the papers</span>
+    <p>A validation routine. &ldquo;Keep asking until the input is valid&rdquo; is a post-condition
+    loop every time, because the asking has to happen before the judging. That is the validation
+    work from unit&nbsp;7e arriving inside a loop.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-describe">
+  <h2><span class="num">5</span> The question that is actually about iteration</h2>
+  <p class="subtitle">Set twice. Four marks both times, and half of them for the description.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>March 2024 Paper 22 Q6 [4]</h4>
+      <p>&ldquo;Describe <strong>two</strong> types of iteration that a programmer can use whilst
+      writing a program.&rdquo;</p>
+      <p class="subtitle" style="margin:0">Scheme: <em>one mark for identifying a type of iteration,
+      one mark for accompanying description, max four.</em></p>
+    </div>
+    <div class="card">
+      <h4>June 2026 Paper 21 Q6 [4]</h4>
+      <p>&ldquo;Give programming <strong>examples</strong> for a count-controlled loop and a
+      post-condition loop. <strong>Describe</strong> each of the loops.&rdquo;</p>
+      <p class="subtitle" style="margin:0">Scheme: <em>one mark for each correct identification and
+      one for each correct description.</em></p>
+    </div>
+  </div>
+
+  <h3>The published descriptions, word for word</h3>
+  <p>From the March 2024 Paper&nbsp;22 mark scheme, exactly as printed:</p>
+  <div class="mps">
+    <div class="mp"><b>1+1</b><span>count controlled (1) number of iterations is pre-determined (1)</span></div>
+    <div class="mp"><b>1+1</b><span>pre-condition (1) checks condition at start of loop // loop may
+      not iterate (1)</span></div>
+    <div class="mp"><b>1+1</b><span>post-condition (1) checks condition at end of loop // loop always
+      iterates at least once (1)</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The double slash means &ldquo;or&rdquo;</span>
+    <p>Either half of a description earns the mark. Learn whichever one you find easier to hold
+    &mdash; but learn one of them, word for word. June 2026 prints the same scheme in slightly
+    different words: <em>&ldquo;FOR (Loop) (1) iterates a pre-determined number of times (1)&rdquo;</em>
+    and <em>&ldquo;REPEAT (UNTIL) (1) checks the condition at the end of the loop // will always
+    iterate once (1)&rdquo;</em>.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Two ways to throw marks away</span>
+    <ul>
+      <li><strong>Naming and stopping.</strong> &ldquo;FOR and WHILE&rdquo; scores two out of four.
+      This is the data-type question from unit&nbsp;8.1a wearing a different hat &mdash; half the
+      marks are for the part everybody skips.</li>
+      <li><strong>Describing the example instead of the loop.</strong> &ldquo;It asks for a
+      password&rdquo; describes what that program does. The test for a description is: does your
+      sentence say <em>which kind of loop this is</em>?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-choosing">
+  <h2><span class="num">6</span> Choosing a loop</h2>
+  <p class="subtitle">One question decides it, and then one more.</p>
+
+  <ol class="steps">
+    <li>Do you know the number of iterations <strong>before the loop starts</strong>? If yes &mdash;
+    <code>FOR</code>.</li>
+    <li>If not: must the body run <strong>at least once</strong>? If yes &mdash;
+    <code>REPEAT</code>. If no &mdash; <code>WHILE</code>.</li>
+  </ol>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The job</th><th>Loop</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Output the numbers 1 to 100</td><td>FOR</td><td>you know: a hundred times</td></tr>
+      <tr><td>Input marks for 30 students</td><td>FOR</td><td>you know: thirty times</td></tr>
+      <tr><td>Process every item on a list that may be empty</td><td>WHILE</td>
+        <td>it may need zero passes, and a REPEAT would process an item that is not there</td></tr>
+      <tr><td>Keep asking until the input is valid</td><td>REPEAT</td>
+        <td>you must ask once before you can judge the answer</td></tr>
+      <tr><td>Read numbers until the user types &minus;1</td><td>WHILE</td>
+        <td>the first number read might already be &minus;1</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">In the 15-mark question</span>
+    <p>Any working loop gets you into the first AO2 band. But choosing the wrong <em>kind</em> shows
+    up as a bug: a REPEAT where a WHILE belonged processes one item too many, every time.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-convert">
+  <h2><span class="num">7</span> Converting one loop into another</h2>
+  <p class="subtitle">Cambridge has asked for this in both directions, and published the mark points
+  for both.</p>
+
+  <h3>FOR &rarr; condition-controlled &mdash; June 2025 Paper 21 Q3 [4]</h3>
+  <p><em>&ldquo;Rewrite the algorithm in pseudocode, using a condition-controlled loop instead of a
+  count-controlled loop.&rdquo;</em></p>
+
+  <div class="codeblock"><span class="cap">The algorithm as given</span>FOR Count &larr; 1 TO 10
+    OUTPUT "Please enter a name"
+    INPUT Name
+    Names[Count] &larr; Name
+NEXT Count</div>
+
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>initialising a count variable <strong>outside</strong> of the loop</span></div>
+    <div class="mp"><b>MP2</b><span>correct use of loop with condition for 10 times (WHILE (DO)&hellip;ENDWHILE,
+      REPEAT&hellip;UNTIL) <strong>with close</strong></span></div>
+    <div class="mp"><b>MP3</b><span>incrementing the count variable <strong>inside</strong> the loop</span></div>
+    <div class="mp"><b>MP4</b><span>rest of algorithm correct</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">A FOR loop does three jobs</span>
+    <p>It <strong>sets</strong> the counter, <strong>tests</strong> it and <strong>adds one</strong>
+    to it. Take the FOR away and you have to do all three by hand &mdash; and MP1 and MP3 are
+    exactly the two that get forgotten.</p>
+  </div>
+
+  <p>The mark scheme prints <strong>two</strong> model answers, and either earns all four marks:</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The REPEAT version</span>Count &larr; 1
+REPEAT
+    OUTPUT "Please enter a name"
+    INPUT Name
+    Names[Count] &larr; Name
+    Count &larr; Count + 1
+UNTIL Count &gt; 10</div>
+    <div class="codeblock"><span class="cap">The WHILE version</span>Count &larr; 1
+WHILE Count &lt;= 10 DO
+    OUTPUT "Please enter a name"
+    INPUT Name
+    Names[Count] &larr; Name
+    Count &larr; Count + 1
+ENDWHILE</div>
+  </div>
+
+  <p>Three of the four marks are <em>identical</em> in both: <code>Count &larr; 1</code> before the
+  loop, <code>Count &larr; Count + 1</code> inside it, and a closing keyword. Only the condition
+  differs &mdash; <code>Count &lt;= 10</code> keeps going, <code>Count &gt; 10</code> stops.</p>
+
+  <h3>WHILE &rarr; FOR &mdash; June 2023 Paper 23 Q6(b) [5]</h3>
+  <p><em>&ldquo;Describe the changes you should make to the corrected algorithm so that a
+  count-controlled loop is used to allow 100 positive numbers to be input. You do not need to
+  rewrite the algorithm.&rdquo;</em></p>
+
+  <div class="codeblock"><span class="cap">The corrected algorithm from part (a)</span>01  Counter &larr; 0
+02  Total &larr; 0
+<span class="hl">03  WHILE Counter &lt; 100 DO</span>
+04      INPUT Number
+05      IF Number &gt; 0
+06        THEN
+07          Total &larr; Total + Number
+<span class="hl">08          Counter &larr; Counter + 1</span>
+09      ENDIF
+<span class="hl">10  ENDWHILE</span>
+11  OUTPUT "The total value of your numbers is ", Total</div>
+
+  <p>Eight mark points are printed; five is the maximum:</p>
+  <div class="mps">
+    <div class="mp"><b>MP1</b><span>replace line 03</span></div>
+    <div class="mp"><b>MP2</b><span>with FOR</span></div>
+    <div class="mp"><b>MP3</b><span>&hellip; with limits 0 to 99 / 1 to 100</span></div>
+    <div class="mp"><b>MP4</b><span>replace line 05 to check if Number is not positive</span></div>
+    <div class="mp"><b>MP5</b><span>&hellip; insert a validation and re-input routine between lines
+      06 and 07 &hellip;</span></div>
+    <div class="mp"><b>MP6</b><span>&hellip; that will repeat until a positive value is entered</span></div>
+    <div class="mp"><b>MP7</b><span>remove the counter update / line 08</span></div>
+    <div class="mp"><b>MP8</b><span>replace line 10 / ENDWHILE with NEXT</span></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">MP7 is the one</span>
+    <p>A <code>FOR</code> loop counts for you. Leave <code>Counter &larr; Counter + 1</code> inside
+    it and the counter goes up twice on every pass &mdash; the loop runs fifty times instead of a
+    hundred.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">And MP4 to MP6 are a loop inside a loop</span>
+    <p>Once the FOR fixes the number of passes at 100, a rejected number has used up one of them. So
+    you need a validation loop <em>inside</em> the FOR to re-ask &mdash; a REPEAT inside a FOR. That
+    is nested iteration, and unit 8.1f is where it is developed.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howmany">
+  <h2><span class="num">8</span> Try it &mdash; how many times does it run?</h2>
+  <p class="subtitle">Fourteen loops. Every one of them is one of the syllabus&rsquo;s own rules in
+  disguise.</p>
+
+  <div class="widget" id="howmany">
+    <div class="loopcard">
+      <p class="frag" id="hm-frag">&nbsp;</p>
+      <p class="ask" id="hm-ask">How many times does the body run?</p>
+    </div>
+    <div class="countbtns" id="hm-opts"></div>
+    <div id="hm-fb" class="fb"></div>
+    <span class="progress"><i id="hm-bar"></i></span>
+    <p class="scoreline" id="hm-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="hm-next" class="primary">Next</button>
+      <button id="hm-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-runner">
+  <h2><span class="num">9</span> Try it &mdash; run the loop one line at a time</h2>
+  <p class="subtitle">Watch the variables change. Two of these loops never run their body at
+  all.</p>
+
+  <div class="widget" id="runner">
+    <div class="controls">
+      <label class="fieldlab" for="rn-prog">Algorithm</label>
+      <select id="rn-prog"></select>
+      <button id="rn-step" class="primary">Step</button>
+      <button id="rn-run" class="ghost">Run to the end</button>
+      <button id="rn-reset" class="ghost">Reset</button>
+    </div>
+    <div class="runner">
+      <div class="listing" id="rn-code"></div>
+      <div class="state">
+        <h4>Variables</h4>
+        <div class="vars" id="rn-vars"></div>
+        <h4>Output</h4>
+        <div class="outbox" id="rn-out"></div>
+        <p class="passes" id="rn-passes">Passes through the body: <b>0</b></p>
+      </div>
+    </div>
+    <div class="steplog" id="rn-log">Press <b>Step</b> to begin.</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">The forms, the rules and the published descriptions.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="fo">FOR loops</option>
+        <option value="cc">WHILE and REPEAT</option>
+        <option value="de">Describing and choosing</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">11</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and three of them are one keyword or one condition in the wrong
+  place.</p>
+  <ol class="steps">
+    <li><strong>A WHILE condition written as the reason to stop.</strong> <code>WHILE</code> says
+    keep going; <code>UNTIL</code> says stop when. June 2026 Paper&nbsp;21 printed
+    <code>WHILE Number = -1</code> where <code>&lt;&gt; -1</code> belonged, and the program it
+    describes runs zero times and then divides by zero.</li>
+    <li><strong>Nothing inside the loop changes what the condition tests</strong>, so the loop never
+    ends.</li>
+    <li><strong>A counter still being incremented by hand inside a FOR loop</strong>, which counts
+    for you. That is MP7 of the June 2023 question, and it halves the number of passes.</li>
+    <li><strong>A missing NEXT, ENDWHILE or UNTIL &mdash; or the wrong one of the three.</strong></li>
+    <li><strong>Naming the loop type and stopping.</strong> Half the marks in the one question that
+    is really about iteration are for the description.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Write the closing keyword before you write what goes inside it. Ask &ldquo;do I know how many
+    times?&rdquo; before you choose. And never name a loop type without describing it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Iteration</dt><dd>Repeating a set of statements.</dd>
+    <dt>Count-controlled loop</dt><dd>A loop whose number of iterations is pre-determined, written
+    in pseudocode as <code>FOR &hellip; NEXT</code>.</dd>
+    <dt>Pre-condition loop</dt><dd>A loop that checks its condition at the start, so it may not
+    iterate at all: <code>WHILE &hellip; DO &hellip; ENDWHILE</code>.</dd>
+    <dt>Post-condition loop</dt><dd>A loop that checks its condition at the end, so it always
+    iterates at least once: <code>REPEAT &hellip; UNTIL</code>.</dd>
+    <dt>Condition-controlled loop</dt><dd>Cambridge&rsquo;s umbrella term for pre-condition and
+    post-condition loops together.</dd>
+    <dt>Counter</dt><dd>The INTEGER variable a count-controlled loop assigns each value to in
+    turn.</dd>
+    <dt>STEP</dt><dd>An optional increment on a FOR loop. It must evaluate to an integer and it may
+    be negative.</dd>
+    <dt>Sentinel value</dt><dd>A value the user enters to say &ldquo;no more data&rdquo;, such as
+    &minus;1 &mdash; the usual way a condition-controlled loop knows to stop.</dd>
+    <dt>Infinite loop</dt><dd>A loop whose condition never becomes false, because nothing inside it
+    changes what the condition tests.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1d &mdash; totalling, counting and the
+  three operator families.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>The forms of <code>FOR &hellip; NEXT</code>, <code>STEP</code>,
+    <code>WHILE &hellip; DO &hellip; ENDWHILE</code> and <code>REPEAT &hellip; UNTIL</code>, the
+    three rules about inclusive limits and empty loops, the two worked examples, and both
+    &ldquo;verbatim&rdquo; paragraphs are from the <strong>0478 syllabus for 2026&ndash;2028</strong>,
+    section&nbsp;4, under &ldquo;Iteration&rdquo;.</li>
+    <li>The keyword counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes
+    and 50 question papers, March / June / November 2023 to 2026. 25 of the question papers and 24
+    of the mark schemes are Paper&nbsp;2, and every count above is over those.</li>
+    <li>The &ldquo;describe two types of iteration&rdquo; question is <strong>March 2024 Paper 22
+    question 6</strong> [4], and its published scheme is quoted word for word. The second setting of
+    it is <strong>June 2026 Paper 21 question 6</strong> [4].</li>
+    <li>The FOR&nbsp;&rarr;&nbsp;condition-controlled conversion, its four mark points and both model
+    answers are <strong>June 2025 Paper 21 question 3</strong> [4].</li>
+    <li>The WHILE&nbsp;&rarr;&nbsp;FOR conversion and its eight mark points are <strong>June 2023
+    Paper 23 question 6(b)</strong> [5]; the algorithm shown is the corrected version from part (a)
+    [4].</li>
+    <li>The <code>WHILE Number = -1</code> error is <strong>June 2026 Paper 21 question 7</strong>
+    [4].</li>
+    <li>Counting note: these counts are of the <em>pseudocode shapes</em> in the question papers
+    &mdash; <code>FOR &hellip; TO</code>, <code>WHILE &hellip; DO</code> &mdash; and not of the bare
+    uppercase words. A raw count of <code>DO</code> is worthless here, because &ldquo;DO NOT WRITE IN
+    THIS MARGIN&rdquo; is printed 1113 times across 15 of these 25 papers. Every 0478 mark scheme
+    carries boilerplate of the same kind, which is why no figure above is taken from a raw word
+    count.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1c"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>three</b> types of loop. Write the pseudocode keywords for each one.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>Count-controlled: FOR … TO … NEXT&nbsp;[1]</li><li>Pre-condition: WHILE … DO … ENDWHILE&nbsp;[1]</li><li>Post-condition: REPEAT … UNTIL&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which loop always runs at least once.</p><div class="o2"><label class="op"><b>A</b><span><code>FOR X ← 1 TO N</code></span><input type="checkbox"></label><label class="op"><b>B</b><span><code>REPEAT … UNTIL</code></span><input type="checkbox"></label><label class="op"><b>C</b><span><code>WHILE … DO</code></span><input type="checkbox"></label><label class="op"><b>D</b><span>All of them</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box in each row to show the most suitable type of loop for each task.</p><div class="scroll"><table><tr><th>Task</th><th class="c">Count-controlled</th><th class="c">Pre-condition</th><th class="c">Post-condition</th></tr><tr><td>Input exactly 30 marks.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 2"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 3"></td></tr><tr><td>Ask for a PIN at least once, and again until it is correct.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 4"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 6"></td></tr><tr><td>Read items while there are items left. There may be none at the start.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 8"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 9"></td></tr><tr><td>Output the 12 times table.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 10"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 11"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 12"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: count-controlled, post-condition, pre-condition, count-controlled. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Read this algorithm.</p><pre class="cd">X ← 20
+WHILE X &gt; 5 DO
+    OUTPUT X
+    X ← X - 6
+ENDWHILE</pre><div class="pt"><div class="l"><span>(a)</span><div><p>Write the values that are output.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 4(a): your answer"></textarea><details><summary aria-label="Question 4(a): show or hide the answer"></summary><div class="an"><p>20&nbsp;[1], 14&nbsp;[1], 8&nbsp;[1]</p><div class="self" data-m="3" role="group" aria-label="Question 4(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>State the value of X after the loop has ended.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 4(b): your answer"></textarea><details><summary aria-label="Question 4(b): show or hide the answer"></summary><div class="an"><p>2&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 4(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A charity inputs the amount of each donation. The user enters 0 when there are no more donations. Write an algorithm in pseudocode that outputs the total and the number of donations.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">Total ← 0
+Count ← 0
+OUTPUT "Enter a donation, or 0 to stop"
+INPUT Donation
+WHILE Donation &lt;&gt; 0 DO
+    Total ← Total + Donation
+    Count ← Count + 1
+    OUTPUT "Enter a donation, or 0 to stop"
+    INPUT Donation
+ENDWHILE
+OUTPUT "Total: ", Total
+OUTPUT "Number of donations: ", Count</pre><ul><li>Total and Count set to 0&nbsp;[1]</li><li>Donation input before and inside the loop, or an equivalent method&nbsp;[1]</li><li>Loop that stops when 0 is input&nbsp;[1]</li><li>Total updated&nbsp;[1]</li><li>Count updated, without counting the 0&nbsp;[1]</li><li>Both results output after the loop&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write a <code>FOR</code> loop that outputs all the multiples of 3 from 3 to 30.</p><span class="mk">[3]</span><textarea rows="7" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">FOR Number ← 3 TO 30 STEP 3
+    OUTPUT Number
+NEXT Number</pre><ul><li>FOR … NEXT with a correct range&nbsp;[1]</li><li>STEP 3, or a multiplication by 3&nbsp;[1]</li><li>Correct output&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Write an algorithm that inputs a number from 1 to 10. It must ask again until the number is valid.</p><p class="tm">[4]</p><b>Student’s answer: 3 marks out of 4</b><pre class="cd">INPUT Number
+IF Number &lt; 1 OR Number &gt; 10
+  THEN
+    OUTPUT "Not valid. Try again"
+    INPUT Number
+ENDIF</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this algorithm does not always work.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>The IF statement gives the user only one more chance&nbsp;[1]</li><li>If the second number is also not valid, it is accepted&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct algorithm.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">INPUT Number
+WHILE Number &lt; 1 OR Number &gt; 10 DO
+    OUTPUT "Not valid. Try again"
+    INPUT Number
+ENDWHILE</pre><ul><li>First input&nbsp;[1]</li><li>A loop is used&nbsp;[1]</li><li>Correct condition&nbsp;[1]</li><li>Message and new input inside the loop&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1c" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1c as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1b.html">Previous unit<strong>8.1b Sequence and selection</strong></a><a class="nx" href="8.1d.html">Next unit<strong>8.1d Totalling, counting and operators</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1c &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — how many times does the body run?
+ *
+ * Every item is one of the syllabus's own rules about FOR limits, with
+ * the distractor that the rule catches: the off-by-one from inclusive
+ * limits, the single pass when value1 = value2, and the zero passes when
+ * value1 > value2.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var ITEMS = [
+    { frag: "FOR N ← 1 TO 10", a: 10, opts: [9, 10, 11, 0],
+      why: "Both ends are included, so the counter takes every value from 1 to 10." },
+    { frag: "FOR N ← 0 TO 10", a: 11, opts: [10, 11, 9, 0],
+      why: "Count the zero. Both ends are included, so a loop starting at 0 runs one more " +
+        "time than its end value suggests." },
+    { frag: "FOR N ← 7 TO 7", a: 1, opts: [0, 1, 7, 2],
+      why: "The syllabus: if value1 = value2, the statements will be executed once." },
+    { frag: "FOR N ← 5 TO 1", a: 0, opts: [0, 5, 4, 1],
+      why: "The syllabus: if value1 > value2, the statements will not be executed. It does " +
+        "not count backwards." },
+    { frag: "FOR N ← 1 TO 1", a: 1, opts: [1, 0, 2, 11],
+      why: "value1 = value2, so the body runs exactly once." },
+    { frag: "FOR N ← 3 TO 8", a: 6, opts: [5, 6, 8, 11],
+      why: "8 − 3 = 5, and then add one for the inclusive end: 3, 4, 5, 6, 7, 8." },
+    { frag: "FOR N ← 1 TO 100", a: 100, opts: [99, 100, 101, 0],
+      why: "Inclusive at both ends." },
+    { frag: "FOR N ← 0 TO 4", a: 5, opts: [4, 5, 6, 0],
+      why: "0, 1, 2, 3, 4 — five values." },
+    { frag: "FOR N ← 10 TO 1 STEP -1", a: 10, opts: [0, 9, 10, 11],
+      why: "With a negative STEP the loop does count down, and it is inclusive at both ends: " +
+        "10 down to 1." },
+    { frag: "FOR N ← 1 TO 10 STEP 3", a: 4, opts: [3, 4, 10, 9],
+      why: "1, 4, 7, 10 — the counter takes every third value and 10 is reached exactly." },
+    { frag: "FOR N ← 1 TO 9 STEP 3", a: 3, opts: [3, 4, 9, 2],
+      why: "1, 4, 7, and then 10 would be past 9, so the syllabus says the loop terminates." },
+    { frag: "FOR N ← 2 TO 11 STEP 2", a: 5, opts: [5, 6, 10, 4],
+      why: "2, 4, 6, 8, 10 — and 12 would be past 11, so it stops." },
+    { frag: "FOR N ← 1 TO 0", a: 0, opts: [0, 1, 2, 10],
+      why: "value1 > value2, so the body is not executed at all." },
+    { frag: "FOR N ← −3 TO 2", a: 6, opts: [5, 6, 2, 0],
+      why: "−3, −2, −1, 0, 1, 2 — six values. Negative limits are fine." },
+  ];
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    order = shuffle(ITEMS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("hm-score").textContent = "Score: 0 / 0";
+    el("hm-bar").style.width = "0%";
+    el("hm-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("hm-frag").textContent = "That is all " + ITEMS.length + ".";
+      el("hm-ask").textContent = score + " out of " + asked + ".";
+      el("hm-opts").innerHTML = "";
+      el("hm-fb").className = "fb";
+      el("hm-next").disabled = true;
+      return;
+    }
+    var it = ITEMS[order[pos]];
+    answered = false;
+    el("hm-next").disabled = true;
+    el("hm-frag").textContent = it.frag;
+    el("hm-ask").textContent = "How many times does the body run?";
+    el("hm-fb").className = "fb";
+    var box = el("hm-opts");
+    box.innerHTML = "";
+    shuffle(it.opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = String(v);
+      b.onclick = function () { pick(v, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = choice === it.a;
+    if (right) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === String(it.a)) b.className = "opt right";
+      else if (b.textContent === String(choice)) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("hm-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (right ? "Yes — " : "") + it.a +
+      (it.a === 1 ? " time.</strong> " : " times.</strong> ") + it.why;
+    el("hm-score").textContent = "Score: " + score + " / " + asked;
+    el("hm-bar").style.width = Math.round(asked / ITEMS.length * 100) + "%";
+    el("hm-next").disabled = false;
+  }
+
+  el("hm-next").onclick = next;
+  el("hm-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — run the loop one line at a time.
+ *
+ * The trace is not written out by hand: the listing is EXECUTED by the
+ * little interpreter below, which knows only the four pseudocode forms
+ * the syllabus defines. That way the steps cannot drift away from the
+ * code printed above them, and two of the five programs exist to show a
+ * body that never runs at all.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var PROGRAMS = [
+    { name: "FOR — total the numbers 1 to 5",
+      lines: [
+        "Total ← 0",
+        "FOR Count ← 1 TO 5",
+        "    Total ← Total + Count",
+        "NEXT Count",
+        'OUTPUT "The total is ", Total',
+      ] },
+    { name: "WHILE — the syllabus example, Number = 25",
+      lines: [
+        "Number ← 25",
+        "WHILE Number > 9 DO",
+        "    Number ← Number - 9",
+        "ENDWHILE",
+        "OUTPUT Number",
+      ] },
+    { name: "WHILE — the same loop, but Number = 4",
+      lines: [
+        "Number ← 4",
+        "WHILE Number > 9 DO",
+        "    Number ← Number - 9",
+        "ENDWHILE",
+        "OUTPUT Number",
+      ] },
+    { name: "FOR — limits the wrong way round",
+      lines: [
+        "FOR Count ← 5 TO 1",
+        "    OUTPUT Count",
+        "NEXT Count",
+        'OUTPUT "Finished"',
+      ] },
+    { name: "REPEAT — keep asking for the password",
+      inputs: ["hello", "secret", "Secret"],
+      lines: [
+        "REPEAT",
+        '    OUTPUT "Please enter the password"',
+        "    INPUT Password",
+        'UNTIL Password = "Secret"',
+        'OUTPUT "Welcome"',
+      ] },
+  ];
+
+  /* ---- the interpreter ---- */
+  function litOrVar(tok, env) {
+    tok = String(tok).trim();
+    if (/^".*"$/.test(tok)) return tok.slice(1, -1);
+    if (/^-?\d+(\.\d+)?$/.test(tok)) return Number(tok);
+    if (/^−\d+$/.test(tok)) return -Number(tok.slice(1));
+    return env[tok];
+  }
+  function evalExpr(src, env) {
+    var m = String(src).trim().match(/^(.+?)\s*([+\-*/])\s*(.+)$/);
+    if (!m) return litOrVar(src, env);
+    var a = litOrVar(m[1], env), b = litOrVar(m[3], env);
+    return { "+": a + b, "-": a - b, "*": a * b, "/": a / b }[m[2]];
+  }
+  function evalCond(src, env) {
+    var m = String(src).trim().match(/^(.+?)\s*(<>|<=|>=|=|<|>)\s*(.+)$/);
+    if (!m) return false;
+    var a = litOrVar(m[1], env), b = litOrVar(m[3], env);
+    return { "=": a === b, "<>": a !== b, "<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b }[m[2]];
+  }
+  function show(v) {
+    return typeof v === "string" ? '"' + v + '"' : String(v);
+  }
+
+  /* produce the whole trace up front: one entry per executed line */
+  function trace(prog) {
+    var L = prog.lines.map(function (l) { return l.replace(/\s+$/, ""); });
+    var pair = {}, stack = [];
+    L.forEach(function (l, i) {
+      var t = l.trim();
+      if (/^(FOR|WHILE|REPEAT)\b/.test(t)) stack.push(i);
+      else if (/^(NEXT|ENDWHILE|UNTIL)\b/.test(t)) {
+        var s = stack.pop();
+        pair[s] = i; pair[i] = s;
+      }
+    });
+
+    var env = {}, out = [], steps = [], passes = 0;
+    var inputs = (prog.inputs || []).slice();
+    var forState = {};
+    var pc = 0, guard = 0;
+
+    function snap(note, bodyRan) {
+      if (bodyRan) passes += 1;
+      steps.push({
+        line: pc,
+        note: note,
+        vars: Object.keys(env).map(function (k) { return { k: k, v: show(env[k]) }; }),
+        out: out.slice(),
+        passes: passes,
+      });
+    }
+
+    while (pc < L.length && guard < 300) {
+      guard += 1;
+      var t = L[pc].trim(), m;
+      if ((m = t.match(/^FOR\s+(\w+)\s*←\s*(\S+)\s+TO\s+(\S+)(?:\s+STEP\s+(\S+))?$/))) {
+        var nm = m[1], from = litOrVar(m[2], env), to = litOrVar(m[3], env);
+        var st = m[4] === undefined ? 1 : Number(m[4]);
+        env[nm] = from;
+        forState[pc] = { nm: nm, to: to, st: st };
+        var go = st > 0 ? from <= to : from >= to;
+        if (go) {
+          snap(nm + " starts at " + from + ". " + from + (st > 0 ? " ≤ " : " ≥ ") + to +
+            ", so the body runs.", false);
+          pc += 1;
+        } else {
+          snap(from + (st > 0 ? " > " : " < ") + to +
+            ", so the body does not run at all — the loop is skipped.", false);
+          pc = pair[pc] + 1;
+        }
+        continue;
+      }
+      if (/^NEXT\b/.test(t)) {
+        var f = forState[pair[pc]];
+        env[f.nm] = env[f.nm] + f.st;
+        var again = f.st > 0 ? env[f.nm] <= f.to : env[f.nm] >= f.to;
+        if (again) {
+          snap(f.nm + " becomes " + env[f.nm] + ", which is still within the limit — " +
+            "another pass.", true);
+          pc = pair[pc] + 1;
+        } else {
+          snap(f.nm + " becomes " + env[f.nm] + ", which is past the limit — the loop ends.",
+            true);
+          pc += 1;
+        }
+        continue;
+      }
+      if ((m = t.match(/^WHILE\s+(.+?)\s+DO$/))) {
+        if (evalCond(m[1], env)) {
+          snap("The condition " + m[1] + " is TRUE, so the body runs.", false);
+          pc += 1;
+        } else {
+          snap("The condition " + m[1] + " is FALSE, so the loop ends here" +
+            (passes === 0 ? " — the body never ran at all." : "."), false);
+          pc = pair[pc] + 1;
+        }
+        continue;
+      }
+      if (/^ENDWHILE\b/.test(t)) {
+        snap("End of the body — back to the condition to test it again.", true);
+        pc = pair[pc];
+        continue;
+      }
+      if (/^REPEAT\b/.test(t)) {
+        snap("The body runs first; the condition is not tested until the end.", false);
+        pc += 1;
+        continue;
+      }
+      if ((m = t.match(/^UNTIL\s+(.+)$/))) {
+        if (evalCond(m[1], env)) {
+          snap("The condition " + m[1] + " is TRUE, so the loop terminates.", true);
+          pc += 1;
+        } else {
+          snap("The condition " + m[1] + " is FALSE, so the body runs again.", true);
+          pc = pair[pc] + 1;
+        }
+        continue;
+      }
+      if ((m = t.match(/^OUTPUT\s+(.+)$/))) {
+        var parts = m[1].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+        out.push(parts.map(function (pp) {
+          pp = pp.trim();
+          if (/^".*"$/.test(pp)) return pp.slice(1, -1);
+          return String(litOrVar(pp, env));
+        }).join(""));
+        snap("Output.", false);
+        pc += 1;
+        continue;
+      }
+      if ((m = t.match(/^INPUT\s+(\w+)$/))) {
+        env[m[1]] = inputs.length ? inputs.shift() : "";
+        snap("The user types " + show(env[m[1]]) + ".", false);
+        pc += 1;
+        continue;
+      }
+      if ((m = t.match(/^(\w+)\s*←\s*(.+)$/))) {
+        env[m[1]] = evalExpr(m[2], env);
+        snap(m[1] + " becomes " + show(env[m[1]]) + ".", false);
+        pc += 1;
+        continue;
+      }
+      snap("", false);
+      pc += 1;
+    }
+    return steps;
+  }
+
+  var prog = null, steps = [], at = -1;
+
+  function drawCode(active, skipped) {
+    el("rn-code").innerHTML = prog.lines.map(function (l, i) {
+      var cls = "ln" + (i === active ? " on" : "") + (skipped.indexOf(i) >= 0 ? " skip" : "");
+      return '<div class="' + cls + '"><i>' + String(i + 1).padStart(2, "0") + "</i>" +
+        l.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</div>";
+    }).join("");
+  }
+
+  function render() {
+    var s = at >= 0 ? steps[at] : null;
+    var prev = at > 0 ? steps[at - 1] : null;
+    drawCode(s ? s.line : -1, []);
+    el("rn-vars").innerHTML = s && s.vars.length
+      ? s.vars.map(function (v) {
+        var changed = !prev || !prev.vars.some(function (p) { return p.k === v.k && p.v === v.v; });
+        return '<div class="var' + (changed && prev ? " changed" : "") + '"><b>' + v.k +
+          "</b><span>" + v.v + "</span></div>";
+      }).join("")
+      : '<div class="var"><b>&mdash;</b><span>nothing yet</span></div>';
+    el("rn-out").textContent = s && s.out.length ? s.out.join("\n") : "";
+    el("rn-passes").innerHTML = "Passes through the body: <b>" + (s ? s.passes : 0) + "</b>";
+    el("rn-log").innerHTML = s
+      ? "<b>Line " + String(s.line + 1).padStart(2, "0") + ".</b> " + s.note
+      : "Press <b>Step</b> to begin.";
+    var done = at >= steps.length - 1;
+    el("rn-step").disabled = done;
+    el("rn-run").disabled = done;
+  }
+
+  function load() {
+    prog = PROGRAMS[parseInt(el("rn-prog").value, 10)];
+    steps = trace(prog);
+    at = -1;
+    render();
+  }
+
+  el("rn-prog").innerHTML = PROGRAMS.map(function (p, i) {
+    return '<option value="' + i + '">' + p.name + "</option>";
+  }).join("");
+  el("rn-prog").onchange = load;
+  el("rn-step").onclick = function () { if (at < steps.length - 1) { at += 1; render(); } };
+  el("rn-run").onclick = function () { at = steps.length - 1; render(); };
+  el("rn-reset").onclick = function () { at = -1; render(); };
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Every answer is a sentence the syllabus or a published mark scheme
+ * uses, so what gets rehearsed is the wording that earns the mark.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    { t: "fo", q: "In FOR &lt;identifier&gt; &larr; &lt;value1&gt; TO &lt;value2&gt;, the identifier must be…",
+      o: ["a variable of data type INTEGER", "any variable", "a constant", "a variable of data type REAL"],
+      a: 0, why: "The syllabus says so in those words." },
+    { t: "fo", q: "Which keyword closes a count-controlled loop?",
+      o: ["NEXT", "ENDFOR", "ENDWHILE", "UNTIL"],
+      a: 0, why: "NEXT, carrying the same identifier as the FOR." },
+    { t: "fo", q: "How many times does FOR N ← 5 TO 1 run its body?",
+      o: ["None", "Five", "Four", "Once"],
+      a: 0, why: "If value1 > value2 the statements are not executed. It does not count backwards." },
+    { t: "fo", q: "A line inside a FOR loop adds one to the counter. What is it?",
+      o: ["An error — a FOR loop counts for you", "Required", "Good practice",
+        "Only needed with STEP"],
+      a: 0, why: "This is MP7 of the June 2023 conversion question: remove the counter update." },
+    { t: "fo", q: "How do you make a FOR loop count downwards?",
+      o: ["STEP with a negative increment", "Swap the two values over",
+        "Use NEXT backwards", "You cannot"],
+      a: 0, why: "The syllabus says the increment can be negative." },
+    { t: "cc", q: "Which keyword closes a pre-condition loop?",
+      o: ["ENDWHILE", "ENDIF", "NEXT", "UNTIL"],
+      a: 0, why: "ENDIF and NEXT have both been printed in its place as planted errors." },
+    { t: "cc", q: "A WHILE condition is FALSE on the very first test. How many times does the body run?",
+      o: ["None", "Once", "It depends on the condition", "It is an error"],
+      a: 0, why: "The syllabus: the statements will not be executed if, on the first test, the " +
+        "condition evaluates to FALSE." },
+    { t: "cc", q: "A REPEAT condition is TRUE on the very first test. How many times has the body run?",
+      o: ["Once", "None", "Twice", "It depends on the condition"],
+      a: 0, why: "The body always runs before the condition is tested. That is what post-condition " +
+        "means." },
+    { t: "cc", q: "UNTIL &lt;condition&gt; means…",
+      o: ["stop when this becomes true", "keep going while this is true",
+        "run only if this is true", "test before each pass"],
+      a: 0, why: "And WHILE means the opposite, which is why swapping them is a planted error." },
+    { t: "cc", q: "What must happen inside a condition-controlled loop?",
+      o: ["Something must change what the condition tests", "The counter must be reset",
+        "An IF statement must appear", "The loop must output something"],
+      a: 0, why: "Otherwise the condition never changes and the loop never ends." },
+    { t: "cc", q: "What is wrong with WHILE Number = -1 DO in a loop meant to read numbers until −1?",
+      o: ["It should be <> -1 — the condition is backwards",
+        "It should use REPEAT", "-1 should be in quotes", "Nothing is wrong"],
+      a: 0, why: "June 2026 Paper 21: as written, the body runs only when the user has already " +
+        "typed the stop value, so it runs zero times." },
+    { t: "de", q: "How does the mark scheme describe a count-controlled loop?",
+      o: ["the number of iterations is pre-determined", "it uses the keyword FOR",
+        "it repeats a block of code", "it counts upwards"],
+      a: 0, why: "March 2024 Paper 22, word for word." },
+    { t: "de", q: "How does the mark scheme describe a pre-condition loop?",
+      o: ["checks condition at start of loop // loop may not iterate",
+        "checks condition at end of loop", "it uses WHILE", "it repeats until something is true"],
+      a: 0, why: "March 2024 Paper 22, word for word. The // means either half earns the mark." },
+    { t: "de", q: "How does the mark scheme describe a post-condition loop?",
+      o: ["checks condition at end of loop // loop always iterates at least once",
+        "checks condition at start of loop", "it uses REPEAT",
+        "the number of iterations is pre-determined"],
+      a: 0, why: "March 2024 Paper 22, word for word." },
+    { t: "de", q: "A four-mark question asks you to describe two types of iteration. You name both " +
+        "correctly and stop. What do you score?",
+      o: ["Two", "Four", "None", "Three"],
+      a: 0, why: "One mark for identifying each type, one for describing each. Half the marks are " +
+        "for the part most candidates skip." },
+    { t: "de", q: "Cambridge's umbrella term for WHILE and REPEAT together is…",
+      o: ["condition-controlled loops", "conditional loops", "indefinite loops", "sentinel loops"],
+      a: 0, why: "It appears in question stems — June 2025 Paper 21 asks for “a " +
+        "condition-controlled loop”." },
+    { t: "de", q: "You must process every item on a list that might be empty. Which loop?",
+      o: ["WHILE", "REPEAT", "FOR", "Any of them"],
+      a: 0, why: "It may need zero passes. A REPEAT would process an item that is not there." },
+    { t: "de", q: "You must keep asking for an input until it is valid. Which loop?",
+      o: ["REPEAT", "WHILE", "FOR", "Any of them"],
+      a: 0, why: "You have to ask once before you can judge the answer. This is the validation " +
+        "routine from unit 7e." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").innerHTML = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.onclick = function () { pick(text, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1700);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

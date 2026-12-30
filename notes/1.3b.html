@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.3b Lossy and Lossless Compression — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8615A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+
+/* number inputs for the calculators (1.3 onwards) */
+.simrow input[type=number]{font:inherit;font-family:var(--mono);font-size:15px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:8px 11px;width:100%;letter-spacing:0}
+.simrow input[type=number]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8615A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#A74641;--tint:#FCEAEA;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6C3C0;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#A74641;--q-on:#FFFFFF;--q-fill:#E8615A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F1A09C;--q-on:#25304A;--q-fill:#E8615A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F1A09C;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">1.3b</b><div>
+  <div class="kick">Topic 1 · Data representation · Unit 1.3b</div>
+  <h1>Lossy and Lossless Compression</h1>
+  <p class="lede">Two ways to make a file smaller. One throws data away for ever; the other does not. Nearly all the marks in this unit are for knowing which one suits a given file — and being able to say why.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · syllabus 1.3 objectives 3–4</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="88" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="208" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><text x="272" y="31" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3C</text><text x="272" y="55" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">7E</text><text x="272" y="79" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">DB</text><text x="272" y="103" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="127" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="151" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">66</text><text x="272" y="175" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">C3</text><text x="272" y="199" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">42</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#why"><i></i><span>Why files are compressed</span></a></li><li><a href="#lossy"><i></i><span>Lossy compression</span></a></li><li><a href="#lossless"><i></i><span>Lossless compression</span></a></li><li><a href="#rle"><i></i><span>Run length encoding</span></a></li><li><a href="#sim"><i></i><span>RLE encoder</span></a></li><li><a href="#choose"><i></i><span>Choosing between them</span></a></li><li><a href="#drill"><i></i><span>Practice</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ================================================================= WHY -->
+<section id="why">
+  <div class="sechead"><span class="n">01</span><h2>Why files are compressed</h2><span class="obj">Objective 3</span></div>
+
+  <p><strong>Compression reduces the size of a file.</strong> That is what it <em>is</em>. It is not a reason, and on its own it is rarely worth a mark.</p>
+
+  <p>The marks are in the consequences — what being smaller actually buys you:</p>
+
+  <div class="panel g">
+    <h4>The mark points</h4>
+    <ul>
+      <li><strong>Less storage space</strong> is needed to store the file.</li>
+      <li><strong>Less bandwidth</strong> is needed to transmit it.</li>
+      <li>The <strong>transmission time is shorter</strong> — faster to upload, download or stream.</li>
+      <li>It can be <strong>attached to an email</strong> within the size limit.</li>
+      <li>It uses <strong>less of a mobile data allowance</strong>.</li>
+    </ul>
+  </div>
+
+  <p>Every one of those five is lifted from a published mark scheme. Learn them as a list; a question asking for “two reasons a file may need to be compressed” is asking you to pick two off it.</p>
+
+  <div class="panel r">
+    <h4>The trap</h4>
+    <p>Asked <em>why</em> a file is compressed, a very large number of candidates write “to make it smaller”. That restates the question. The examiner wants the <strong>consequence</strong> — say what being smaller <em>lets you do</em>.</p>
+  </div>
+
+  <p>The scale is worth feeling rather than just reading. A modest photograph of 400 × 300 pixels at a colour depth of 24 bits comes to about <span class="mono">351.6 KiB</span>. Compressed with a lossy method it might land at <span class="mono">42 KiB</span> — about one eighth of the size, and about eight times faster to send. A web page carrying fifty such photographs is the difference between loading in a second and loading in ten.</p>
+
+  <div class="panel t">
+    <h4>The effects of compressing a file</h4>
+    <ul>
+      <li>The file size is reduced.</li>
+      <li>With <strong>lossy</strong> compression, the quality is reduced and the original cannot be recovered.</li>
+      <li>With <strong>lossless</strong> compression, the quality is unchanged and the original can be recovered exactly.</li>
+      <li>Time and processing are needed to compress the file, and again to decompress it.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================= LOSSY -->
+<section id="lossy">
+  <div class="sechead"><span class="n">02</span><h2>Lossy compression</h2><span class="obj">Objective 4</span></div>
+
+  <p><strong>Lossy compression reduces the file size by permanently removing data from the file.</strong> That one sentence is worth memorising word for word.</p>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>What it does</h4>
+      <ul>
+        <li>Data is <strong>permanently removed</strong> from the file.</li>
+        <li>The removed data <strong>cannot be recovered</strong> — the original cannot be restored.</li>
+        <li>The <strong>quality</strong> of the file is reduced.</li>
+      </ul>
+    </div>
+    <div class="panel y">
+      <h4>The syllabus examples</h4>
+      <ul>
+        <li><strong>Images</strong> — reduce the resolution, or reduce the colour depth.</li>
+        <li><strong>Sound</strong> — reduce the sample rate, or reduce the sample resolution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Both image methods should feel familiar from 1.3a, because they are the two numbers in the file-size formula. Fewer pixels, or fewer bits per pixel, means fewer bits in total. Lossy compression is the same arithmetic run deliberately — and the data thrown away to get there is gone.</p>
+
+  <div class="panel o">
+    <h4>Where you meet it</h4>
+    <p>Streamed video and music, photographs on websites, video calls — anywhere the file must be small and a small loss of quality is acceptable. The common file formats are <span class="mono">JPEG</span>, <span class="mono">MP3</span> and <span class="mono">MP4</span>.</p>
+  </div>
+
+  <p>Lossy methods work on images and sound because human eyes and ears do not notice everything. Detail that you were never going to perceive can be discarded and the file still looks or sounds right. That is exactly why lossy compression must never be used on a text file, a spreadsheet or program code — there is no unnoticed detail in those. Every character matters.</p>
+</section>
+
+<!-- ============================================================== LOSSLESS -->
+<section id="lossless">
+  <div class="sechead"><span class="n">03</span><h2>Lossless compression</h2><span class="obj">Objective 4</span></div>
+
+  <p><strong>Lossless compression reduces the file size without permanently removing any data from the file.</strong> The second sentence to memorise word for word.</p>
+
+  <div class="panel g">
+    <h4>How it manages that</h4>
+    <ul>
+      <li>A <strong>compression algorithm</strong> is used — for example <strong>run length encoding (RLE)</strong>.</li>
+      <li>Repeating pixels, characters or patterns are <strong>identified</strong> …</li>
+      <li>… and <strong>indexed</strong>, or put into a table, so each one is stored once.</li>
+      <li>The file can be restored to <strong>exactly</strong> the original when it is decompressed.</li>
+    </ul>
+  </div>
+
+  <p>The idea in one sentence: <strong>instead of storing the same value over and over, store the value once and say how many times it repeats.</strong> Nothing has been thrown away — the repeats can be written back out in full whenever they are needed.</p>
+
+  <div class="panel r">
+    <h4>The phrase that costs marks</h4>
+    <p>Do not write that a lossless file is <em>“close to”</em> or <em>“similar to”</em> the original. Published mark schemes call that inaccurate. It is not close to it — when decompressed it <strong>is</strong> the original, exactly.</p>
+  </div>
+
+  <p>Where you meet it: text documents, spreadsheets, program code, databases, and <span class="mono">ZIP</span> archives. The common lossless image formats are <span class="mono">PNG</span> and <span class="mono">GIF</span>.</p>
+<div class="panel o"><h4>From the examiner reports</h4><p>Explain the method with the file in the question. For an image, write about repeated <b>pixels</b>. For a video, write about repeated <b>frames</b>.</p></div>
+</section>
+
+<!-- =================================================================== RLE -->
+<section id="rle">
+  <div class="sechead"><span class="n">04</span><h2>Run length encoding</h2><span class="obj">Objective 4</span></div>
+
+  <p>RLE is the one lossless algorithm the syllabus names, and the one you may be asked to carry out by hand. A <strong>run</strong> is a sequence of the same value repeated next to itself. RLE replaces each run with two values: <strong>how many times it repeats</strong>, then <strong>what it is</strong>.</p>
+
+  <h3 style="font-size:17px;margin:26px 0 12px;color:var(--ink)">On text</h3>
+
+  <pre class="work">original   <u>A A A A B B B C C D</u>
+           10 characters
+
+encoded    <b>4A  3B  2C  1D</b>
+           8 characters, nothing lost</pre>
+
+  <p>Decompressing is just reading it back: <span class="mono">4A</span> means write A four times. Every character returns exactly as it was — which is why RLE is lossless.</p>
+
+  <h3 style="font-size:17px;margin:26px 0 12px;color:var(--ink)">On an image</h3>
+
+  <p>An image is encoded <strong>one row at a time</strong>. Work along the row from the left, counting how many pixels of the same colour appear before the colour changes. This picture is 12 pixels wide and 8 rows tall — 96 pixels in total:</p>
+
+  <pre class="work"><i>row 1</i>   12W
+<i>row 2</i>   12W
+<i>row 3</i>   2W 8B 2W
+<i>row 4</i>   2W 8B 2W
+<i>row 5</i>   2W 8B 2W
+<i>row 6</i>   2W 8B 2W
+<i>row 7</i>   12W
+<i>row 8</i>   12W
+
+<b>16 pairs = 32 values, instead of 96 pixels — about a third of the size.</b></pre>
+
+  <div class="panel y">
+    <h4>The limit of RLE — worth a mark on its own</h4>
+    <p>A row of alternating colours — <span class="mono">1B 1W 1B 1W …</span> — encodes to twelve pairs, twenty-four values, for twelve pixels. RLE has made the file <strong>bigger</strong>.</p>
+    <p>RLE only helps when data repeats. That is precisely why <strong>photographs</strong>, where neighbouring pixels rarely match exactly, are compressed with lossy methods, while <strong>logos, icons and scanned documents</strong>, which contain large flat areas, are compressed with lossless ones.</p>
+  </div>
+</section>
+
+<!-- =================================================================== SIM -->
+<section id="sim">
+  <div class="sechead"><span class="n">05</span><h2>RLE encoder</h2><span class="obj">Draw and watch it encode</span></div>
+
+  <p>Click or drag on the grid to draw. The encoding updates as you draw, row by row, and the counters show whether RLE has actually saved anything. Try a big block, then try a chessboard.</p>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" id="pBlock">Block</button>
+      <button class="mode" type="button" id="pDiamond">Diamond</button>
+      <button class="mode" type="button" id="pStripes">Stripes</button>
+      <button class="mode" type="button" id="pCheck">Chessboard</button>
+      <button class="mode" type="button" id="pNoise">Photograph-like</button>
+      <button class="mode" type="button" id="pClear">Clear</button>
+    </div>
+
+    <div class="simgrid">
+      <div class="canvaswrap" style="padding:12px">
+        <canvas id="rleCanvas" width="384" height="256" aria-label="Drawing grid, 12 pixels wide by 8 rows"></canvas>
+      </div>
+      <pre class="work" id="rleOut" style="margin:0;min-height:240px">&nbsp;</pre>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="sv" id="sPix">96</div><div class="sl">pixels stored</div></div>
+      <div class="stat"><div class="sv" id="sPairs">8</div><div class="sl">pairs written</div></div>
+      <div class="stat"><div class="sv" id="sVals">16</div><div class="sl">values stored</div></div>
+      <div class="stat"><div class="sv" id="sRatio">16.7%</div><div class="sl">of original</div></div>
+    </div>
+    <p class="simnote" id="rleNote"></p>
+  </div>
+
+  <div class="panel t">
+    <h4>What to notice</h4>
+    <ul>
+      <li><strong>Block</strong> — long runs, few pairs, a big saving. This is a logo.</li>
+      <li><strong>Chessboard</strong> — no run is ever longer than one pixel, so RLE stores <em>two</em> values for every single pixel and the file doubles.</li>
+      <li><strong>Photograph-like</strong> — neighbouring pixels rarely match, so the saving mostly disappears. Now you know why photographs use JPEG and not PNG.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ CHOOSE -->
+<section id="choose">
+  <div class="sechead"><span class="n">06</span><h2>Choosing between them</h2><span class="obj">Where the marks are</span></div>
+
+  <p>This is the question that carries three or four marks, and it is where most answers go wrong. You are being asked to <strong>justify</strong> — to give reasons why the method suits <em>this</em> file and <em>this</em> purpose.</p>
+
+  <div class="two">
+    <div class="panel g">
+      <h4>Choose lossless when …</h4>
+      <ul>
+        <li>the original must be recovered <strong>exactly</strong> — a text file, a spreadsheet, program code, a legal document;</li>
+        <li>the quality must not drop — a photograph to be printed as a poster, a master recording to be edited later;</li>
+        <li>the file is small enough already that storage is not a concern.</li>
+      </ul>
+    </div>
+    <div class="panel o">
+      <h4>Choose lossy when …</h4>
+      <ul>
+        <li>the file must be <strong>as small as possible</strong> — streaming, a web page, an email attachment;</li>
+        <li>a small drop in quality <strong>will not be noticed</strong> by the user;</li>
+        <li>the original is kept somewhere else, so nothing is really lost.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>Published guidance, word for word</h4>
+    <p>“The justification should be for <strong>why the method is used</strong> and <strong>not how the method works</strong>.”</p>
+    <p>“It is <strong>NE</strong> (not enough) to just say no data will be removed.”</p>
+    <p>Saying what lossless <em>does</em> is not a justification. You must say why that property matters <strong>for this file</strong>.</p>
+  </div>
+
+  <h3 style="font-size:17px;margin:26px 0 12px;color:var(--ink)">The same idea, right and wrong</h3>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th style="width:50%">Scores</th><th>Does not score</th></tr>
+      <tr>
+        <td>Lossless, because every character of the contract must be kept — if any text were removed the document would not make sense in law.</td>
+        <td class="k" style="white-space:normal;color:var(--ink3)">Lossless, because no data is removed.</td>
+      </tr>
+      <tr>
+        <td>Lossy, because the film must be small enough to stream to millions of users, and a small drop in quality is not noticed while watching.</td>
+        <td class="k" style="white-space:normal;color:var(--ink3)">Lossy, because it makes the file smaller.</td>
+      </tr>
+    </table>
+  </div>
+
+  <p>The pattern for a full-mark answer is short and repeatable: <strong>name the method, then give one reason from the file and one reason from the purpose.</strong></p>
+</section>
+
+<!-- ================================================================= DRILL -->
+<section id="drill">
+  <div class="sechead"><span class="n">07</span><h2>Practice</h2><span class="obj">Unlimited questions</span></div>
+
+  <div class="drill">
+    <div class="row">
+      <button class="mode" type="button" data-m="rle" aria-pressed="true">Encode a row</button>
+      <button class="mode" type="button" data-m="dec" aria-pressed="false">Decode</button>
+      <button class="mode" type="button" data-m="pick" aria-pressed="false">Lossy or lossless</button>
+      <span class="score" id="dScore">0 correct · 0 attempted</span>
+    </div>
+
+    <div class="qline" id="dQ">&nbsp;</div>
+
+    <div class="row">
+      <input id="dIn" autocomplete="off" spellcheck="false" aria-label="Your answer">
+      <button class="go" type="button" id="dCheck">Check</button>
+      <button class="go ghost" type="button" id="dNext">New question</button>
+    </div>
+
+    <div class="verdict" id="dV">&nbsp;</div>
+  </div>
+</section>
+
+<!-- ================================================================== EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">08</span><h2>Exam technique</h2><span class="obj">How the marks are awarded</span></div>
+
+  <div class="two">
+    <div class="panel p">
+      <h4>Describe</h4>
+      <p>The steps of the method. For lossless that is: an algorithm such as RLE is used, repeats are identified, they are indexed or put into a table.</p>
+    </div>
+    <div class="panel g">
+      <h4>Explain / justify</h4>
+      <p>Why this method suits <em>this</em> file. Name the property of the method <strong>plus</strong> why that property matters here.</p>
+    </div>
+  </div>
+  <div class="two">
+    <div class="panel t">
+      <h4>Identify</h4>
+      <p>Name the method — lossy or lossless. One word. Do not name a file format instead.</p>
+    </div>
+    <div class="panel y">
+      <h4>Give a reason</h4>
+      <p>A consequence of the file being smaller, not the fact that it is smaller.</p>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>Phrases that do not score</h4>
+    <ul>
+      <li>“To make the file smaller” as a <strong>reason</strong> — that is the definition, not a reason.</li>
+      <li>“No data is removed” as a <strong>justification</strong> — it describes lossless, it does not justify it.</li>
+      <li>“Close to the original” or “similar to the original” — a lossless file is <em>identical</em> to the original, not close to it.</li>
+      <li>Naming a file format — MP4, MP3, ZIP, JPEG — where the question asked for a method.</li>
+    </ul>
+  </div>
+
+  <div class="panel g">
+    <h4>The two sentences worth memorising</h4>
+    <p><strong>Lossy</strong> compression reduces the file size by permanently removing data, so the original cannot be recovered.</p>
+    <p><strong>Lossless</strong> compression reduces the file size without permanently removing any data, so the original can be recovered exactly.</p>
+  </div>
+</section>
+
+<!-- ================================================================== TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">09</span><h2>Test yourself</h2><span class="obj">Answers hidden</span></div>
+
+  <div class="q"><div class="n">1</div>
+    <p>State what is meant by lossy compression.</p>
+    <details><summary>Answer</summary><p>It reduces the file size by permanently removing data from the file, so the original cannot be recovered.</p></details>
+  </div>
+
+  <div class="q"><div class="n">2</div>
+    <p>Give <strong>two</strong> reasons a file may need to be compressed. [2]</p>
+    <details><summary>Answer</summary><p>Any two of: less storage space is needed; less bandwidth is needed; the transmission time is shorter; it can be attached to an email within the size limit; it uses less of a mobile data allowance. “To make it smaller” scores nothing.</p></details>
+  </div>
+
+  <div class="q"><div class="n">3</div>
+    <p>Describe <strong>two</strong> ways lossy compression could reduce the size of a sound file. [2]</p>
+    <details><summary>Answer</summary><p>Reduce the sample rate — fewer samples are taken each second. Reduce the sample resolution — fewer bits are used for each sample.</p></details>
+  </div>
+
+  <div class="q"><div class="n">4</div>
+    <p>Encode this row using RLE: <span class="mono">W W W B B W W W W W</span></p>
+    <details><summary>Answer</summary><p><span class="mono">3W 2B 5W</span> — three pairs, six values, instead of ten pixels.</p></details>
+  </div>
+
+  <div class="q"><div class="n">5</div>
+    <p>Explain why RLE would be a poor choice for compressing a photograph. [2]</p>
+    <details><summary>Answer</summary><p>RLE only saves space where the same value repeats next to itself. In a photograph neighbouring pixels are rarely exactly the same colour, so the runs are very short — and storing two values for a run of one pixel makes the file larger, not smaller.</p></details>
+  </div>
+
+  <div class="q"><div class="n">6</div>
+    <p>A company sends a text document containing a legal contract by email. State which compression method should be used and give <strong>two</strong> reasons. [3]</p>
+    <details><summary>Answer</summary><p>Lossless. Every character must be kept — if text were removed the contract would not make sense, or would not be valid. Lossy would corrupt the file and it might not open at all. (Reasons must be about the file and its purpose, not about how the method works.)</p></details>
+  </div>
+
+  <div class="q"><div class="n">7</div>
+    <p>Describe how lossless compression reduces the size of a file. [3]</p>
+    <details><summary>Answer</summary><p>A compression algorithm is used, such as run length encoding. Repeating pixels, characters or patterns are identified. They are indexed or put into a table, so each is stored once with a count of how many times it repeats. The file can be restored to exactly the original.</p></details>
+  </div>
+
+  <div class="q"><div class="n">8</div>
+    <p>A student writes: “Lossless compression is good because the file is close to the original.” Explain what is wrong with this statement. [1]</p>
+    <details><summary>Answer</summary><p>A lossless file is not close to the original — when decompressed it is <em>identical</em> to the original. No data has been permanently removed.</p></details>
+  </div>
+</section><div id="cs-wq" data-code="1.3b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>two</b> reasons why files are compressed.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>They need less storage space&nbsp;[1]</li><li>They take less time to transmit&nbsp;[1]</li><li>They need less bandwidth&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “To make them faster”. Say what is faster.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the difference between lossy and lossless compression.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>Lossy compression permanently removes some data&nbsp;[1], whereas lossless compression does not, so the original file can be restored&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which data run length encoding (RLE) would reduce the most.</p><label class="op"><b>A</b><span>A list of random numbers</span><input type="checkbox"></label><label class="op"><b>B</b><span>An image with large areas of one colour</span><input type="checkbox"></label><label class="op"><b>C</b><span>A photograph of a crowd</span><input type="checkbox"></label><label class="op"><b>D</b><span>A page of text from a novel</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about lossy or lossless compression.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Lossy</th><th class="c">Lossless</th></tr><tr><td>The original file can be restored exactly.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>The sample rate of a sound file may be reduced.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It must be used for a program file.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>Data is removed permanently.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: lossless, lossy, lossless, lossy. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>One row of an image has 16 pixels. W is white and B is black.<br><code>W W W W W B B B W W W W W W B B</code></p><div class="pt"><div class="l"><span>(a)</span><div><p>Write the row using run length encoding (RLE).</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>5W 3B&nbsp;[1] 6W 2B&nbsp;[1]</p><div class="self" data-m="2" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Each letter and each number is stored in one byte. Calculate how many bytes are saved.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><ul><li>16 bytes before and 8 bytes after&nbsp;[1]</li><li>8 bytes are saved&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A zoo has a short video that visitors play on their phones. Explain why lossy compression is suitable for the video.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>It reduces the file size more than lossless compression&nbsp;[1]</li><li>The video downloads or streams faster, and uses less mobile data&nbsp;[1]</li><li>Visitors will probably not notice the lower quality on a small screen&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A law firm compresses its contracts before it emails them. Explain why it must use lossless compression.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The original document can be restored exactly&nbsp;[1]</li><li>If any words or numbers were lost, the meaning of the contract could change&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>Describe how lossy compression can reduce the size of an image file and of a sound file.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><ul><li>Image, any two from: reduce the colour depth&nbsp;[1], reduce the resolution&nbsp;[1], remove colours that the eye cannot easily see&nbsp;[1]</li><li>Sound, any two from: reduce the sample rate&nbsp;[1], reduce the sample resolution&nbsp;[1], remove sounds that people cannot hear&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Explain how run length encoding (RLE) compresses an image.</p><p class="tm">[3]</p><b>Student’s answer: 0 marks out of 3</b><p class="sa">“It removes the pixels that are not needed, so the file is smaller.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why the first part of the answer is wrong.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><ul><li>It describes lossy compression&nbsp;[1]</li><li>RLE is lossless, so no pixels are removed permanently&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><ul><li>It finds pixels of the same colour that are next to each other&nbsp;[1]</li><li>The colour is stored once&nbsp;[1]</li><li>The number of times that it repeats is stored with it&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="1.3b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 1.3b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="1.3a.html">Previous unit<strong>1.3a Storage Units and File Size</strong></a><a class="nx" href="2.1a.html">Next unit<strong>2.1a Types and Methods of Data Transmission</strong></a></nav></div>
+
+<footer>
+  <p>Unit 1.3b — Lossy and Lossless Compression · Cambridge IGCSE 0478 and O Level 2210 · syllabus 1.3 objectives 3–4.<br>
+  This unit completes syllabus section 1.3, and with it Topic 1 Data representation. Next: Topic 2 — data transmission, packets, error detection and encryption.</p>
+</footer>
+
+</div>
+
+<style>
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.simgrid{grid-template-columns:1fr}}
+#rleCanvas{cursor:crosshair;width:100%;max-width:384px}
+#rleOut{font-size:13.5px;line-height:1.55;overflow-x:auto}
+#rleOut .rn{color:var(--ink3)}
+#rleOut .rv{color:var(--green-t)}
+#rleOut .bad{color:var(--orange-t)}
+</style>
+
+<script>
+/* ---------------------------------------------------------- RLE encoder */
+(function(){
+  var COLS = 12, ROWS = 8, CELL = 32;
+  var cv = document.getElementById("rleCanvas");
+  if (!cv) return;
+  var ctx = cv.getContext("2d");
+  var ON = "#16223A", OFF = "#E8EDF7", LINE = "#26355A";
+  var g = [];
+
+  function blank(){ g = []; for (var r=0;r<ROWS;r++){ g.push(new Array(COLS).fill(0)); } }
+
+  var PRESETS = {
+    block:    function(r,c){ return (r>=2&&r<=5&&c>=2&&c<=9)?1:0; },
+    diamond:  function(r,c){ return (Math.abs(r-3.5)*1.5 + Math.abs(c-5.5) <= 5)?1:0; },
+    stripes:  function(r,c){ return (r%2===0)?1:0; },
+    check:    function(r,c){ return ((r+c)%2===0)?1:0; },
+    noise:    function(r,c){ return (((r*7+c*13+((r*c)%5))%3)===0)?1:0; }
+  };
+  function preset(fn){ for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++) g[r][c]=fn(r,c); }
+
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for (var r=0;r<ROWS;r++){
+      for (var c=0;c<COLS;c++){
+        ctx.fillStyle = g[r][c] ? ON : OFF;
+        ctx.fillRect(c*CELL, r*CELL, CELL, CELL);
+        ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+        ctx.strokeRect(c*CELL+0.5, r*CELL+0.5, CELL-1, CELL-1);
+      }
+    }
+  }
+
+  function runsOf(row){
+    var out = [], run = 1;
+    for (var i=1;i<=row.length;i++){
+      if (i<row.length && row[i]===row[i-1]) run++;
+      else { out.push([run, row[i-1]]); run = 1; }
+    }
+    return out;
+  }
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function update(){
+    draw();
+    var html = "", pairs = 0;
+    for (var r=0;r<ROWS;r++){
+      var rs = runsOf(g[r]);
+      pairs += rs.length;
+      var txt = rs.map(function(p){ return p[0] + (p[1] ? "B" : "W"); }).join(" ");
+      html += '<span class="rn">row ' + (r+1) + '</span>   <span class="rv">' + esc(txt) + '</span>\n';
+    }
+    var pix = COLS*ROWS, vals = pairs*2, ratio = vals/pix*100;
+    document.getElementById("rleOut").innerHTML = html;
+    document.getElementById("sPix").textContent = pix;
+    document.getElementById("sPairs").textContent = pairs;
+    document.getElementById("sVals").textContent = vals;
+    var rEl = document.getElementById("sRatio");
+    rEl.textContent = ratio.toFixed(1) + "%";
+    rEl.style.color = vals > pix ? "var(--orange-t)" : "var(--green-t)";
+    var note = document.getElementById("rleNote");
+    if (vals > pix) {
+      note.innerHTML = '<strong style="color:var(--orange-t)">RLE has made this file BIGGER.</strong> ' +
+        vals + ' values stored for only ' + pix + ' pixels — the runs are too short to be worth counting. ' +
+        'This is what a photograph looks like to RLE.';
+    } else if (ratio > 60) {
+      note.innerHTML = 'Only a small saving: ' + vals + ' values instead of ' + pix +
+        ' pixels. The runs are short, so each pair covers very little.';
+    } else {
+      note.innerHTML = 'A real saving: ' + vals + ' values instead of ' + pix + ' pixels — about ' +
+        Math.round(ratio) + '% of the original, and nothing has been lost.';
+    }
+  }
+
+  /* drawing */
+  var painting = false, paintVal = 1;
+  function cellAt(ev){
+    var b = cv.getBoundingClientRect();
+    var pt = ev.touches ? ev.touches[0] : ev;
+    var x = (pt.clientX - b.left) * (cv.width / b.width);
+    var y = (pt.clientY - b.top)  * (cv.height / b.height);
+    var c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+    if (r<0||r>=ROWS||c<0||c>=COLS) return null;
+    return [r,c];
+  }
+  function down(ev){
+    var p = cellAt(ev); if (!p) return;
+    ev.preventDefault();
+    painting = true; paintVal = g[p[0]][p[1]] ? 0 : 1;
+    g[p[0]][p[1]] = paintVal; update();
+  }
+  function move(ev){
+    if (!painting) return;
+    var p = cellAt(ev); if (!p) return;
+    ev.preventDefault();
+    if (g[p[0]][p[1]] !== paintVal){ g[p[0]][p[1]] = paintVal; update(); }
+  }
+  function up(){ painting = false; }
+
+  cv.addEventListener("mousedown", down);
+  cv.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+  cv.addEventListener("touchstart", down, {passive:false});
+  cv.addEventListener("touchmove", move, {passive:false});
+  window.addEventListener("touchend", up);
+
+  function btn(id, fn){ document.getElementById(id).addEventListener("click", function(){ fn(); update(); }); }
+  btn("pBlock",   function(){ preset(PRESETS.block); });
+  btn("pDiamond", function(){ preset(PRESETS.diamond); });
+  btn("pStripes", function(){ preset(PRESETS.stripes); });
+  btn("pCheck",   function(){ preset(PRESETS.check); });
+  btn("pNoise",   function(){ preset(PRESETS.noise); });
+  btn("pClear",   function(){ blank(); });
+
+  blank(); preset(PRESETS.block); update();
+})();
+
+/* ------------------------------------------------------------ practice */
+(function(){
+  var mode = "rle", right = 0, tried = 0, cur = null;
+  var qEl = document.getElementById("dQ"), inp = document.getElementById("dIn"),
+      vEl = document.getElementById("dV"), sEl = document.getElementById("dScore");
+  if (!qEl) return;
+
+  function ri(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function randRow(){
+    var row = [], n = 0, v = Math.random() < 0.5 ? "W" : "B";
+    while (n < 10){
+      var run = Math.min(ri(1,4), 10-n);
+      for (var i=0;i<run;i++) row.push(v);
+      n += run; v = (v === "W" ? "B" : "W");
+    }
+    return row;
+  }
+  function encode(row){
+    var out = [], run = 1;
+    for (var i=1;i<=row.length;i++){
+      if (i<row.length && row[i]===row[i-1]) run++;
+      else { out.push(run + row[i-1]); run = 1; }
+    }
+    return out.join(" ");
+  }
+
+  var SCEN = [
+    ["a scanned legal contract that must be readable in court", "lossless"],
+    ["a film streamed to millions of viewers over the internet", "lossy"],
+    ["the source code of a program, sent to a colleague", "lossless"],
+    ["a photograph shown as a thumbnail on a shopping website", "lossy"],
+    ["a spreadsheet of a company's sales figures", "lossless"],
+    ["background music streamed to a mobile phone", "lossy"],
+    ["a company logo made of flat blocks of colour", "lossless"],
+    ["a video call over a slow connection", "lossy"],
+    ["a database of patient records", "lossless"],
+    ["a photograph to be printed as a large poster", "lossless"],
+    ["a voice note sent through a messaging app", "lossy"],
+    ["a text file of a novel being sent to a publisher", "lossless"]
+  ];
+
+  function newQ(){
+    vEl.textContent = " "; vEl.className = "verdict"; inp.value = "";
+    if (mode === "rle"){
+      var row = randRow();
+      cur = { a: encode(row) };
+      qEl.innerHTML = "Encode with RLE:&nbsp; <em>" + row.join(" ") + "</em>";
+      inp.setAttribute("aria-label", "RLE encoding");
+    } else if (mode === "dec"){
+      var row2 = randRow();
+      cur = { a: row2.join("") };
+      qEl.innerHTML = "Decode:&nbsp; <em>" + encode(row2) + "</em>";
+    } else {
+      var s = SCEN[Math.floor(Math.random()*SCEN.length)];
+      cur = { a: s[1] };
+      qEl.innerHTML = "Lossy or lossless?&nbsp; <em>" + s[0] + "</em>";
+    }
+    if(window.csReady)inp.focus();
+  }
+
+  function norm(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+  function check(){
+    if (!cur) return;
+    var got = norm(inp.value), want = norm(cur.a);
+    if (!got) return;
+    tried++;
+    if (got === want){ right++; vEl.className = "verdict ok"; vEl.innerHTML = "Correct."; }
+    else { vEl.className = "verdict no";
+      vEl.innerHTML = "Not quite — the answer is <span class='mono'>" + esc(cur.a) + "</span>."; }
+    sEl.textContent = right + " correct · " + tried + " attempted";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.drill button.mode[data-m]'), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      mode = b.getAttribute("data-m");
+      right = 0; tried = 0; sEl.textContent = "0 correct · 0 attempted";
+      newQ();
+    });
+  });
+  document.getElementById("dCheck").addEventListener("click", check);
+  document.getElementById("dNext").addEventListener("click", newQ);
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+  newQ();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

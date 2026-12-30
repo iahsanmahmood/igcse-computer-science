@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7a The program development life cycle</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4F7FA8; --topicbg:#EDF2F7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#426B8D;--q-on:#FFFFFF;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9CB7CE;--tint:#28374E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#28374E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9CB7CE;--q-on:#25304A;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">7a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 7 Algorithm design and problem-solving</p>
+    <h1>The program development life cycle</h1>
+    <p class="lede">Four stages between a problem and a program that works.</p>
+    <div class="meta">
+      <span>Syllabus 7, objective 1</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46v18M160 128v26M206 96h44v58M160 200v0" fill="none" stroke="#25304A" stroke-width="5"/><rect x="110" y="12" width="100" height="36" rx="18" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M160 62l50 34-50 34-50-34z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="110" y="154" width="100" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="224" y="154" width="56" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M110 96H56v80h54" fill="none" stroke="#25304A" stroke-width="5"/><text x="160" y="103" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">?</text><path d="M100 168l10 8-10 8M152 146l8 8 8-8M242 146l8 8 8-8" fill="none" stroke="#25304A" stroke-width="4"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-cycle"><i></i><span>The four stages</span></a></li><li><a href="#sec-analysis"><i></i><span>Inside analysis</span></a></li><li><a href="#sec-versus"><i></i><span>Abstraction is not decomposition</span></a></li><li><a href="#sec-rest"><i></i><span>Design, coding and testing</span></a></li><li><a href="#sec-sorter"><i></i><span>Try it — which stage?</span></a></li><li><a href="#sec-classify"><i></i><span>Abstraction or decomposition?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three statements, and one word in the syllabus that catches people out.</p>
+  <ol class="steps">
+    <li>Name the four stages of the program development life cycle, in order.</li>
+    <li>State the tasks that belong to each stage.</li>
+    <li>Explain what abstraction and decomposition are, and tell them apart.</li>
+  </ol>
+  <div class="note bad">
+    <span class="lab">The word to notice</span>
+    <p>The syllabus says the life cycle is <strong>limited to</strong> analysis, design, coding and
+    testing. <strong>Four stages.</strong> Most textbooks and almost every website give five, six
+    or seven — adding maintenance, evaluation, implementation or feasibility. Those are not wrong
+    in general; they are wrong <em>here</em>, and writing them wastes time you do not have.</p>
+  </div>
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Every year. The phrase &ldquo;program development life cycle&rdquo; appears in
+    <strong>nine of the fifty Cambridge question papers from 2023 to 2026</strong>, nearly all of
+    them Paper 2. Here is what it has actually asked you to do:</p>
+    <ul>
+      <li>match four descriptions to four stage names (4 marks)</li>
+      <li>tick the box for the <em>first</em> stage (1 mark)</li>
+      <li>identify three stages from a list of words (3 marks)</li>
+      <li>identify three different tasks in the <em>analysis</em> stage (3 marks)</li>
+      <li>state one other stage, then <em>describe</em> the analysis stage (1 + 3 marks)</li>
+      <li><em>identify and describe</em> two other stages (4 marks)</li>
+      <li><em>outline</em> what happens during coding and testing</li>
+      <li><em>describe</em> what happens during analysis and design</li>
+    </ul>
+    <p>Nothing on that list is worth more than four marks, and nothing on it is hard — but notice
+    the last three. The most recent papers do not ask you to <em>list</em> the stages, they ask you
+    to <strong>describe</strong> two named ones. Knowing the four words is not enough. You need a
+    sentence about each, which is exactly what section 1 gives you.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-cycle">
+  <h2><span class="num">1</span> The four stages</h2>
+  <p class="subtitle">This section is the whole objective. Everything after it is detail.</p>
+
+  <div class="stages">
+    <div class="stage ana">
+      <h4>Analysis</h4>
+      <p class="gloss">Work out the problem</p>
+      <ul>
+        <li>identification of the problem and requirements</li>
+        <li>abstraction</li>
+        <li>decomposition of the problem</li>
+      </ul>
+    </div>
+    <div class="stage des">
+      <h4>Design</h4>
+      <p class="gloss">Plan the solution</p>
+      <ul>
+        <li>decomposition</li>
+        <li>structure diagrams</li>
+        <li>flowcharts</li>
+        <li>pseudocode</li>
+      </ul>
+    </div>
+    <div class="stage cod">
+      <h4>Coding</h4>
+      <p class="gloss">Write the code</p>
+      <ul>
+        <li>writing program code</li>
+        <li>iterative testing</li>
+      </ul>
+    </div>
+    <div class="stage tst">
+      <h4>Testing</h4>
+      <p class="gloss">Check it works</p>
+      <ul>
+        <li>testing program code with the use of test data</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Did you spot it?</span>
+    <p><strong>Decomposition appears twice.</strong> In analysis you break up the
+    <em>problem</em>; in design you break up the <em>solution</em>. That is not a mistake — it is
+    in the syllabus under both stages.</p>
+  </div>
+
+  <h3>Why it is a cycle and not a list</h3>
+  <p>Testing almost never says &ldquo;all fine&rdquo;. It finds something, and what it finds
+  decides where you go back to:</p>
+  <ul>
+    <li>a typo or a wrong calculation sends you back to <strong>coding</strong></li>
+    <li>a solution that does not actually work sends you back to <strong>design</strong></li>
+    <li>solving the wrong problem sends you back to <strong>analysis</strong></li>
+  </ul>
+  <div class="note bad">
+    <span class="lab">The expensive one</span>
+    <p>Getting <strong>analysis</strong> wrong. The further you get before you notice, the more
+    work you throw away — however good the code is.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-analysis">
+  <h2><span class="num">2</span> Inside analysis</h2>
+  <p class="subtitle">Three tasks — and two of them are constantly confused.</p>
+
+  <h3>Identifying the problem and the requirements</h3>
+  <p>Working out what the problem actually is, and what the solution has to be able to do. This
+  sounds trivial and is not.</p>
+  <div class="cards">
+    <div class="card bad">
+      <h4>Not a problem statement</h4>
+      <ul>
+        <li>&ldquo;The library wants a computer system.&rdquo;</li>
+        <li>This says somebody wants something. It does not say what to build.</li>
+      </ul>
+    </div>
+    <div class="card good">
+      <h4>A problem statement</h4>
+      <ul>
+        <li>&ldquo;Staff cannot tell which books are overdue without checking every card by hand.&rdquo;</li>
+        <li>This says what is wrong, so you can tell when you have fixed it.</li>
+      </ul>
+    </div>
+  </div>
+  <p>The <span class="term">requirements</span> are what the solution must be able to do — show
+  which books are overdue, let a librarian search by borrower, and so on. Write them down before
+  you design anything.</p>
+
+  <h3>Abstraction</h3>
+  <p><span class="term">Abstraction</span> is removing unnecessary detail, keeping only what is
+  needed to solve the problem.</p>
+  <p>For a journey planner you need the bus route number, the stops in order and the times between
+  them. You do not need the colour of the bus or the driver's name — not because those are
+  unimportant in life, but because they do not help solve <em>this</em> problem.</p>
+  <div class="note">
+    <span class="lab">It depends on the problem</span>
+    <p>The driver's name is essential to a staff rota and irrelevant to a journey planner. Same
+    fact, different problem, different answer. Abstraction is always relative to the problem you
+    are solving.</p>
+  </div>
+  <div class="note warn">
+    <span class="lab">Not enough</span>
+    <p>&ldquo;Abstraction means making it simpler.&rdquo; Simpler <em>how</em>? Say what is
+    removed, and why it is not needed.</p>
+  </div>
+
+  <h3>Decomposition</h3>
+  <p><span class="term">Decomposition</span> is breaking a problem down into smaller parts, so that
+  each part can be solved separately.</p>
+  <p>A vending machine breaks into: take the money, let the customer choose an item, give the item
+  out. Each of those breaks down further — reading each coin, keeping a running total, and so on.</p>
+  <ul>
+    <li>Each small part is something you can actually write code for.</li>
+    <li>Different people can work on different parts at the same time.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-versus">
+  <h2><span class="num">3</span> Abstraction is not decomposition</h2>
+  <p class="subtitle">Both make a problem easier. They do completely different things.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-versus">
+    <thead><tr><th>&nbsp;</th><th>Abstraction</th><th>Decomposition</th></tr></thead>
+    <tbody>
+      <tr><td>What it does</td><td>Removes the detail that does not matter</td><td>Breaks the problem into smaller parts</td></tr>
+      <tr><td>What happens to the rest</td><td>Nothing is split up — things are left out</td><td>Nothing is left out — it is split up</td></tr>
+      <tr><td>What you end up with</td><td>ONE simpler problem</td><td>SEVERAL smaller problems</td></tr>
+      <tr><td>Where the syllabus lists it</td><td>Analysis only</td><td>Analysis and design</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The test</span>
+    <p>Abstraction asks <strong>&ldquo;what can I throw away?&rdquo;</strong><br>
+    Decomposition asks <strong>&ldquo;what can I break up?&rdquo;</strong></p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Check yourself</span>
+    <p>Deciding not to store what colour the vending machine is — which is that? Splitting it into
+    take money, choose, dispense — which is that?</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-rest">
+  <h2><span class="num">4</span> Design, coding and testing</h2>
+  <p class="subtitle">Plan it, build it, check it.</p>
+
+  <h3>Design</h3>
+  <p>In analysis you decomposed the <em>problem</em>. In design you decompose the
+  <em>solution</em>, and then write that plan down using one of three tools:</p>
+  <ul>
+    <li><strong>Structure diagram</strong> — shows the parts and how they fit under each other.</li>
+    <li><strong>Flowchart</strong> — shows the steps and their order, using standard symbols.</li>
+    <li><strong>Pseudocode</strong> — writes the steps in a code-like form.</li>
+  </ul>
+  <p>Why plan at all? Because it is far cheaper to find a mistake in a diagram than in two hundred
+  lines of code, and because a plan lets several people build different parts that still fit
+  together.</p>
+  <div class="note bad">
+    <span class="lab">Don't confuse these</span>
+    <p>Pseudocode is <strong>not</strong> a programming language. It does not run. It is a way of
+    writing a design down. All three tools get proper treatment in unit 7c.</p>
+  </div>
+
+  <h3>Coding</h3>
+  <p>Writing the program code — and <span class="term">iterative testing</span>. Iterative means
+  repeatedly: write a part, test that part, fix it, write the next. You are never writing the whole
+  program and then looking at it for the first time.</p>
+  <p>Why test as you go? A bug hiding in ten lines is easy to find. The same bug hiding in three
+  hundred lines is not.</p>
+
+  <h3>Testing</h3>
+  <p>Testing the finished program code <strong>with the use of test data</strong>. That is the
+  syllabus's whole description of this stage; the types of test data are unit 7e.</p>
+
+  <div class="note warn">
+    <span class="lab">The one almost everyone gets wrong</span>
+    <p><strong>Iterative testing belongs to coding</strong>, not to the testing stage. Tasting the
+    food as you cook is not the same as serving it to a guest. Both are tasting; only one is being
+    judged.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sorter">
+  <h2><span class="num">5</span> Try it — which stage?</h2>
+  <p class="subtitle">Sixteen tasks, four stages. This is exactly what the objective asks you to do.</p>
+
+  <div class="widget">
+    <div class="statement">
+      <p id="sort-text">Loading…</p>
+      <div class="sortbtns">
+        <button id="sort-ana" class="b-ana">Analysis</button>
+        <button id="sort-des" class="b-des">Design</button>
+        <button id="sort-cod" class="b-cod">Coding</button>
+        <button id="sort-tst" class="b-tst">Testing</button>
+        <button id="sort-restart" class="ghost">Restart</button>
+      </div>
+      <div class="fb" id="sort-fb"></div>
+      <span class="progress"><i id="sort-bar"></i></span>
+      <div class="scoreline" id="sort-score"></div>
+    </div>
+    <div class="buckets">
+      <div class="bucket ana"><h4>Analysis</h4><div id="sort-bucket-analysis"></div></div>
+      <div class="bucket des"><h4>Design</h4><div id="sort-bucket-design"></div></div>
+      <div class="bucket cod"><h4>Coding</h4><div id="sort-bucket-coding"></div></div>
+      <div class="bucket tst"><h4>Testing</h4><div id="sort-bucket-testing"></div></div>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Now do this</span>
+    <p>Get all sixteen right without a single mistake. When you can, you can answer any
+    &ldquo;which stage does this belong to?&rdquo; question on this objective.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-classify">
+  <h2><span class="num">6</span> Abstraction or decomposition?</h2>
+  <p class="subtitle">Ten examples. Decide which one each is.</p>
+
+  <div class="widget">
+    <div class="statement">
+      <p id="cls-text">Loading…</p>
+      <div class="sortbtns">
+        <button id="cls-abs" class="b-ana">Abstraction</button>
+        <button id="cls-dec" class="b-des">Decomposition</button>
+        <button id="cls-restart" class="ghost">Restart</button>
+      </div>
+      <div class="fb" id="cls-fb"></div>
+      <span class="progress"><i id="cls-bar"></i></span>
+      <div class="scoreline" id="cls-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">7</span> Recall drill</h2>
+  <p class="subtitle">No notes. Answer out loud before you click.</p>
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Mode</label>
+      <select id="drill-mode" style="font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)">
+        <option value="stages">The four stages</option>
+        <option value="ideas">Abstraction and decomposition</option>
+        <option value="mixed">Mixed</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-question">Loading…</p>
+      <div class="opts" id="drill-options"></div>
+      <div class="fb" id="drill-feedback"></div>
+      <span class="progress"><i id="drill-bar"></i></span>
+      <div class="scoreline" id="drill-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">8</span> Where marks are lost</h2>
+  <p class="subtitle">Five habits that cost marks on this objective.</p>
+  <ol class="steps">
+    <li>Giving five, six or seven stages. The syllabus says four, and says &ldquo;limited to&rdquo;.</li>
+    <li>Listing the stage names when the question said <em>describe</em> or <em>explain</em>.</li>
+    <li>Swapping abstraction and decomposition.</li>
+    <li>Putting iterative testing in the testing stage. It belongs to coding.</li>
+    <li>Defining abstraction without saying what is removed, or why it is not needed.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The fix</span>
+    <p>Four stages, always. Name plus what happens, every time. Throw away = abstraction, break up
+    = decomposition. And count the marks before you write.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Program development life cycle</dt><dd>The four stages a program goes through: analysis, design, coding and testing.</dd>
+    <dt>Analysis</dt><dd>Working out what the problem is and what the solution must do. Includes identifying the problem and requirements, abstraction, and decomposition of the problem.</dd>
+    <dt>Design</dt><dd>Planning the solution. Includes decomposition, structure diagrams, flowcharts and pseudocode.</dd>
+    <dt>Coding</dt><dd>Writing the program code, and iterative testing.</dd>
+    <dt>Testing</dt><dd>Testing the finished program code with the use of test data.</dd>
+    <dt>Abstraction</dt><dd>Removing unnecessary detail, keeping only what is needed to solve the problem.</dd>
+    <dt>Decomposition</dt><dd>Breaking a problem down into smaller parts so each can be solved separately.</dd>
+    <dt>Requirements</dt><dd>What the solution must be able to do.</dd>
+    <dt>Iterative testing</dt><dd>Testing each part of a program as it is written, rather than all at the end. Part of the coding stage.</dd>
+  </dl>
+</section><div id="cs-wq" data-code="7a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>four</b> stages of the program development life cycle, in order.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Analysis&nbsp;[1], design&nbsp;[1], coding&nbsp;[1], testing&nbsp;[1].</p><div class="self" data-m="4" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State what is meant by abstraction.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><ul><li>Removing the details that are not needed&nbsp;[1]</li><li>and keeping only what is needed to solve the problem&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which task is part of the analysis stage.</p><div class="o2"><label class="op"><b>A</b><span>Drawing a flowchart</span><input type="checkbox"></label><label class="op"><b>B</b><span>Finding out what the user needs</span><input type="checkbox"></label><label class="op"><b>C</b><span>Using test data</span><input type="checkbox"></label><label class="op"><b>D</b><span>Writing the program code</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show the stage of the program development life cycle to which the task belongs.</p><div class="scroll"><table><tr><th>Task</th><th class="c">Analysis</th><th class="c">Design</th><th class="c">Coding</th><th class="c">Testing</th></tr><tr><td>A flowchart is drawn.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>The user is asked to describe the problem.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr><tr><td>A module is written in Python.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 9"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 10"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 11"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 12"></td></tr><tr><td>Abnormal data is entered to see if it is rejected.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 13"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 14"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 15"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 16"></td></tr><tr><td>A structure diagram is drawn.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 17"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 18"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 19"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 20"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: design, analysis, coding, testing, design. One mark for each correct row.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A programmer is going to write a program that sells cinema tickets.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Give <b>two</b> questions that the programmer should ask the cinema during the analysis stage.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>Any two sensible questions about the requirements. For example:</p><ul><li>What types of ticket are sold, and what do they cost?&nbsp;[1]</li><li>What information must be stored for each sale?&nbsp;[1]</li><li>What must be printed on a ticket?&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Use abstraction. Give <b>one</b> detail that the program needs and <b>one</b> detail that it can ignore.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><ul><li>Needed, for example: the number of free seats, or the price of a ticket&nbsp;[1]</li><li>Ignored, for example: the colour of the seats, or the names of the actors&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><div class="q"><b class="n">6</b><div><p>A programmer tests each module as soon as it is written. This is iterative testing. Explain why this is useful.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>Errors are found and corrected early&nbsp;[1]</li><li>An error is easier to find in one small module than in the complete program&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe what happens in the analysis stage.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p class="sa">“You draw flowcharts of the program. You also find out the requirements.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Identify the part that belongs to a different stage. Name that stage.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>Drawing flowcharts&nbsp;[1]. It belongs to the design stage&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><ul><li>The problem and its requirements are identified&nbsp;[1]</li><li>Abstraction is used to remove details that are not needed&nbsp;[1]</li><li>The problem is decomposed into smaller parts&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="7a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 7a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="6.3b.html">Previous unit<strong>6.3b Expert systems and machine learning</strong></a><a class="nx" href="7b.html">Next unit<strong>7b Sub-systems and decomposition</strong></a></nav></div>
+
+<footer>
+  Unit 7a &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Beaconhouse Kunhar Campus<br>
+  Next: unit 7b — sub-systems, and decomposing a problem into inputs, processes, outputs and storage.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  function shuffle(a) {
+    var out = a.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  /* ============================================================
+   * Which stage? — 16 tasks, four buckets.
+   * TASKS is the single source of truth for the scoring, the bucket a task
+   * lands in, and the feedback line.
+   * ========================================================== */
+  var STAGE_NAME = { analysis: "Analysis", design: "Design",
+    coding: "Coding", testing: "Testing" };
+
+  var TASKS = [
+    { t: "Working out what the problem actually is", s: "analysis" },
+    { t: "Writing down what the solution must be able to do", s: "analysis" },
+    { t: "Removing the detail that does not matter to the problem", s: "analysis" },
+    { t: "Breaking the problem into smaller problems", s: "analysis" },
+
+    { t: "Drawing a structure diagram of the solution", s: "design" },
+    { t: "Drawing a flowchart of the steps", s: "design" },
+    { t: "Writing the steps out in pseudocode", s: "design" },
+    { t: "Splitting the planned solution into parts that can be built separately", s: "design" },
+
+    { t: "Writing the program code in a programming language", s: "coding" },
+    { t: "Testing each part of the program as it is written", s: "coding" },
+    { t: "Fixing an error found in a part you have just written", s: "coding" },
+    { t: "Turning the pseudocode into working code", s: "coding" },
+
+    { t: "Running the finished program with test data", s: "testing" },
+    { t: "Checking the finished program gives the output you expected", s: "testing" },
+    { t: "Using test data to find errors left in the finished program", s: "testing" },
+    { t: "Checking the completed program against the test data chosen for it", s: "testing" }
+  ];
+
+  var WHY = {
+    analysis: "Analysis is working out the problem — identifying it and its requirements, abstraction, and decomposition of the problem.",
+    design: "Design is planning the solution — decomposition, structure diagrams, flowcharts and pseudocode.",
+    coding: "Coding is writing the program code, and iterative testing as you build.",
+    testing: "Testing is checking the finished program code with the use of test data."
+  };
+
+  var SORT = { list: [], i: 0, score: 0, locked: false };
+
+  function startSort() {
+    SORT.list = shuffle(TASKS);
+    SORT.i = 0; SORT.score = 0; SORT.locked = false;
+    ["analysis", "design", "coding", "testing"].forEach(function (k) {
+      el("sort-bucket-" + k).innerHTML = "";
+    });
+    renderSort();
+  }
+
+  function sortButtons() {
+    return [el("sort-ana"), el("sort-des"), el("sort-cod"), el("sort-tst")];
+  }
+
+  function renderSort() {
+    var fb = el("sort-fb");
+    fb.className = "fb"; fb.innerHTML = "";
+    SORT.locked = false;
+    sortButtons().forEach(function (b) { b.disabled = false; });
+    if (SORT.i >= SORT.list.length) {
+      el("sort-text").textContent = "Done — " + SORT.score + " out of " + SORT.list.length + " correct.";
+      sortButtons().forEach(function (b) { b.disabled = true; });
+      el("sort-bar").style.width = "100%";
+      el("sort-score").textContent = SORT.score === SORT.list.length
+        ? "All sixteen. You can answer any “which stage” question on this objective."
+        : "Look again at the ones you placed wrongly — especially anything with the word testing in it.";
+      return;
+    }
+    el("sort-text").textContent = SORT.list[SORT.i].t;
+    el("sort-bar").style.width = Math.round((SORT.i / SORT.list.length) * 100) + "%";
+    el("sort-score").textContent = "Sorted: " + SORT.i + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  function sortAnswer(said) {
+    if (SORT.locked || SORT.i >= SORT.list.length) return;
+    SORT.locked = true;
+    sortButtons().forEach(function (b) { b.disabled = true; });
+    var item = SORT.list[SORT.i];
+    var correct = said === item.s;
+    if (correct) SORT.score += 1;
+
+    var d = document.createElement("div");
+    d.className = "item";
+    d.textContent = item.t;
+    el("sort-bucket-" + item.s).appendChild(d);
+
+    var fb = el("sort-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>That belongs to <strong>" +
+      STAGE_NAME[item.s] + "</strong>. " + WHY[item.s] + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = SORT.i === SORT.list.length - 1 ? "See your score" : "Next task";
+    next.addEventListener("click", function () { SORT.i += 1; renderSort(); });
+    fb.appendChild(next);
+    el("sort-score").textContent = "Sorted: " + (SORT.i + 1) + " of " + SORT.list.length +
+      "  ·  correct: " + SORT.score;
+  }
+
+  el("sort-ana").addEventListener("click", function () { sortAnswer("analysis"); });
+  el("sort-des").addEventListener("click", function () { sortAnswer("design"); });
+  el("sort-cod").addEventListener("click", function () { sortAnswer("coding"); });
+  el("sort-tst").addEventListener("click", function () { sortAnswer("testing"); });
+  el("sort-restart").addEventListener("click", startSort);
+  startSort();
+
+  /* ============================================================
+   * Abstraction or decomposition?
+   * ========================================================== */
+  var EXAMPLES = [
+    { t: "Deciding the program does not need to store what colour the vending machine is.", abs: true },
+    { t: "Splitting the vending machine into taking money, choosing an item and giving it out.", abs: false },
+    { t: "Ignoring the driver's name when writing a bus journey planner.", abs: true },
+    { t: "Dividing a school trip program into permissions, payments and seating.", abs: false },
+    { t: "Leaving a pupil's favourite subject out of a program that tracks attendance.", abs: true },
+    { t: "Breaking “make a cup of tea” into boil water, prepare the cup, brew, finish.", abs: false },
+    { t: "Keeping only the stop names and times for a timetable display.", abs: true },
+    { t: "Working on the login part and the search part of a system separately.", abs: false },
+    { t: "Not recording the weather on the day a library book was borrowed.", abs: true },
+    { t: "Writing one section of a program for input and another for output.", abs: false }
+  ];
+
+  var CLS = { list: [], i: 0, score: 0, locked: false };
+
+  function startCls() {
+    CLS.list = shuffle(EXAMPLES);
+    CLS.i = 0; CLS.score = 0; CLS.locked = false;
+    renderCls();
+  }
+
+  function renderCls() {
+    var fb = el("cls-fb");
+    fb.className = "fb"; fb.innerHTML = "";
+    CLS.locked = false;
+    el("cls-abs").disabled = false;
+    el("cls-dec").disabled = false;
+    if (CLS.i >= CLS.list.length) {
+      el("cls-text").textContent = "Done — " + CLS.score + " out of " + CLS.list.length + " correct.";
+      el("cls-abs").disabled = true;
+      el("cls-dec").disabled = true;
+      el("cls-bar").style.width = "100%";
+      el("cls-score").textContent = CLS.score === CLS.list.length
+        ? "All ten. You will not swap them in the exam."
+        : "Remember the test: throw away is abstraction, break up is decomposition.";
+      return;
+    }
+    el("cls-text").textContent = CLS.list[CLS.i].t;
+    el("cls-bar").style.width = Math.round((CLS.i / CLS.list.length) * 100) + "%";
+    el("cls-score").textContent = "Done: " + CLS.i + " of " + CLS.list.length +
+      "  ·  correct: " + CLS.score;
+  }
+
+  function clsAnswer(saidAbs) {
+    if (CLS.locked || CLS.i >= CLS.list.length) return;
+    CLS.locked = true;
+    el("cls-abs").disabled = true;
+    el("cls-dec").disabled = true;
+    var item = CLS.list[CLS.i];
+    var correct = saidAbs === item.abs;
+    if (correct) CLS.score += 1;
+    var fb = el("cls-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>That is <strong>" +
+      (item.abs ? "abstraction" : "decomposition") + "</strong> — " +
+      (item.abs ? "something is being left out, and nothing is split up."
+                : "nothing is left out; the problem is being split into parts.") + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = CLS.i === CLS.list.length - 1 ? "See your score" : "Next example";
+    next.addEventListener("click", function () { CLS.i += 1; renderCls(); });
+    fb.appendChild(next);
+    el("cls-score").textContent = "Done: " + (CLS.i + 1) + " of " + CLS.list.length +
+      "  ·  correct: " + CLS.score;
+  }
+
+  el("cls-abs").addEventListener("click", function () { clsAnswer(true); });
+  el("cls-dec").addEventListener("click", function () { clsAnswer(false); });
+  el("cls-restart").addEventListener("click", startCls);
+  startCls();
+
+  /* ============================================================
+   * Recall drill
+   * ========================================================== */
+  var BANK = {
+    stages: [
+      { q: "How many stages does the 0478 syllabus give for the program development life cycle?",
+        o: ["Three", "Four", "Six", "Seven"], a: 1,
+        why: "Four — analysis, design, coding and testing. The syllabus says “limited to”." },
+      { q: "What are the four stages, in order?",
+        o: ["Design, analysis, coding, testing", "Analysis, design, coding, testing",
+            "Analysis, coding, design, testing", "Analysis, design, testing, coding"], a: 1,
+        why: "Work out the problem, plan the solution, write the code, check it works." },
+      { q: "Which stage does drawing a flowchart belong to?",
+        o: ["Analysis", "Design", "Coding", "Testing"], a: 1,
+        why: "Flowcharts are one of the three design tools, alongside structure diagrams and pseudocode." },
+      { q: "Which stage does iterative testing belong to?",
+        o: ["Analysis", "Design", "Coding", "Testing"], a: 2,
+        why: "Coding. Iterative testing is testing each part as you write it — the testing stage is the finished program." },
+      { q: "Which task belongs to the testing stage?",
+        o: ["Writing pseudocode", "Testing the finished program with test data",
+            "Identifying the requirements", "Decomposing the problem"], a: 1,
+        why: "That is the syllabus's whole description of the testing stage." },
+      { q: "Why is it called a life cycle rather than a list?",
+        o: ["Because it takes a long time", "Because testing can send you back to an earlier stage",
+            "Because it repeats every year", "Because there are four stages"], a: 1,
+        why: "What testing finds decides where you go back to — coding, design or even analysis." }
+    ],
+    ideas: [
+      { q: "Abstraction is…",
+        o: ["breaking a problem into smaller parts",
+            "removing unnecessary detail, keeping only what is needed",
+            "writing a program in pseudocode", "testing a program with test data"], a: 1,
+        why: "Removing what does not matter to this problem." },
+      { q: "Decomposition is…",
+        o: ["removing unnecessary detail",
+            "breaking a problem into smaller parts that can be solved separately",
+            "checking a program works", "writing requirements"], a: 1,
+        why: "Nothing is left out — the problem is split up." },
+      { q: "After abstraction you have…",
+        o: ["several smaller problems", "one simpler problem",
+            "a flowchart", "a tested program"], a: 1,
+        why: "Abstraction leaves things out; it does not split the problem up." },
+      { q: "After decomposition you have…",
+        o: ["one simpler problem", "several smaller problems",
+            "a set of requirements", "a finished program"], a: 1,
+        why: "Decomposition splits the problem into parts you can tackle separately." },
+      { q: "Which stages does the syllabus list decomposition under?",
+        o: ["Analysis only", "Design only", "Analysis and design", "Coding and testing"], a: 2,
+        why: "In analysis you decompose the problem; in design you decompose the solution." },
+      { q: "“Abstraction means making it simpler.” What is wrong with this answer?",
+        o: ["Nothing", "It does not say what is removed or why it is not needed",
+            "Abstraction does not make things simpler", "It should say decomposition"], a: 1,
+        why: "Simpler how? A full answer says what is left out, and why the problem does not need it." }
+    ]
+  };
+  BANK.mixed = BANK.stages.concat(BANK.ideas);
+
+  var DRILL = { list: [], i: 0, score: 0, answered: false };
+
+  function startDrill() {
+    DRILL.list = shuffle(BANK[el("drill-mode").value]);
+    DRILL.i = 0; DRILL.score = 0; DRILL.answered = false;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb"; fb.innerHTML = "";
+    DRILL.answered = false;
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-question").textContent = "Done — " + DRILL.score + " out of " + DRILL.list.length + ".";
+      el("drill-options").innerHTML = "";
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "Go again";
+      again.addEventListener("click", startDrill);
+      el("drill-options").appendChild(again);
+      el("drill-bar").style.width = "100%";
+      el("drill-score").textContent = DRILL.score === DRILL.list.length
+        ? "Every one. Move on to the worksheet."
+        : "Look back at the ones you missed before the worksheet.";
+      return;
+    }
+    var item = DRILL.list[DRILL.i];
+    el("drill-question").textContent = (DRILL.i + 1) + ". " + item.q;
+    var box = el("drill-options");
+    box.innerHTML = "";
+    item.o.forEach(function (text, idx) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function () { answer(idx); });
+      box.appendChild(b);
+    });
+    el("drill-bar").style.width = Math.round((DRILL.i / DRILL.list.length) * 100) + "%";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  function answer(idx) {
+    if (DRILL.answered) return;
+    DRILL.answered = true;
+    var item = DRILL.list[DRILL.i];
+    var buttons = el("drill-options").querySelectorAll("button");
+    var correct = idx === item.a;
+    if (correct) DRILL.score += 1;
+    for (var k = 0; k < buttons.length; k++) {
+      if (k === item.a) buttons[k].className = "opt right";
+      else if (k === idx) buttons[k].className = "opt wrong";
+      buttons[k].disabled = true;
+    }
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

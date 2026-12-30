@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1b Sequence and selection</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#6E6AA8; --topicbg:#F0EFF7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- unit 8.1b additions ---------- */
+  /* the six comparison operators */
+  .ops{display:grid; gap:11px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin:16px 0}
+  .op{border:1.5px solid var(--line); border-left-width:5px; border-left-color:var(--topic);
+    border-radius:9px; padding:11px 14px; background:var(--white); display:flex; gap:13px;
+    align-items:baseline}
+  .op b{font-family:var(--fm); font-size:17px; color:var(--topic-t);
+    min-width:34px}
+  .op span{font-size:14px}
+
+  /* the keyword rows under a form */
+  .keys{display:grid; gap:9px; margin:16px 0}
+  .key-row{display:grid; grid-template-columns:120px 1fr; gap:14px; align-items:start;
+    border:1px solid var(--line); border-left:5px solid var(--topic); border-radius:8px;
+    padding:11px 14px; background:var(--white)}
+  .key-row b{font-family:var(--fm); font-size:14px; color:var(--topic-t)}
+  @media (max-width:560px){ .key-row{grid-template-columns:1fr} }
+
+  /* a CASE walked branch by branch */
+  .branches{display:grid; gap:7px; margin:16px 0}
+  .branch{display:grid; grid-template-columns:1fr 190px; gap:14px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 14px; background:var(--white);
+    font-family:var(--fm); font-size:13.5px; color:var(--ink)}
+  .branch em{font-family:var(--fd); font-style:normal; font-size:13px;
+    color:var(--muted); letter-spacing:0}
+  .branch.hit{border-color:var(--good); background:var(--goodbg)}
+  .branch.hit em{color:var(--good-t); font-weight:700}
+  .branch.skip{color:var(--faint)}
+  .branch.skip em{color:var(--faint)}
+  @media (max-width:560px){ .branch{grid-template-columns:1fr} }
+
+  /* the operator widget's sentence card */
+  .rulecard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .rulecard .what{font-size:16px; color:var(--ink); font-family:var(--fd); margin:0 0 11px}
+  .rulecard .frag{font-family:var(--fm); font-size:17px;
+    background:var(--soft); border:1px solid var(--line); border-radius:7px;
+    padding:9px 14px; display:inline-block; margin:0; color:var(--ink)}
+  .rulecard .frag u{text-decoration:none; color:var(--topic-t); font-weight:700;
+    border-bottom:2px dashed var(--topic); padding:0 3px}
+  .sixbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .sixbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* the trace widget */
+  .runbox{display:grid; gap:14px; grid-template-columns:1fr 290px; align-items:start}
+  @media (max-width:760px){ .runbox{grid-template-columns:1fr} }
+  .runbox .codeblock{margin:0}
+  .inputs{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:14px 16px}
+  .inputs h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none;
+    color:var(--topic-t)}
+  .inputs .val{font-family:var(--fm); font-size:15px; color:var(--ink);
+    background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:5px 10px;
+    display:inline-block; margin:0 6px 6px 0}
+  .outopts{display:grid; gap:8px; margin-top:14px}
+  .outopts .opt{font-family:var(--fm); font-size:14px}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#65629B;--q-on:#FFFFFF;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#B4B2D2;--tint:#2E334E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#2E334E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#B4B2D2;--q-on:#25304A;--q-fill:#6E6AA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#6E6AA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#65629B;--tint:#ECECF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EFEFF5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#B4B2D2;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">8.1b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 8 Programming</p>
+    <h1>Sequence and selection</h1>
+    <p class="lede">The first verb that makes a program interesting &mdash; a decision &mdash; and the
+    statement that appears in 24 of the last 25 Paper&nbsp;2s.</p>
+    <div class="meta">
+      <span>Syllabus 8.1 objectives 4(a) and 4(b)</span>
+      <span>4 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="276" height="176" rx="16" fill="#25304A"/><circle cx="46" cy="44" r="6" fill="#fff"/><circle cx="66" cy="44" r="6" fill="#F1DFAE"/><circle cx="86" cy="44" r="6" fill="#fff"/><text x="42" y="92" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FOR N ← 1 TO 8</text><text x="42" y="126" text-anchor="start" fill="#F1DFAE" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">  OUTPUT N * N</text><text x="42" y="160" text-anchor="start" fill="#fff" style="font:700 20px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">NEXT N</text><rect x="122" y="145" width="11" height="19" rx="1" fill="#F1DFAE"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-sequence"><i></i><span>Sequence</span></a></li><li><a href="#sec-conditions"><i></i><span>Conditions and the six operators</span></a></li><li><a href="#sec-if"><i></i><span>The IF statement</span></a></li><li><a href="#sec-nested"><i></i><span>Nested IF &mdash; a decision inside a decision</span></a></li><li><a href="#sec-case"><i></i><span>The CASE statement</span></a></li><li><a href="#sec-ifcase"><i></i><span>IF or CASE? The syllabus answers it</span></a></li><li><a href="#sec-ops-widget"><i></i><span>Try it &mdash; which operator?</span></a></li><li><a href="#sec-run-widget"><i></i><span>Try it &mdash; what does it output?</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Two objectives. The second one is most of Paper&nbsp;2 in disguise.</p>
+  <ol class="steps">
+    <li>Understand and use the concept of <strong>sequence</strong>.</li>
+    <li>Understand and use the concept of <strong>selection</strong>, including <strong>IF</strong>
+    statements and <strong>CASE</strong> statements.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>Counted over the 25 Paper&nbsp;2 question papers from 2023 to 2026:</p>
+    <ul>
+      <li><code>IF</code> appears in <strong>24</strong>, <code>THEN</code> in <strong>23</strong>,
+      <code>ENDIF</code> in <strong>20</strong>, <code>ELSE</code> in <strong>10</strong>.</li>
+      <li><code>CASE OF</code> appears in only <strong>3</strong> question papers &mdash; but in
+      <strong>8</strong> of the 24 mark schemes, because it keeps turning up as an accepted
+      <em>alternative answer</em> to a question that did not ask for it.</li>
+      <li><code>OTHERWISE</code> appears in <strong>no</strong> question paper and <strong>3</strong>
+      mark schemes, for the same reason.</li>
+    </ul>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">And an honest word about what that means</span>
+    <p>Almost none of those 24 papers contains a question <em>about</em> the IF statement. Selection is
+    what the other questions are made of: the algorithms you trace, the errors you find, the
+    amendments you write. So the target in this unit is <strong>fluency, not understanding</strong>
+    &mdash; if you are still thinking about where <code>ENDIF</code> goes, you are not thinking about
+    the question that was actually asked.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">And one place it is marked without being asked</span>
+    <p>The first band of the 15-mark question&rsquo;s AO2 grid reads: <em>&ldquo;Any use of selection,
+    iteration, counting, totalling, input and output.&rdquo;</em> One working IF gets you into that
+    band.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sequence">
+  <h2><span class="num">1</span> Sequence</h2>
+  <p class="subtitle">The shortest objective on the course, and the cause of a surprising number of
+  wrong answers.</p>
+
+  <p>In a <span class="term">sequence</span>, each statement is carried out <strong>once</strong>, in
+  the order in which it is written, before the program moves on to the next one. That is the whole
+  definition. The interesting part is what follows from it.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">This outputs 20</span>Total &larr; 0
+INPUT Price
+Total &larr; Total + Price
+OUTPUT "The total is ", Total</div>
+    <div class="codeblock"><span class="cap">This outputs 0</span>Total &larr; 0
+OUTPUT "The total is ", Total
+INPUT Price
+Total &larr; Total + Price</div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Nothing is missing</span>
+    <p>Both versions contain exactly the same four lines, and every one of those lines is correct. The
+    one on the right outputs the total before anything has been added to it. The program is wrong and
+    no single statement in it is wrong.</p>
+  </div>
+
+  <p>Two rules you already use are just sequence wearing a different hat:</p>
+  <ul>
+    <li>A <strong>prompt comes before its input</strong>. An <code>INPUT</code> with no
+    <code>OUTPUT</code> before it leaves the user staring at a blank screen.</li>
+    <li>A total or a counter is <strong>set to zero before the loop</strong>, not inside it. Set it
+    inside and it is wiped on every pass; set it after and it is never used.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lab">Where this costs marks</span>
+    <p>In a trace table. If you work the lines in the order you <em>expect</em> rather than the order
+    they are printed in, every column after that point is wrong. Trace tables are unit 7f; sequence is
+    why they work.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-conditions">
+  <h2><span class="num">2</span> Conditions and the six operators</h2>
+  <p class="subtitle">A condition is a comparison, not an opinion.</p>
+
+  <p>Selection means the program reaches a point where it can go one of two &mdash; or several &mdash;
+  ways, and a <span class="term">condition</span> decides which. A condition is written with a
+  <strong>comparison operator</strong>, and the syllabus lists six:</p>
+
+  <div class="ops">
+    <div class="op"><b>=</b><span>equal to</span></div>
+    <div class="op"><b>&lt;</b><span>less than</span></div>
+    <div class="op"><b>&lt;=</b><span>less than or equal to</span></div>
+    <div class="op"><b>&gt;</b><span>greater than</span></div>
+    <div class="op"><b>&gt;=</b><span>greater than or equal to</span></div>
+    <div class="op"><b>&lt;&gt;</b><span>not equal to</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The rule that earns marks</span>
+    <p>The syllabus says the result of a comparison <strong>is always of data type BOOLEAN</strong>.
+    Every condition you ever write answers TRUE or FALSE and nothing else. &ldquo;IF the mark is
+    good&rdquo; is not pseudocode, because &ldquo;good&rdquo; is not a comparison.
+    <code>IF Mark &gt;= 50</code> is.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Not equal to is <code>&lt;&gt;</code></span>
+    <p>It is not <code>!=</code> and it is not <code>~=</code>. Those belong to other languages and
+    earn nothing here.</p>
+  </div>
+
+  <h3>The boundary, which is where the marks actually go</h3>
+  <p>Choosing <em>which</em> operator is the commonest single error in a written condition, and it is
+  almost always about the value at the edge:</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The English</th><th>The condition</th><th>The value at the edge</th></tr></thead>
+    <tbody>
+      <tr><td>50 or more is a pass</td><td><code>Mark &gt;= 50</code></td>
+        <td>50 passes. <code>&gt; 50</code> fails a student who scored exactly 50.</td></tr>
+      <tr><td>up to 6 books allowed</td><td><code>Books &gt; 6</code> is the error</td>
+        <td>6 is allowed. <code>&gt;= 6</code> rejects a legal sixth book.</td></tr>
+      <tr><td>under 18 is a child</td><td><code>Age &lt; 18</code></td>
+        <td>18 is not a child. <code>&lt;= 18</code> makes an adult into one.</td></tr>
+      <tr><td>at least 10 characters</td><td><code>Length &gt;= 10</code></td>
+        <td>10 is long enough. This is the March 2025 password question, exactly.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Read it twice</span>
+    <p>&ldquo;More than&rdquo;, &ldquo;over&rdquo; and &ldquo;above&rdquo; exclude the number.
+    &ldquo;At least&rdquo;, &ldquo;or more&rdquo;, &ldquo;up to&rdquo; and &ldquo;no more than&rdquo;
+    include it. That is the whole difference between <code>&gt;</code> and <code>&gt;=</code>, and it
+    is the boundary value from unit 7e arriving in a new costume.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-if">
+  <h2><span class="num">3</span> The IF statement</h2>
+  <p class="subtitle">Four keywords, and the indentation is part of the answer.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The form</span>IF &lt;condition&gt;
+  THEN
+    &lt;statements&gt;
+ENDIF</div>
+    <div class="codeblock"><span class="cap">A real one</span>IF Mark &gt;= 50
+  THEN
+    OUTPUT "Pass"
+ENDIF</div>
+  </div>
+
+  <div class="keys">
+    <div class="key-row"><b>IF</b><div>introduces the condition. No <code>THEN</code> on the same
+      line in the full form.</div></div>
+    <div class="key-row"><b>THEN</b><div>on its own line, indented two spaces. The syllabus explains
+      why: <code>THEN</code> is <em>a continuation of the IF statement</em>, not a separate
+      statement.</div></div>
+    <div class="key-row"><b>ENDIF</b><div>closes the IF and lines up with it. Everything between them
+      happens only when the condition is true.</div></div>
+    <div class="key-row"><b>ELSE</b><div>optional. The other branch &mdash; see below.</div></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The one-line form</span>
+    <p>Mark schemes accept <code>IF X = 7 THEN Y &larr; 21 ENDIF</code> written on a single line, and
+    the November 2024 multiple choice prints it that way. Write it out in full anyway: the full form
+    is the one you can nest, extend and read back.</p>
+  </div>
+
+  <h3>IF &hellip; ELSE: one of two, never both</h3>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">IF &hellip; ELSE</span>IF Mark &gt;= 50
+  THEN
+    OUTPUT "Pass"
+  ELSE
+    OUTPUT "Fail"
+ENDIF</div>
+    <div class="codeblock"><span class="cap">Two IFs &mdash; same answer, worse code</span>IF Mark &gt;= 50
+  THEN OUTPUT "Pass"
+ENDIF
+IF Mark &lt; 50
+  THEN OUTPUT "Fail"
+ENDIF</div>
+  </div>
+
+  <p>Exactly one branch runs &mdash; not both, and never neither. And there is still only
+  <strong>one</strong> <code>ENDIF</code>: <code>ELSE</code> does not get one of its own.</p>
+
+  <div class="note">
+    <span class="lab">Why the right-hand version is worse</span>
+    <p>It is not wrong &mdash; it gives the same answer. But it tests the mark twice, so if somebody
+    later changes 50 in one place and not the other, the program can do both things or neither.
+    <code>ELSE</code> means &ldquo;everything that is not the first case&rdquo;, so the two halves
+    cannot drift apart.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-nested">
+  <h2><span class="num">4</span> Nested IF &mdash; a decision inside a decision</h2>
+  <p class="subtitle">This is adapted from the example in the syllabus. Every nesting adds two more spaces.</p>
+
+  <div class="codeblock"><span class="cap">Adapted from the syllabus</span>IF ChallengerScore &gt; ChampionScore
+  THEN
+    IF ChallengerScore &gt; HighestScore
+      THEN
+        OUTPUT ChallengerName, " is champion and highest scorer"
+      ELSE
+        OUTPUT ChallengerName, " is the new champion"
+    ENDIF
+  ELSE
+    OUTPUT ChampionName, " is still the champion"
+ENDIF</div>
+
+  <p>Read it as English before you read it as code:</p>
+  <ol class="steps">
+    <li>Did the challenger beat the champion?</li>
+    <li>If yes &mdash; did they <em>also</em> beat the highest score ever recorded?</li>
+    <li>If no &mdash; the champion is still the champion, and the inner question is never asked.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The indentation is the structure</span>
+    <p>The inner <code>ENDIF</code> closes <strong>before</strong> the outer <code>ELSE</code>. Line
+    the two IFs up with their own ENDIFs and the shape tells you which branch belongs to which
+    question. Get the indentation wrong and you have written a different program.</p>
+  </div>
+
+  <h3>What that means when you trace one</h3>
+  <p>With a champion on 90 and a highest score of 99:</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Challenger</th><th>What the program decides</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>95</td><td>beat the champion, did not beat the record</td>
+        <td>Ada is the new champion</td></tr>
+      <tr><td>102</td><td>beat the champion and the record</td>
+        <td>Ada is champion and highest scorer</td></tr>
+      <tr><td>88</td><td>did not beat the champion &mdash; the inner IF is never tested</td>
+        <td>Sam is still the champion</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The one time the nesting itself was the question</h3>
+  <p>November 2025 Paper 23 question 5 prints this algorithm. It should input five numbers and store
+  the highest and the lowest.</p>
+
+  <div class="codeblock"><span class="cap">November 2025 Paper 23 question 5</span>01  Lowest &larr; 900
+02  Highest &larr; 1
+03  FOR Count &larr; 1 TO 5
+04      INPUT Number
+05      IF Number &lt; Lowest
+06        THEN
+07          Lowest &larr; Number
+<span class="hl">08        ELSE</span>
+09          IF Number &gt; Highest
+10            THEN
+11              Highest &larr; Number
+12          ENDIF
+13      ENDIF
+14  NEXT Count</div>
+
+  <p>Part (a) asks for a trace table with the data <code>563, 21, 376, 99, 400</code>. Work it
+  through and the algorithm ends with <code>Lowest</code> holding 21 &mdash; correct &mdash; and
+  <code>Highest</code> holding <strong>400</strong>. The largest number in that list is
+  <strong>563</strong>.</p>
+
+  <div class="note bad">
+    <span class="lab">Why it goes wrong</span>
+    <p>563 is less than 900, so the <code>THEN</code> on line 07 runs and the <code>ELSE</code> on
+    line 08 is skipped &mdash; and the <code>ELSE</code> is the <em>only</em> place
+    <code>Highest</code> is ever tested. A number that sets a new lowest can never be considered for
+    the highest, and the first number always sets a new lowest.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The published correction [2]</span>
+    <p><em>&ldquo;The highest is incorrect / the algorithm cannot evaluate the highest value if the
+    lowest has been evaluated&rdquo;</em> (1), and <em>&ldquo;replace ELSE on line 08 with ENDIF and
+    remove ENDIF on line 13 // remove the nested IF and have single IF statements for Highest and
+    Lowest&rdquo;</em> (1).</p>
+    <p>In other words: two IF statements in <strong>sequence</strong>, not one nested inside the
+    other &mdash; because a number can be both the lowest so far and the highest so far.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">An honest note</span>
+    <p>Almost every use of the word &ldquo;nested&rdquo; in the mark schemes means nested
+    <em>iteration</em> &mdash; a loop inside a loop. The question above is the one place where nested
+    <em>selection</em> is the point, and there the nesting is the bug rather than the answer. So you
+    need to <strong>read</strong> a nested IF fluently, and to spot when one is the wrong shape. You
+    have never been asked to invent one as a question in its own right.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-case">
+  <h2><span class="num">5</span> The CASE statement</h2>
+  <p class="subtitle">One variable, tested against several single values.</p>
+
+  <div class="twocode">
+    <div class="codeblock"><span class="cap">The form</span>CASE OF &lt;identifier&gt;
+  &lt;value 1&gt; : &lt;statement&gt;
+  &lt;value 2&gt; : &lt;statement&gt;
+  OTHERWISE &lt;statement&gt;
+ENDCASE</div>
+    <div class="codeblock"><span class="cap">From the syllabus</span>INPUT Move
+CASE OF Move
+  'W' : Position &larr; Position - 10
+  'E' : Position &larr; Position + 10
+  'A' : Position &larr; Position - 1
+  OTHERWISE OUTPUT "Beep"
+ENDCASE</div>
+  </div>
+
+  <div class="keys">
+    <div class="key-row"><b>CASE OF</b><div>takes an <strong>identifier</strong> &mdash; a variable
+      name. <code>CASE OF X &gt; 5</code> is not legal pseudocode, and that exact mistake is the
+      error planted in June 2026 Paper 22.</div></div>
+    <div class="key-row"><b>&lt;value&gt; :</b><div>each branch is a single value, then a colon, then
+      a statement. A branch is a value, never a condition.</div></div>
+    <div class="key-row"><b>OTHERWISE</b><div>optional &mdash; but if it is there it must be
+      <strong>last</strong>.</div></div>
+    <div class="key-row"><b>ENDCASE</b><div>closes it. <code>ENDIF</code> does not.</div></div>
+  </div>
+
+  <h3>The cases are tested in order, and then it stops</h3>
+  <p>The syllabus is unusually explicit here: <em>&ldquo;The case clauses are tested in sequence. When
+  a case that applies is found, its statement is executed, and the CASE statement is complete. Control
+  is passed to the statement after the ENDCASE. Any remaining cases are not tested.&rdquo;</em></p>
+
+  <p>So with <code>Move</code> holding <code>'E'</code>:</p>
+  <div class="branches">
+    <div class="branch"><span>'W' : Position &larr; Position - 10</span><em>tested &mdash; no match</em></div>
+    <div class="branch hit"><span>'E' : Position &larr; Position + 10</span><em>matches &mdash; this one runs</em></div>
+    <div class="branch skip"><span>'A' : Position &larr; Position - 1</span><em>never tested</em></div>
+    <div class="branch skip"><span>OTHERWISE OUTPUT "Beep"</span><em>never tested</em></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">A CASE is not several IFs in a row</span>
+    <p>It is <strong>one</strong> decision with several possible outcomes, and exactly one of them
+    happens. A signpost at a junction, not a row of gates you walk through one after another.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ifcase">
+  <h2><span class="num">6</span> IF or CASE? The syllabus answers it</h2>
+  <p class="subtitle">One variable against single values &rarr; CASE. Anything else &rarr; IF.</p>
+
+  <p>The syllabus says: <em>&ldquo;If the cases are more complex, the use of an IF statement, rather
+  than a CASE statement, should be considered.&rdquo;</em> In practice that comes down to one
+  question: <strong>is each branch a single value of one variable?</strong></p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>The decision</th><th>Use</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>A menu choice of 1, 2, 3 or 4</td><td>CASE</td><td>one variable, single values</td></tr>
+      <tr><td>A single-letter command: W, E, A, D</td><td>CASE</td><td>one variable, single values</td></tr>
+      <tr><td>A grade from a mark: 70+ is an A</td><td>IF</td>
+        <td>70 or more is a <strong>range</strong>, not a value &mdash; a CASE branch cannot express
+        it</td></tr>
+      <tr><td>Over 18 <em>and</em> a member</td><td>IF</td>
+        <td>two different variables are being tested</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">And if you are unsure</span>
+    <p>An IF is almost always acceptable &mdash; <code>CASE OF</code> appears in only 3 of the 25
+    question papers, and the mark schemes repeatedly accept an IF where a CASE was expected. The
+    reverse is not true: a CASE cannot express a range at all. When in doubt, write the IF.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ops-widget">
+  <h2><span class="num">7</span> Try it &mdash; which operator?</h2>
+  <p class="subtitle">Fourteen English rules. Pick the operator that puts the boundary in the right
+  place.</p>
+
+  <div class="widget" id="opw">
+    <div class="rulecard">
+      <p class="what" id="op-what">&nbsp;</p>
+      <p class="frag" id="op-frag">&nbsp;</p>
+    </div>
+    <div class="sixbtns" id="op-opts"></div>
+    <div id="op-fb" class="fb"></div>
+    <span class="progress"><i id="op-bar"></i></span>
+    <p class="scoreline" id="op-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="op-next" class="primary">Next</button>
+      <button id="op-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-run-widget">
+  <h2><span class="num">8</span> Try it &mdash; what does it output?</h2>
+  <p class="subtitle">Ten selections, each with its input values. Work out which branch runs.</p>
+
+  <div class="widget" id="runw">
+    <div class="runbox">
+      <div class="codeblock" id="run-code">&nbsp;</div>
+      <div class="inputs">
+        <h4>Input values</h4>
+        <div id="run-vals"></div>
+        <div class="outopts" id="run-opts"></div>
+      </div>
+    </div>
+    <div id="run-fb" class="fb"></div>
+    <span class="progress"><i id="run-bar"></i></span>
+    <p class="scoreline" id="run-score">Score: 0 / 0</p>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button id="run-next" class="primary">Next</button>
+      <button id="run-restart" class="ghost">Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">The definitions, the keywords and the rules.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode">
+        <option value="all">All of it</option>
+        <option value="sq">Sequence</option>
+        <option value="if">IF statements</option>
+        <option value="ca">CASE statements</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">10</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and three of them are a single missing or wrong keyword.</p>
+  <ol class="steps">
+    <li><strong>A missing ENDIF or ENDCASE.</strong> Seven of the 53 published &ldquo;find the
+    error&rdquo; corrections are exactly this kind of mistake &mdash; <code>ENDCASE</code> where
+    <code>ENDIF</code> belongs, <code>NEXT</code> where <code>ENDIF</code> belongs,
+    <code>ENDWHILE</code> where <code>ENDIF</code> belongs.</li>
+    <li><strong>The wrong terminator.</strong> <code>ENDIF</code> closes an IF; <code>ENDCASE</code>
+    closes a CASE. They are not interchangeable.</li>
+    <li><strong>A condition written as a sentence.</strong> &ldquo;IF the mark is good&rdquo; earns
+    nothing. A condition needs an operator.</li>
+    <li><strong>The wrong operator at the boundary</strong> &mdash; <code>&gt;</code> where
+    <code>&gt;=</code> belongs, so a perfectly legal value is rejected.</li>
+    <li><strong>OTHERWISE in the middle of a CASE</strong>, or a CASE branch written as a condition
+    instead of a value.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Write the <code>ENDIF</code> before you write what goes inside it. Read the boundary word
+    twice. One variable against single values is a CASE; everything else is an IF.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Sequence</dt><dd>A structure in which each statement is carried out once, in the order in
+    which it is written.</dd>
+    <dt>Selection</dt><dd>A structure in which a condition decides which of two or more sets of
+    statements is carried out.</dd>
+    <dt>Condition</dt><dd>A comparison written with an operator, whose result is always of data type
+    BOOLEAN &mdash; TRUE or FALSE.</dd>
+    <dt>Comparison operator</dt><dd>One of <code>=</code>, <code>&lt;</code>, <code>&lt;=</code>,
+    <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;&gt;</code>.</dd>
+    <dt>Branch</dt><dd>One of the alternative sets of statements a selection can carry out.</dd>
+    <dt>Nested IF</dt><dd>An IF statement written inside a branch of another IF statement.</dd>
+    <dt>CASE statement</dt><dd>A selection that tests one identifier against a list of single values,
+    in order, stopping at the first that matches.</dd>
+    <dt>OTHERWISE</dt><dd>The branch of a CASE statement taken when no listed value matches. It must
+    be written last.</dd>
+    <dt>Boundary value</dt><dd>The value at the edge of a condition &mdash; the one that decides
+    whether the operator should be <code>&gt;</code> or <code>&gt;=</code>.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: unit 8.1c &mdash; iteration.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper or
+  from the syllabus.</p>
+  <ul>
+    <li>The forms of <code>IF</code>, <code>IF &hellip; ELSE</code>, the nested-IF example, the form
+    of <code>CASE OF</code>, the sentence about testing clauses in sequence, the sentence about
+    complex cases, and the six comparison operators and their BOOLEAN result are all from the
+    <strong>0478 syllabus for 2026&ndash;2028</strong>, section 4: the parts on
+    selection and on relational operations.</li>
+    <li>The keyword counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes
+    and 50 question papers, March / June / November 2023 to 2026. 25 of the question papers are
+    Paper&nbsp;2, and every count above is over those 25.</li>
+    <li>The two multiple choices in section&nbsp;9 are <strong>November 2024 Paper 22 question 2</strong>
+    [1] and <strong>June 2026 Paper 22 question 1</strong> [1].</li>
+    <li>The five-mark CASE question and its mark points are <strong>June 2024 Paper 21 question
+    5</strong> [5].</li>
+    <li>The <code>CASE OF</code> used with a condition rather than an identifier is the planted error
+    in <strong>June 2026 Paper 22</strong>.</li>
+    <li>The 10-character password boundary is <strong>March 2025 Paper 22</strong>, where the
+    published test data gives a 9-character password as &ldquo;only just too short&rdquo; and a
+    10-character one as &ldquo;only just at the correct length&rdquo;.</li>
+    <li>The nested-IF question whose nesting is the bug is <strong>November 2025 Paper 23 question
+    5</strong>, with its published two-mark answer to part&nbsp;(b).</li>
+    <li>The AO2 band descriptor is from the 15-mark question&rsquo;s marking grid.</li>
+    <li>Counting note: these counts are of the <em>uppercase</em> keywords in the question papers, and
+    each was checked by eye against the surrounding pseudocode. Raw word counts over mark schemes are
+    not used anywhere in this unit, because every 0478 mark scheme carries boilerplate that
+    contaminates them.</li>
+  </ul>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://www.101computing.net/online-python-ide/" target="_blank" rel="noopener"><strong>Online Python editor &#8599;</strong><span>Type in a program from this unit, run it, then change it.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="8.1b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Name the <b>two</b> selection statements in pseudocode.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>IF&nbsp;[1] and CASE&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show when a <code>CASE</code> statement is most suitable.</p><label class="op"><b>A</b><span>One variable is compared with several different values.</span><input type="checkbox"></label><label class="op"><b>B</b><span>The same lines must be repeated many times.</span><input type="checkbox"></label><label class="op"><b>C</b><span>Two variables must be swapped.</span><input type="checkbox"></label><label class="op"><b>D</b><span>Only one condition is tested.</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>This algorithm sets the price of a ticket. Write the output for each age.</p><pre class="cd">IF Age &lt; 5
+  THEN
+    Price ← 0
+  ELSE
+    IF Age &lt; 16
+      THEN
+        Price ← 6
+      ELSE
+        IF Age &gt;= 65
+          THEN
+            Price ← 8
+          ELSE
+            Price ← 12
+        ENDIF
+    ENDIF
+ENDIF
+OUTPUT Price</pre><div class="scroll"><table class="sm"><tr><th>Age</th><th>Output</th></tr><tr><td>4</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>5</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>16</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>65</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: 0; 6; 12; 8. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Write the word that is missing from (1), (2) and (3).</p><pre class="cd">IF Weight &lt;= 23
+  <b>(1)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 1">
+    OUTPUT "Accepted"
+  <b>(2)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 2">
+    OUTPUT "Too heavy"
+<b>(3)</b><input class="gp" autocomplete="off" aria-label="Question 4, gap 3"></pre><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>(1) THEN&nbsp;[1]. (2) ELSE&nbsp;[1]. (3) ENDIF&nbsp;[1].</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A car park charges $3 for up to 2 hours, $6 for more than 2 and up to 5 hours, and $10 for more than 5 hours. Write an algorithm in pseudocode that inputs the number of hours and outputs the charge.</p><span class="mk">[5]</span><textarea rows="11" class=mono spellcheck=false aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><pre class="cd">OUTPUT "Enter the number of hours"
+INPUT Hours
+IF Hours &lt;= 2
+  THEN
+    Charge ← 3
+  ELSE
+    IF Hours &lt;= 5
+      THEN
+        Charge ← 6
+      ELSE
+        Charge ← 10
+    ENDIF
+ENDIF
+OUTPUT "The charge is $", Charge</pre><ul><li>Hours input&nbsp;[1]</li><li>Condition for up to 2 hours&nbsp;[1]</li><li>Condition for up to 5 hours&nbsp;[1]</li><li>Correct charge in all three cases&nbsp;[1]</li><li>Charge output once, with both IF statements closed&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>Write an algorithm that inputs two numbers and one of the characters + − * or /. Use a <code>CASE</code> statement to calculate and output the answer. Output an error message for any other character.</p><span class="mk">[6]</span><textarea rows="12" class=mono spellcheck=false aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><pre class="cd">INPUT Num1
+INPUT Num2
+INPUT Symbol
+CASE OF Symbol
+    '+' : OUTPUT Num1 + Num2
+    '-' : OUTPUT Num1 - Num2
+    '*' : OUTPUT Num1 * Num2
+    '/' : OUTPUT Num1 / Num2
+    OTHERWISE OUTPUT "Error"
+ENDCASE</pre><ul><li>Three inputs&nbsp;[1]</li><li>CASE OF Symbol … ENDCASE&nbsp;[1]</li><li>Four values listed correctly&nbsp;[1]</li><li>Four correct calculations&nbsp;[1]</li><li>Results output&nbsp;[1]</li><li>OTHERWISE with an error message&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>The variable <code>Score</code> stores a mark. Write pseudocode that outputs “Gold” for 90 or more, “Silver” for 70 to 89, and “Bronze” for less than 70.</p><p class="tm">[4]</p><b>Student’s answer: 2 marks out of 4</b><pre class="cd">IF Score &gt;= 70
+  THEN
+    OUTPUT "Silver"
+  ELSE
+    IF Score &gt;= 90
+      THEN
+        OUTPUT "Gold"
+      ELSE
+        OUTPUT "Bronze"
+    ENDIF
+ENDIF</pre></div><div class="pt"><div class="l"><span>(a)</span><div><p>State the output when <code>Score</code> is 95. Explain why this happens.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>Silver&nbsp;[1]</li><li>95 is greater than 70, so the first condition is true and the second is never tested&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct algorithm.</p></div></div><span class="mk">[4]</span><textarea rows="9" class=mono spellcheck=false aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><pre class="cd">IF Score &gt;= 90
+  THEN
+    OUTPUT "Gold"
+  ELSE
+    IF Score &gt;= 70
+      THEN
+        OUTPUT "Silver"
+      ELSE
+        OUTPUT "Bronze"
+    ENDIF
+ENDIF</pre><ul><li>90 or more tested first&nbsp;[1]</li><li>70 or more tested second&nbsp;[1]</li><li>Correct outputs&nbsp;[1]</li><li>Correct structure with both ENDIFs&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="8.1b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 8.1b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="8.1a.html">Previous unit<strong>8.1a Variables, constants, data types, input and output</strong></a><a class="nx" href="8.1c.html">Next unit<strong>8.1c Iteration</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 8.1b &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — which operator?
+ *
+ * Every item is an English rule with the operator cut out of it. The
+ * distractor that matters is always the neighbouring operator (> for >=),
+ * because that is the error the mark schemes actually show: a condition
+ * that is right everywhere except at the boundary value.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var OPS = ["=", "<", "<=", ">", ">=", "<>"];
+
+  var ITEMS = [
+    { what: "A mark of 50 or more is a pass.",
+      frag: "IF Mark ? 50", a: ">=",
+      why: "“Or more” includes 50, so a student with exactly 50 must pass. > 50 fails them." },
+    { what: "A library allows up to 6 books. Report an error when a member has too many.",
+      frag: "IF Books ? 6", a: ">",
+      why: "“Up to 6” means 6 is allowed, so only 7 and above is an error. >= 6 rejects a legal " +
+        "sixth book." },
+    { what: "Anyone under 18 is a child.",
+      frag: "IF Age ? 18", a: "<",
+      why: "18 is not under 18. <= 18 would make an adult into a child." },
+    { what: "A password must be at least 10 characters.",
+      frag: "IF Length ? 10", a: ">=",
+      why: "“At least 10” means 10 is long enough.",
+      real: "March 2025 Paper 22, where a 9-character password is “only just too short” and a " +
+        "10-character one is “only just at the correct length”" },
+    { what: "Keep asking until the user types the sentinel value −1.",
+      frag: "IF Value ? -1", a: "<>",
+      why: "Carry on while the value is NOT the sentinel. Not equal to is <>, never != and never ~=." },
+    { what: "A temperature above 30 is too hot.",
+      frag: "IF Temperature ? 30", a: ">",
+      why: "“Above” excludes 30, so exactly 30 is not too hot." },
+    { what: "The user must type the letter Y to continue.",
+      frag: "IF Reply ? 'Y'", a: "=",
+      why: "A single value is being matched exactly." },
+    { what: "A discount applies to orders of $100 and over.",
+      frag: "IF Total ? 100", a: ">=",
+      why: "“And over” includes 100 itself." },
+    { what: "Report an error if the input is not blank when it should be empty.",
+      frag: "IF Entry ? \"\"", a: "<>",
+      why: "The empty string is a value like any other, and “not blank” is <> \"\"." },
+    { what: "A score below the pass mark of 40 fails.",
+      frag: "IF Score ? 40", a: "<",
+      why: "“Below 40” excludes 40, which is the pass mark itself." },
+    { what: "A lift may carry no more than 8 people. Refuse a ninth.",
+      frag: "IF People ? 8", a: ">",
+      why: "“No more than 8” allows exactly 8, so only 9 and above is refused." },
+    { what: "Stop when the counter reaches 100.",
+      frag: "IF Counter ? 100", a: ">=",
+      why: "“Reaches” includes 100. = 100 also stops at 100, but misses it if the counter " +
+        "ever steps past — >= is the safe form." },
+    { what: "A height of 1.5 metres or less pays the child fare.",
+      frag: "IF Height ? 1.5", a: "<=",
+      why: "“Or less” includes 1.5 exactly." },
+    { what: "The two values entered must not be the same.",
+      frag: "IF First ? Second", a: "<>",
+      why: "Both sides of a condition may be variables; the operator does not care." },
+  ];
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function restart() {
+    order = shuffle(ITEMS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("op-score").textContent = "Score: 0 / 0";
+    el("op-bar").style.width = "0%";
+    el("op-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("op-what").textContent = "That is all " + ITEMS.length + ".";
+      el("op-frag").textContent = score + " / " + asked;
+      el("op-opts").innerHTML = "";
+      el("op-fb").className = "fb";
+      el("op-next").disabled = true;
+      return;
+    }
+    var it = ITEMS[order[pos]];
+    answered = false;
+    el("op-next").disabled = true;
+    el("op-what").textContent = it.what;
+    el("op-frag").innerHTML = esc(it.frag).replace("?", "<u>?</u>");
+    el("op-fb").className = "fb";
+    var box = el("op-opts");
+    box.innerHTML = "";
+    OPS.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o;
+      b.onclick = function () { pick(o, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = choice === it.a;
+    if (right) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === it.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("op-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (right ? "Yes — " : "") + esc(it.frag.replace("?", it.a)) +
+      "</strong> " + esc(it.why) + (it.real ? " <em>(" + esc(it.real) + ".)</em>" : "");
+    el("op-score").textContent = "Score: " + score + " / " + asked;
+    el("op-bar").style.width = Math.round(asked / ITEMS.length * 100) + "%";
+    el("op-next").disabled = false;
+  }
+
+  el("op-next").onclick = next;
+  el("op-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — what does it output?
+ *
+ * Each item is a whole selection with its input values, and the four
+ * options are the outputs the four plausible readings produce: the right
+ * branch, the other branch, both branches, and nothing at all. Picking
+ * "both" or "nothing" is the diagnosis that the ELSE or the ENDIF has not
+ * landed, so the feedback says which.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  var ITEMS = [
+    { code: "IF Mark >= 50\n  THEN\n    OUTPUT \"Pass\"\n  ELSE\n    OUTPUT \"Fail\"\nENDIF",
+      vals: ["Mark = 50"],
+      opts: ["Pass", "Fail", "Pass then Fail", "nothing"], a: "Pass",
+      why: "50 >= 50 is true, so the THEN branch runs and the ELSE does not. This is the " +
+        "boundary: with > 50 the answer would be Fail." },
+    { code: "IF Mark >= 50\n  THEN\n    OUTPUT \"Pass\"\n  ELSE\n    OUTPUT \"Fail\"\nENDIF",
+      vals: ["Mark = 49"],
+      opts: ["Pass", "Fail", "Pass then Fail", "nothing"], a: "Fail",
+      why: "49 >= 50 is false, so the ELSE branch runs. Exactly one of the two always runs." },
+    { code: "IF Books > 6\n  THEN\n    OUTPUT \"Too many\"\nENDIF",
+      vals: ["Books = 6"],
+      opts: ["Too many", "nothing", "Too many, six times", "an error"], a: "nothing",
+      why: "6 > 6 is false and there is no ELSE, so nothing is output at all. An IF with no ELSE " +
+        "can legitimately do nothing." },
+    { code: "IF Temperature > 30\n  THEN\n    OUTPUT \"Too hot\"\n  ELSE\n    OUTPUT \"Comfortable\"\nENDIF",
+      vals: ["Temperature = 30"],
+      opts: ["Too hot", "Comfortable", "Too hot then Comfortable", "nothing"], a: "Comfortable",
+      why: "“Above 30” excludes 30 itself, so 30 > 30 is false and the ELSE runs." },
+    { code: "IF Age >= 18\n  THEN\n    OUTPUT \"You may vote\"\nENDIF\nOUTPUT \"Thank you\"",
+      vals: ["Age = 15"],
+      opts: ["Thank you", "nothing", "You may vote then Thank you", "You may vote"],
+      a: "Thank you",
+      why: "The last line is AFTER the ENDIF, so it is not part of the IF at all — it runs " +
+        "whatever the condition said. That is sequence, not selection." },
+    { code: "IF Score >= 50\n  THEN\n    IF Score >= 70\n      THEN OUTPUT \"Qualified\"\n" +
+        "      ELSE OUTPUT \"Reserve\"\n    ENDIF\n  ELSE OUTPUT \"Not qualified\"\nENDIF",
+      vals: ["Score = 55"],
+      opts: ["Qualified", "Reserve", "Not qualified", "Reserve then Not qualified"], a: "Reserve",
+      why: "55 >= 50 is true so the outer THEN runs; inside it, 55 >= 70 is false so the inner " +
+        "ELSE runs. The outer ELSE belongs to the outer question and is skipped." },
+    { code: "IF Score >= 50\n  THEN\n    IF Score >= 70\n      THEN OUTPUT \"Qualified\"\n" +
+        "      ELSE OUTPUT \"Reserve\"\n    ENDIF\n  ELSE OUTPUT \"Not qualified\"\nENDIF",
+      vals: ["Score = 42"],
+      opts: ["Reserve", "Not qualified", "nothing", "Not qualified then Reserve"],
+      a: "Not qualified",
+      why: "42 >= 50 is false, so the outer ELSE runs and the whole inner IF is never tested. " +
+        "Four lines of the algorithm do nothing at all." },
+    { code: "CASE OF Move\n  'W' : OUTPUT \"North\"\n  'E' : OUTPUT \"East\"\n" +
+        "  'A' : OUTPUT \"West\"\n  OTHERWISE OUTPUT \"Beep\"\nENDCASE",
+      vals: ["Move = 'E'"],
+      opts: ["East", "East then Beep", "North then East", "Beep"], a: "East",
+      why: "The clauses are tested in order. 'E' matches the second one, its statement runs, and " +
+        "the CASE is complete — the remaining cases are not tested." },
+    { code: "CASE OF Move\n  'W' : OUTPUT \"North\"\n  'E' : OUTPUT \"East\"\n" +
+        "  'A' : OUTPUT \"West\"\n  OTHERWISE OUTPUT \"Beep\"\nENDCASE",
+      vals: ["Move = 'Q'"],
+      opts: ["Beep", "nothing", "North", "an error"], a: "Beep",
+      why: "No listed value matches, so OTHERWISE runs. Without an OTHERWISE the answer would " +
+        "have been nothing." },
+    { code: "CASE OF Day\n  1 : OUTPUT \"Monday\"\n  2 : OUTPUT \"Tuesday\"\n" +
+        "  3 : OUTPUT \"Wednesday\"\nENDCASE",
+      vals: ["Day = 7"],
+      opts: ["nothing", "an error", "Monday", "Wednesday"], a: "nothing",
+      why: "There is no OTHERWISE, so when nothing matches the CASE simply finishes. That is why " +
+        "the published five-mark scheme gives a mark for the OTHERWISE branch." },
+  ];
+
+  var order = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    order = shuffle(ITEMS.map(function (_, i) { return i; }));
+    pos = -1; score = 0; asked = 0;
+    el("run-score").textContent = "Score: 0 / 0";
+    el("run-bar").style.width = "0%";
+    el("run-next").disabled = false;
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= order.length) {
+      el("run-code").innerHTML = '<span class="cap">Finished</span>' +
+        score + " out of " + asked + ".";
+      el("run-vals").innerHTML = "";
+      el("run-opts").innerHTML = "";
+      el("run-fb").className = "fb";
+      el("run-next").disabled = true;
+      return;
+    }
+    var it = ITEMS[order[pos]];
+    answered = false;
+    el("run-next").disabled = true;
+    el("run-code").innerHTML = '<span class="cap">The algorithm</span>' + esc(it.code);
+    el("run-vals").innerHTML = it.vals.map(function (v) {
+      return '<span class="val">' + esc(v) + "</span>";
+    }).join("");
+    el("run-fb").className = "fb";
+    var box = el("run-opts");
+    box.innerHTML = "";
+    shuffle(it.opts.slice()).forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o;
+      b.onclick = function () { pick(o, it, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, it, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var right = choice === it.a;
+    if (right) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === it.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("run-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (right ? "Yes — " : "") + esc(it.a) + ".</strong> " + esc(it.why);
+    el("run-score").textContent = "Score: " + score + " / " + asked;
+    el("run-bar").style.width = Math.round(asked / ITEMS.length * 100) + "%";
+    el("run-next").disabled = false;
+  }
+
+  el("run-next").onclick = next;
+  el("run-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ *
+ * Every answer is a sentence the syllabus or a published mark scheme
+ * uses, so what gets rehearsed here is the wording that earns the mark.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var Q = [
+    { t: "sq", q: "In a sequence, each statement is carried out…",
+      o: ["once, in the order in which it is written",
+        "once, in any order the computer chooses",
+        "repeatedly until a condition is met",
+        "only if a condition is true"],
+      a: 0, why: "That is the syllabus definition, word for word." },
+    { t: "sq", q: "Two programs contain exactly the same four correct lines in a different order. " +
+        "What can you say?",
+      o: ["One of them can still be wrong",
+        "They must both be correct",
+        "They must both be wrong",
+        "Order never affects output"],
+      a: 0, why: "Outputting a total before anything is added to it gives 0. Every statement is " +
+        "correct and the program is still wrong." },
+    { t: "sq", q: "Where does a total have to be set to zero?",
+      o: ["Before the loop", "Inside the loop", "After the loop", "It does not matter"],
+      a: 0, why: "Inside the loop it is wiped on every pass; after the loop it is never used." },
+    { t: "if", q: "Which keyword closes an IF statement?",
+      o: ["ENDIF", "ENDCASE", "NEXT", "ENDWHILE"],
+      a: 0, why: "All three of the others have been printed in place of ENDIF as planted errors " +
+        "in real papers." },
+    { t: "if", q: "In the syllabus's layout, THEN is…",
+      o: ["on its own line, indented two spaces",
+        "on the same line as IF, always",
+        "on the same line as ENDIF",
+        "optional"],
+      a: 0, why: "The syllabus calls THEN a continuation of the IF statement, not a separate one." },
+    { t: "if", q: "How many ENDIFs does an IF … ELSE statement need?",
+      o: ["One", "Two — one for each branch", "None", "One for every statement inside it"],
+      a: 0, why: "ELSE does not get an ENDIF of its own." },
+    { t: "if", q: "The result of a comparison is always of which data type?",
+      o: ["BOOLEAN", "INTEGER", "CHAR", "It depends on what is compared"],
+      a: 0, why: "The syllabus says so in those words: every condition answers TRUE or FALSE." },
+    { t: "if", q: "Which of these is “not equal to” in 0478 pseudocode?",
+      o: ["<>", "!=", "~=", "=/="],
+      a: 0, why: "The other three belong to other languages and earn nothing." },
+    { t: "if", q: "“A mark of 50 or more is a pass.” The condition is…",
+      o: ["Mark >= 50", "Mark > 50", "Mark = 50", "Mark <= 50"],
+      a: 0, why: "“Or more” includes 50, so a student with exactly 50 must pass." },
+    { t: "if", q: "In a nested IF, the inner ENDIF comes…",
+      o: ["before the outer ELSE", "after the outer ENDIF",
+        "after the outer ELSE", "anywhere — it is only layout"],
+      a: 0, why: "The inner IF lives inside the outer THEN branch, so it must be closed before " +
+        "that branch ends." },
+    { t: "if", q: "A condition written as “IF the mark is good” earns…",
+      o: ["nothing — a condition needs an operator",
+        "full marks if the meaning is clear",
+        "one mark of two",
+        "the mark only in the 15-mark question"],
+      a: 0, why: "A condition is a comparison, not an opinion." },
+    { t: "ca", q: "CASE OF is followed by…",
+      o: ["an identifier", "a condition", "a value", "a comparison operator"],
+      a: 0, why: "CASE OF X > 5 is not legal pseudocode — that exact mistake is a planted error " +
+        "in June 2026 Paper 22." },
+    { t: "ca", q: "Which keyword closes a CASE statement?",
+      o: ["ENDCASE", "ENDIF", "OTHERWISE", "ENDSELECT"],
+      a: 0, why: "ENDIF closes an IF. They are not interchangeable, and swapping them is a " +
+        "published error-finding answer." },
+    { t: "ca", q: "Where must OTHERWISE go?",
+      o: ["Last", "First", "Anywhere among the branches", "It is compulsory, immediately after CASE OF"],
+      a: 0, why: "It is optional, but if it is there it must be the last clause." },
+    { t: "ca", q: "A CASE clause matches. What happens to the clauses below it?",
+      o: ["They are not tested at all", "They are all tested too",
+        "They are tested only if they also match", "The program restarts the CASE"],
+      a: 0, why: "The syllabus: “its statement is executed, and the CASE statement is complete… " +
+        "Any remaining cases are not tested.”" },
+    { t: "ca", q: "A grade is A for 70 or more, B for 60–69, C for 50–59. IF or CASE?",
+      o: ["IF — each branch is a range, not a single value",
+        "CASE — one variable is being tested",
+        "Either, they are identical",
+        "CASE, because there are exactly three outcomes"],
+      a: 0, why: "A CASE branch is a single value, so it cannot express “70 or more”." },
+    { t: "ca", q: "A menu offers choices 1, 2, 3 and 4. IF or CASE?",
+      o: ["CASE — one variable against single values",
+        "IF — there are four outcomes",
+        "Neither, use a loop",
+        "CASE, but only if OTHERWISE is left out"],
+      a: 0, why: "One identifier, single values: that is exactly what CASE is for. It is also the " +
+        "published five-mark question from June 2024 Paper 21." },
+    { t: "ca", q: "A CASE statement has no OTHERWISE and nothing matches. What happens?",
+      o: ["Nothing — the CASE simply finishes", "The program stops with an error",
+        "The first branch runs", "The last branch runs"],
+      a: 0, why: "Which is why the published mark scheme gives a whole mark for the OTHERWISE " +
+        "branch." },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(Q.filter(function (q) { return mode === "all" || q.t === mode; }));
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var right = q.o[q.a];
+    shuffle(q.o.slice()).forEach(function (text) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.onclick = function () { pick(text, right, q, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(choice, right, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 1600);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

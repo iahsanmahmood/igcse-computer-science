@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.1a Automated systems</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4A5C78; --topicbg:#EDF0F6;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+
+  /* --- unit 5.3b ---------------------------------------------------- */
+  .pairgrid{display:grid; grid-template-columns:minmax(150px,1fr) 2fr; gap:8px; margin:12px 0 0}
+  .pairgrid .pname{display:flex; align-items:center; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--soft); font-weight:600; color:var(--ink);
+    font-size:14px}
+  .pairgrid .pslot{padding:8px 12px; border:1px dashed var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; min-height:40px; cursor:pointer;
+    color:var(--muted)}
+  .pairgrid .pslot.filled{border-style:solid; color:var(--body)}
+  .pairgrid .pslot.right{border-color:var(--good); background:var(--goodbg); color:var(--body)}
+  .pairgrid .pslot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--body)}
+  .descbank{display:flex; flex-direction:column; gap:6px; margin:12px 0 0}
+  .descbank .d{padding:8px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--white); font-size:13.5px; cursor:pointer; text-align:left;
+    font-family:inherit}
+  .descbank .d.sel{border-color:var(--topic); background:var(--topicbg)}
+  .descbank .d.used{opacity:.42; cursor:default}
+  .marksheet{border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:12px 0 0}
+  .marksheet > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--ink); background:var(--soft2)}
+  .marksheet .ans{padding:12px 16px; font-size:14.5px; font-style:italic; color:var(--body)}
+  .scorerow{display:flex; gap:10px; flex-wrap:wrap; padding:0 16px 14px}
+  .scorerow .sb{padding:7px 16px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:14px; cursor:pointer}
+  .scorerow .sb.right{border-color:var(--good); background:var(--goodbg)}
+  .scorerow .sb.wrong{border-color:var(--bad); background:var(--badbg)}
+  .axes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0}
+  .axes .ax{border:1px solid var(--line); border-radius:8px; padding:9px 12px;
+    font-size:13.5px; background:var(--white)}
+  .axes .ax.p{border-left:4px solid var(--topic)}
+  .axes .ax.f{border-left:4px solid var(--golddk)}
+  .sortrow{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0}
+  .sortrow .sb{padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:13.5px; cursor:pointer}
+  .claim{padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--topic);
+    border-radius:8px; background:var(--white); font-size:14.5px; margin:10px 0 0}
+  .never{opacity:.62}
+  td.never{opacity:.62}
+
+
+  /* --- unit 6.1a ---------------------------------------------------- */
+  .steppick{display:grid; gap:8px; margin:12px 0 0}
+  .steppick .sp{display:grid; grid-template-columns:34px 1fr; gap:12px;
+    align-items:center; border:1.5px solid var(--line); border-radius:9px;
+    padding:10px 13px; background:var(--white); font-size:14px; cursor:pointer;
+    text-align:left; font-family:inherit; color:var(--body)}
+  .steppick .sp b{font-family:var(--fd); font-size:13px;
+    color:#fff; background:var(--mutedbg); border-radius:6px; padding:4px 0;
+    text-align:center}
+  .steppick .sp.on{border-color:var(--topic); background:var(--topicbg)}
+  .steppick .sp.on b{background:var(--topic);color:var(--tfg)}
+  .steppick .sp.right{border-color:var(--good); background:var(--goodbg)}
+  .steppick .sp.right b{background:var(--good);color:#fff}
+  .steppick .sp.wrong{border-color:var(--bad); background:var(--badbg)}
+  .steppick .sp.wrong b{background:var(--bad);color:#fff}
+  .schemebox{border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    margin:12px 0 0; background:var(--white)}
+  .schemebox > h4{margin:0; padding:9px 14px; font-size:13px;
+    letter-spacing:0; text-transform:none; color:var(--ink);
+    background:var(--soft2)}
+  .schemebox ol{margin:0; padding:12px 16px 14px 34px; font-size:14px}
+  .schemebox li{margin:0 0 5px}
+  .tagrow{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 0}
+  .tag{font-family:var(--fd); font-size:13px; letter-spacing:0;
+    text-transform:none; padding:4px 9px; border-radius:5px; color:#fff;
+    background:var(--mutedbg)}
+  .tag.has{background:var(--topic);color:var(--tfg)}
+  .tag.key{background:var(--golddk);color:#fff}
+
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#4A5C78;--q-on:#FFFFFF;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4A5C78;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#AFB7C4;--tint:#273044;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#273044;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#AFB7C4;--q-on:#25304A;--q-fill:#4A5C78;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4A5C78;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#4A5C78;--tint:#E7EAED;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#EBEDF0;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#AFB7C4;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">6.1a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 6 Automated and emerging technologies</p>
+    <h1>Automated systems</h1>
+    <p class="lede">One shape, twelve papers. The mark is in the comparison.</p>
+    <div class="meta"><span>Syllabus 6.1 objectives 1 and 2</span><span>90 minutes</span><span>75 marks in 25 Paper&nbsp;1 papers</span><span>Paper 1</span></div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46V24" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="160" cy="18" r="10" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="88" y="46" width="144" height="112" rx="26" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="108" y="72" width="104" height="40" rx="20" fill="#25304A"/><circle cx="138" cy="92" r="9" fill="#F1DFAE"/><circle cx="182" cy="92" r="9" fill="#F1DFAE"/><path d="M136 134h48" fill="none" stroke="#25304A" stroke-width="5"/><path d="M62 78c-12 16-12 34 0 50M40 64c-22 24-22 54 0 78M258 78c12 16 12 34 0 50M280 64c22 24 22 54 0 78" fill="none" stroke="#25304A" stroke-width="5"/><path d="M124 158v24M196 158v24M104 200h112" fill="none" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and in what shape</span></a></li><li><a href="#sec-define"><i></i><span>What an automated system is</span></a></li><li><a href="#sec-chain"><i></i><span>The chain</span></a></li><li><a href="#sec-schemes"><i></i><span>The twelve schemes</span></a></li><li><a href="#sec-missing"><i></i><span>Which step is missing?</span></a></li><li><a href="#sec-sensors"><i></i><span>Which sensor, and for what</span></a></li><li><a href="#sec-worth"><i></i><span>What an automated system is worth, and what it costs</span></a></li><li><a href="#sec-scenarios"><i></i><span>The seven scenarios</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where every number on this page comes from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things, and the first one is worth more than two thirds of the subtopic on its own.</p>
+  <ol>
+    <li><strong>Describe how a sensor, a microprocessor and an actuator work
+      together</strong> &mdash; in that order, with the comparison in the middle.</li>
+    <li>Write the <span class="term">comparison</span> step in any of the ways the
+      schemes accept, and know that it is never optional.</li>
+    <li>Choose the right <span class="term">sensor</span> for a job and say what it
+      measures.</li>
+    <li>Give the advantages and disadvantages of an automated system <strong>in
+      pairs</strong> &mdash; a point and its matching reason.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The one sentence to take away</span>
+    <p>The sensor measures and the actuator acts. <strong>Only the comparison
+    decides.</strong> An answer with no comparison in it has described a machine, not
+    an automated system &mdash; and that is where most of the marks in this subtopic
+    are lost.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and in what shape</h2>
+  <p class="subtitle">Counted over the 25 Paper&nbsp;1 question papers and the 25
+  mark schemes, 2023&ndash;2026.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the syllabus</th><th>Papers</th><th>Parts</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>All of topic 6</td><td>25 of 25</td><td>82</td><td>219</td></tr>
+        <tr><td>6.1 automated systems (this page)</td><td>14 of 25</td><td>27</td><td>75</td></tr>
+        <tr><td>6.2 robotics</td><td>10 of 25</td><td>20</td><td>40</td></tr>
+        <tr><td>6.3 artificial intelligence</td><td>21 of 25</td><td>35</td><td>104</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Every paper, without exception</span>
+    <p>Topic 6 has been examined in <strong>all 25</strong> of the Paper&nbsp;1 papers
+    in this corpus. Cambridge recommends seven teaching hours for it out of a hundred
+    and thirty; it pays back nearly <strong>nine marks of every seventy-five</strong>.
+    There is no better-paid hour in the syllabus.</p>
+  </div>
+
+  <h3>One question, twelve times over</h3>
+  <p>Of 6.1's 75 marks, <strong>53 are the same question</strong> &mdash; the
+  sensor-microprocessor-actuator chain &mdash; set in twelve different scenarios across twelve different papers.</p>
+  <div id="howmany"></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-define">
+  <h2><span class="num">2</span> What an automated system is</h2>
+  <p class="subtitle">One sentence, one mark, and Cambridge has asked for it in two
+  different subtopics.</p>
+  <div class="codeblock"><span class="cap">November 2024 Paper 13 5(a) &nbsp;[1]</span>(A system) that can perform actions without human intervention</div>
+  <p>June&nbsp;2024 Paper&nbsp;11 8(a) asks &ldquo;State what is meant by the robot
+  being automated&rdquo; and its scheme is <em>the same answer</em>, about a robot:
+  &ldquo;The robot can perform actions without human intervention&rdquo;. Learn the
+  sentence once; it is worth a mark in 6.1 and in 6.2.</p>
+
+  <h3>The three parts</h3>
+  <div id="parts"></div>
+
+  <div class="note bad">
+    <span class="lab">The microprocessor does not move anything</span>
+    <p>It <em>sends a signal</em>. The actuator opens, closes, stops, heats or raises.
+    Writing &ldquo;the microprocessor stops the robot&rdquo; loses the mark for the actuator.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-chain">
+  <h2><span class="num">3</span> The chain</h2>
+  <p class="subtitle">Five steps. Every published scheme is some subset of these, in
+  this order.</p>
+  <div id="chainsteps"></div>
+
+  <div class="note key">
+    <span class="lab">Step 3 is the one that decides the grade</span>
+    <p>The sensor measures. The actuator acts. Neither of them decides anything. The
+    comparison is the only thinking in the whole chain, and it is the step candidates
+    leave out.</p>
+  </div>
+
+  <h3>The comparison, written five ways</h3>
+  <p>All five of these earn the mark. If you learn the first sentence instead of the
+  step, you will not recognise your own answer in the fifth scheme.</p>
+  <div id="comparisons"></div>
+  <div class="note bad">
+    <span class="lab">Three of the twelve never write “compare”</span>
+    <p>November&nbsp;2024 Paper&nbsp;13 writes <em>&ldquo;It analyses the data // It
+    checks if the data is within/out of a range&rdquo;</em>. What every scheme requires
+    is that the reading is checked against something already stored.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>An actuator causes <b>movement</b>. It does not change a message on a screen.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-schemes">
+  <h2><span class="num">4</span> The twelve schemes</h2>
+  <p class="subtitle">Pick a paper. The page reads its scheme and works out which
+  steps it contains.</p>
+
+  <div class="widget">
+    <h3>Practice &mdash; put the steps in the scheme's order</h3>
+    <p class="subtitle">The right answer is different for different papers, because
+    the schemes are. Nothing here stores an answer: the page searches the published
+    mark points.</p>
+    <div class="controls">
+      <label class="fieldlab" for="chain-pick">Paper</label>
+      <select id="chain-pick"></select>
+      <button class="btn primary" id="chain-mark">Mark it</button>
+      <button class="btn ghost" id="chain-clear">Clear</button>
+    </div>
+    <div class="askcard"><p class="ask" id="chain-ask">&nbsp;</p></div>
+    <div class="steppick" id="chain-steps"></div>
+    <div class="fb" id="chain-fb"></div>
+    <div class="schemebox" id="chain-scheme" style="display:none">
+      <h4 id="chain-scheme-head">&nbsp;</h4>
+      <ol id="chain-scheme-list"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-missing">
+  <h2><span class="num">5</span> Which step is missing?</h2>
+  <p class="subtitle">Five candidate answers. The page reads each one and works out
+  for itself which steps it contains.</p>
+  <div class="widget">
+    <div class="askcard"><p class="ask" id="miss-text">&nbsp;</p></div>
+    <div class="tagrow" id="miss-tags"></div>
+    <div class="picks" id="miss-opts"></div>
+    <div class="fb" id="miss-fb"></div>
+    <p class="scoreline" id="miss-score">Answer 1 of 5</p>
+    <div class="controls">
+      <button class="btn" id="miss-next">Next answer</button>
+      <button class="btn ghost" id="miss-restart">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sensors">
+  <h2><span class="num">6</span> Which sensor, and for what</h2>
+  <p class="subtitle">June&nbsp;2024 Paper&nbsp;13 6(c), worth [4] &mdash; four sensors
+  and a use for each, in the scheme's own words.</p>
+  <div id="sensoruses"></div>
+
+  <div class="note warn">
+    <span class="lab">A use says what is measured</span>
+    <p>&ldquo;In a greenhouse&rdquo; is a place, not a use. &ldquo;Checking whether the
+    air is moist enough in a greenhouse&rdquo; is a use.</p>
+  </div>
+
+  <h3>What the papers actually accepted</h3>
+  <div id="sensorpicks"></div>
+  <div class="note bad">
+    <span class="lab">Not every input device is a sensor</span>
+    <p>June&nbsp;2026 Paper&nbsp;11 wanted an <strong>acoustic sensor</strong> for a
+    clapping sound. &ldquo;Sound/noise sensor&rdquo; was marked TV &mdash; too vague
+    &mdash; and &ldquo;microphone&rdquo; was NE, not enough.</p>
+  </div>
+
+  <h3>Why use a sensor at all</h3>
+  <p>June&nbsp;2024 Paper&nbsp;13 6(b) [2]. Every point is a comparison with the
+  alternative, which is a person standing there with a clipboard.</p>
+  <ul id="sensorwhy"></ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-worth">
+  <h2><span class="num">7</span> What an automated system is worth, and what it costs</h2>
+  <p class="subtitle">November&nbsp;2024 Paper&nbsp;13 5(c) and November&nbsp;2023
+  Paper&nbsp;12 11(b) and 11(c).</p>
+
+  <div class="cards">
+    <div class="card good"><h4>Advantages</h4><ul id="pros"></ul></div>
+    <div class="card bad"><h4>Disadvantages</h4><ul id="cons"></ul></div>
+  </div>
+
+  <h3>Two-mark questions are marked in PAIRS</h3>
+  <div class="codeblock"><span class="cap">November 2023 Paper 12 11(b)</span>Two from (for benefit and matching description)</div>
+  <p>&ldquo;Increases safety&rdquo; on its own is one mark of two. The second mark is
+  for the <em>because</em>. This is the same rule as the security solutions in
+  unit&nbsp;5.3b &mdash; a habit, not a fact.</p>
+  <div id="pairs"></div>
+
+  <div class="note bad">
+    <span class="lab">Read who the question is about</span>
+    <p>November&nbsp;2023 Paper&nbsp;12 asks for an advantage <em>to employees</em> and
+    a disadvantage <em>to the company owner</em>. A perfectly good answer about the
+    wrong person earns nothing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-scenarios">
+  <h2><span class="num">8</span> The seven scenarios</h2>
+  <p class="subtitle">Syllabus 6.1 objective 2 lists seven. The papers have used five.</p>
+  <ul id="scenarios"></ul>
+  <div class="note warn">
+    <span class="lab">Two have never been set</span>
+    <p><strong>Lighting</strong> and <strong>science</strong> appear in no Paper&nbsp;1
+    question in four years. They are on the syllabus, so they could be asked tomorrow
+    &mdash; but agriculture leads by a wide margin, then transport, then industry.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">9</span> Where this topic loses marks</h2>
+  <ol id="loses"></ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">No notes. Keep going until you get a clean run.</p>
+  <div class="widget">
+    <div class="askcard"><p class="drillq" id="drill-q">&nbsp;</p></div>
+    <div class="opts" id="drill-opts"></div>
+    <div class="fb" id="drill-feedback"></div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+    <div class="controls"><button class="btn ghost" id="drill-restart">Start again</button></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">11</span> Glossary</h2>
+  <div class="glossary">
+    <p><span class="term">actuator</span> &mdash; the part that acts on the physical
+    world: it opens, closes, stops, heats or raises. It does what the microprocessor's
+    signal tells it to.</p>
+    <p><span class="term">automated system</span> &mdash; a system that can perform
+    actions without human intervention.</p>
+    <p><span class="term">analogue to digital conversion</span> &mdash; turning a
+    continuously varying reading into a number the microprocessor can use. Needed only
+    where the question says the sensor's data is analogue.</p>
+    <p><span class="term">flow sensor</span> &mdash; measures the amount of liquid, gas
+    or steam flowing through an environment.</p>
+    <p><span class="term">microprocessor</span> &mdash; compares the reading with a
+    stored value and sends a signal when something must change. It decides; it does not
+    move anything.</p>
+    <p><span class="term">sensor</span> &mdash; measures one physical quantity and sends
+    the reading continuously to the microprocessor.</p>
+    <p><span class="term">stored value</span> &mdash; also called a preset value: the
+    number the reading is compared against. Without one there is nothing to decide.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where every number on this page comes from</h2>
+  <p class="subtitle">The 25 Paper&nbsp;1 question papers and 25 mark schemes for
+  2023&ndash;2026 (papers 11, 12 and 13; the March series sits paper 12 only).</p>
+  <ul>
+    <li><strong>The inventory</strong> &mdash; every part of every paper whose own
+      question asks about an automated system, a robot or artificial intelligence,
+      counted at its full mark allocation and split by what the imperative asks about.</li>
+    <li><strong>The twelve chains</strong> &mdash; listed in section 4, each with its
+      paper and question number.</li>
+    <li><strong>The definition</strong> &mdash; November 2024 Paper 13 5(a) [1]; the
+      robot form, June 2024 Paper 11 8(a) [1].</li>
+    <li><strong>Sensors and their uses</strong> &mdash; June 2024 Paper 13 6(c) [4];
+      why use one, 6(b) [2]; the flow sensor, November 2023 Paper 12 11(a) [1].</li>
+    <li><strong>Which sensor</strong> &mdash; June 2026 Paper 11 7(a) and 7(b);
+      March 2025 Paper 12 4(a)(i); June 2023 Paper 11 5(a).</li>
+    <li><strong>Advantages and disadvantages</strong> &mdash; November 2024 Paper 13
+      5(c) [2]; the paired form, November 2023 Paper 12 11(b) and 11(c) [2] each.</li>
+  </ul>
+</section><div id="cs-wq" data-code="6.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 31 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State the role of a sensor, a microprocessor and an actuator in an automated system.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A sensor measures a physical property and sends data&nbsp;[1]</li><li>A microprocessor compares the data with stored values and makes a decision&nbsp;[1]</li><li>An actuator causes a movement or an action&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which part of an automated system compares a reading with a stored value.</p><div class="o2"><label class="op"><b>A</b><span>Actuator</span><input type="checkbox"></label><label class="op"><b>B</b><span>Converter</span><input type="checkbox"></label><label class="op"><b>C</b><span>Microprocessor</span><input type="checkbox"></label><label class="op"><b>D</b><span>Sensor</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Complete the paragraph. Use words from the list. Not all of the words are needed.</p><p class="wl">actuator &nbsp;·&nbsp; compares &nbsp;·&nbsp; data &nbsp;·&nbsp; digital &nbsp;·&nbsp; ends &nbsp;·&nbsp; register &nbsp;·&nbsp; repeats &nbsp;·&nbsp; signal</p><p class="cz">A temperature sensor in a greenhouse sends <input class="gp" autocomplete="off" aria-label="Question 3, gap 1"> to a microprocessor all the time. The data is converted from analogue to <input class="gp" autocomplete="off" aria-label="Question 3, gap 2">. The microprocessor <input class="gp" autocomplete="off" aria-label="Question 3, gap 3"> it with a stored value. If the temperature is too low, the microprocessor sends a <input class="gp" autocomplete="off" aria-label="Question 3, gap 4"> to an <input class="gp" autocomplete="off" aria-label="Question 3, gap 5">, which turns on the heater. The whole process <input class="gp" autocomplete="off" aria-label="Question 3, gap 6">.</p><span class="mk">[6]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: data, digital, compares, signal, actuator, repeats. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Complete the table. Name one suitable sensor for each system, and state what the actuator does.</p><div class="scroll"><table class=""><tr><th>Automated system</th><th>Sensor</th><th>What the actuator does</th></tr><tr><td>Watering a field when the soil is dry</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>Opening the door of a hospital</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>For example:</p><ul><li>Moisture&nbsp;[1]; opens a valve so that water flows&nbsp;[1]</li><li>Proximity, or infra-red&nbsp;[1]; opens the door&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A farm has a water tank for its animals. The tank must fill automatically when the water is low, and stop when it is full. Describe how a sensor, a microprocessor and an actuator are used.</p><span class="mk">[6]</span><textarea rows="8" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>Any six from:</p><ul><li>A level sensor sends data to the microprocessor all the time&nbsp;[1]</li><li>The data is converted from analogue to digital&nbsp;[1]</li><li>The microprocessor compares the data with the stored values&nbsp;[1]</li><li>If the level is too low, a signal is sent to an actuator&nbsp;[1]</li><li>The actuator opens a valve to fill the tank&nbsp;[1]</li><li>If the tank is full, a signal is sent to close the valve&nbsp;[1]</li><li>The process repeats&nbsp;[1]</li></ul><div class="self" data-m="6" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A mining company replaces its truck drivers with trucks that drive themselves. Explain <b>one</b> advantage and <b>one</b> disadvantage to the company.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>One mark for each point and one for each reason. For example:</p><ul><li>Advantage: the trucks can work day and night&nbsp;[1], so more material is moved&nbsp;[1]</li><li>Advantage: there are no drivers in a dangerous place&nbsp;[1], so fewer people are hurt&nbsp;[1]</li><li>Disadvantage: the trucks are expensive to buy and maintain&nbsp;[1], so the company needs a lot of money at the start&nbsp;[1]</li><li>Disadvantage: if the system fails&nbsp;[1], the work stops until it is repaired&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>An air conditioner turns on when the temperature of a room is above 25 °C. Describe how the system works.</p><p class="tm">[5]</p><b>Student’s answer: 0 marks out of 5</b><p class="sa">“The sensor checks if it is above 25. If it is, the sensor turns on the air conditioner.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe the <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><ul><li>The microprocessor compares the temperature with 25, not the sensor&nbsp;[1]</li><li>An actuator turns on the air conditioner, not the sensor&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all five marks.</p></div></div><span class="mk">[5]</span><textarea rows="6" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><p>Any five from:</p><ul><li>A temperature sensor sends data to the microprocessor all the time&nbsp;[1]</li><li>The data is converted from analogue to digital&nbsp;[1]</li><li>The microprocessor compares it with the stored value of 25&nbsp;[1]</li><li>If it is higher, a signal is sent to an actuator&nbsp;[1]</li><li>The actuator turns on the air conditioner&nbsp;[1]</li><li>The process repeats&nbsp;[1]</li></ul><div class="self" data-m="5" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="6.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 6.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="5.3b.html">Previous unit<strong>5.3b Cyber security: the solutions</strong></a><a class="nx" href="6.2a.html">Next unit<strong>6.2a Robotics</strong></a></nav></div>
+
+</div>
+
+<script>
+
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+  return out;
+}());
+/* THE #fixed=1 HOOK. With it the page never shuffles, so a checker can drive
+ * every widget deterministically. Without it each student gets a different
+ * order. The hook is read once, here, and nowhere else. */
+function shuffle(x) {
+  if (HASH.fixed) return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function low(s) { return String(s).toLowerCase(); }
+
+
+/* ------------------------------------------------------------------
+ * THE TWELVE PUBLISHED CHAINS. Every mark point below is verbatim from
+ * the mark scheme named beside it.
+ * ---------------------------------------------------------------- */
+var CHAINS = [
+  { id: "bowl",
+    paper: "June 2023 Paper 11",
+    q: "5(b)",
+    marks: 6,
+    scene: "A pet's water bowl refilled automatically.",
+    ask: "Describe how the sensor and the microprocessor are used to automatically refill the water bowl.",
+    points: ["Sensor continually sends digitised data to microprocessor", "Microprocessor compares data to stored value(s)", "If value is outside range / matches microprocessor sends signal to release water to refill water bowl", "... bowl filled by set amount // bowl filled for certain time", "Actuator used to release water", "Whole process repeats until turned off/stopped"] },
+  { id: "seed",
+    paper: "June 2024 Paper 11",
+    q: "8(c)",
+    marks: 6,
+    scene: "A seed-planting robot that stops at a fence.",
+    ask: "Explain how the robot uses the sensors and the microprocessor to know when it reaches a fence.",
+    points: ["A proximity sensor is used", "The sensor continuously sends digitised data to the microprocessor", "The microprocessor compares the data to a stored value/range of values", "If the value is within the range/matches the robot continues planting", "If the value is above/below/outside the range a signal is sent by the microprocessor to turn/stop the robot", "... using an actuator to turn/stop the robot", "This process repeats until the robot is turned off"] },
+  { id: "turn",
+    paper: "March 2023 Paper 12",
+    q: "6(c)",
+    marks: 7,
+    scene: "A robot that turns when an object is within 10 cm.",
+    ask: "Describe how the sensor and the microprocessor are used to make the robot turn.",
+    points: ["Uses an infra-red/proximity sensor", "Sensor continuously sends the digitised value/reading/distance to the microprocessor", "Microprocessor compares the data/signal to the stored value of 10(cm)", "If the data/signal is greater than the stored value/10 ...", "...a signal is sent to make the robot move forward", "If the data/signal is less than or equal to the stored value/10 ...", "...a signal is sent to make robot turn", "An actuator is used to make the robot turn/move forward", "The whole process repeats continuously until turned off/stopped"] },
+  { id: "tractor",
+    paper: "March 2024 Paper 12",
+    q: "6(b)(i)",
+    marks: 5,
+    scene: "A self-driving tractor that stops for a person.",
+    ask: "Explain how an infra-red sensor, microprocessor and actuator can be used to stop the self-driving tractor if a person is detected within 3 metres.",
+    points: ["Sensor continuously sends the digitised value / reading / distance to the microprocessor", "Microprocessor compares the data / signal to the stored data of a person and distance of 3m", "If the data / signal is less than (or equal to) a person and within 3m", "...a signal is sent to actuator to make the tractor stop / apply the brakes", "If the data/signal is greater than 3m no action is taken", "If stopped and data/signal is not a person and/or more than 3m a signal is sent to actuator to make the tractor start", "The whole process repeats until turned off"] },
+  { id: "door",
+    paper: "November 2023 Paper 12",
+    q: "7(b)",
+    marks: 6,
+    scene: "A train door that will not close on a passenger.",
+    ask: "Explain how the system checks the doorway is clear and closes the door.",
+    points: ["Proximity/infrared/pressure sensor used", "Sensor continually sends digitised data to microprocessor // When driver pushes button, sensor sends digitised data to the microprocessor", "Microprocessor compares data to stored value(s)", "If in range/out of range/matches, microprocessor sends signal to close the door", "Actuator used to close door", "If not in range/out of range/does not match door will not close //", "If not in range/out of range/does not match actuator not activated/signal not sent as passenger in door //", "If not in range/out of range/does not match a timer is set to check again //", "If not in range/out of range/does not match a signal is sent to alert the driver/output a message", "This process repeats until the door can close"] },
+  { id: "animal",
+    paper: "June 2026 Paper 11",
+    q: "7(c)(ii)",
+    marks: 3,
+    scene: "A robot animal that stops 10 cm from an object.",
+    ask: "Describe how the microprocessor uses the data from the sensor to stop the robot animal when an object is less than 10 cm away.",
+    points: ["The microprocessor/it compares the received data/data sent to the stored value/preset value (of 10)", "If the data/value received is less than 10, (the microprocessor) sends a signal to stop the robot", "(The signal is sent) to an actuator that is used to stop the robot"] },
+  { id: "room",
+    paper: "November 2025 Paper 13",
+    q: "1(e)(ii)",
+    marks: 3,
+    scene: "A room held at a constant temperature.",
+    ask: "Explain how the microprocessor keeps the temperature of the room at a constant level.",
+    points: ["Microprocessor compares the value from the sensor to a stored value", "If the values do not match, the microprocessor sends a signal to increase or decrease the temperature", "If the values match, no action is taken"] },
+  { id: "atm",
+    paper: "March 2025 Paper 12",
+    q: "4(a)(ii)",
+    marks: 3,
+    scene: "An ATM that welcomes a person within 1 m.",
+    ask: "Describe the role of the microprocessor in detecting the person.",
+    points: ["Receive digital data continually from the sensor", "Uses sensor data to calculate distance to person", "Compares calculated/sensor data to stored data/1m", "... if data/comparison indicates person is within 1m, it sends signal to display welcome message on screen"] },
+  { id: "plough",
+    paper: "November 2024 Paper 13",
+    q: "5(b)",
+    marks: 3,
+    scene: "An automated plough.",
+    ask: "Describe the role of the microprocessor in this process.",
+    points: ["It receives data from the sensor", "It analyses the data // It checks if the data is within/out of a range //", "It sends signals to trigger actions based on the data"] },
+  { id: "weather",
+    paper: "June 2025 Paper 13",
+    q: "6(c)(i)",
+    marks: 3,
+    scene: "A weather station that raises an alert above 40.",
+    ask: "Explain how the alert is triggered.",
+    points: ["A microprocessor is used.", "Microprocessor received data from the sensor.", "Microprocessor compares data against preset data of 40.", "If the data is greater than 40 the microprocessor sends a signal to trigger the alert."] },
+  { id: "barrier",
+    paper: "November 2023 Paper 11",
+    q: "2(e)",
+    marks: 4,
+    scene: "A car-park barrier raised for a paid ticket.",
+    ask: "Describe the role of the microprocessor in the system and how it checks whether the parking cost has been paid.",
+    points: ["Compares the ticket number received to stored data", "... that is a database/file of ticket numbers", "... checks the ticket number is listed as paid", "If the data matches/cost is paid it sends a signal to raise the barrier", "If the data does not match/cost is not paid, the barrier remains down"] },
+  { id: "drone",
+    paper: "March 2026 Paper 12",
+    q: "3(b)(iii)",
+    marks: 4,
+    scene: "A drone that stops before it hits an object.",
+    ask: "Describe how the sensor and the microprocessor stop the drone before it hits an object.",
+    points: ["Sensor continually sends digitised data to the microprocessor", "Microprocessor compares the data to the stored distance", "If the distance is too small, the microprocessor sends a signal to stop the drone", "If it is not, the drone continues", "Actuator used to stop or turn the drone", "Whole process repeats until the drone lands or is turned off"] }
+];
+
+/* ------------------------------------------------------------------
+ * THE ENGINE: the page works out the shape of a scheme by reading it.
+ *
+ * Nothing stores "this paper's answer is 1-2-3-4-5". Each of the five
+ * steps is recognised by what the schemes actually write, and the
+ * recogniser is run over the published mark points. Three of the twelve * schemes have no conversion step, two never mention an actuator, and
+ * one never uses the word "compare" — so the right answer genuinely
+ * changes from paper to paper. Take a mark point out of a scheme above
+ * and the widget's answer moves with it.
+ * ---------------------------------------------------------------- */
+var STEPS = [
+  { id: "sense", name: "The sensor sends its reading to the microprocessor",
+    rx: /sensor\b[^.]{0,45}\bsends|sends?[^.]{0,40}\bto the microprocessor|receives? (?:digital )?data (?:continually )?from the sensor|received data from the sensor|sensor is used|sensor used|proximity sensor|infra-red\/proximity/i },
+  { id: "convert", name: "The reading is converted from analogue to digital",
+    rx: /digitis|digital data|digitised/i },
+  { id: "compare", name: "The microprocessor COMPARES it with a stored value",
+    rx: /compare|analyses the data|checks if the data is (?:within|out)/i },
+  { id: "act", name: "A signal is sent to an actuator, which acts",
+    rx: /actuator|sends? a signal|signal is sent|sends signal/i },
+  { id: "repeat", name: "The process repeats until the system is turned off",
+    rx: /process repeats|repeats (?:until|continuously)/i }
+];
+
+function shapeOf(chain) {
+  /* which steps this scheme contains, and where each one first appears */
+  var out = [];
+  STEPS.forEach(function (st) {
+    for (var i = 0; i < chain.points.length; i += 1) {
+      if (st.rx.test(chain.points[i])) { out.push({ id: st.id, at: i }); return; }
+    }
+  });
+  out.sort(function (a, b) { return a.at - b.at; });
+  return out;
+}
+
+/* ------------------------------------------------------------------ 1 */
+el("howmany").innerHTML = '<div class="tablewrap"><table>' +
+  "<thead><tr><th>Paper</th><th>Marks</th><th>What it controls</th></tr></thead><tbody>" +
+  CHAINS.map(function (c) {
+    return "<tr><td>" + esc(c.paper) + " " + esc(c.q) + "</td><td>" + c.marks +
+      "</td><td>" + esc(c.scene) + "</td></tr>";
+  }).join("") + "</tbody></table></div>";
+
+/* ------------------------------------------------------------------ 2 */
+var PARTS = [
+  ["Sensor", "Measures one physical quantity and sends the reading to the " +
+    "microprocessor, continuously."],
+  ["Microprocessor", "Compares the reading with a stored value and decides " +
+    "whether anything must change."],
+  ["Actuator", "Receives the signal and does the physical thing \u2014 opens, " +
+    "closes, stops, heats, raises."]
+];
+el("parts").innerHTML = '<div class="mps">' + PARTS.map(function (p) {
+  return '<div class="mp"><b>' + esc(p[0].toUpperCase()) + "</b><span>" +
+    esc(p[1]) + "</span></div>";
+}).join("") + "</div>";
+
+/* ------------------------------------------------------------------ 3 */
+el("chainsteps").innerHTML = '<div class="chain">' + STEPS.map(function (s, i) {
+  var note = {
+    sense: "continuously \u2014 not once, and not when asked",
+    convert: "only where the paper says the data is analogue",
+    compare: "the step that decides the grade, and the one most often missing",
+    act: "the actuator does the physical thing, not the microprocessor",
+    repeat: "a system that checks once is not an automated system"
+  }[s.id];
+  return (i ? '<span class="link"></span>' : "") +
+    '<div class="step"><b>' + (i + 1) + '</b><span class="t">' + esc(s.name) +
+    '<br><span style="color:var(--muted);font-size:13px">' + esc(note) +
+    "</span></span></div>";
+}).join("") + "</div>";
+
+var COMPARISONS = [
+  ["June 2023 Paper 11", "Microprocessor compares data to stored value(s)"],
+  ["March 2023 Paper 12", "Microprocessor compares the data/signal to the stored value of 10(cm)"],
+  ["March 2025 Paper 12", "Compares calculated/sensor data to stored data/1m"],
+  ["June 2026 Paper 11", "The microprocessor/it compares the received data/data sent to the stored value/preset value (of 10)"],
+  ["November 2024 Paper 13", "It analyses the data // It checks if the data is within/out of a range"]
+];
+el("comparisons").innerHTML = '<div class="mps">' + COMPARISONS.map(function (c) {
+  return '<div class="mp"><b>' + esc(c[0].replace("November", "Nov").replace("Paper ", "P")) +
+    "</b><span>&ldquo;" + esc(c[1]) + "&rdquo;</span></div>";
+}).join("") + "</div>";
+
+/* ------------------------------------------------------------------ 4
+ * THE ORDERING WIDGET, driven by shapeOf(). */
+(function chainWidget() {
+  var sel = el("chain-pick");
+  sel.innerHTML = CHAINS.map(function (c, i) {
+    return '<option value="' + i + '">' + esc(c.paper + " " + c.q + " \u2014 " + c.scene) +
+      "</option>";
+  }).join("");
+  var order = [];
+
+  function current() { return CHAINS[+sel.value || 0]; }
+
+  function draw() {
+    var c = current();
+    el("chain-ask").textContent = c.ask + "  [" + c.marks + "]";
+    el("chain-scheme").style.display = "none";
+    el("chain-fb").className = "fb";
+    order = [];
+    el("chain-steps").innerHTML = STEPS.map(function (s) {
+      return '<button class="sp" data-id="' + s.id + '"><b>&middot;</b><span>' +
+        esc(s.name) + "</span></button>";
+    }).join("");
+  }
+
+  el("chain-steps").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".sp");
+    if (!b || b.classList.contains("right") || b.classList.contains("wrong")) return;
+    var id = b.getAttribute("data-id");
+    var at = order.indexOf(id);
+    if (at >= 0) { order.splice(at, 1); } else { order.push(id); }
+    el("chain-steps").querySelectorAll(".sp").forEach(function (x) {
+      var i = order.indexOf(x.getAttribute("data-id"));
+      x.classList.toggle("on", i >= 0);
+      x.querySelector("b").textContent = i >= 0 ? String(i + 1) : "\u00b7";
+    });
+  });
+
+  el("chain-mark").addEventListener("click", function () {
+    var c = current();
+    var want = shapeOf(c).map(function (s) { return s.id; });
+    var fb = el("chain-fb");
+    el("chain-steps").querySelectorAll(".sp").forEach(function (x) {
+      var id = x.getAttribute("data-id");
+      var mine = order.indexOf(id), theirs = want.indexOf(id);
+      x.classList.remove("on");
+      if (mine === theirs) { x.classList.add("right"); }
+      else { x.classList.add("wrong"); }
+      x.querySelector("b").textContent = theirs >= 0 ? String(theirs + 1) : "\u2014";
+    });
+    var right = want.length === order.length && want.every(function (id, i) {
+      return order[i] === id;
+    });
+    var missing = want.filter(function (id) { return order.indexOf(id) < 0; });
+    fb.className = "fb show";
+    fb.innerHTML = right
+      ? '<div class="note good"><span class="lab">Correct</span><p>That is this ' +
+        "scheme's order, and you left out the steps it does not pay for.</p></div>"
+      : '<div class="note bad"><span class="lab">Not this scheme</span><p>' +
+        (missing.length
+          ? "You left out: <strong>" + missing.map(function (id) {
+              return esc(STEPS.filter(function (s) { return s.id === id; })[0].name);
+            }).join("</strong>; <strong>") + "</strong>. "
+          : "") +
+        "This scheme has " + want.length + " of the five steps, in the order shown " +
+        "against each one.</p></div>";
+    el("chain-scheme").style.display = "";
+    el("chain-scheme-head").textContent = c.paper + " " + c.q + "  [" + c.marks + "]";
+    el("chain-scheme-list").innerHTML = c.points.map(function (p) {
+      return "<li>" + esc(p) + "</li>";
+    }).join("");
+  });
+
+  el("chain-clear").addEventListener("click", draw);
+  sel.addEventListener("change", draw);
+  draw();
+}());
+
+/* ------------------------------------------------------------------ 5
+ * WHICH STEP IS MISSING — the page reads the candidate's own sentence
+ * with the same recogniser it reads a mark scheme with. */
+var ANSWERS = [
+  { text: "The sensor sends data to the microprocessor, which sends a signal to " +
+      "the actuator to stop the robot.", missing: "compare" },
+  { text: "The sensor sends readings to the microprocessor. It compares them with " +
+      "a stored value. If they are out of range it decides to stop the robot.",
+    missing: "act" },
+  { text: "The sensor continuously sends digitised data. The microprocessor " +
+      "compares it with a stored value and sends a signal to the actuator to close " +
+      "the door.", missing: "repeat" },
+  { text: "The microprocessor compares the value with the stored value and sends a " +
+      "signal to the actuator. This repeats until it is switched off.",
+    missing: "sense" },
+  { text: "The sensor continuously sends digitised readings to the microprocessor, " +
+      "which compares them with a stored value and signals an actuator to act. " +
+      "This repeats until the system is turned off.", missing: "none" }
+];
+(function missing() {
+  var at = 0;
+  function draw() {
+    var a = ANSWERS[at];
+    el("miss-text").textContent = "\u201c" + a.text + "\u201d";
+    /* the tags are WORKED OUT, not stored: the recogniser is run over the
+     * candidate's own sentence exactly as it is run over a mark scheme */
+    var has = STEPS.filter(function (s) { return s.rx.test(a.text); })
+      .map(function (s) { return s.id; });
+    el("miss-tags").innerHTML = STEPS.map(function (s) {
+      return '<span class="tag' + (has.indexOf(s.id) >= 0 ? " has" : "") +
+        '">' + esc(s.id) + "</span>";
+    }).join("");
+    el("miss-opts").innerHTML = STEPS.map(function (s) {
+      return '<button class="pick" data-id="' + s.id + '">' + esc(s.name) + "</button>";
+    }).join("") + '<button class="pick" data-id="none">Nothing \u2014 it is complete</button>';
+    el("miss-fb").className = "fb";
+    el("miss-score").textContent = "Answer " + (at + 1) + " of " + ANSWERS.length;
+  }
+  el("miss-opts").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".pick");
+    if (!b) return;
+    var a = ANSWERS[at];
+    var has = STEPS.filter(function (s) { return s.rx.test(a.text); })
+      .map(function (s) { return s.id; });
+    var gone = STEPS.filter(function (s) { return has.indexOf(s.id) < 0; })
+      .map(function (s) { return s.id; });
+    /* "convert" never counts as the missing step on its own: it is optional */
+    gone = gone.filter(function (id) { return id !== "convert"; });
+    var want = gone.length ? gone[0] : "none";
+    var got = b.getAttribute("data-id");
+    el("miss-opts").querySelectorAll(".pick").forEach(function (x) {
+      var id = x.getAttribute("data-id");
+      if (id === want) x.classList.add("right");
+      else if (id === got) x.classList.add("wrong");
+    });
+    var fb = el("miss-fb");
+    fb.className = "fb show";
+    fb.innerHTML = got === want
+      ? '<div class="note good"><span class="lab">Yes</span><p>' +
+        (want === "none" ? "Nothing is missing \u2014 that answer has the whole chain."
+          : "The answer never " + ({
+              sense: "says where the data comes from",
+              compare: "compares the reading with anything",
+              act: "reaches an actuator",
+              repeat: "says the process repeats"
+            }[want]) + ".") + "</p></div>"
+      : '<div class="note bad"><span class="lab">Not quite</span><p>The step this ' +
+        "answer is missing is <strong>" + esc(want) + "</strong>.</p></div>";
+  });
+  el("miss-next").addEventListener("click", function () {
+    at = (at + 1) % ANSWERS.length; draw();
+  });
+  el("miss-restart").addEventListener("click", function () { at = 0; draw(); });
+  draw();
+}());
+
+/* ------------------------------------------------------------------ 6 */
+var SENSOR_USES = [
+  ["Temperature", "Checking whether the water in a kettle is boiling",
+    "Monitoring the temperature in a room that is climate controlled"],
+  ["Humidity", "Checking whether the air is dry enough in a spray-painting garage",
+    "Checking whether the air is moist enough in a greenhouse"],
+  ["Infra-red", "Detecting motion in a room for a security system",
+    "Detecting whether a person is approaching automatic doors"],
+  ["Magnetic field", "Counting vehicles that cross a bridge",
+    "Monitoring vehicles that enter a car park"]
+];
+el("sensoruses").innerHTML = '<div class="tablewrap"><table>' +
+  "<thead><tr><th>Type of sensor</th><th>Uses the scheme accepted</th></tr></thead><tbody>" +
+  SENSOR_USES.map(function (r) {
+    return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "<br>" + esc(r[2]) +
+      "</td></tr>";
+  }).join("") + "</tbody></table></div>";
+
+var SENSOR_PICKS = [
+  ["A clapping sound", "Acoustic sensor. \u201cSound/noise sensor\u201d was too vague and " +
+    "\u201cmicrophone\u201d was not enough.", "June 2026 Paper 11 7(a)"],
+  ["An object nearby", "Proximity, infrared, light or magnetic field.",
+    "June 2026 Paper 11 7(b)"],
+  ["A person at an ATM", "Infra-red or proximity.", "March 2025 Paper 12 4(a)(i)"],
+  ["A water bowl", "Level, pressure or moisture.", "June 2023 Paper 11 5(a)"],
+  ["What a flow sensor measures", "The amount of liquid/gas/steam flowing/moving " +
+    "through an environment.", "November 2023 Paper 12 11(a)"]
+];
+el("sensorpicks").innerHTML = '<div class="mps">' + SENSOR_PICKS.map(function (r) {
+  return '<div class="mp"><b>' + esc(r[0].toUpperCase()) + "</b><span>" + esc(r[1]) +
+    ' <span style="color:var(--muted)">' + esc(r[2]) + "</span></span></div>";
+}).join("") + "</div>";
+
+var SENSOR_WHY = [
+  "Data can be collected without human intervention",
+  "Gathers data faster than a human",
+  "It will be accurate at taking readings",
+  "It can take readings continuously (24/7)",
+  "It can take readings in dangerous environments"
+];
+el("sensorwhy").innerHTML = SENSOR_WHY.map(function (t) {
+  return "<li>" + esc(t) + "</li>";
+}).join("");
+
+/* ------------------------------------------------------------------ 7 */
+var PROS = [
+  "It stops the farmer having to handle heavy equipment",
+  "It frees the farmer up to do other jobs",
+  "It doesn't need to take breaks // Can work 24/7",
+  "It can perform boring repetitive tasks",
+  "Can save money on labour costs",
+  "May be more accurate at ploughing/planting",
+  "May be more efficient than the farmer at ploughing"
+];
+var CONS = [
+  "High set-up/installation costs",
+  "Utility/maintenance/repair costs",
+  "Deskilling of the workforce",
+  "Employees will need training",
+  "Equipment will break/need updating"
+];
+el("pros").innerHTML = PROS.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+el("cons").innerHTML = CONS.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+
+var PAIRS = [
+  ["Safety", "Increases safety",
+    "...meaning that workers do not need to go into dangerous areas to collect " +
+    "data/make checks/do dangerous tasks"],
+  ["Jobs", "Can increase jobs/skills",
+    "...as employees are needed to learn/maintain the equipment"],
+  ["Repetition", "No need to do repetitive tasks",
+    "... so, they can use their time on other/more skilled tasks"],
+  ["Set-up cost", "High set-up/installation costs",
+    "... it would mean the company need to find a lot of money up front to pay for " +
+    "the equipment // employees will need training"],
+  ["Running cost", "Utility/maintenance/repair costs",
+    "... increase in bills such as electricity // skilled employees will be required " +
+    "to maintain the system // equipment will break/need updating"],
+  ["Deskilling", "Deskilling of the workforce",
+    "... may mean that workers will no longer have the skills for some of the " +
+    "manufacturing jobs, should the equipment break"]
+];
+el("pairs").innerHTML = '<div class="mps">' + PAIRS.map(function (p) {
+  return '<div class="mp"><b>' + esc(p[0].toUpperCase()) + "</b><span>&ldquo;" +
+    esc(p[1]) + "&rdquo; &nbsp;&middot;&nbsp; " + esc(p[2]) + "</span></div>";
+}).join("") + "</div>";
+
+/* ------------------------------------------------------------------ 8 */
+var SCENARIOS = [
+  ["industry", true], ["transport", true], ["agriculture", true],
+  ["weather", true], ["gaming", true], ["lighting", false], ["science", false]
+];
+el("scenarios").innerHTML = SCENARIOS.map(function (s) {
+  return "<li" + (s[1] ? "" : ' class="never"') + "><strong>" + esc(s[0]) +
+    "</strong>" + (s[1] ? "" : " &mdash; <em>never set</em>") + "</li>";
+}).join("");
+
+/* ------------------------------------------------------------------ 9 */
+var LOSES = [
+  "Leaving out the COMPARISON. The sensor measures and the actuator acts; only the " +
+    "comparison decides. No comparison, no system.",
+  "Saying the microprocessor does the physical thing. It sends a signal; an ACTUATOR " +
+    "opens, closes, stops or heats.",
+  "Describing only the branch where the condition is met. \u201cIf greater than 3m, no " +
+    "action is taken\u201d is a mark of its own.",
+  "Forgetting that it repeats. A system that checks once is not automated.",
+  "Giving half a pair. \u201cIncreases safety\u201d scores one of two without its because."
+];
+el("loses").innerHTML = LOSES.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+
+/* ------------------------------------------------------------------ 10 */
+var DRILL = [
+  { q: "Which part of an automated system decides whether anything must change?",
+    a: "The microprocessor",
+    wrong: ["The sensor", "The actuator", "The stored value"] },
+  { q: "How often does a sensor send its reading?",
+    a: "Continuously",
+    wrong: ["Once, at the start", "Only when the microprocessor asks",
+      "Once a second"] },
+  { q: "The microprocessor decides the reading is out of range. What happens next?",
+    a: "It sends a signal to an actuator",
+    wrong: ["It moves the machine itself", "It converts the data to digital",
+      "It stores the reading"] },
+  { q: "What is an automated system?",
+    a: "A system that can perform actions without human intervention",
+    wrong: ["A system with a microprocessor in it",
+      "A system that uses sensors", "A system that cannot be reprogrammed"] },
+  { q: "What does a flow sensor measure?",
+    a: "Amount of liquid/gas/steam flowing/moving through an environment",
+    wrong: ["The speed of a moving object", "The pressure inside a pipe",
+      "The temperature of a liquid"] },
+  { q: "A two-mark question asks for ONE advantage. What does it want?",
+    a: "The advantage and its matching reason",
+    wrong: ["Two separate advantages", "An advantage and a disadvantage",
+      "One advantage, written twice"] },
+  { q: "Which of the syllabus's seven scenarios has never been set?",
+    a: "Lighting",
+    wrong: ["Agriculture", "Transport", "Weather"] }
+];
+(function drill() {
+  var order = [], at = 0, score = 0, asked = 0;
+  function start() {
+    order = shuffle(DRILL.map(function (_, i) { return i; }));
+    at = 0; score = 0; asked = 0; draw();
+  }
+  function draw() {
+    var d = DRILL[order[at]];
+    el("drill-q").textContent = d.q;
+    var opts = shuffle([d.a].concat(d.wrong));
+    el("drill-opts").innerHTML = opts.map(function (t) {
+      return '<button class="opt">' + esc(t) + "</button>";
+    }).join("");
+    el("drill-feedback").className = "fb";
+    el("drill-bar").style.width = (at / DRILL.length * 100) + "%";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+  }
+  el("drill-opts").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".opt");
+    if (!b || el("drill-feedback").classList.contains("show")) return;
+    var d = DRILL[order[at]];
+    asked += 1;
+    var ok = b.textContent === d.a;
+    if (ok) score += 1;
+    el("drill-opts").querySelectorAll(".opt").forEach(function (x) {
+      if (x.textContent === d.a) x.classList.add("right");
+      else if (x === b) x.classList.add("wrong");
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = ok
+      ? '<div class="note good"><span class="lab">Yes</span><p>Next one coming.</p></div>'
+      : '<div class="note bad"><span class="lab">No</span><p>The answer is <strong>' +
+        esc(d.a) + "</strong>.</p></div>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    setTimeout(function () {
+      at = (at + 1) % DRILL.length;
+      if (at === 0) order = shuffle(order);
+      draw();
+    }, ok ? 700 : 1700);
+  });
+  el("drill-restart").addEventListener("click", start);
+  start();
+}());
+
+</script>
+
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

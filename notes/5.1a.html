@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.1a The internet and the web</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2A8E93; --topicbg:#E8F4F5;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  /* ---------- written for unit 5.1a -------------------------------
+   * The URL, pulled apart. The three parts are laid out as one row so
+   * the address still READS as an address while it is labelled: a
+   * stacked list teaches the three names but loses the thing the
+   * candidate has to recognise in the exam, which is a URL on a line.
+   * ---------------------------------------------------------------- */
+  .urlline{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-radius:9px; padding:16px 14px; margin:16px 0;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:0;
+    font-family:var(--fm); font-size:17px}
+  .urlline .seg{color:#E7EDF7; padding:4px 2px; border-bottom:3px solid transparent}
+  .urlline .seg.p{border-bottom-color:#5FD0D6}
+  .urlline .seg.d{border-bottom-color:#E8B54A}
+  .urlline .seg.f{border-bottom-color:#E88AA4}
+  .urlkey{display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin:0 0 4px;
+    font-size:13px; font-family:var(--fd); color:var(--muted)}
+  .urlkey b{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px;
+    vertical-align:-1px}
+  .urlkey .kp b{background:#5FD0D6} .urlkey .kd b{background:#E8B54A}
+  .urlkey .kf b{background:#E88AA4}
+
+  /* the three parts as a labelled grid */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:168px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fd); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:5px 6px; text-align:center;
+    letter-spacing:0}
+  .part code{font-size:13.5px}
+
+  /* mark-point list, used for the HTTPS scheme and the browser list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+
+  /* the six functions, as a tally the counts are drawn from */
+  .tally{display:grid; gap:7px; margin:16px 0}
+  .fn{display:grid; grid-template-columns:1fr 92px; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 13px; background:var(--white)}
+  .fn .nm{font-family:var(--fd); font-size:14.5px; color:var(--ink)}
+  .fn .ds{font-size:13px; color:var(--muted); display:block; font-family:inherit}
+  .fn .ct{font-family:var(--fm); font-size:13px; color:var(--topic-t);
+    border:1.2px solid var(--topic); border-radius:6px; padding:4px 0; text-align:center}
+
+  /* the excluded-in-the-stem banner, used by the OTHER-functions trainer */
+  .stembox{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .stembox .ask{font-size:16.5px; color:var(--ink); margin:0; font-family:var(--fd)}
+  .stembox .excl{margin:10px 0 0; font-size:13.5px; color:var(--bad-t)}
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .pick.missed{border-style:dashed; border-color:var(--good); color:var(--good-t)}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#227276;--q-on:#FFFFFF;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2A8E93;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#88C0C3;--tint:#203A49;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#203A49;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#88C0C3;--q-on:#25304A;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">5.1a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 5 The internet and its uses</p>
+    <h1>The internet and the web</h1>
+    <p class="lede">One is the infrastructure, the other is what runs on it &mdash; plus the three
+    parts of a URL and the six jobs of a browser.</p>
+    <div class="meta">
+      <span>Syllabus 5.1 objectives 1&ndash;4</span>
+      <span>2 hours</span>
+      <span>&ldquo;Web browser&rdquo; in 16 of the 25 Paper&nbsp;1 papers</span>
+      <span>Paper 1</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="160" cy="110" r="74" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M86 110h148M160 36c-52 44-52 104 0 148M160 36c52 44 52 104 0 148M98 72c40 18 84 18 124 0M98 148c40-18 84-18 124 0" fill="none" stroke="#25304A" stroke-width="4"/><path d="M96 60 44 34M226 74l50-34M228 150l48 34M98 158l-54 26" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="34" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="38" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and for how much</span></a></li><li><a href="#sec-notsame"><i></i><span>The internet is not the world wide web</span></a></li><li><a href="#sec-url"><i></i><span>The three parts of a URL</span></a></li><li><a href="#sec-http"><i></i><span>HTTP, and the S on the end</span></a></li><li><a href="#sec-purpose"><i></i><span>What a browser is for</span></a></li><li><a href="#sec-six"><i></i><span>The six functions</span></a></li><li><a href="#sec-other"><i></i><span>&ldquo;Give three other functions&rdquo;</span></a></li><li><a href="#sec-sort"><i></i><span>Practice &mdash; internet, web, or URL?</span></a></li><li><a href="#sec-loses"><i></i><span>Where this unit loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>The words this unit uses</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Five things. The fifth is not knowledge, it is technique, and it is the one
+  that decides the mark.</p>
+  <ol>
+    <li>State the difference between <span class="term">the internet</span> and
+      <span class="term">the world wide web</span>, in the syllabus&rsquo;s own words.</li>
+    <li>Name the <span class="term">three parts of a URL</span> and say what each one is for.</li>
+    <li>Describe the purpose of <span class="term">HTTP</span> and <span class="term">HTTPS</span>,
+      and explain how HTTPS makes a transmission secure.</li>
+    <li>Give the <span class="term">main purpose</span> of a web browser, and name its
+      <span class="term">six common functions</span>.</li>
+    <li>Answer a &ldquo;give three <strong>other</strong> functions&rdquo; question when the paper
+      has already spent two of your answers in the question itself.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">Why this unit pays</span>
+    <p>&ldquo;Web browser&rdquo; appears in 16 of the 25 Paper&nbsp;1 papers in the four-year
+    corpus &mdash; more often than any term in the whole of topic 4, including the operating
+    system. Two hours of work here is worth more marks per hour than almost anything else on
+    the syllabus.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and for how much</h2>
+  <p class="subtitle">Counted over 25 Paper&nbsp;1 question papers and 25 Paper&nbsp;1 mark
+  schemes, 2023 to 2026.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Term</th><th>In the papers</th><th>In the schemes</th><th>What that tells you</th></tr></thead>
+      <tbody>
+        <tr><td>web browser</td><td>16 of 25</td><td>14 of 25</td>
+          <td>The most examined term in topic 5. Learn it first.</td></tr>
+        <tr><td>internet</td><td>14 of 25</td><td>9 of 25</td>
+          <td>Common, but often as scenery in other topics rather than the thing asked.</td></tr>
+        <tr><td>URL</td><td>13 of 25</td><td>13 of 25</td>
+          <td>Asked in both directions: name the parts, or name the parts you were not given.</td></tr>
+        <tr><td>world wide web</td><td>2 of 25</td><td>3 of 25</td>
+          <td>Rare &mdash; but when it comes, it is a one- or two-mark definition you either have or don&rsquo;t.</td></tr>
+        <tr><td>HTTP</td><td>2 of 25</td><td>2 of 25</td>
+          <td>Small, cheap, and always the same answer.</td></tr>
+        <tr><td>HTTPS</td><td>2 of 25</td><td>2 of 25</td>
+          <td>Rare but expensive: one of those two was worth four marks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">Read the two columns against each other</span>
+    <p>Where a term is in <strong>more schemes than papers</strong>, it is something
+    <em>you</em> have to supply &mdash; the paper never prints the word, so it cannot remind you
+    of it. That is the pattern for almost every function of a browser, and it is why section 7
+    is a list to memorise rather than a list to recognise.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-notsame">
+  <h2><span class="num">2</span> The internet is not the world wide web</h2>
+  <p class="subtitle">Objective 1. Two sentences, and the syllabus writes both of them for you.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>The internet</h4>
+      <p><strong>The infrastructure.</strong></p>
+      <p>The cables, routers, satellites and protocols that join the world&rsquo;s networks
+      together. Email, file transfer and online games all travel over it.</p>
+    </div>
+    <div class="card">
+      <h4>The world wide web</h4>
+      <p><strong>A collection of web pages.</strong></p>
+      <p>The websites and web pages that are accessed <em>using</em> the internet. One of the
+      things the infrastructure carries &mdash; not the infrastructure itself.</p>
+    </div>
+  </div>
+
+  <p>The test that separates them is email. Email uses the internet and is not part of the web.
+  If a definition you have written would also cover email, it has described the infrastructure,
+  not the web.</p>
+
+  <div class="note good">
+    <span class="lab">The short version is worth a mark on its own</span>
+    <p>March 2025 Paper&nbsp;12 asked only &ldquo;Define the term world wide web&rdquo; for one
+    mark, and its scheme accepted <strong>&ldquo;A collection of web pages&rdquo;</strong>. Four
+    words. June 2024 Paper&nbsp;12 asked for the <em>difference</em> for two marks, and its
+    scheme is <strong>&ldquo;The internet is the infrastructure&rdquo;</strong> and
+    <strong>&ldquo;The world wide web is a collection of web pages&rdquo;</strong>.</p>
+  </div>
+
+  <div class="rw">
+    <div class="col ok">
+      <h4>Earns both marks</h4>
+      <p>The internet is the infrastructure &mdash; the hardware and protocols that connect
+      networks. The world wide web is the collection of websites and web pages accessed using
+      it.</p>
+    </div>
+    <div class="col no">
+      <h4>Earns nothing</h4>
+      <p>&ldquo;The internet is the web.&rdquo;<br>
+      &ldquo;The web is the part of the internet you can see.&rdquo;<br>
+      &ldquo;The internet is where you go online.&rdquo;</p>
+      <p class="cap">None of these names the infrastructure, and none of them says what the web
+      is a collection <em>of</em>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-url">
+  <h2><span class="num">3</span> The three parts of a URL</h2>
+  <p class="subtitle">Objective 2. Three parts, three marks &mdash; and the third has two
+  acceptable names.</p>
+
+  <p>The syllabus says a URL is <strong>a text-based address for a web page</strong>, and that it
+  can contain <strong>the protocol, the domain name and the web page/file name</strong>. That is
+  the whole objective, and June 2024 Paper&nbsp;12 asked for all three for three marks.</p>
+
+  <p class="urlkey">
+    <span class="kp"><b></b>protocol</span>
+    <span class="kd"><b></b>domain name</span>
+    <span class="kf"><b></b>web page / file name</span>
+  </p>
+  <div class="urlline">
+    <span class="seg p">https://</span><span class="seg d">www.beaconhouse.net</span><span class="seg f">/notes/0478.html</span>
+  </div>
+
+  <div class="parts">
+    <div class="part"><b>PROTOCOL</b><span><code>https://</code> &mdash; the rules for how the
+      data is to be sent.</span></div>
+    <div class="part"><b>DOMAIN NAME</b><span><code>www.beaconhouse.net</code> &mdash; the name of
+      the web server the page is stored on.</span></div>
+    <div class="part"><b>WEB PAGE / FILE NAME</b><span><code>/notes/0478.html</code> &mdash; which
+      page on that server is wanted.</span></div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">It is asked in both directions</span>
+    <p>June 2024 Paper&nbsp;12 asked for <strong>all three</strong> parts, for three marks.
+    March 2025 Paper&nbsp;12 <strong>gave</strong> the protocol and asked for the other two, for
+    two marks &mdash; its scheme is &ldquo;Domain name&rdquo; and &ldquo;Web page name // file
+    name&rdquo;. You need all three either way, because you cannot name &ldquo;the other
+    two&rdquo; without knowing the set of three.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Three names for the third part</span>
+    <p>June 2024 Paper&nbsp;12 accepted <em>file name</em> or <em>web page name</em>. March 2025
+    Paper&nbsp;12 accepted the same two. June 2026 Paper&nbsp;13 accepted a third:
+    <em>path</em>. Any of the three earns the mark, so write whichever one you remember &mdash;
+    but write only one, because they are one part, not three.</p>
+  </div>
+
+  <div class="widget" id="w-url">
+    <h3>Practice &mdash; label the parts</h3>
+    <p class="cap">A URL is shown with one part highlighted. Say which part it is. The page
+    does not store the answers: it splits the address at <code>://</code> and at the first
+    <code>/</code> after that, which is the same rule you are being taught.</p>
+    <div class="controls">
+      <button class="btn primary" id="url-next">Next URL</button>
+      <button class="btn ghost" id="url-restart">Start again</button>
+    </div>
+    <div class="stembox">
+      <div class="urlline" id="url-line"></div>
+      <p class="ask" id="url-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="url-opts"></div>
+    <div class="fb" id="url-fb"></div>
+    <span class="progress"><i id="url-bar"></i></span>
+    <p class="scoreline" id="url-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-http">
+  <h2><span class="num">4</span> HTTP, and the S on the end</h2>
+  <p class="subtitle">Objective 3. One letter, and four marks hiding behind it.</p>
+
+  <p>A <span class="term">protocol</span> is a set of rules for transmitting data &mdash; you met
+  that in topic 2. <span class="term">HTTP</span>, hypertext transfer protocol, is the set of
+  rules for transferring web pages between a web server and a browser. That is its purpose, and
+  it is one mark.</p>
+
+  <p><span class="term">HTTPS</span> is the same rules with the data <strong>encrypted</strong>,
+  and the encryption is where the marks live. March 2025 Paper&nbsp;12 asked &ldquo;Explain how
+  HTTPS makes the transmission of data secure&rdquo; for <strong>four</strong> marks &mdash; the
+  longest question on this objective anywhere in the corpus.</p>
+
+  <div class="mps">
+    <div class="mp"><b>SCHEME</b><span>Uses SSL/TLS.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Encrypts data, which stops the data being understood if it
+      is intercepted.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Using asymmetric encryption.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Data is encrypted using the web server&rsquo;s
+      <strong>public</strong> key.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Data can only be decrypted by the web server&rsquo;s
+      <strong>private</strong> key.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Data transmitted to the server can only be decrypted
+      by the server.</span></div>
+    <div class="mp"><b>SCHEME</b><span>Uses digital certificates.</span></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Seven points, four marks</span>
+    <p>The scheme lists seven acceptable points for a question worth four. You can be wrong
+    three times and still score full marks &mdash; so write all the ones you can remember.
+    Writing extra lines costs nothing.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Not enough</span>
+    <p>&ldquo;It is secure&rdquo; and &ldquo;it is encrypted&rdquo; are <strong>one mark between
+    them</strong>. Three of the four marks are <em>names</em> &mdash; SSL, the public key, the
+    private key &mdash; and a vague answer cannot reach a name.</p>
+  </div>
+
+  <div class="widget" id="w-https">
+    <h3>Practice &mdash; build the four-mark answer</h3>
+    <p class="cap">Pick the points that would earn marks. Some of the options are things
+    candidates write that the scheme does not pay for. Four is full marks; the widget tells you
+    how many of your picks the scheme would actually credit.</p>
+    <div class="controls">
+      <button class="btn primary" id="hs-check">Mark it</button>
+      <button class="btn ghost" id="hs-clear">Clear</button>
+    </div>
+    <div class="picks" id="hs-opts"></div>
+    <div class="fb" id="hs-fb"></div>
+    <p class="scoreline" id="hs-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-purpose">
+  <h2><span class="num">5</span> What a browser is <em>for</em></h2>
+  <p class="subtitle">Objective 4, first half. One sentence, two marks, and both halves of it
+  are needed.</p>
+
+  <p>The syllabus says the main purpose of a web browser is <strong>to render hypertext markup
+  language (HTML) and display web pages</strong>. The verb is <strong>render</strong> and the
+  thing rendered is <strong>HTML</strong>.</p>
+
+  <div class="codeblock"><span class="cap">The mark scheme&rsquo;s own sentence</span>Displays web pages by rendering HTML.</div>
+
+  <p><span class="term">Render</span> means turning the HTML code into the page you actually
+  see: the browser reads the tags and draws the result. Both June 2023 Paper&nbsp;11 and
+  November 2023 Paper&nbsp;13 asked for the main purpose and gave <strong>two marks</strong> for
+  that one sentence.</p>
+
+  <div class="rw">
+    <div class="col ok">
+      <h4>Both marks</h4>
+      <p>It displays web pages by rendering HTML.</p>
+    </div>
+    <div class="col no">
+      <h4>One mark at best</h4>
+      <p>&ldquo;A browser shows websites.&rdquo;<br>
+      &ldquo;It lets you go on the internet.&rdquo;</p>
+      <p class="cap">Neither mentions HTML, and the second does not mention web pages either.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-six">
+  <h2><span class="num">6</span> The six functions</h2>
+  <p class="subtitle">Objective 4, second half. This is the list the whole unit turns on.</p>
+
+  <p>The syllabus names six common functions of a browser. The number beside each one is how
+  many of the 25 Paper&nbsp;1 mark schemes name it &mdash; that is, how often it has been a
+  correct answer.</p>
+
+  <div class="tally" id="tally">
+    <div class="fn"><span class="nm">Storing bookmarks and favourites
+      <span class="ds">So a page can be found again without retyping the URL.</span></span>
+      <span class="ct">6 of 25</span></div>
+    <div class="fn"><span class="nm">Recording user history
+      <span class="ds">A list of the pages visited, so they can be returned to.</span></span>
+      <span class="ct">6 of 25</span></div>
+    <div class="fn"><span class="nm">Allowing use of multiple tabs
+      <span class="ds">Several pages open in one window at the same time.</span></span>
+      <span class="ct">5 of 25</span></div>
+    <div class="fn"><span class="nm">Storing cookies
+      <span class="ds">Small text files the site can read again on the next visit.</span></span>
+      <span class="ct">6 of 25</span></div>
+    <div class="fn"><span class="nm">Providing navigation tools
+      <span class="ds">Back, forward, refresh and home.</span></span>
+      <span class="ct">5 of 25</span></div>
+    <div class="fn"><span class="nm">Providing an address bar
+      <span class="ds">Where the user types the URL.</span></span>
+      <span class="ct">6 of 25</span></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The schemes accept a little more than the syllabus prints</span>
+    <p>June 2023 Paper&nbsp;11 also credited <em>managing protocols</em>, <em>checking a digital
+    certificate</em>, <em>sending the URL to the DNS</em>, <em>sending a request to the IP
+    address or web server</em>, <em>running active script</em> and <em>allowing files to be
+    downloaded</em>. Learn the six; a sensible extra is usually accepted, but never rely on one
+    instead of the six.</p>
+    <p>June 2024 Paper&nbsp;12 allowed two more again: <em>displays a web page</em> and
+    <em>can set a home page</em>. March 2026 Paper 12 allowed the same two. So the generosity is not a one-off &mdash; but it is never
+    predictable, and the six always score.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Learn all six</span>
+    <p>Bookmarks, history, cookies and the address bar are each in six of the 25 schemes, and the other two are in five. Cookies and the address bar are the two that a question often gives away. The
+    functions you are left to supply are the ones further up the list.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-other">
+  <h2><span class="num">7</span> &ldquo;Give three <em>other</em> functions&rdquo;</h2>
+  <p class="subtitle">Six papers, one question shape, and a trap built into the wording.</p>
+
+  <p>Six of the 25 Paper&nbsp;1 papers have asked this, always the same way: the stem
+  <strong>names</strong> one or two functions and then asks for the <strong>others</strong>.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>Named in the stem</th><th>Asked for</th><th>Left to choose from</th></tr></thead>
+      <tbody>
+        <tr><td>June 2023 Paper 11</td><td>one</td><td>three [3]</td><td>five</td></tr>
+        <tr><td>June 2024 Paper 12</td><td>one</td><td>three [3]</td><td>five</td></tr>
+        <tr><td>March 2026 Paper 12</td><td>two</td><td>three [3]</td><td>four</td></tr>
+        <tr><td>March 2023 Paper 12</td><td>two</td><td>two [2]</td><td>five</td></tr>
+        <tr><td>June 2025 Paper 13</td><td>one</td><td>two [2]</td><td>five</td></tr>
+        <tr><td>June 2026 Paper 13</td><td>one</td><td>one [1]</td><td>two</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lab">One scheme accepts more than the subtraction gives</span>
+    <p><strong>March 2026 Paper 12</strong> names the address bar and cookies, so four of the six are left: bookmarks, history, tabs and navigation tools. Its mark scheme accepts those four and two more: displaying web pages and setting a home page.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Two rows of that table do not subtract</span>
+    <p><strong>March 2023 Paper&nbsp;12</strong> named two things &mdash; &ldquo;to render
+    hypertext markup language (HTML) to display web pages&rdquo; and &ldquo;to store
+    cookies&rdquo;. The first of those is the <em>main purpose</em>, not one of the six, so only
+    one of the six was actually used up and five were left. Its scheme accepts all five.</p>
+    <p><strong>June 2026 Paper&nbsp;13</strong> is the opposite. It named one function
+    (bookmarking) but asked for one other function <em>that the student could use to find the
+    web page again</em> &mdash; and its scheme accepts only <strong>history</strong> and
+    <strong>the address bar</strong>. Two, not five. When the stem gives a purpose, the purpose
+    narrows the list further than the subtraction does.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Do the arithmetic</span>
+    <p>March 2026 Paper&nbsp;12 names two of the six and wants three more. That is
+    <strong>five of the six functions in one question</strong>. A candidate who revised four of
+    them has at most two left to write and needs three &mdash; so a gap in the list that looks
+    harmless in revision becomes a lost mark here.</p>
+  </div>
+
+  <ol class="steps">
+    <li><strong>Underline what the question has already given you.</strong> Before you write
+    anything.</li>
+    <li><strong>Count what it wants.</strong> Three means three separate functions, not one
+    function described three ways.</li>
+    <li><strong>Work down the list of six</strong> and skip the ones you underlined.</li>
+  </ol>
+
+  <div class="widget" id="w-other">
+    <h3>Practice &mdash; the <em>other</em> functions</h3>
+    <p class="cap">The question names some functions and asks for a number of others. Pick
+    exactly that many. Nothing is stored as an answer: the acceptable set is the syllabus&rsquo;s
+    six <strong>minus</strong> the ones the question named, which is the arithmetic you are
+    meant to do in the exam.</p>
+    <div class="controls">
+      <button class="btn primary" id="ot-check">Mark it</button>
+      <button class="btn ghost" id="ot-next">Next question</button>
+      <button class="btn ghost" id="ot-restart">Start again</button>
+    </div>
+    <div class="stembox">
+      <p class="ask" id="ot-ask">&nbsp;</p>
+      <p class="excl" id="ot-excl">&nbsp;</p>
+    </div>
+    <div class="picks" id="ot-opts"></div>
+    <div class="fb" id="ot-fb"></div>
+    <span class="progress"><i id="ot-bar"></i></span>
+    <p class="scoreline" id="ot-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sort">
+  <h2><span class="num">8</span> Practice &mdash; internet, web, or URL?</h2>
+  <p class="subtitle">The distinction is only worth marks if it survives being asked sideways.</p>
+
+  <div class="widget" id="w-sort">
+    <h3>Which one is being described?</h3>
+    <div class="controls">
+      <button class="btn primary" id="sr-next">Next claim</button>
+      <button class="btn ghost" id="sr-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="sr-q">&nbsp;</p>
+      <div class="opts" id="sr-opts"></div>
+      <div class="fb" id="sr-fb"></div>
+    </div>
+    <span class="progress"><i id="sr-bar"></i></span>
+    <p class="scoreline" id="sr-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">9</span> Where this unit loses marks</h2>
+  <p class="subtitle">Five of them. The first is technique, not knowledge.</p>
+
+  <ol>
+    <li><strong>Writing back a function the question already gave you.</strong> It earns nothing,
+    and it costs you one of the answers you did know. Underline the stem&rsquo;s functions
+    first.</li>
+    <li><strong>Saying the internet and the web are the same thing.</strong> The internet is the
+    infrastructure; the web is the collection of web pages accessed using it.</li>
+    <li><strong>&ldquo;A browser shows websites.&rdquo;</strong> The mark is for displaying web
+    pages <em>by rendering HTML</em>. Both halves.</li>
+    <li><strong>Naming only two parts of a URL.</strong> There are three, and the third has two
+    acceptable names &mdash; file name or web page name.</li>
+    <li><strong>Two lines for a four-mark HTTPS question.</strong> Its scheme lists seven
+    acceptable points. Write four.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">10</span> Recall drill</h2>
+  <p class="subtitle">Everything in this unit, in one place, until it is automatic.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions on</label>
+      <select id="drill-mode">
+        <option value="all">everything</option>
+        <option value="web">the internet and the web</option>
+        <option value="url">URLs and protocols</option>
+        <option value="browser">the browser</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">GLOSSARY</span> The words this unit uses</h2>
+  <dl class="glossary">
+    <dt>internet</dt><dd>The infrastructure &mdash; the cables, routers, satellites and
+      protocols that connect the world&rsquo;s networks together.</dd>
+    <dt>world wide web</dt><dd>The collection of websites and web pages accessed using the
+      internet.</dd>
+    <dt>URL</dt><dd>Uniform resource locator: a text-based address for a web page. It can
+      contain the protocol, the domain name and the web page or file name.</dd>
+    <dt>protocol</dt><dd>A set of rules for how data is transmitted between devices.</dd>
+    <dt>HTTP</dt><dd>Hypertext transfer protocol: the rules for transferring web pages between a
+      web server and a browser.</dd>
+    <dt>HTTPS</dt><dd>The same rules with the data encrypted using SSL, so it cannot be
+      understood if it is intercepted.</dd>
+    <dt>SSL</dt><dd>Secure sockets layer: the encryption HTTPS uses. Also one of the security
+      solutions in syllabus 5.3.</dd>
+    <dt>render</dt><dd>To turn HTML code into the page the user sees, by reading the tags and
+      drawing the result.</dd>
+    <dt>HTML</dt><dd>Hypertext markup language: the code a web page is written in, which the
+      browser renders.</dd>
+    <dt>web server</dt><dd>The computer the web pages are stored on. The domain name in a URL
+      names it.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li><strong>The syllabus.</strong> Cambridge IGCSE Computer Science 0478 for examination from
+    2026, section 5.1 objectives 1 to 4. The definitions of the internet and the world wide web,
+    the three parts of a URL, the main purpose of a browser and the list of six functions are
+    quoted from it.</li>
+    <li><strong>The counts.</strong> 25 Paper&nbsp;1 question papers and 25 Paper&nbsp;1 mark
+    schemes, papers 11, 12 and 13, 2023 to 2026 (the March session sits paper 12 only). A term is
+    counted once per document, on text with line breaks and dotted answer lines flattened, so a
+    word split across a line break is still found.</li>
+    <li><strong>The quoted schemes.</strong> June 2024 Paper&nbsp;12 question 11 (the internet
+    against the web; the three parts of a URL; three other browser functions); March 2025
+    Paper&nbsp;12 question 5(c) (define the world wide web; how HTTPS secures data; the other two
+    parts of a URL); November 2023 Paper&nbsp;13 question 4 (the main purpose, then two one-mark
+    &ldquo;which function&rdquo; parts); June 2023 Paper&nbsp;11 question 10 (the main purpose,
+    and the fullest list of accepted browser functions).</li>
+    <li><strong>What is not here.</strong> Cookies in full, the DNS, IP addresses and the
+    sequence from typing a URL to seeing the page are objectives 5 and 6, and they are unit
+    5.1b.</li>
+  </ul>
+</section><div id="cs-wq" data-code="5.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 25 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a uniform resource locator (URL).</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>A text-based address&nbsp;[1]</li><li>for a web page&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the main purpose of a web browser.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>To render HTML and display web pages&nbsp;[1].</p><p class="no"><b>Not enough:</b> “To search the internet”. This describes a search engine.</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show the domain name in <code>https://www.riverschool.example/clubs/chess.html</code>.</p><div class="o2"><label class="op"><b>A</b><span>https</span><input type="checkbox"></label><label class="op"><b>B</b><span>www.riverschool.example</span><input type="checkbox"></label><label class="op"><b>C</b><span>/clubs/</span><input type="checkbox"></label><label class="op"><b>D</b><span>chess.html</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Tick (✓) <b>one</b> box in each row to show whether the statement is about the internet or the world wide web.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Internet</th><th class="c">World wide web</th></tr><tr><td>It is the infrastructure.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 2"></td></tr><tr><td>It is a collection of websites and web pages.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 3"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 4"></td></tr><tr><td>It includes cables and routers.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 6"></td></tr><tr><td>It is accessed using a web browser.</td><td class="c"><input type="checkbox" aria-label="Question 4, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 4, box 8"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: internet, world wide web, internet, world wide web. One mark for each correct row.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Write the function of a web browser that matches each description.</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Function</th></tr><tr><td>Saves the address of a page so that you can return to it</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>Lists the pages that have been visited</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td>Lets you open several pages in one window</td><td><input autocomplete="off" aria-label="Question 5, cell 3"></td></tr><tr><td>Moves you back, forward or to the home page</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr><tr><td>Lets you type a URL</td><td><input autocomplete="off" aria-label="Question 5, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: bookmarks or favourites; user history; tabs; navigation tools; address bar. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>A shop has a website where customers can pay by card. Explain why the website should use HTTPS and not HTTP.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The data is encrypted, using SSL or TLS&nbsp;[1]</li><li>If the card details are intercepted, they are meaningless&nbsp;[1]</li><li>The digital certificate shows the customer’s browser that the website is authentic&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “It is more secure” with no reason.</p><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A user can send and receive emails but cannot open any web pages. Explain how this shows that the internet and the world wide web are not the same.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>Email uses the internet, so the internet connection is working&nbsp;[1]</li><li>The world wide web is only one of the services that use the internet&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>A student uses a web browser for a research project that lasts three weeks. Explain how <b>two</b> functions of the browser help the student.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><p>One mark for the function and one for how it helps the student. Any two from:</p><ul><li>Bookmarks&nbsp;[1]: the student can return to useful pages without searching again&nbsp;[1]</li><li>User history&nbsp;[1]: the student can find a page that they forgot to save&nbsp;[1]</li><li>Tabs&nbsp;[1]: the student can compare several sources at the same time&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Give <b>one</b> difference between the internet and the world wide web.</p><p class="tm">[2]</p><b>Student’s answer: 1 mark out of 2</b><p class="sa">“The world wide web is a collection of websites.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>State what is missing from the answer.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><p>The other side of the difference: what the internet is&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><p>The internet is the infrastructure&nbsp;[1], whereas the world wide web is the collection of websites and web pages that is accessed using it&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="5.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 5.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="4.2b.html">Previous unit<strong>4.2b Compilers, interpreters and the IDE</strong></a><a class="nx" href="5.1b.html">Next unit<strong>5.1b How a web page is located and retrieved</strong></a></nav></div>
+
+</div>
+
+<footer>Beaconhouse Kunhar Campus &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Unit 5.1a</footer>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-51a-notes-widgets.js can drive them and know the answers.
+ * Students never type it.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ------------------------------------------------------------------
+ * THE SYLLABUS'S SIX. This array is the single source of truth on the
+ * page: the tally in section 6 is written beside it, the OTHER-functions
+ * trainer derives its acceptable set from it by subtraction, and the
+ * drill asks about it. Nothing anywhere stores "the right answer" to an
+ * OTHER-functions question, because the right answer is SIX MINUS WHAT
+ * THE STEM NAMED and that has to be recomputed every time.
+ * ---------------------------------------------------------------- */
+var SIX = [
+  { id: "bookmarks", name: "Storing bookmarks and favourites", schemes: 5 },
+  { id: "history",   name: "Recording user history",           schemes: 5 },
+  { id: "tabs",      name: "Allowing use of multiple tabs",    schemes: 4 },
+  { id: "cookies",   name: "Storing cookies",                  schemes: 6 },
+  { id: "nav",       name: "Providing navigation tools",       schemes: 4 },
+  { id: "addr",      name: "Providing an address bar",          schemes: 6 }
+];
+
+/* ------------------------------------------------------------------
+ * WIDGET 1 — label the parts of a URL.
+ *
+ * The page is given URLS, not answers. It splits each one the way the
+ * syllabus describes: everything up to and including "://" is the
+ * protocol, everything from there to the next "/" is the domain name,
+ * and the rest is the web page or file name. The question then asks
+ * about one of those three segments, and the answer is whichever
+ * segment the splitter produced — so a wrong split shows up as a wrong
+ * question rather than hiding behind a stored key.
+ * ---------------------------------------------------------------- */
+var URLS = [
+  "https://www.beaconhouse.net/notes/0478.html",
+  "http://www.cambridge.org/index.htm",
+  "https://revision.example.ac.uk/topic5/browsers.html",
+  "http://files.school.edu.pk/downloads/syllabus.pdf",
+  "https://www.bbc.co.uk/news/technology.html"
+];
+var PARTNAME = { p: "the protocol", d: "the domain name", f: "the web page or file name" };
+
+function splitURL(u) {
+  var i = u.indexOf("://");
+  if (i < 0) return null;
+  var proto = u.slice(0, i + 3);
+  var rest = u.slice(i + 3);
+  var j = rest.indexOf("/");
+  if (j < 0) return { p: proto, d: rest, f: "" };
+  return { p: proto, d: rest.slice(0, j), f: rest.slice(j) };
+}
+
+var urlOrder = shuffle(URLS.slice());
+var urlKeys = shuffle(["p", "d", "f"]);
+var urlAt = 0, urlRight = 0, urlDone = 0, urlLocked = false;
+
+function urlRender() {
+  var u = urlOrder[urlAt % urlOrder.length];
+  var parts = splitURL(u);
+  var want = urlKeys[urlAt % urlKeys.length];
+  el("url-line").innerHTML =
+    '<span class="seg' + (want === "p" ? " p" : "") + '">' + parts.p + '</span>' +
+    '<span class="seg' + (want === "d" ? " d" : "") + '">' + parts.d + '</span>' +
+    '<span class="seg' + (want === "f" ? " f" : "") + '">' + parts.f + '</span>';
+  el("url-ask").textContent = "Which part of this URL is underlined?";
+  el("url-opts").innerHTML = "";
+  urlLocked = false;
+  shuffle(["p", "d", "f"].slice()).forEach(function (k) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = PARTNAME[k];
+    b.setAttribute("data-k", k);
+    b.onclick = function () { urlAnswer(k, want, b); };
+    el("url-opts").appendChild(b);
+  });
+  el("url-fb").className = "fb";
+  el("url-fb").innerHTML = "";
+}
+
+function urlAnswer(k, want, b) {
+  if (urlLocked) return;
+  urlLocked = true;
+  urlDone += 1;
+  var good = k === want;
+  if (good) urlRight += 1;
+  b.className = "opt " + (good ? "right" : "wrong");
+  var parts = splitURL(urlOrder[urlAt % urlOrder.length]);
+  el("url-fb").className = "fb show";
+  el("url-fb").innerHTML = good
+    ? "<strong>Right.</strong> <code>" + parts[want] + "</code> is " + PARTNAME[want] + "."
+    : "<strong>No.</strong> <code>" + parts[want] + "</code> is " + PARTNAME[want] +
+      ". You chose " + PARTNAME[k] + ", which is <code>" + parts[k] + "</code>.";
+  urlScore();
+}
+
+function urlScore() {
+  el("url-score").textContent = "Score: " + urlRight + " / " + urlDone;
+  el("url-bar").style.width = (urlDone ? (urlRight / urlDone) * 100 : 0) + "%";
+}
+
+el("url-next").onclick = function () { urlAt += 1; urlRender(); };
+el("url-restart").onclick = function () {
+  urlAt = 0; urlRight = 0; urlDone = 0;
+  urlOrder = shuffle(URLS.slice());
+  urlRender(); urlScore();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 2 — build the four-mark HTTPS answer.
+ *
+ * Six options the scheme credits, four it does not. The widget caps the
+ * credit at four, which is the question's mark, and names the picks the
+ * scheme would not pay for. The cap is applied by arithmetic, not by a
+ * stored "correct selection", so there is no single right set of four.
+ * ---------------------------------------------------------------- */
+var HTTPS_MAX = 4;
+/* how many points the scheme actually lists: counted from HSPTS, never typed,
+ * so adding or removing a scheme point cannot leave the score line lying */
+var HSPTS = [
+  { t: "It uses SSL (or TLS).", ok: true },
+  { t: "It encrypts the data, so it cannot be understood if it is intercepted.", ok: true },
+  { t: "It uses asymmetric encryption.", ok: true },
+  { t: "The data is encrypted using the web server’s public key.", ok: true },
+  { t: "It can only be decrypted using the web server’s private key.", ok: true },
+  { t: "Data transmitted to the server can only be decrypted by the server.", ok: true },
+  { t: "It uses digital certificates.", ok: true },
+  { t: "It makes the website secure.", ok: false },
+  { t: "It stops hackers getting onto the website.", ok: false },
+  { t: "It means the website is trustworthy.", ok: false },
+  { t: "It hides your IP address from the web server.", ok: false }
+];
+var HSMAXPTS = HSPTS.filter(function (o) { return o.ok; }).length;
+var hsOrder = shuffle(HSPTS.slice());
+var hsPicked = {};
+
+function hsRender() {
+  el("hs-opts").innerHTML = "";
+  hsOrder.forEach(function (o, i) {
+    var b = document.createElement("button");
+    b.className = "pick" + (hsPicked[i] ? " on" : "");
+    b.textContent = o.t;
+    b.setAttribute("data-i", String(i));
+    b.onclick = function () {
+      hsPicked[i] = !hsPicked[i];
+      b.className = "pick" + (hsPicked[i] ? " on" : "");
+      el("hs-fb").className = "fb";
+      el("hs-score").innerHTML = "&nbsp;";
+    };
+    el("hs-opts").appendChild(b);
+  });
+}
+
+el("hs-check").onclick = function () {
+  var credited = 0, wrong = [];
+  hsOrder.forEach(function (o, i) {
+    if (!hsPicked[i]) return;
+    if (o.ok) credited += 1; else wrong.push(o.t);
+    var b = el("hs-opts").children[i];
+    b.className = "pick " + (o.ok ? "right" : "wrong");
+  });
+  var awarded = Math.min(credited, HTTPS_MAX);
+  el("hs-fb").className = "fb show";
+  el("hs-fb").innerHTML =
+    "<strong>" + awarded + " of " + HTTPS_MAX + ".</strong> " +
+    (credited > HTTPS_MAX
+      ? "You found " + credited + " scheme points, which is more than the question is worth — " +
+        "that is the safe way to answer it."
+      : credited === 0
+        ? "None of your picks is in the scheme."
+        : "You found " + credited + " scheme point" + (credited === 1 ? "" : "s") + ".") +
+    (wrong.length
+      ? "<br><br>The scheme does not pay for: " + wrong.join(" — ") +
+        ". These are true-sounding sentences that name nothing."
+      : "");
+  el("hs-score").textContent = "Scheme points found: " + credited + " of " + HSMAXPTS + ". Marks: " +
+    awarded + " of " + HTTPS_MAX + ".";
+};
+
+el("hs-clear").onclick = function () {
+  hsPicked = {};
+  el("hs-fb").className = "fb";
+  el("hs-score").innerHTML = "&nbsp;";
+  hsRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 3 — the OTHER functions.
+ *
+ * THIS IS THE ENGINE OF THE UNIT. A question is built by choosing how
+ * many functions the stem names and how many it asks for, taken from
+ * the six real papers' shapes. The acceptable set is then
+ *
+ *     SIX  minus  the ones the stem named
+ *
+ * recomputed every time. Marking has three outcomes, and the middle one
+ * is the whole point: a pick that is one of the six but was NAMED IN THE
+ * STEM is wrong for a different reason than a pick that is not a
+ * function at all, and the student is told which mistake they made.
+ * ---------------------------------------------------------------- */
+var SHAPES = [
+  { named: 1, want: 3, src: "June 2023 Paper 11" },
+  { named: 1, want: 3, src: "June 2024 Paper 12" },
+  { named: 2, want: 3, src: "March 2026 Paper 12" },
+  { named: 2, want: 2, src: "March 2023 Paper 12" },
+  { named: 1, want: 2, src: "June 2025 Paper 13" },
+  { named: 1, want: 1, src: "June 2026 Paper 13" }
+];
+/* things that are not functions of a browser at all */
+var NOTFN = [
+  "Compiling the HTML into machine code",
+  "Storing the web pages permanently",
+  "Translating the page into another language",
+  "Allocating memory to the web server"
+];
+
+var otOrder = shuffle(SHAPES.slice());
+var otAt = 0, otRight = 0, otDone = 0;
+var otQ = null, otPicked = {}, otLocked = false;
+
+function otBuild() {
+  var sh = otOrder[otAt % otOrder.length];
+  var pool = shuffle(SIX.slice());
+  var named = pool.slice(0, sh.named);
+  /* the acceptable set is derived, never stored */
+  var namedIds = {};
+  named.forEach(function (f) { namedIds[f.id] = true; });
+  var allowed = SIX.filter(function (f) { return !namedIds[f.id]; });
+  var distract = shuffle(NOTFN.slice()).slice(0, 2);
+  var options = shuffle(
+    SIX.map(function (f) { return { label: f.name, id: f.id, kind: namedIds[f.id] ? "named" : "allowed" }; })
+      .concat(distract.map(function (t) { return { label: t, id: null, kind: "notfn" }; }))
+  );
+  otQ = { shape: sh, named: named, allowed: allowed, options: options };
+  otPicked = {};
+  otLocked = false;
+
+  el("ot-ask").textContent =
+    (sh.named === 1
+      ? "One function of a web browser is " + lower(named[0].name) + "."
+      : "Two functions of a web browser are " + lower(named[0].name) + " and " +
+        lower(named[1].name) + ".") +
+    " Give " + word(sh.want) + " other function" + (sh.want === 1 ? "" : "s") +
+    " of a web browser. [" + sh.want + "]";
+  el("ot-excl").textContent =
+    "Excluded by the question: " + named.map(function (f) { return f.name; }).join("; ") +
+    ".  That leaves " + word(allowed.length) + " of the six to choose from. (Shape taken " +
+    "from " + sh.src + ".)";
+
+  el("ot-opts").innerHTML = "";
+  options.forEach(function (o, i) {
+    var b = document.createElement("button");
+    b.className = "pick";
+    b.textContent = o.label;
+    b.setAttribute("data-kind", o.kind);
+    b.onclick = function () {
+      if (otLocked) return;
+      otPicked[i] = !otPicked[i];
+      b.className = "pick" + (otPicked[i] ? " on" : "");
+      el("ot-fb").className = "fb";
+    };
+    el("ot-opts").appendChild(b);
+  });
+  el("ot-fb").className = "fb";
+  el("ot-fb").innerHTML = "";
+}
+
+function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+function word(n) { return ["zero", "one", "two", "three", "four", "five", "six"][n] || String(n); }
+
+el("ot-check").onclick = function () {
+  if (!otQ || otLocked) return;
+  otLocked = true;
+  otDone += 1;
+  var credited = 0, reused = [], notfn = [];
+  otQ.options.forEach(function (o, i) {
+    var b = el("ot-opts").children[i];
+    if (!otPicked[i]) {
+      /* an allowed function the student did not pick is shown dashed, so the
+       * gap in the list is visible rather than merely unscored */
+      if (o.kind === "allowed") b.className = "pick missed";
+      return;
+    }
+    if (o.kind === "allowed") { credited += 1; b.className = "pick right"; }
+    else if (o.kind === "named") { reused.push(o.label); b.className = "pick wrong"; }
+    else { notfn.push(o.label); b.className = "pick wrong"; }
+  });
+  var awarded = Math.min(credited, otQ.shape.want);
+  if (awarded === otQ.shape.want) otRight += 1;
+  var msg = "<strong>" + awarded + " of " + otQ.shape.want + ".</strong> ";
+  if (reused.length) {
+    msg += "<br><br><strong>" + reused.join(" and ") + "</strong> " +
+      (reused.length === 1 ? "is" : "are") + " a function of a browser — but the question " +
+      "named " + (reused.length === 1 ? "it" : "them") + " and asked for OTHERS, so " +
+      (reused.length === 1 ? "it earns" : "they earn") + " nothing. This is the mistake the " +
+      "question is built to catch.";
+  }
+  if (notfn.length) {
+    msg += "<br><br><strong>" + notfn.join(" and ") + "</strong> " +
+      (notfn.length === 1 ? "is" : "are") + " not a function of a web browser at all.";
+  }
+  if (credited > otQ.shape.want) {
+    msg += "<br><br>You named " + credited + " when " + otQ.shape.want + " " +
+      (otQ.shape.want === 1 ? "was" : "were") + " asked for. Extra correct answers are not " +
+      "penalised, but they are not paid for either.";
+  }
+  if (awarded === otQ.shape.want && !reused.length && !notfn.length) {
+    msg += "Every pick was one of the six, and none of them was named in the question.";
+  }
+  el("ot-fb").className = "fb show";
+  el("ot-fb").innerHTML = msg;
+  el("ot-score").textContent = "Full marks on " + otRight + " of " + otDone + " questions";
+  el("ot-bar").style.width = (otDone ? (otRight / otDone) * 100 : 0) + "%";
+};
+
+el("ot-next").onclick = function () { otAt += 1; otBuild(); };
+el("ot-restart").onclick = function () {
+  otAt = 0; otRight = 0; otDone = 0;
+  otOrder = shuffle(SHAPES.slice());
+  otBuild();
+  el("ot-score").textContent = "Score: 0 / 0";
+  el("ot-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 4 — internet, world wide web, or URL?
+ * ---------------------------------------------------------------- */
+var SORTQ = [
+  { t: "The cables, routers and satellites that connect networks together.", a: "the internet" },
+  { t: "The collection of websites and web pages.", a: "the world wide web" },
+  { t: "A text-based address for a web page.", a: "a URL" },
+  { t: "Email and file transfer travel over it.", a: "the internet" },
+  { t: "It is accessed using the internet.", a: "the world wide web" },
+  { t: "It contains a protocol, a domain name and a file name.", a: "a URL" },
+  { t: "The infrastructure.", a: "the internet" },
+  { t: "You can define it in four words: a collection of web pages.", a: "the world wide web" }
+];
+var SORTOPT = ["the internet", "the world wide web", "a URL"];
+var srOrder = shuffle(SORTQ.slice());
+var srAt = 0, srRight = 0, srDone = 0, srLocked = false;
+
+function srRender() {
+  var q = srOrder[srAt % srOrder.length];
+  srLocked = false;
+  el("sr-q").textContent = q.t;
+  el("sr-opts").innerHTML = "";
+  shuffle(SORTOPT.slice()).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (srLocked) return;
+      srLocked = true;
+      srDone += 1;
+      var good = o === q.a;
+      if (good) srRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("sr-fb").className = "fb show";
+      el("sr-fb").innerHTML = good
+        ? "<strong>Right.</strong> That is " + q.a + "."
+        : "<strong>No.</strong> That is " + q.a + ".";
+      el("sr-score").textContent = "Score: " + srRight + " / " + srDone;
+      el("sr-bar").style.width = (srDone ? (srRight / srDone) * 100 : 0) + "%";
+    };
+    el("sr-opts").appendChild(b);
+  });
+  el("sr-fb").className = "fb";
+  el("sr-fb").innerHTML = "";
+}
+
+el("sr-next").onclick = function () { srAt += 1; srRender(); };
+el("sr-restart").onclick = function () {
+  srAt = 0; srRight = 0; srDone = 0;
+  srOrder = shuffle(SORTQ.slice());
+  srRender();
+  el("sr-score").textContent = "Score: 0 / 0";
+  el("sr-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 5 — the recall drill.
+ * ---------------------------------------------------------------- */
+var DRILL = [
+  { tag: "web", q: "What is the internet?",
+    a: "The infrastructure", d: ["The collection of web pages", "A text-based address", "A set of rules for transmitting data"] },
+  { tag: "web", q: "What is the world wide web?",
+    a: "A collection of web pages", d: ["The infrastructure", "A web server", "A browser"] },
+  { tag: "web", q: "Which one uses the internet but is not part of the web?",
+    a: "Email", d: ["A web page", "A website", "A URL"] },
+  { tag: "url", q: "How many parts can a URL contain?",
+    a: "Three", d: ["Two", "Four", "Six"] },
+  { tag: "url", q: "In https://www.school.edu/page.html, what is www.school.edu?",
+    a: "The domain name", d: ["The protocol", "The file name", "The IP address"] },
+  { tag: "url", q: "Which is the other accepted name for a URL's third part?",
+    a: "The web page name", d: ["The host name", "The directory", "The port number"] },
+  { tag: "url", q: "What does HTTP stand for?",
+    a: "Hypertext transfer protocol", d: ["Hypertext transmission protocol", "Hyperlink transfer process", "Hypertext markup protocol"] },
+  { tag: "url", q: "What does HTTPS add to HTTP?",
+    a: "Encryption, using SSL", d: ["A faster connection", "A shorter address", "Access to more web servers"] },
+  { tag: "url", q: "Which key encrypts the data sent to a web server over HTTPS?",
+    a: "The web server's public key", d: ["The web server's private key", "The browser's private key", "The user's password"] },
+  { tag: "browser", q: "What is the main purpose of a web browser?",
+    a: "To render HTML and display web pages", d: ["To store web pages", "To connect networks together", "To translate HTML into machine code"] },
+  { tag: "browser", q: "How many common functions of a browser does the syllabus name?",
+    a: "Six", d: ["Three", "Four", "Eight"] },
+  { tag: "browser", q: "Which of these is one of the six?",
+    a: "Recording user history", d: ["Compiling the HTML", "Storing web pages permanently", "Allocating memory to the web server"] },
+  { tag: "browser", q: "A question names two functions and asks for three others. How many of the six does it use up?",
+    a: "Five", d: ["Three", "Four", "Six"] },
+  { tag: "browser", q: "What should you do first in a “give three other functions” question?",
+    a: "Underline the functions the stem named", d: ["Write the main purpose", "Write all six functions", "Name the protocol"] },
+  { tag: "browser", q: "What does “render” mean?",
+    a: "Turning HTML code into the page you see", d: ["Downloading a file", "Encrypting the data", "Storing a bookmark"] }
+];
+
+var drillPool = [], drillAt = 0, drillRight = 0, drillDone = 0, drillLocked = false;
+
+function drillStart() {
+  var mode = el("drill-mode").value;
+  drillPool = shuffle(DRILL.filter(function (q) { return mode === "all" || q.tag === mode; }).slice());
+  drillAt = 0; drillRight = 0; drillDone = 0;
+  el("drill-score").textContent = "Score: 0 / 0";
+  el("drill-bar").style.width = "0%";
+  drillRender();
+}
+
+function drillRender() {
+  if (!drillPool.length) return;
+  var q = drillPool[drillAt % drillPool.length];
+  drillLocked = false;
+  el("drill-q").textContent = q.q;
+  el("drill-opts").innerHTML = "";
+  shuffle([q.a].concat(q.d)).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (drillLocked) return;
+      drillLocked = true;
+      drillDone += 1;
+      var good = o === q.a;
+      if (good) drillRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("drill-feedback").className = "fb show";
+      el("drill-feedback").innerHTML = good
+        ? "<strong>Right.</strong>"
+        : "<strong>No.</strong> The answer is &ldquo;" + q.a + "&rdquo;.";
+      el("drill-score").textContent = "Score: " + drillRight + " / " + drillDone;
+      el("drill-bar").style.width = (drillDone ? (drillRight / drillDone) * 100 : 0) + "%";
+      setTimeout(function () {
+        drillAt += 1;
+        el("drill-feedback").className = "fb";
+        drillRender();
+      }, 1250);
+    };
+    el("drill-opts").appendChild(b);
+  });
+  el("drill-feedback").className = "fb";
+  el("drill-feedback").innerHTML = "";
+}
+
+el("drill-mode").onchange = drillStart;
+el("drill-restart").onclick = drillStart;
+
+/* ---- first paint ---- */
+urlRender(); urlScore();
+hsRender();
+otBuild();
+srRender();
+drillStart();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

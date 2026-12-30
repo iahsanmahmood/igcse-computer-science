@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2a Text, Sound and Images — Class Notes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Arimo:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0E1626; --panel:#16223A; --panel2:#1B2947; --code:#121C30; --edge:#26355A;
+  --ink:#EAF0FB; --ink2:#A8B8D4; --ink3:#71829F;
+  --topic:#E8615A; --gold:#E8B54A; --green:#4ECB8F; --teal:#3FBFC4; --purple:#8B7BE8; --orange:#F08A3C; --red:#D0453E;
+  --cellOn:#2F4372; --cellOff:#1B2947;
+  --mono:var(--fm);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{font-family:Poppins,"Trebuchet MS",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono)}
+.stripe{height:8px;background:var(--topic);color:var(--tfg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 100px}
+
+header.top{padding:34px 0 26px;border-bottom:1px solid var(--edge)}
+.kick{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--topic-t)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px}
+.lede{color:var(--ink2);max-width:62ch;font-size:17px}
+.meta{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-top:14px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+nav.toc a{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink2);
+  text-decoration:none;border:1px solid var(--edge);border-radius:10px;padding:6px 11px;background:var(--panel)}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink3)}
+
+section{margin-top:46px;scroll-margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:20px}
+.sechead .n{font-family:var(--fd);font-weight:700;font-size:13px;color:var(--topic-t);letter-spacing:0}
+h2{font-size:23px;letter-spacing:-.01em}
+.obj{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:0}
+
+p{margin:0 0 14px;color:var(--ink2)}
+p strong,li strong{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--accent,var(--topic));border-radius:16px;padding:16px 20px;margin:0 0 18px}
+.panel h4{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent-t,var(--topic-t));margin-bottom:9px}
+.panel ul,.panel ol{margin:0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:5px 0}
+.panel :last-child{margin-bottom:0}
+.g{--accent:var(--green);--accent-t:var(--green-t)} .t{--accent:var(--teal);--accent-t:var(--teal-t)} .y{--accent:var(--gold);--accent-t:var(--gold-t)} .r{--accent:var(--red);--accent-t:var(--red-t)} .o{--accent:var(--orange);--accent-t:var(--orange-t)} .p{--accent:var(--purple);--accent-t:var(--purple-t)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+
+pre.work{background:var(--code);border:1px solid var(--edge);border-radius:16px;padding:14px 18px;margin:0 0 18px;
+  font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--ink);overflow-x:auto}
+pre.work b{color:var(--green-t);font-weight:400}
+pre.work i{color:var(--ink3);font-style:normal}
+pre.work u{color:var(--strong);text-decoration:none;font-weight:700}
+
+/* register */
+.reg{display:flex;gap:4px;margin:6px 0 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.reg .c{flex:0 0 auto;width:56px;text-align:center}
+.reg .hd{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-bottom:5px}
+.reg .bit{font-family:var(--mono);font-size:19px;font-weight:700;padding:11px 0;background:var(--cellOff);color:var(--ink3)}
+.reg .bit.on{background:var(--cellOn);color:var(--strong)}
+.reg .ft{font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:5px}
+
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);
+  text-align:left;font-weight:400;padding:9px 12px;border-bottom:1px solid var(--edge)}
+td{padding:9px 12px;border-bottom:1px solid var(--edge);color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.k{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+.tblwrap{background:var(--panel);border:1px solid var(--edge);border-radius:16px;overflow-x:auto;margin-bottom:18px}
+
+/* hex digit strip */
+.hexstrip{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.hexstrip div{flex:0 0 auto;width:52px;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 0}
+.hexstrip div.letter{background:var(--gold);border-color:var(--gold)}
+.hexstrip .h{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
+.hexstrip div.letter .h{color:#0E1626}
+.hexstrip .d{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.hexstrip div.letter .d{color:#0E1626;opacity:.75}
+
+/* practice widget */
+.drill{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px}
+.drill .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.drill button.mode{font:inherit;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  background:transparent;border:1px solid var(--edge);color:var(--ink2);border-radius:10px;padding:6px 11px;cursor:pointer}
+.drill button.mode[aria-pressed="true"]{background:rgba(232,181,74,.16);border-color:var(--gold);color:var(--ink)}
+.drill button.mode:hover{border-color:var(--ink3);color:var(--ink)}
+.qline{font-family:var(--mono);font-size:22px;color:var(--ink);margin:16px 0 12px;letter-spacing:1px}
+.qline em{font-style:normal;color:var(--gold-t)}
+.drill input{font:inherit;font-family:var(--mono);font-size:19px;letter-spacing:1.5px;background:var(--code);
+  border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:9px 13px;width:250px;max-width:100%}
+.drill input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.drill .go{font:inherit;font-family:var(--fd);font-weight:600;font-size:14px;background:var(--gold);
+  border:0;color:#0E1626;border-radius:10px;padding:11px 20px;cursor:pointer}
+.drill .go.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink2)}
+.drill .go.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.verdict{margin-top:14px;font-size:15px;min-height:26px}
+.verdict.ok{color:var(--green-t)} .verdict.no{color:var(--orange-t)}
+.verdict .mono{color:var(--ink)}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink3);margin-left:auto}
+details.sol{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+details.sol summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+details.sol summary:hover{color:var(--ink2)}
+details.sol pre{margin:12px 0 0}
+
+/* self-test */
+.q{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--green);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q .n{font-family:var(--fd);font-weight:700;color:var(--green-t);font-size:13px;margin-bottom:5px;letter-spacing:0}
+.q p{margin:0 0 8px;color:var(--ink)}
+.q details summary{cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.q details summary:hover{color:var(--ink2)}
+.q details p{margin:9px 0 0;color:var(--ink2);font-size:15px}
+.q .src{font-family:var(--mono);font-size:13px;color:var(--ink3);float:right}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);color:var(--ink3);font-size:13.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#111}
+  .drill,nav.toc{display:none}
+  .panel,pre.work,.tblwrap{background:#fff;border-color:#bbb;color:#111}
+  h1,h2,h3,h4,p,td,th{color:#111}
+}
+
+/* ---------------- simulators (added for 1.2 onwards) ---------------- */
+.simrow{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px;
+  letter-spacing:0;text-transform:none;color:var(--ink3);min-width:250px;flex:1}
+.simrow output{font-family:var(--mono);font-size:14px;letter-spacing:0;text-transform:none;color:var(--gold-t)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:10px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-7px;
+  width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.simsvg{width:100%;height:auto;display:block;background:var(--code);border:1px solid var(--edge);border-radius:16px}
+.canvaswrap{display:flex;justify-content:center;background:var(--code);border:1px solid var(--edge);
+  border-radius:16px;padding:16px}
+.canvaswrap canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:11px 13px}
+.stat .sv{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.stat .sl{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-top:3px}
+.simnote{margin:14px 0 0;font-size:14.5px;color:var(--ink2);min-height:2.6em}
+@media print{ .simrow,.stats{display:none} }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8615A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#A74641;--tint:#FCEAEA;--bg:#FFFFFF;--panel:#FFFFFF;--panel2:#E9EDF4;--code:#F4F6FA;--edge:#DDE3EC;--ink2:#414B62;--ink3:#5F6980;--strong:#25304A;--cellOn:#F6C3C0;--cellOff:#E9EDF4;--gold-t:#795E26;--green-t:#2C7250;--teal-t:#267376;--purple-t:#6459A7;--orange-t:#9A5826;--red-t:#B73D37;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#A74641;--q-on:#FFFFFF;--q-fill:#E8615A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#F1A09C;--q-on:#25304A;--q-fill:#E8615A;--q-ffg:#25304A;}}main svg:not(.cs-i),.wrap svg:not(.cs-i){--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8615A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#F1A09C;--tint:#46313E;--bg:#151A28;--panel:#1E2537;--panel2:#2A3349;--code:#1B2131;--edge:#333E57;--ink2:#CCD3E1;--ink3:#A0AAC0;--strong:#EEF1F8;--cellOn:#6B3C44;--cellOff:#2A3349;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:#1B2131;border-radius:14px}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#F1A09C;--ink3:#A0AAC0;--gold-t:#E8B54A;--green-t:#4ECB8F;--teal-t:#4EC4C9;--purple-t:#B5ABF0;--orange-t:#F3A163;--red-t:#E8A6A2;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs night">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">1.2a</b><div>
+  <div class="kick">Topic 1 · Data representation · Unit 1.2</div>
+  <h1>Text, Sound and Images</h1>
+  <p class="lede">The same 1s and 0s become a letter, a song and a photograph. Three processes, one idea — and two simulators on this page that let you see the idea working.</p>
+  <div class="meta">Cambridge IGCSE 0478 and O Level 2210 · Paper 1 · examined mostly as complete-the-table definition questions</div>
+  
+<p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="88" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="14" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="208" y="14" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="38" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="38" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="62" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="62" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="86" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="136" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="160" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="110" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="112" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="184" y="134" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="134" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="40" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="64" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="158" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="158" width="21" height="21" rx="5" fill="#E8615A"/><rect x="40" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="64" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="88" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="112" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="136" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="160" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><rect x="184" y="182" width="21" height="21" rx="5" fill="#E8615A"/><rect x="208" y="182" width="21" height="21" rx="5" fill="#25304A" opacity=".1"/><text x="272" y="31" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">3C</text><text x="272" y="55" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">7E</text><text x="272" y="79" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">DB</text><text x="272" y="103" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="127" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">FF</text><text x="272" y="151" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">66</text><text x="272" y="175" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">C3</text><text x="272" y="199" text-anchor="middle" fill="#25304A" style="font:700 18px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">42</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#text"><i></i><span>Text</span></a></li><li><a href="#sound"><i></i><span>Sound</span></a></li><li><a href="#soundsim"><i></i><span>Sampling simulator</span></a></li><li><a href="#images"><i></i><span>Images</span></a></li><li><a href="#imagesim"><i></i><span>Pixel simulator</span></a></li><li><a href="#exam"><i></i><span>Exam technique</span></a></li><li><a href="#test"><i></i><span>Test yourself</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+
+
+<!-- ============================================================ TEXT -->
+<section id="text">
+  <div class="sechead"><span class="n">01</span><h2>Text</h2><span class="obj">Objective 1</span></div>
+
+  <div class="panel g">
+    <h4>How text is represented — the three mark points</h4>
+    <ul>
+      <li>A <strong>character set</strong> is used.</li>
+      <li>It contains all the characters that can be represented.</li>
+      <li>Each character is given a <strong>unique binary value</strong>.</li>
+    </ul>
+  </div>
+
+  <pre class="work">The word "Cat" in ASCII
+
+  C   ->    67   ->  <b>01000011</b>
+  a   ->    97   ->  <b>01100001</b>
+  t   ->   116   ->  <b>01110100</b>
+
+<i>  Upper and lower case are different characters with different codes.
+  That is why passwords are case sensitive.</i></pre>
+
+  <div class="two">
+    <div class="panel t">
+      <h4>ASCII</h4>
+      <ul>
+        <li><strong>7 or 8 bits</strong> per character</li>
+        <li><strong>128 or 256</strong> characters</li>
+        <li>A limited set of languages</li>
+        <li>Smaller file size</li>
+      </ul>
+    </div>
+    <div class="panel y">
+      <h4>Unicode</h4>
+      <ul>
+        <li>Up to <strong>16 or 32 bits</strong> per character</li>
+        <li><strong>65 536</strong> or over <strong>4 billion</strong> characters</li>
+        <li>Many languages, and emojis</li>
+        <li>Larger file size</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h4>Why not always use Unicode?</h4>
+    <p>Unicode can represent far more characters, but every character costs more bits, so the file is bigger. That is the trade-off — and you will meet the same trade-off twice more on this page.</p>
+    <p style="margin-bottom:0">In the exam, a comparison question wants <strong>differences</strong>, not descriptions. “Unicode is better” scores nothing; “Unicode uses more bits per character” scores.</p>
+  </div>
+</section>
+
+<!-- =========================================================== SOUND -->
+<section id="sound">
+  <div class="sechead"><span class="n">02</span><h2>Sound</h2><span class="obj">Objective 2</span></div>
+
+  <p>A sound wave is <strong>analogue</strong> — it varies smoothly and never stops. A computer cannot store something infinite, so it measures the wave’s height at regular intervals instead. Each measurement is one <strong>sample</strong>.</p>
+
+  <pre class="work">How sound is converted to binary — the six mark points
+
+  1.  The analogue sound wave is <b>sampled</b>
+  2.  ... by measuring the <b>amplitude</b> (height) of the wave
+  3.  ... at a set <b>sample rate</b>
+  4.  ... at a set <b>sample resolution</b>
+  5.  Each sample value is converted to <b>binary</b>
+  6.  The binary for each sample is stored <b>in sequence</b>
+
+<i>  A 4-mark "describe how sound is converted to binary" question is marked
+  from exactly this list. Learn it as six numbered steps, not a paragraph.</i></pre>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>Sample rate</h4>
+      <p><strong>The number of samples taken in one second.</strong> Measured in hertz (Hz).</p>
+      <p style="margin-bottom:0">Higher rate → more accurate recording, and a larger file.</p>
+    </div>
+    <div class="panel g">
+      <h4>Sample resolution</h4>
+      <p><strong>The number of bits used to store each sample.</strong></p>
+      <p style="margin-bottom:0">Higher resolution → amplitudes can be more precise and a wider range recorded, and a larger file.</p>
+    </div>
+  </div>
+
+  <div class="panel o">
+    <h4>Keep the two apart</h4>
+    <p style="margin-bottom:0"><strong>Rate</strong> is how <em>often</em> you measure. <strong>Resolution</strong> is how <em>precisely</em> you record each measurement. Confusing these two is the single most common error in this unit.</p>
+  </div>
+</section>
+
+<!-- ======================================================== SOUND SIM -->
+<section id="soundsim">
+  <div class="sechead"><span class="n">03</span><h2>Sampling simulator</h2><span class="obj">Drag the sliders</span></div>
+  <p>The pale curve is the real sound. The gold lines are the moments the computer measures it. The green staircase is what actually gets stored and played back. Change the two sliders and watch both the accuracy and the file size move.</p>
+
+  <div class="drill">
+    <div class="simrow">
+      <label>Sample rate
+        <input type="range" id="srate" min="4" max="48" step="1" value="10">
+        <output id="srateOut">10 samples</output>
+      </label>
+      <label>Sample resolution
+        <input type="range" id="sres" min="1" max="8" step="1" value="3">
+        <output id="sresOut">3 bits · 8 levels</output>
+      </label>
+    </div>
+
+    <svg id="wave" viewBox="0 0 900 300" class="simsvg" role="img" aria-label="A sound wave with samples"></svg>
+
+    <div class="stats" id="soundStats"></div>
+    <p class="simnote" id="soundNote"></p>
+  </div>
+</section>
+
+<!-- ========================================================== IMAGES -->
+<section id="images">
+  <div class="sechead"><span class="n">04</span><h2>Images</h2><span class="obj">Objective 3</span></div>
+
+  <div class="panel g">
+    <h4>How an image is represented — the three mark points</h4>
+    <ul>
+      <li>The image is <strong>broken down into pixels</strong>.</li>
+      <li>Each pixel is a <strong>single colour</strong>.</li>
+      <li>Each colour has a <strong>binary value</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="panel r">
+    <h4>Watch the verb</h4>
+    <p style="margin-bottom:0">Published guidance says that writing the image “has pixels” or “consists of pixels” is <strong>not enough</strong>. The answer must say the image is <strong>broken down</strong> or <strong>divided</strong> into pixels. The question asks how the image is <em>represented</em> — that is a process, not a property.</p>
+  </div>
+
+  <div class="two">
+    <div class="panel y">
+      <h4>Resolution</h4>
+      <p><strong>The number of pixels in an image.</strong></p>
+      <p style="margin-bottom:0">Also accepted: the dimensions of the image // the number of pixels wide by the number of pixels high.</p>
+    </div>
+    <div class="panel t">
+      <h4>Colour depth</h4>
+      <p><strong>The number of bits used to represent each colour.</strong></p>
+      <p style="margin-bottom:0">Also accepted: the maximum number of colours that can be represented. <span style="color:var(--red-t)">“The number of colours in the image” does not score.</span></p>
+    </div>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Term</th><th>Definition that scores</th></tr></thead>
+      <tbody>
+        <tr><td class="k">pixel</td><td>The smallest unit of an image, made up of one colour.</td></tr>
+        <tr><td class="k">resolution</td><td>The number of pixels in an image.</td></tr>
+        <tr><td class="k">colour depth</td><td>The number of bits used to represent each colour.</td></tr>
+        <tr><td class="k">sample</td><td>The measurement of the height (amplitude) of a sound wave taken at regular time intervals.</td></tr>
+        <tr><td class="k">sample rate</td><td>The number of samples recorded each second.</td></tr>
+        <tr><td class="k">sample resolution</td><td>The number of bits used to record each sample.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:14px;color:var(--ink3);margin-top:-8px">Those six lines are the whole unit. If you can write them from memory, you can answer any definition question in 1.2.</p>
+</section>
+
+<!-- ======================================================== IMAGE SIM -->
+<section id="imagesim">
+  <div class="sechead"><span class="n">05</span><h2>Pixel simulator</h2><span class="obj">Drag the sliders</span></div>
+  <p>The same photograph every time. Only the resolution and the colour depth change.</p>
+
+  <div class="drill">
+    <div class="simrow">
+      <label>Resolution
+        <input type="range" id="ires" min="2" max="80" step="1" value="12">
+        <output id="iresOut">12 × 12</output>
+      </label>
+      <label>Colour depth
+        <input type="range" id="idep" min="0" max="4" step="1" value="1">
+        <output id="idepOut">2-bit · 4 colours</output>
+      </label>
+    </div>
+
+    <div class="canvaswrap">
+      <canvas id="pix" width="420" height="420" aria-label="An image at the chosen resolution and colour depth"></canvas>
+    </div>
+
+    <div class="stats" id="imgStats"></div>
+    <p class="simnote" id="imgNote"></p>
+  </div>
+</section>
+
+<!-- ============================================================ EXAM -->
+<section id="exam">
+  <div class="sechead"><span class="n">06</span><h2>Exam technique</h2><span class="obj">Paper 1</span></div>
+
+  <div class="two">
+    <div class="panel r">
+      <h4>Phrases that do not score</h4>
+      <ul>
+        <li>“The image has pixels” — it must be <em>broken down into</em> pixels.</li>
+        <li>“Colour depth is the number of colours in the image” — it is the number of <em>bits per colour</em>.</li>
+        <li>“Sample rate is how often it samples” — it is the number of samples <em>per second</em>.</li>
+        <li>“Unicode is better than ASCII” — give a measurable difference instead.</li>
+        <li>“Higher resolution is better quality” with nothing about file size — half an answer.</li>
+      </ul>
+    </div>
+    <div class="panel g">
+      <h4>The one sentence that covers the unit</h4>
+      <p><strong>More bits means more possibilities and a bigger file.</strong></p>
+      <ul>
+        <li>More bits per character → more characters available.</li>
+        <li>More bits per sample → more precise amplitudes.</li>
+        <li>More bits per colour → more colours available.</li>
+      </ul>
+      <p style="margin-bottom:0">Every one of them costs file size. In 1.3 you turn that sentence into a calculation.</p>
+    </div>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Command word</th><th>What the examiner wants</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Describe</td><td>The steps or the features. For sound, the six numbered steps; for an image, the three points about pixels.</td></tr>
+        <tr><td class="k">Explain</td><td>The effect <em>and</em> the reason. Name the quality change and the file-size change.</td></tr>
+        <tr><td class="k">Define / State</td><td>The exact wording. These are one-mark table cells — there is no partial credit.</td></tr>
+        <tr><td class="k">Identify</td><td>Name it. One or two words.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ TEST -->
+<section id="test">
+  <div class="sechead"><span class="n">07</span><h2>Test yourself</h2><span class="obj">Real 0478 questions</span></div>
+
+  <div class="q"><div class="n">1 <span class="src">Jun 2026 P13</span></div>
+    <p>The ASCII denary value for the character ‘c’ is 99. Give the ASCII denary values for ‘a’ and ‘t’. <span class="mono" style="color:var(--ink3)">[2]</span></p>
+    <details><summary>Answer</summary><p class="mono">a = 97, t = 116</p></details></div>
+
+  <div class="q"><div class="n">2 <span class="src">Jun 2026 P13</span></div>
+    <p>Identify one other character set that the computer could use. <span class="mono" style="color:var(--ink3)">[1]</span></p>
+    <details><summary>Answer</summary><p>Unicode. The mark scheme also accepts Extended ASCII, UTF-8 and UTF-16.</p></details></div>
+
+  <div class="q"><div class="n">3 <span class="src">Jun 2025 P13</span></div>
+    <p>Complete the table: give the term for “the measurement of the height (amplitude) of a sound wave taken at regular time intervals”, and the descriptions of <span class="mono">sample rate</span> and <span class="mono">sample resolution</span>. <span class="mono" style="color:var(--ink3)">[3]</span></p>
+    <details><summary>Answer</summary><p>(sound) sample / sampling; the number of samples recorded each second; the number of bits used to record each sample.</p></details></div>
+
+  <div class="q"><div class="n">4 <span class="src">Jun 2026 P11</span></div>
+    <p>State what is meant by each of these terms: <span class="mono">pixel</span>, <span class="mono">sound sample</span>, <span class="mono">image resolution</span>, <span class="mono">colour depth</span> and <span class="mono">sample rate</span>. <span class="mono" style="color:var(--ink3)">[5]</span></p>
+    <details><summary>Answer</summary><p>Pixel — the smallest unit of an image that is made up of one colour. Sound sample — one measurement of the amplitude (height) of a sound wave. Resolution — the dimensions of an image. Colour depth — the number of bits used for each colour. Sample rate — the number of samples that are recorded each second.</p></details></div>
+
+  <div class="q"><div class="n">5</div>
+    <p>Describe how a computer represents an image. <span class="mono" style="color:var(--ink3)">[3]</span></p>
+    <details><summary>Answer</summary><p>The image is broken down into pixels; each pixel is a single colour; each colour has a binary value.</p></details></div>
+
+  <div class="q"><div class="n">6</div>
+    <p>A sound engineer wants to improve the quality of a recording. State two ways this could be done, and give one drawback. <span class="mono" style="color:var(--ink3)">[3]</span></p>
+    <details><summary>Answer</summary><p>Increase the sample rate; increase the sample resolution. Drawback: the file size increases.</p></details></div>
+
+  <div class="q"><div class="n">7</div>
+    <p>Explain the effect of increasing the colour depth of an image. <span class="mono" style="color:var(--ink3)">[2]</span></p>
+    <details><summary>Answer</summary><p>A greater range of colours can be used, so the quality of the image increases; more bits are needed for each pixel, so the file size increases.</p></details></div>
+
+  <div class="q"><div class="n">8</div>
+    <p>Give <strong>four</strong> differences between ASCII and Unicode. <span class="mono" style="color:var(--ink3)">[4]</span></p>
+    <details><summary>Answer</summary><p>Any four of: ASCII uses 7 or 8 bits per character while Unicode uses up to 16 or 32; ASCII has 128 or 256 characters while Unicode has 65 536 or over 4 billion; ASCII covers a limited set of languages while Unicode covers many; Unicode includes emojis; Unicode files are larger.</p></details></div>
+</section><div id="cs-wq" data-code="1.2a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">9 questions, 28 marks, about 35 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by a character set.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>All the characters that a computer can represent&nbsp;[1]</li><li>Each character has its own unique binary number&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Give <b>one</b> benefit and <b>one</b> drawback of using Unicode instead of ASCII.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><ul><li>Benefit: it can represent more characters, for example from different languages, or emojis&nbsp;[1]</li><li>Drawback: each character uses more bits, so a text file is larger&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show what is meant by sample resolution.</p><label class="op"><b>A</b><span>The number of samples taken in one second</span><input type="checkbox"></label><label class="op"><b>B</b><span>The number of bits used for each sample</span><input type="checkbox"></label><label class="op"><b>C</b><span>The length of the recording</span><input type="checkbox"></label><label class="op"><b>D</b><span>The number of pixels in the image</span><input type="checkbox"></label><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>B</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the correct term for each description. Use the list.</p><p class="wl">colour depth &nbsp;·&nbsp; resolution &nbsp;·&nbsp; sample rate &nbsp;·&nbsp; sample resolution</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Term</th></tr><tr><td>The number of pixels in an image</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>The number of bits used to represent each colour</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>The number of samples taken in one second</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>The number of bits used for each sample</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: resolution; colour depth; sample rate; sample resolution. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">5</b><div><p>Complete the table.</p><div class="scroll"><table class="sm"><tr><th>Colour depth in bits</th><th>Greatest number of colours</th></tr><tr><td>1</td><td><input autocomplete="off" aria-label="Question 5, cell 1"></td></tr><tr><td>3</td><td><input autocomplete="off" aria-label="Question 5, cell 2"></td></tr><tr><td><input autocomplete="off" aria-label="Question 5, cell 3"></td><td>16</td></tr><tr><td>8</td><td><input autocomplete="off" aria-label="Question 5, cell 4"></td></tr></table></div><span class="mk">[4]</span><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>In this order: 2; 8; 4; 256. One mark each.</p><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">6</b><div><p>In ASCII, the character ‘M’ has the denary value 77.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Give the denary value for ‘P’ and for ‘H’.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6(a): your answer"></textarea><details><summary aria-label="Question 6(a): show or hide the answer"></summary><div class="an"><p>P: 80&nbsp;[1]. H: 72&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 6(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the binary number that a computer stores for ‘M’. Use 8 bits.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 6(b): your answer"></textarea><details><summary aria-label="Question 6(b): show or hide the answer"></summary><div class="an"><p>01001101&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 6(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div></div><div class="q"><b class="n">7</b><div><p>A choir records a song. The first recording has a sample rate of 22 050 Hz and a sample resolution of 8 bits. The second has a sample rate of 44 100 Hz and a sample resolution of 16 bits. Explain how the second recording is different.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The amplitude is measured more often&nbsp;[1]</li><li>Each sample can be stored more accurately, because more bits are used&nbsp;[1]</li><li>The recording is closer to the original sound&nbsp;[1]</li><li>The file is larger&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> “The quality is better” with no reason.</p><div class="self" data-m="4" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">8</b><div><p>A designer changes the colour depth of an icon from 2 bits to 8 bits. The number of pixels stays the same. Explain the effect on the icon.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 8: your answer"></textarea><details><summary aria-label="Question 8: show or hide the answer"></summary><div class="an"><ul><li>It can have up to 256 colours instead of 4&nbsp;[1]</li><li>The colours can be closer to the original, so the quality is better&nbsp;[1]</li><li>The file is four times as large&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 8: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">9</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Describe how a sound is converted so that a computer can store it.</p><p class="tm">[3]</p><b>Student’s answer: 1 mark out of 3</b><p class="sa">“The microphone records the sound and the computer saves it as binary.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>State <b>two</b> steps that are missing from the answer.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 9(a): your answer"></textarea><details><summary aria-label="Question 9(a): show or hide the answer"></summary><div class="an"><ul><li>The sound wave is sampled at regular intervals&nbsp;[1]</li><li>The amplitude of the wave is measured at each interval&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 9(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn all three marks.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 9(b): your answer"></textarea><details><summary aria-label="Question 9(b): show or hide the answer"></summary><div class="an"><ul><li>The sound wave is sampled at regular time intervals&nbsp;[1]</li><li>The amplitude is measured in each sample&nbsp;[1]</li><li>Each measurement is stored as a binary number&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 9(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="1.2a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 1.2a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="1.1b.html">Previous unit<strong>1.1b Addition, Overflow, Shifts and Two’s Complement</strong></a><a class="nx" href="1.3a.html">Next unit<strong>1.3a Storage Units and File Size</strong></a></nav></div>
+
+<footer>
+  <p><strong>Unit 1.2</strong> covers syllabus 1.2 objectives 1, 2 and 3 in full. Next is 1.3 — data storage units, file size calculation and compression, where the trade-off on this page becomes a number you work out.</p>
+  <p>Cambridge IGCSE 0478 and O Level 2210, syllabus for examination in 2026, 2027 and 2028.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  /* ---------------------------------------------------- shared signal */
+  function signal(t){
+    return 0.62*Math.sin(2*Math.PI*t) + 0.24*Math.sin(4*Math.PI*t+0.9) + 0.11*Math.sin(6*Math.PI*t+2.1);
+  }
+  function quantise(v, levels){
+    var step = 2/(levels-1);
+    return Math.round((v+1)/step)*step - 1;
+  }
+  function fmtBits(bits){
+    if (bits < 8000) return bits.toLocaleString() + " bits";
+    var bytes = bits/8;
+    if (bytes < 1024) return Math.round(bytes).toLocaleString() + " bytes";
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KiB";
+    return (bytes/1048576).toFixed(2) + " MiB";
+  }
+  function stat(label, value, tone){
+    return '<div class="stat"><div class="sv"' + (tone ? ' style="color:'+tone+'"' : '') + '>' +
+           value + '</div><div class="sl">' + label + '</div></div>';
+  }
+
+  /* ------------------------------------------------- sampling simulator */
+  var svg = document.getElementById("wave");
+  var srate = document.getElementById("srate"), sres = document.getElementById("sres");
+  var srateOut = document.getElementById("srateOut"), sresOut = document.getElementById("sresOut");
+  var soundStats = document.getElementById("soundStats"), soundNote = document.getElementById("soundNote");
+
+  function drawWave(){
+    var n = +srate.value, bits = +sres.value, levels = Math.pow(2, bits);
+    var W=900, H=300, x0=52, x1=886, y0=18, y1=268;
+    var mid=(y0+y1)/2, amp=(y1-y0)/2-4;
+    var X=function(t){ return x0 + t*(x1-x0); }, Y=function(v){ return mid - v*amp; };
+    var p = [];
+
+    for (var i=0;i<levels && levels<=64;i++){
+      var lv = -1 + (2/(levels-1))*i;
+      p.push('<line x1="'+x0+'" y1="'+Y(lv).toFixed(1)+'" x2="'+x1+'" y2="'+Y(lv).toFixed(1)+
+             '" stroke="rgba(168,184,212,0.20)" stroke-width="1"/>');
+    }
+    p.push('<line x1="'+x0+'" y1="'+(y1+6)+'" x2="'+x1+'" y2="'+(y1+6)+'" stroke="#71829F" stroke-width="1.5"/>');
+    p.push('<line x1="'+x0+'" y1="'+(y0-4)+'" x2="'+x0+'" y2="'+(y1+6)+'" stroke="#71829F" stroke-width="1.5"/>');
+    p.push('<text x="'+x1+'" y="'+(y1+24)+'" fill="#71829F" font-family="Atkinson Hyperlegible Mono,Consolas,monospace" font-size="13" text-anchor="end">time</text>');
+
+    var d="";
+    for (var k=0;k<=400;k++){ var t=k/400; d += (k?"L":"M")+X(t).toFixed(1)+" "+Y(signal(t)).toFixed(1)+" "; }
+    p.push('<path d="'+d+'" fill="none" stroke="#A8B8D4" stroke-width="2.4" stroke-linecap="round"/>');
+
+    var sd="", err=0;
+    for (var j=0;j<n;j++){
+      var tt=(j+0.5)/n, raw=signal(tt), v=quantise(raw, levels), x=X(tt);
+      err += Math.abs(raw - v);
+      p.push('<line x1="'+x.toFixed(1)+'" y1="'+Y(v).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+(y1+6)+
+             '" stroke="#E8B54A" stroke-width="2" opacity="0.85"/>');
+      p.push('<circle cx="'+x.toFixed(1)+'" cy="'+Y(raw).toFixed(1)+'" r="4" fill="#E8B54A"/>');
+      p.push('<circle cx="'+x.toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3.2" fill="none" stroke="#4ECB8F" stroke-width="2"/>');
+      var xa=X(j/n), xb=X((j+1)/n);
+      sd += "M"+xa.toFixed(1)+" "+Y(v).toFixed(1)+" L"+xb.toFixed(1)+" "+Y(v).toFixed(1)+" ";
+    }
+    p.push('<path d="'+sd+'" fill="none" stroke="#4ECB8F" stroke-width="2.6" stroke-linecap="square"/>');
+    svg.innerHTML = p.join("");
+
+    srateOut.textContent = n + " samples";
+    sresOut.textContent = bits + " bit" + (bits>1?"s":"") + " · " + levels.toLocaleString() + " levels";
+
+    // treat the window as one second, then scale to a 3-minute track
+    var perSec = n * bits;
+    soundStats.innerHTML =
+      stat("levels available", levels.toLocaleString()) +
+      stat("bits per second", perSec.toLocaleString()) +
+      stat("a 3-minute track", fmtBits(perSec*180), "var(--gold-t)") +
+      stat("average error", (err/n).toFixed(3), err/n < 0.03 ? "var(--green-t)" : "var(--orange-t)");
+
+    var msg;
+    if (n <= 8 && bits <= 2) msg = "Both are as low as they go. The staircase barely resembles the wave — this is what a very low-quality recording sounds like.";
+    else if (n <= 10) msg = "The rate is low: long flat steps mean whole sections of the wave are never measured.";
+    else if (bits <= 2) msg = "The resolution is low: there are only " + levels + " heights available, so every sample is rounded a long way.";
+    else if (n >= 40 && bits >= 7) msg = "Near-perfect reconstruction — and look what it costs. The file is far larger than the low-quality version.";
+    else msg = "Raise either slider and the green staircase gets closer to the wave. Raise either one and the file gets bigger. That is the trade-off.";
+    soundNote.textContent = msg;
+  }
+
+  /* ---------------------------------------------------- pixel simulator */
+  var cv = document.getElementById("pix"), ctx = cv.getContext("2d");
+  var ires = document.getElementById("ires"), idep = document.getElementById("idep");
+  var iresOut = document.getElementById("iresOut"), idepOut = document.getElementById("idepOut");
+  var imgStats = document.getElementById("imgStats"), imgNote = document.getElementById("imgNote");
+  var DEPTHS = [1, 2, 4, 8, 24];
+
+  /* Four colour families, each with a shade ramp. Colour depth then means
+     what the syllabus says it means: 2^depth colours are available in
+     total, shared across the families, and each pixel's shade is rounded
+     to the nearest one it can afford. Fewer bits gives banding and flatter
+     colour — never a hue shift. */
+  var FAM = {
+    sky:   [[0x14,0x28,0x50],[0x4E,0x74,0xA8]],
+    sun:   [[0xE0,0x9A,0x2E],[0xF6,0xE0,0x9C]],
+    hill:  [[0x3C,0x86,0x60],[0x22,0x50,0x3A]],
+    hill2: [[0x2A,0x5E,0x44],[0x12,0x2E,0x22]]
+  };
+  function lerp(a,b,t){ return [0,1,2].map(function(i){ return Math.round(a[i] + (b[i]-a[i])*t); }); }
+  function clamp01(x){ return x<0?0:x>1?1:x; }
+  function samplePoint(u,v){
+    var hill  = 0.62 + 0.13*Math.sin(u*Math.PI*1.6 + 0.4);
+    var hill2 = 0.80 + 0.09*Math.sin(u*Math.PI*2.4 + 2.2);
+    var dSun  = Math.sqrt(Math.pow(u-0.72,2) + Math.pow(v-0.26,2));
+    if (v > hill2) return ["hill2", clamp01((v-hill2)/0.24)];
+    if (v > hill)  return ["hill",  clamp01((v-hill)/Math.max(0.02, hill2-hill))];
+    if (dSun < 0.14) return ["sun", clamp01(1 - dSun/0.14)];
+    return ["sky", clamp01(v/Math.max(0.02, hill))];
+  }
+  function pixelColour(u, v, depth){
+    var sp = samplePoint(u,v), fam = sp[0], shadeRaw = sp[1];
+    if (depth === 1){
+      var base = lerp(FAM[fam][0], FAM[fam][1], shadeRaw);
+      var l = 0.299*base[0] + 0.587*base[1] + 0.114*base[2];
+      return l > 82 ? [232,237,247] : [14,22,38];
+    }
+    if (depth >= 24) return lerp(FAM[fam][0], FAM[fam][1], shadeRaw);
+    var per = Math.max(1, Math.floor(Math.pow(2, depth)/4));
+    var shade = per > 1 ? Math.round(shadeRaw*(per-1))/(per-1) : 0.35;
+    return lerp(FAM[fam][0], FAM[fam][1], shade);
+  }
+
+  function drawPix(){
+    var n = +ires.value, depth = DEPTHS[+idep.value];
+    var size = cv.width, cw = size/n;
+    ctx.clearRect(0,0,size,size);
+    for (var r=0;r<n;r++){
+      for (var c=0;c<n;c++){
+        var col = pixelColour((c+0.5)/n, (r+0.5)/n, depth);
+        ctx.fillStyle = "rgb(" + col[0] + "," + col[1] + "," + col[2] + ")";
+        ctx.fillRect(Math.floor(c*cw), Math.floor(r*cw), Math.ceil(cw), Math.ceil(cw));
+      }
+    }
+    if (n <= 40){
+      ctx.strokeStyle = "rgba(14,22,38,0.35)"; ctx.lineWidth = 1;
+      for (var g=1; g<n; g++){
+        ctx.beginPath(); ctx.moveTo(Math.floor(g*cw)+0.5, 0); ctx.lineTo(Math.floor(g*cw)+0.5, size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, Math.floor(g*cw)+0.5); ctx.lineTo(size, Math.floor(g*cw)+0.5); ctx.stroke();
+      }
+    }
+
+    iresOut.textContent = n + " × " + n;
+    idepOut.textContent = depth + "-bit · " + (depth >= 24 ? "16.7 million" : Math.pow(2, depth).toLocaleString()) + " colours";
+
+    var pixels = n*n, bits = pixels*depth;
+    imgStats.innerHTML =
+      stat("pixels", pixels.toLocaleString()) +
+      stat("bits per pixel", depth) +
+      stat("colours available", depth >= 24 ? "16.7 M" : Math.pow(2, depth).toLocaleString()) +
+      stat("file size", fmtBits(bits), "var(--gold-t)");
+
+    var msg;
+    if (n <= 6) msg = "At this resolution the picture is unrecognisable — there are simply not enough pixels to hold the shape.";
+    else if (depth === 1) msg = "One bit per pixel gives two colours. The shapes survive; all the colour information is gone.";
+    else if (n >= 60 && depth >= 8) msg = "Sharp and full-colour — and the file is now hundreds of times bigger than the smallest version.";
+    else msg = "Resolution controls how much detail. Colour depth controls how much colour. Both cost file size, and they are independent of each other.";
+    imgNote.textContent = msg;
+  }
+
+  [srate, sres].forEach(function(el){ el.addEventListener("input", drawWave); });
+  [ires, idep].forEach(function(el){ el.addEventListener("input", drawPix); });
+  drawWave(); drawPix();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

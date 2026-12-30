@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.3b Secondary storage: magnetic, optical and solid-state</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --gold:#E8B54A; --golddk:#B9791B; --goldbg:#FDF6E6;
+    --mag:#3E6FB8; --magbg:#EBF1FA;
+    --opt:#7B5FA8; --optbg:#F1ECF8;
+    --ssd:#2A9D9A; --ssdbg:#E8F5F4;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--gold); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--gold-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(24px,4.4vw,36px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--gold-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--mag); background:var(--magbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--gold); background:var(--goldbg)}
+  .note.warn{border-color:var(--golddk); background:var(--goldbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--mag-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.mag{border-color:var(--mag)} .card.opt{border-color:var(--opt)} .card.ssd{border-color:var(--ssd)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.mag h4{color:var(--mag-t)} .card.opt h4{color:var(--opt-t)} .card.ssd h4{color:var(--ssd-t)}
+  .card ul{margin:0; padding-left:18px}
+  .card .eg{margin:10px 0 0; font-size:13px; font-weight:700}
+  .card.mag .eg{color:var(--mag-t)} .card.opt .eg{color:var(--opt-t)} .card.ssd .eg{color:var(--ssd-t)}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--mag-t:#A2BADD;--opt-t:#C0B2D5;--ssd-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--gold); color:#fff; font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  /* ---------- widget shell ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:16px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 14px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--gold)}
+  button.primary{background:var(--gold); border-color:var(--gold); color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button[aria-pressed="true"]{--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--mag-t:#A2BADD;--opt-t:#C0B2D5;--ssd-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-color:var(--ink); color:#fff}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .mechgrid{display:grid; gap:18px; grid-template-columns:minmax(260px,0.9fr) 1.1fr; align-items:start}
+  @media(max-width:780px){ .mechgrid{grid-template-columns:1fr} }
+  .stage{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:14px}
+  .stage svg{width:100%; height:auto; display:block}
+  .stagecap{font-size:13px; color:var(--muted); margin:10px 0 0; text-align:center}
+
+  .slots{display:grid; gap:8px; margin-bottom:14px}
+  .slot{border:1.5px dashed var(--line); border-radius:8px; padding:10px 13px; font-size:14px;
+    color:var(--faint); background:var(--white); display:flex; gap:11px; align-items:flex-start}
+  .slot .n{font-family:var(--fd); font-weight:700; color:var(--faint); flex:none; min-width:16px}
+  .slot.filled{border-style:solid; border-color:var(--good); background:var(--goodbg); color:var(--ink)}
+  .slot.filled .n{color:var(--good-t)}
+  .pool{display:grid; gap:8px}
+  .pool button{width:100%; font-weight:400; font-family:inherit; font-size:14px; line-height:1.45}
+  .pool button.used{display:none}
+  .pool button.shake{border-color:var(--bad); background:var(--badbg); color:var(--bad-t)}
+
+  .stats{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); margin-top:14px}
+  .stat{background:var(--white); border:1px solid var(--line); border-radius:9px; padding:10px 12px}
+  .stat b{display:block; font-family:var(--fd); font-size:21px; color:var(--ink); line-height:1.1}
+  .stat span{font-size:13px; color:var(--muted); text-transform:none; letter-spacing:0}
+  .fbline{margin-top:12px; font-size:14px; min-height:22px}
+  .fbline.ok{color:var(--good-t)} .fbline.no{color:var(--bad-t)}
+
+  /* ---------- drill ---------- */
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--gold); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--magbg:#EAEFF7;--optbg:#F0EDF5;--ssdbg:#E8F4F4;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--mag-t:#3966A9;--opt-t:#765BA1;--ssd-t:#1E716F;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#795E26;--q-on:#FFFFFF;--q-fill:#E8B54A;--q-ffg:#25304A;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#E8B54A;--tfg:#25304A;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#E8B54A;--tint:#46423B;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--goldbg:#46423B;--magbg:#243451;--optbg:#31314E;--ssdbg:#203D4B;--goodbg:#21373E;--badbg:#3E2C35;--gold-t:#E8B54A;--golddk-t:#D5AF76;--mag-t:#A2BADD;--opt-t:#C0B2D5;--ssd-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#E8B54A;--q-on:#25304A;--q-fill:#E8B54A;--q-ffg:#25304A;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#E8B54A;--tfg:#25304A;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#795E26;--tint:#FCF5E7;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--goldbg:#FCF7EB;--magbg:#EAEFF7;--optbg:#F0EDF5;--ssdbg:#E8F4F4;--goodbg:#E8F1ED;--badbg:#F8EBE8;--gold-t:#795E26;--golddk-t:#8D5C15;--mag-t:#3966A9;--opt-t:#765BA1;--ssd-t:#1E716F;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#E8B54A;--muted:#A0AAC0;--faint:#8B96AF;--gold-t:#E8B54A;--golddk-t:#D5AF76;--mag-t:#A2BADD;--opt-t:#C0B2D5;--ssd-t:#77C0BE;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">3.3b</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 3 Hardware</p>
+    <h1>Secondary storage: magnetic, optical and solid-state</h1>
+    <p class="lede">Three completely different physical tricks for holding a 1 and a 0 when the power is off.</p>
+    <div class="meta">
+      <span>Syllabus 3.3, objectives 2 and 3</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M108 24v28M108 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M134 24v28M134 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M160 24v28M160 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M186 24v28M186 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M212 24v28M212 168v28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 74h28M218 74h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 92h28M218 92h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 110h28M218 110h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 128h28M218 128h28" fill="none" stroke="#25304A" stroke-width="5"/><path d="M74 146h28M218 146h28" fill="none" stroke="#25304A" stroke-width="5"/><rect x="98" y="48" width="124" height="124" rx="16" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="124" y="74" width="72" height="72" rx="8" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><text x="160" y="118" text-anchor="middle" fill="#25304A" style="font:700 22px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">CPU</text></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-what"><i></i><span>What secondary storage is</span></a></li><li><a href="#sec-magnetic"><i></i><span>Magnetic storage</span></a></li><li><a href="#sec-optical"><i></i><span>Optical storage</span></a></li><li><a href="#sec-solid"><i></i><span>Solid-state storage</span></a></li><li><a href="#sec-mech"><i></i><span>Try it — build the mechanism</span></a></li><li><a href="#sec-compare"><i></i><span>The three side by side</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four statements. Three of them use the same verb, and that verb decides how you answer.</p>
+  <ol class="steps">
+    <li>Explain what secondary storage is, and why a computer needs it.</li>
+    <li>Describe the operation of magnetic storage, and give examples.</li>
+    <li>Describe the operation of optical storage, and give examples.</li>
+    <li>Describe the operation of solid-state (flash) storage, and give examples.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The verb that decides everything</span>
+    <p><strong>Describe the operation</strong> means: tell me the sequence of what physically
+    happens. Not what the device is made of. Not what it is good for. What happens, step by step.
+    An answer that names the device and stops has not described anything.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-what">
+  <h2><span class="num">1</span> What secondary storage is</h2>
+  <p class="subtitle">Defined by the same word as primary storage — negated.</p>
+
+  <p><span class="term">Secondary storage</span> is storage that is <strong>not directly accessed
+  by the CPU</strong>. It is necessary for the more <strong>permanent</strong> storage of data,
+  files and programs.</p>
+
+  <p>The CPU can only ever fetch from primary storage. Anything held in secondary storage has to be
+  copied into primary storage before it can be used. Secondary storage feeds primary storage — it
+  does not feed the CPU.</p>
+
+  <h3>Why a computer needs it</h3>
+  <ul>
+    <li>It is <strong>non-volatile</strong>, so data survives when the power is switched off.</li>
+    <li>It holds far more than primary storage can.</li>
+    <li>It keeps programs and files when they are not in use.</li>
+  </ul>
+
+  <div class="tablewrap">
+  <table id="tbl-primsec">
+    <thead><tr><th>&nbsp;</th><th>Primary storage</th><th>Secondary storage</th></tr></thead>
+    <tbody>
+      <tr><td>CPU access</td><td>Direct</td><td>Not direct — must be copied into primary storage first</td></tr>
+      <tr><td>Volatility</td><td>RAM is volatile; ROM is not</td><td>Non-volatile</td></tr>
+      <tr><td>Speed</td><td>Fast</td><td>Much slower</td></tr>
+      <tr><td>Capacity</td><td>Gigabytes</td><td>Hundreds of gigabytes to terabytes</td></tr>
+      <tr><td>What it holds</td><td>What is in use now</td><td>Everything, in use or not</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Three technologies</h3>
+  <div class="cards">
+    <div class="card mag">
+      <h4>Magnetic</h4>
+      <ul>
+        <li>Platters divided into <strong>tracks</strong> and <strong>sectors</strong></li>
+        <li>Data is read and written using <strong>electromagnets</strong></li>
+        <li>A 1 or a 0 is the <em>direction</em> a tiny patch is magnetised in</li>
+      </ul>
+      <p class="eg">Examples: hard disk drive (HDD)</p>
+    </div>
+    <div class="card opt">
+      <h4>Optical</h4>
+      <ul>
+        <li>A <strong>laser</strong> creates and reads <strong>pits</strong>, with <strong>lands</strong> between them</li>
+        <li>A 1 or a 0 comes from how strongly the light reflects back</li>
+      </ul>
+      <p class="eg">Examples: CD, DVD, Blu-ray</p>
+    </div>
+    <div class="card ssd">
+      <h4>Solid-state (flash)</h4>
+      <ul>
+        <li><strong>NAND</strong> or <strong>NOR</strong> technology</li>
+        <li>Transistors act as <strong>control gates</strong> and <strong>floating gates</strong></li>
+        <li>A 1 or a 0 is whether electrons are trapped on the floating gate</li>
+      </ul>
+      <p class="eg">Examples: SSD, SD card, USB drive</p>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Ask yourself</span>
+    <p>All three keep their data with the power off. Look at each one and work out <em>why</em>.
+    Magnetism persists. A burnt pit stays burnt. Trapped electrons stay trapped because they are
+    insulated. Non-volatility is a physical consequence in each case — not a label.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>Secondary storage is not only for backup. It can also be <b>inside</b> the computer, where it holds the programs and files that you use every day.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-magnetic">
+  <h2><span class="num">2</span> Magnetic storage</h2>
+  <p class="subtitle">Spinning platters, and a head that writes with a magnet.</p>
+
+  <h3>Inside a hard disk drive</h3>
+  <ul>
+    <li><span class="term">Platter</span> — a rigid disc coated with a magnetic material. A drive
+    contains several, stacked on a spindle and spinning at high speed.</li>
+    <li><span class="term">Track</span> — one of the concentric rings marked on each surface.</li>
+    <li><span class="term">Sector</span> — a division of a track. A sector is the smallest block
+    that is read or written.</li>
+    <li><span class="term">Read/write head</span> — sits on an arm just above the surface and moves
+    in and out to reach the right track.</li>
+  </ul>
+
+  <div class="note warn">
+    <span class="lab">Don't mix these up</span>
+    <p>A <strong>track</strong> is a complete ring. A <strong>sector</strong> is a slice across the
+    rings. Examiners test this exact pair.</p>
+  </div>
+
+  <h3>Writing</h3>
+  <ol class="steps">
+    <li>The platter spins and the read/write head moves to the correct track.</li>
+    <li>An electric current is passed through the <strong>electromagnet</strong> in the head.</li>
+    <li>This creates a magnetic field.</li>
+    <li>The field magnetises a tiny area of the platter surface.</li>
+    <li>The <strong>direction</strong> in which that area is magnetised represents a 1 or a 0.</li>
+  </ol>
+
+  <h3>Reading</h3>
+  <ol class="steps">
+    <li>The platter spins so that the magnetised areas pass beneath the head.</li>
+    <li>Each magnetised area induces a current in the head as it passes.</li>
+    <li>The pattern of currents is converted back into binary.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">The mark-earning word</span>
+    <p><strong>Electromagnet.</strong> Write that word, not just &ldquo;a magnet&rdquo;. One
+    published mark scheme spells this out: <em>uses magnets</em> is marked as too vague, and the
+    answer <em>must be</em> electromagnets.</p>
+  </div>
+  <div class="note">
+    <span class="lab">Wording that is also fine</span>
+    <p>&ldquo;Electromagnets are used to read and write data&rdquo; and &ldquo;magnetised
+    dots&rdquo; both appear in mark schemes. &ldquo;The direction of magnetisation&rdquo; is correct
+    physics and will be credited, but it is not the required phrasing &mdash; so do not panic if you
+    cannot recall those exact words. &ldquo;The surface is magnetised one way or the other&rdquo;
+    says the same thing.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-optical">
+  <h2><span class="num">3</span> Optical storage</h2>
+  <p class="subtitle">One spiral track, and the difference between a pit and a land.</p>
+
+  <p>An optical disc holds its data on <strong>one continuous spiral track</strong>, running from
+  the centre of the disc outwards. This is the opposite of a hard disk, which has many separate
+  concentric tracks — and it is why a single scratch across a disc can do so much damage.</p>
+
+  <p>Along that track the surface is either burnt away to form a <span class="term">pit</span>, or
+  left unburnt as a <span class="term">land</span>.</p>
+
+  <h3>Writing</h3>
+  <ol class="steps">
+    <li>The disc spins and a high-powered laser is aimed at the spiral track.</li>
+    <li>The laser burns <strong>pits</strong> into the surface.</li>
+    <li>The unburnt areas left between the pits are <strong>lands</strong>.</li>
+    <li>The pattern of pits and lands represents the binary data.</li>
+  </ol>
+
+  <h3>Reading</h3>
+  <ol class="steps">
+    <li>The disc spins and a lower-powered laser is shone at the track.</li>
+    <li>Light reflects <strong>strongly</strong> from a land.</li>
+    <li>Light reflects <strong>weakly</strong> from a pit, because the pit scatters it.</li>
+    <li>A sensor detects the difference in reflected light and converts it into binary.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">What carries the binary</span>
+    <p>The <strong>difference in how strongly the light reflects back</strong>. That is the mark
+    point. &ldquo;The laser reads the pits&rdquo; does not say it.</p>
+  </div>
+
+  <h3>CD, DVD and Blu-ray</h3>
+  <div class="tablewrap">
+  <table id="tbl-optical">
+    <thead><tr><th>&nbsp;</th><th>CD</th><th>DVD</th><th>Blu-ray</th></tr></thead>
+    <tbody>
+      <tr><td>Laser colour</td><td>Infra-red</td><td>Red</td><td>Blue-violet</td></tr>
+      <tr><td>Wavelength</td><td>Longest</td><td>Shorter</td><td>Shortest</td></tr>
+      <tr><td>Pit size</td><td>Largest</td><td>Smaller</td><td>Smallest</td></tr>
+      <tr><td>Layers</td><td>One</td><td>One or two</td><td>One or two</td></tr>
+      <tr><td>Capacity</td><td>Smallest</td><td>Larger</td><td>Largest</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <span class="lab">The one idea</span>
+    <p>A shorter wavelength focuses to a smaller spot, so the pits can be smaller and packed closer
+    together, so more data fits on the same-sized disc. You are asked to <em>name</em> CD, DVD and
+    Blu-ray as examples — not to recite their capacities.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-solid">
+  <h2><span class="num">4</span> Solid-state storage</h2>
+  <p class="subtitle">No moving parts at all — just electrons, trapped behind an insulator.</p>
+
+  <p>Solid-state storage uses <strong>flash memory</strong>, built from transistors arranged in a
+  grid. The technology is called <strong>NAND</strong> or <strong>NOR</strong>, depending on how
+  those transistors are connected together. Within each cell, transistors act as a
+  <span class="term">control gate</span> and a <span class="term">floating gate</span>.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-nand">
+    <thead><tr><th>&nbsp;</th><th>NAND</th><th>NOR</th></tr></thead>
+    <tbody>
+      <tr><td>Density</td><td>Higher</td><td>Lower</td></tr>
+      <tr><td>Cost</td><td>Cheaper</td><td>More expensive</td></tr>
+      <tr><td>Typically used for</td><td>Mass storage — SSDs, USB drives, SD cards</td><td>Firmware</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Writing</h3>
+  <ol class="steps">
+    <li>A voltage is applied to the <strong>control gate</strong>.</li>
+    <li>Electrons are forced through the insulating layer.</li>
+    <li>The electrons become trapped on the <strong>floating gate</strong>.</li>
+    <li>Whether the floating gate is charged represents a 1 or a 0.</li>
+  </ol>
+
+  <h3>Reading</h3>
+  <ol class="steps">
+    <li>The transistor is tested to see whether current flows through it.</li>
+    <li>A charged floating gate changes whether that current flows.</li>
+    <li>The result is read as a 1 or a 0.</li>
+  </ol>
+
+  <div class="note good">
+    <span class="lab">Why it is non-volatile</span>
+    <p>The floating gate is surrounded by an <strong>insulating layer</strong>, so the trapped
+    electrons cannot escape when the power is removed. That is the answer to &ldquo;why does a USB
+    drive keep your files?&rdquo; — and it is worth a mark on its own.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">An honest note on 1s and 0s</span>
+    <p>Which state is a 1 and which is a 0 is a convention, and the 0478 syllabus does not require
+    it. What <em>is</em> examinable is that the presence or absence of trapped charge is what
+    represents the binary. Don't lose sleep over the polarity.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-mech">
+  <h2><span class="num">5</span> Try it — build the mechanism</h2>
+  <p class="subtitle">Put the steps in order. This is exactly what a “describe the operation” question asks you to do.</p>
+
+  <p>Pick a technology and whether you are writing or reading, then click the steps in the correct
+  order. Get one wrong and it tells you why. The diagram fills in as you go.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab">Technology</label>
+      <button class="tech" data-tech="mag" aria-pressed="true">Magnetic</button>
+      <button class="tech" data-tech="opt" aria-pressed="false">Optical</button>
+      <button class="tech" data-tech="ssd" aria-pressed="false">Solid-state</button>
+    </div>
+    <div class="controls">
+      <label class="fieldlab">Operation</label>
+      <button class="op" data-op="write" aria-pressed="true">Writing</button>
+      <button class="op" data-op="read" aria-pressed="false">Reading</button>
+      <button id="mech-reset" class="ghost">Reset</button>
+    </div>
+
+    <div class="mechgrid">
+      <div class="stage">
+        <div id="mech-svg"></div>
+        <p class="stagecap" id="mech-cap"></p>
+      </div>
+      <div>
+        <div class="slots" id="mech-slots"></div>
+        <div class="pool" id="mech-pool"></div>
+        <p class="fbline" id="mech-fb"></p>
+        <div class="stats">
+          <div class="stat"><b id="mech-stat-done">0</b><span>Steps placed</span></div>
+          <div class="stat"><b id="mech-stat-total">0</b><span>Steps needed</span></div>
+          <div class="stat"><b id="mech-stat-wrong">0</b><span>Wrong attempts</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Now do this</span>
+    <p>Complete all six sequences — three technologies, writing and reading each — without a single
+    wrong attempt. When you can, you can answer any &ldquo;describe the operation&rdquo; question on
+    this subtopic.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-compare">
+  <h2><span class="num">6</span> The three side by side</h2>
+  <p class="subtitle">Learn this table. It answers every “which would you choose” question.</p>
+
+  <div class="tablewrap">
+  <table id="tbl-compare">
+    <thead><tr><th>&nbsp;</th><th>Magnetic</th><th>Optical</th><th>Solid-state</th></tr></thead>
+    <tbody>
+      <tr><td>Examples</td><td>Hard disk drive</td><td>CD, DVD, Blu-ray</td><td>SSD, SD card, USB drive</td></tr>
+      <tr><td>What holds the bit</td><td>Direction of magnetisation</td><td>Pit or land</td><td>Electrons on a floating gate</td></tr>
+      <tr><td>Moving parts</td><td>Yes — spinning platters, moving head</td><td>Yes — the disc spins</td><td>None</td></tr>
+      <tr><td>Access speed</td><td>Medium</td><td>Slowest</td><td>Fastest</td></tr>
+      <tr><td>Capacity</td><td>Very large</td><td>Smallest</td><td>Large</td></tr>
+      <tr><td>Durability</td><td>Damaged if dropped while running</td><td>Scratches easily</td><td>Very durable</td></tr>
+      <tr><td>Cost per gigabyte</td><td>Low</td><td>Low</td><td>Highest</td></tr>
+      <tr><td>Main weakness</td><td>Moving parts wear out</td><td>Easily scratched, low capacity</td><td>Limited number of write cycles</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The row that does the most work</span>
+    <p><strong>Moving parts.</strong> Nearly every advantage and disadvantage in a comparison
+    question traces back to it: speed, durability, power use, noise.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Choosing</span>
+    <p>In a &ldquo;which would you choose&rdquo; question there is rarely one right answer. The mark
+    is for a <strong>reason that fits the scenario</strong>. A reason that would fit any scenario is
+    not a reason.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">7</span> Where marks are lost</h2>
+  <p class="subtitle">Five habits that cost marks on this topic every year.</p>
+  <ol class="steps">
+    <li>Naming the device instead of describing what physically happens inside it.</li>
+    <li>Writing &ldquo;a magnet&rdquo; when the syllabus word is <strong>electromagnet</strong>.</li>
+    <li>Saying &ldquo;the laser reads the pits&rdquo; without saying that the reflection differs.</li>
+    <li>Describing how a disc was written when the question asked how it is read.</li>
+    <li>Swapping track and sector, or control gate and floating gate.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The fix</span>
+    <p>Count the marks before you write. Make every sentence say something physical. Underline the
+    verb in the question — <em>read</em>, or <em>written</em>? And learn the four pairs of names.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">8</span> Recall drill</h2>
+  <p class="subtitle">Three modes. No notes. Answer out loud before you click.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Mode</label>
+      <select id="drill-mode" style="font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)">
+        <option value="mech">Mechanisms</option>
+        <option value="named">Names and examples</option>
+        <option value="mixed">Mixed</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-question">Loading…</p>
+      <div class="opts" id="drill-options"></div>
+      <div class="fb" id="drill-feedback"></div>
+      <div class="progress"><i id="drill-bar"></i></div>
+      <div class="scoreline" id="drill-score"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Secondary storage</dt><dd>Storage that is not directly accessed by the CPU, used for the more permanent storage of data.</dd>
+    <dt>Platter</dt><dd>A rigid disc coated with a magnetic material, inside a hard disk drive.</dd>
+    <dt>Track</dt><dd>One of the concentric rings on a platter surface.</dd>
+    <dt>Sector</dt><dd>A division of a track; the smallest block read or written.</dd>
+    <dt>Read/write head</dt><dd>The part containing the electromagnet, which magnetises the surface to write and detects the magnetised areas to read.</dd>
+    <dt>Electromagnet</dt><dd>A magnet created by passing a current through a coil. It is what writes data onto a platter.</dd>
+    <dt>Pit</dt><dd>An area burnt into the surface of an optical disc by a laser.</dd>
+    <dt>Land</dt><dd>An unburnt area between pits on an optical disc.</dd>
+    <dt>Flash memory</dt><dd>Solid-state storage built from transistors, using NAND or NOR technology.</dd>
+    <dt>Control gate</dt><dd>The gate a voltage is applied to in order to write to a flash cell.</dd>
+    <dt>Floating gate</dt><dd>The insulated gate that traps electrons. Whether it is charged represents the 1 or the 0.</dd>
+    <dt>Non-volatile</dt><dd>Keeps its contents when the power is turned off. All secondary storage is non-volatile.</dd>
+  </dl>
+</section><div id="cs-wq" data-code="3.3b"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 27 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>one</b> example of a magnetic, an optical and a solid-state storage device or medium.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>Magnetic: hard disk drive (HDD)&nbsp;[1]</li><li>Optical: CD, DVD or Blu-ray disc&nbsp;[1]</li><li>Solid-state: solid-state drive (SSD), SD card or USB flash drive&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which storage uses a laser to read data.</p><div class="o2"><label class="op"><b>A</b><span>Blu-ray disc</span><input type="checkbox"></label><label class="op"><b>B</b><span>Hard disk drive (HDD)</span><input type="checkbox"></label><label class="op"><b>C</b><span>SD card</span><input type="checkbox"></label><label class="op"><b>D</b><span>Solid-state drive (SSD)</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>A</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box in each row to show which type of storage the statement describes.</p><div class="scroll"><table><tr><th>Statement</th><th class="c">Magnetic</th><th class="c">Optical</th><th class="c">Solid-state</th></tr><tr><td>Data is stored as pits and lands.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 1"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 2"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 3"></td></tr><tr><td>Electromagnets are used to write data.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 4"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 5"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 6"></td></tr><tr><td>It has no moving parts.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 7"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 8"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 9"></td></tr><tr><td>The surface of a platter is divided into tracks and sectors.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 10"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 11"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 12"></td></tr><tr><td>Data is stored using floating gates.</td><td class="c"><input type="checkbox" aria-label="Question 3, box 13"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 14"></td><td class="c"><input type="checkbox" aria-label="Question 3, box 15"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: optical, magnetic, solid-state, magnetic, solid-state. One mark for each correct row.</p><div class="self" data-m="5" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Complete the paragraph. Use words from the list. Not all of the words are needed.</p><p class="wl">electrons &nbsp;·&nbsp; floating &nbsp;·&nbsp; lasers &nbsp;·&nbsp; non-volatile &nbsp;·&nbsp; NOR &nbsp;·&nbsp; platters &nbsp;·&nbsp; Transistors &nbsp;·&nbsp; volatile</p><p class="cz">Solid-state storage uses NAND or <input class="gp" autocomplete="off" aria-label="Question 4, gap 1"> technology. <input class="gp" autocomplete="off" aria-label="Question 4, gap 2"> are used as control gates and <input class="gp" autocomplete="off" aria-label="Question 4, gap 3"> gates. They control the movement of <input class="gp" autocomplete="off" aria-label="Question 4, gap 4">. The data is kept when the power is turned off, so the storage is <input class="gp" autocomplete="off" aria-label="Question 4, gap 5">.</p><span class="mk">[5]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: NOR, Transistors, floating, electrons, non-volatile. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A writer travels on foot in the mountains for several weeks and carries a laptop. Explain <b>two</b> reasons why the laptop should have an SSD and not an HDD.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>One mark for the point and one for linking it to the situation. Any two from:</p><ul><li>It has no moving parts&nbsp;[1], so it is less likely to be damaged if the laptop is dropped&nbsp;[1]</li><li>It uses less power&nbsp;[1], so the battery lasts longer in places with no electricity&nbsp;[1]</li><li>It is lighter&nbsp;[1], so the laptop is easier to carry&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A television company must keep thousands of hours of old programmes. It wants to spend as little as possible. Explain why hard disk drives are suitable.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>They have a very large capacity, so all the programmes can be stored&nbsp;[1]</li><li>They cost less for each gigabyte than solid-state storage&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>Describe how data is read from a Blu-ray disc.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7: your answer"></textarea><details><summary aria-label="Question 7: show or hide the answer"></summary><div class="an"><ul><li>The disc spins, and a laser beam shines on its surface&nbsp;[1]</li><li>The light is reflected differently by the pits and the lands&nbsp;[1]</li><li>The reflected light is detected and converted to binary&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Give <b>two</b> advantages of an SSD instead of an HDD.</p><p class="tm">[2]</p><b>Student’s answer: 1 mark out of 2</b><p class="sa">“An SSD is better. It can also access data faster.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Identify the part that earns no mark. Explain why.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><ul><li>“An SSD is better”&nbsp;[1]</li><li>It does not say what it is better at&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It has faster access to data&nbsp;[1]</li><li>It has no moving parts, so it is more durable&nbsp;[1]</li><li>It uses less power&nbsp;[1]</li><li>It is quieter&nbsp;[1]</li><li>It is lighter and smaller&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="3.3b" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 3.3b as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.3a.html">Previous unit<strong>3.3a Primary storage: RAM, ROM and virtual memory</strong></a><a class="nx" href="3.3c.html">Next unit<strong>3.3c Cloud storage</strong></a></nav></div>
+
+<footer>
+  Unit 3.3b &middot; Cambridge IGCSE 0478 and O Level 2210 &middot; Beaconhouse Kunhar Campus<br>
+  Next: unit 3.3c — cloud storage, weighed against local storage.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  /* ============================================================
+   * Mechanism sequence builder
+   * SEQ is the single source of truth: the slot count, the pool, the
+   * diagram reveal and the scoring all derive from it.
+   * ========================================================== */
+  var SEQ = {
+    mag: {
+      name: "Magnetic — hard disk drive",
+      write: [
+        "The platter spins and the read/write head moves to the correct track.",
+        "An electric current is passed through the electromagnet in the head.",
+        "This creates a magnetic field.",
+        "The field magnetises a tiny area of the platter surface.",
+        "The direction in which that area is magnetised represents a 1 or a 0."
+      ],
+      read: [
+        "The platter spins so that the magnetised areas pass beneath the head.",
+        "Each magnetised area induces a current in the head as it passes.",
+        "The pattern of currents is converted back into binary."
+      ]
+    },
+    opt: {
+      name: "Optical — CD, DVD, Blu-ray",
+      write: [
+        "The disc spins and a high-powered laser is aimed at the spiral track.",
+        "The laser burns pits into the surface.",
+        "The unburnt areas left between the pits are lands.",
+        "The pattern of pits and lands represents the binary data."
+      ],
+      read: [
+        "The disc spins and a lower-powered laser is shone at the track.",
+        "Light reflects strongly from a land.",
+        "Light reflects weakly from a pit, because the pit scatters it.",
+        "A sensor detects the difference in reflected light and converts it into binary."
+      ]
+    },
+    ssd: {
+      name: "Solid-state — SSD, SD card, USB drive",
+      write: [
+        "A voltage is applied to the control gate.",
+        "Electrons are forced through the insulating layer.",
+        "The electrons become trapped on the floating gate.",
+        "Whether the floating gate is charged represents a 1 or a 0."
+      ],
+      read: [
+        "The transistor is tested to see whether current flows through it.",
+        "A charged floating gate changes whether that current flows.",
+        "The result is read as a 1 or a 0."
+      ]
+    }
+  };
+
+  var SVG = {
+    mag: function (done, total) {
+      var spin = done >= 1, mag = done >= 4;
+      return '<svg viewBox="0 0 220 180" role="img" aria-label="Hard disk platter with read/write head">' +
+        '<circle cx="95" cy="90" r="72" fill="#F5F7FB" stroke="#3E6FB8" stroke-width="2"/>' +
+        '<circle cx="95" cy="90" r="56" fill="none" stroke="' + (spin ? "#3E6FB8" : "#DCE2EB") + '" stroke-width="' + (spin ? 2.5 : 1) + '"/>' +
+        '<circle cx="95" cy="90" r="40" fill="none" stroke="#DCE2EB"/>' +
+        '<circle cx="95" cy="90" r="24" fill="none" stroke="#DCE2EB"/>' +
+        '<circle cx="95" cy="90" r="14" fill="#fff" stroke="#7E8A9C"/>' +
+        (mag ? '<g>' +
+          '<rect x="128" y="28" width="9" height="9" fill="#3E6FB8"/>' +
+          '<rect x="140" y="34" width="9" height="9" fill="#fff" stroke="#3E6FB8"/>' +
+          '<rect x="118" y="24" width="9" height="9" fill="#3E6FB8"/>' +
+          '</g>' : '') +
+        '<rect x="150" y="76" width="62" height="5" rx="2" fill="#7E8A9C"/>' +
+        '<rect x="142" y="71" width="14" height="14" rx="2" fill="' + (done >= 2 ? "#C04A2E" : "#A9B3C1") + '"/>' +
+        '<text x="110" y="172" font-size="10" fill="#7E8A9C" font-family="Arial">' +
+        (mag ? "surface magnetised" : spin ? "head on track" : "platter at rest") + "</text>" +
+        '</svg>';
+    },
+    opt: function (done) {
+      var burnt = done >= 2, lit = done >= 1;
+      var cells = [0, 1, 1, 0, 1, 0];
+      var out = '<svg viewBox="0 0 220 180" role="img" aria-label="Optical disc surface with pits and lands">';
+      out += '<line x1="18" y1="92" x2="202" y2="92" stroke="#7E8A9C" stroke-dasharray="4 3"/>';
+      cells.forEach(function (isPit, i) {
+        var x = 20 + i * 30;
+        var pit = isPit && burnt;
+        out += '<rect x="' + x + '" y="' + (pit ? 102 : 92) + '" width="26" height="' + (pit ? 18 : 28) + '" ' +
+          'fill="' + (pit ? "#7B5FA8" : "#EBF0F7") + '" stroke="' + (pit ? "#7B5FA8" : "#DCE2EB") + '"/>';
+        if (lit) {
+          out += '<line x1="' + (x + 13) + '" y1="46" x2="' + (x + 13) + '" y2="88" stroke="#C04A2E" stroke-width="1.4" marker-end="url(#ar)"/>';
+        }
+        if (done >= 3) {
+          out += '<text x="' + (x + 13) + '" y="142" font-size="8" fill="#7E8A9C" text-anchor="middle" font-family="Arial">' +
+            (pit ? "weak" : "strong") + "</text>";
+        }
+      });
+      out += '<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">' +
+        '<path d="M0,0 L6,3 L0,6 z" fill="#C04A2E"/></marker></defs>';
+      out += '<text x="110" y="168" font-size="10" fill="#7E8A9C" text-anchor="middle" font-family="Arial">' +
+        (done >= 3 ? "reflection measured" : burnt ? "pits burnt" : lit ? "laser on" : "blank surface") + "</text>";
+      return out + "</svg>";
+    },
+    ssd: function (done) {
+      var charged = done >= 3;
+      return '<svg viewBox="0 0 220 180" role="img" aria-label="Flash memory cell">' +
+        '<rect x="40" y="26" width="140" height="24" rx="3" fill="' + (done >= 1 ? "#2A9D9A" : "#A9B3C1") + '"/>' +
+        '<text x="110" y="42" font-size="11" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">control gate</text>' +
+        '<rect x="40" y="56" width="140" height="12" fill="#EBF0F7" stroke="#DCE2EB"/>' +
+        '<text x="110" y="65" font-size="8" fill="#7E8A9C" text-anchor="middle" font-family="Arial">insulating layer</text>' +
+        '<rect x="40" y="74" width="140" height="24" rx="3" fill="' + (charged ? "#2A9D9A" : "#fff") + '" stroke="#2A9D9A" stroke-width="1.6"/>' +
+        '<text x="110" y="90" font-size="11" fill="' + (charged ? "#fff" : "#2A9D9A") + '" text-anchor="middle" font-family="Arial" font-weight="bold">floating gate</text>' +
+        (charged ? '<g fill="#1D2430">' +
+          '<circle cx="70" cy="106" r="3.5"/><circle cx="95" cy="106" r="3.5"/>' +
+          '<circle cx="120" cy="106" r="3.5"/><circle cx="145" cy="106" r="3.5"/></g>' : '') +
+        (done >= 2 && !charged ? '<line x1="110" y1="52" x2="110" y2="72" stroke="#1D2430" stroke-width="1.6" stroke-dasharray="3 2"/>' : '') +
+        '<rect x="40" y="118" width="140" height="12" fill="#EBF0F7" stroke="#DCE2EB"/>' +
+        '<rect x="40" y="134" width="140" height="22" rx="3" fill="#F5F7FB" stroke="#7E8A9C"/>' +
+        '<text x="110" y="149" font-size="9" fill="#39465A" text-anchor="middle" font-family="Arial">source · channel · drain</text>' +
+        '<text x="110" y="172" font-size="10" fill="#7E8A9C" text-anchor="middle" font-family="Arial">' +
+        (charged ? "electrons trapped" : done >= 2 ? "electrons crossing" : done >= 1 ? "voltage applied" : "cell at rest") + "</text>" +
+        "</svg>";
+    }
+  };
+
+  var MECH = { tech: "mag", op: "write", placed: 0, wrong: 0, pool: [] };
+
+  function shuffle(a) {
+    var out = a.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
+  function steps() { return SEQ[MECH.tech][MECH.op]; }
+
+  function resetMech() {
+    MECH.placed = 0;
+    MECH.wrong = 0;
+    MECH.pool = shuffle(steps().map(function (t, i) { return { text: t, idx: i }; }));
+    drawMech();
+    el("mech-fb").textContent = "";
+    el("mech-fb").className = "fbline";
+  }
+
+  function drawMech() {
+    var list = steps();
+    var slots = el("mech-slots");
+    slots.innerHTML = "";
+    list.forEach(function (text, i) {
+      var d = document.createElement("div");
+      var filled = i < MECH.placed;
+      d.className = "slot" + (filled ? " filled" : "");
+      d.innerHTML = "<span class='n'>" + (i + 1) + "</span><span>" +
+        (filled ? text : "…") + "</span>";
+      slots.appendChild(d);
+    });
+
+    var pool = el("mech-pool");
+    pool.innerHTML = "";
+    MECH.pool.forEach(function (item) {
+      var b = document.createElement("button");
+      b.textContent = item.text;
+      b.setAttribute("data-idx", String(item.idx));
+      if (item.idx < MECH.placed) b.className = "used";
+      b.addEventListener("click", function () { tryStep(item.idx, b); });
+      pool.appendChild(b);
+    });
+
+    el("mech-svg").innerHTML = SVG[MECH.tech](MECH.placed, list.length);
+    el("mech-cap").textContent = SEQ[MECH.tech].name + " — " +
+      (MECH.op === "write" ? "writing" : "reading");
+    el("mech-stat-done").textContent = MECH.placed;
+    el("mech-stat-total").textContent = list.length;
+    el("mech-stat-wrong").textContent = MECH.wrong;
+  }
+
+  function tryStep(idx, btn) {
+    var list = steps();
+    var fb = el("mech-fb");
+    if (MECH.placed >= list.length) return;
+    if (idx === MECH.placed) {
+      MECH.placed += 1;
+      drawMech();
+      if (MECH.placed === list.length) {
+        fb.className = "fbline ok";
+        fb.textContent = MECH.wrong === 0
+          ? "All " + list.length + " steps in order, first time. That is the full-mark answer."
+          : "Complete — " + list.length + " steps, with " + MECH.wrong + " wrong attempt" +
+            (MECH.wrong === 1 ? "" : "s") + " along the way.";
+      } else {
+        fb.className = "fbline ok";
+        fb.textContent = "Correct — step " + MECH.placed + " of " + list.length + ".";
+      }
+    } else {
+      MECH.wrong += 1;
+      btn.className = "shake";
+      setTimeout(function () { if (btn.className === "shake") btn.className = ""; }, 700);
+      fb.className = "fbline no";
+      fb.textContent = idx < MECH.placed
+        ? "That step has already been placed."
+        : "Not yet — something has to happen before that. You are looking for step " +
+          (MECH.placed + 1) + ".";
+      el("mech-stat-wrong").textContent = MECH.wrong;
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tech"), function (b) {
+    b.addEventListener("click", function () {
+      MECH.tech = b.getAttribute("data-tech");
+      Array.prototype.forEach.call(document.querySelectorAll(".tech"), function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      resetMech();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".op"), function (b) {
+    b.addEventListener("click", function () {
+      MECH.op = b.getAttribute("data-op");
+      Array.prototype.forEach.call(document.querySelectorAll(".op"), function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      resetMech();
+    });
+  });
+  el("mech-reset").addEventListener("click", resetMech);
+  resetMech();
+
+  /* ============================================================
+   * Recall drill
+   * ========================================================== */
+  var BANK = {
+    mech: [
+      { q: "What does a hard disk drive use to write data onto a platter?",
+        o: ["A laser", "An electromagnet", "A floating gate", "A permanent magnet"], a: 1,
+        why: "An electromagnet in the read/write head. The syllabus names it, so use that word." },
+      { q: "On a hard disk, what exactly represents a 1 or a 0?",
+        o: ["The size of the magnetised area", "The direction the area is magnetised in",
+            "The depth of a pit", "The number of electrons"], a: 1,
+        why: "The direction of magnetisation of each tiny area." },
+      { q: "How is data read from an optical disc?",
+        o: ["A laser burns the surface", "Light reflects differently from pits and lands",
+            "A head detects a magnetic field", "A voltage is applied to a gate"], a: 1,
+        why: "Light reflects strongly from a land and weakly from a pit; a sensor detects the difference." },
+      { q: "What are the unburnt areas between pits on an optical disc called?",
+        o: ["sectors", "tracks", "lands", "gates"], a: 2,
+        why: "Lands. Pits are burnt; the areas left between them are lands." },
+      { q: "In flash memory, where do the electrons become trapped?",
+        o: ["the control gate", "the floating gate", "the channel", "the insulating layer"], a: 1,
+        why: "On the floating gate. The voltage is applied to the control gate to get them there." },
+      { q: "Why does a USB drive keep its data when you unplug it?",
+        o: ["It has a small battery", "The floating gate is insulated, so the electrons cannot escape",
+            "The data is copied to RAM", "The pits stay burnt"], a: 1,
+        why: "The insulating layer traps the electrons, so the cell keeps its state with no power." },
+      { q: "A hard disk platter's surface is divided into…",
+        o: ["pits and lands", "tracks and sectors", "gates and channels", "pages and frames"], a: 1,
+        why: "Tracks are the concentric rings; sectors are the slices across them." },
+      { q: "Which statement about an optical disc is correct?",
+        o: ["It has many separate concentric tracks", "It has one continuous spiral track",
+            "It has no track at all", "Its tracks are magnetic"], a: 1,
+        why: "One continuous spiral from the centre outwards — unlike a hard disk's many rings." }
+    ],
+    named: [
+      { q: "Which is an example of magnetic storage?",
+        o: ["Blu-ray disc", "Hard disk drive", "SD card", "USB drive"], a: 1,
+        why: "The hard disk drive is the magnetic example the syllabus names." },
+      { q: "Which is an example of optical storage?",
+        o: ["SSD", "DVD", "HDD", "SD card"], a: 1,
+        why: "CD, DVD and Blu-ray are the three optical examples." },
+      { q: "Which is an example of solid-state storage?",
+        o: ["CD", "Hard disk drive", "USB drive", "Blu-ray disc"], a: 2,
+        why: "SSD, SD card and USB drive are all solid-state (flash)." },
+      { q: "What technology is solid-state storage built from?",
+        o: ["NAND or NOR", "AND or OR", "RAM or ROM", "SRAM or DRAM"], a: 0,
+        why: "NAND or NOR flash — the syllabus names both." },
+      { q: "Which disc uses a blue-violet laser?",
+        o: ["CD", "DVD", "Blu-ray", "All three"], a: 2,
+        why: "Blu-ray — the shortest wavelength, so the smallest pits and the highest capacity." },
+      { q: "Secondary storage is best defined as storage that is…",
+        o: ["volatile", "not directly accessed by the CPU", "inside the CPU", "faster than RAM"], a: 1,
+        why: "Not directly accessed by the CPU, and used for more permanent storage." },
+      { q: "Which of these has no moving parts?",
+        o: ["Hard disk drive", "DVD drive", "Solid-state drive", "All of them"], a: 2,
+        why: "Solid-state storage has no moving parts at all — that is where most of its advantages come from." },
+      { q: "Which is the main disadvantage of solid-state storage?",
+        o: ["It is volatile", "It is the slowest", "It costs the most per gigabyte",
+            "It cannot be made portable"], a: 2,
+        why: "Highest cost per gigabyte, plus a limited number of write cycles." }
+    ]
+  };
+  BANK.mixed = BANK.mech.concat(BANK.named);
+
+  var DRILL = { list: [], i: 0, score: 0, answered: false };
+
+  function startDrill() {
+    DRILL.list = shuffle(BANK[el("drill-mode").value]);
+    DRILL.i = 0; DRILL.score = 0; DRILL.answered = false;
+    renderQ();
+  }
+
+  function renderQ() {
+    var fb = el("drill-feedback");
+    fb.className = "fb"; fb.innerHTML = "";
+    DRILL.answered = false;
+
+    if (DRILL.i >= DRILL.list.length) {
+      el("drill-question").textContent = "Done — " + DRILL.score + " out of " + DRILL.list.length + ".";
+      el("drill-options").innerHTML = "";
+      var again = document.createElement("button");
+      again.className = "primary";
+      again.textContent = "Go again";
+      again.addEventListener("click", startDrill);
+      el("drill-options").appendChild(again);
+      el("drill-bar").style.width = "100%";
+      el("drill-score").textContent = DRILL.score === DRILL.list.length
+        ? "Every one. Move on to the worksheet."
+        : "Look back at the ones you missed before the worksheet.";
+      return;
+    }
+
+    var item = DRILL.list[DRILL.i];
+    el("drill-question").textContent = (DRILL.i + 1) + ". " + item.q;
+    var box = el("drill-options");
+    box.innerHTML = "";
+    item.o.forEach(function (text, idx) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function () { answer(idx); });
+      box.appendChild(b);
+    });
+    el("drill-bar").style.width = Math.round((DRILL.i / DRILL.list.length) * 100) + "%";
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  function answer(idx) {
+    if (DRILL.answered) return;
+    DRILL.answered = true;
+    var item = DRILL.list[DRILL.i];
+    var buttons = el("drill-options").querySelectorAll("button");
+    var correct = idx === item.a;
+    if (correct) DRILL.score += 1;
+    for (var k = 0; k < buttons.length; k++) {
+      if (k === item.a) buttons[k].className = "opt right";
+      else if (k === idx) buttons[k].className = "opt wrong";
+      buttons[k].disabled = true;
+    }
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<div class='note " + (correct ? "good" : "bad") + "'><span class='lab'>" +
+      (correct ? "Correct" : "Not quite") + "</span><p>" + item.why + "</p></div>";
+    var next = document.createElement("button");
+    next.className = "primary";
+    next.style.marginTop = "10px";
+    next.textContent = DRILL.i === DRILL.list.length - 1 ? "See your score" : "Next question";
+    next.addEventListener("click", function () { DRILL.i += 1; renderQ(); });
+    fb.appendChild(next);
+    el("drill-score").textContent = "Score: " + DRILL.score + " / " + DRILL.list.length;
+  }
+
+  el("drill-mode").addEventListener("change", startDrill);
+  el("drill-restart").addEventListener("click", startDrill);
+  startDrill();
+})();
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

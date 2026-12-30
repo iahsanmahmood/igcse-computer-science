@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.3a Cyber security: the threats</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2A8E93; --topicbg:#E8F4F5;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  .btn{line-height:1.2}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+  
+  /* ---------- written for unit 5.2a -------------------------------
+   * The payment is an ORDER, so it is drawn as a numbered chain — the
+   * same shape 5.1b uses for the retrieval sequence, because the thing
+   * being learned is again that one step feeds the next.
+   * ---------------------------------------------------------------- */
+  .chain{display:grid; gap:0; margin:18px 0}
+  .step{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start;
+    border:1.5px solid var(--line); border-radius:9px; padding:11px 14px; background:var(--white)}
+  .step b{font-family:var(--fd); font-size:13px; color:var(--tfg); background:var(--topic);
+    border-radius:6px; padding:5px 0; text-align:center; align-self:start}
+  .step .t{font-size:14.5px; color:var(--ink)}
+  .link{height:14px; width:2px; background:var(--line); margin:0 0 0 19px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* the cloze: a paragraph with drop targets in it */
+  .cloze{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; font-size:15.5px; line-height:2.1; color:var(--ink)}
+  .blank{display:inline-block; min-width:140px; border-bottom:2px solid var(--topic);
+    text-align:center; font-family:var(--fd); font-size:13.5px;
+    color:var(--muted); padding:1px 8px; margin:0 2px; cursor:pointer; border-radius:4px 4px 0 0}
+  .blank:hover{background:var(--topicbg)}
+  .blank.right{background:var(--goodbg); border-bottom-color:var(--good); color:var(--good-t); font-weight:700}
+  .blank.wrong{background:var(--badbg); border-bottom-color:var(--bad); color:var(--bad-t)}
+  .bank{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0}
+  .word{font-family:var(--fd); font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--white);
+    color:var(--ink); cursor:pointer}
+  .word:hover{border-color:var(--topic)}
+  .word.used{opacity:.4; text-decoration:line-through}
+  .word.sel{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+
+  /* the ordering and recogniser widgets */
+  .picks{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); margin-top:4px}
+  .pick{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit; font-size:14px}
+  .pick.on{background:var(--topicbg); border-color:var(--topic); color:var(--ink); font-weight:700}
+  .pick.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .pick.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .askcard .ask{font-size:16px; color:var(--ink); margin:0; line-height:1.6}
+  .cap{font-size:13px; color:var(--muted); margin:10px 0 0}
+  .btn{line-height:1.2}
+
+  /* --- unit 5.3a ---------------------------------------------------- */
+  .sides{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0 0}
+  .side{flex:1 1 300px; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .side > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--tfg); background:var(--topic)}
+  .side.alt > h4{background:var(--golddk);color:#fff}
+  .side ol{margin:0; padding:12px 16px 14px 32px; font-size:14.5px}
+  .side li{margin:4px 0}
+  .shared{background:var(--goodbg); border-left:4px solid var(--good)}
+  .chainbox{border:1px solid var(--line); border-radius:10px; margin:12px 0 0; overflow:hidden}
+  .chainbox > h4{margin:0; padding:9px 14px; font-size:13px; letter-spacing:0;
+    text-transform:none; color:var(--ink); background:var(--soft2)}
+  .chainbox ol{margin:0; padding:12px 16px 14px 34px; font-size:14.5px}
+  .picks .pick{display:block; width:100%; text-align:left; margin:5px 0; padding:9px 13px;
+    border:1px solid var(--line); border-radius:8px; background:var(--white);
+    font:inherit; font-size:14.5px; cursor:pointer}
+  .picks .pick.on{border-color:var(--topic); background:var(--topicbg)}
+  .picks .pick.right{border-color:var(--good); background:var(--goodbg)}
+  .picks .pick.wrong{border-color:var(--bad); background:var(--badbg)}
+  .pillrow{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0}
+  .pillrow .pill{padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    background:var(--white); font:inherit; font-size:14px; cursor:pointer}
+  .pillrow .pill.on{border-color:var(--topic); background:var(--topicbg); color:var(--ink)}
+  .matchgrid{display:grid; grid-template-columns:minmax(120px,1fr) 2fr; gap:8px; margin:12px 0 0}
+  .matchgrid .mname{display:flex; align-items:center; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--soft); font-weight:600; color:var(--ink);
+    font-size:14px}
+  .matchgrid .mslot{padding:9px 12px; border:1px dashed var(--line); border-radius:8px;
+    background:var(--white); font-size:14px; min-height:42px; cursor:pointer; color:var(--muted)}
+  .matchgrid .mslot.filled{border-style:solid; color:var(--body)}
+  .matchgrid .mslot.right{border-color:var(--good); background:var(--goodbg); color:var(--body)}
+  .matchgrid .mslot.wrong{border-color:var(--bad); background:var(--badbg); color:var(--body)}
+  .descbank{display:flex; flex-direction:column; gap:6px; margin:12px 0 0}
+  .descbank .d{padding:9px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--white); font-size:14px; cursor:pointer; text-align:left; font-family:inherit}
+  .descbank .d.sel{border-color:var(--topic); background:var(--topicbg)}
+  .descbank .d.used{opacity:.42; cursor:default}
+
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#227276;--q-on:#FFFFFF;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2A8E93;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#88C0C3;--tint:#203A49;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#203A49;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#88C0C3;--q-on:#25304A;--q-fill:#2A8E93;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2A8E93;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#227276;--tint:#E3F0F1;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3F3;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#88C0C3;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">5.3a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 5 The internet and its uses</p>
+    <h1>Cyber security: the threats</h1>
+    <p class="lede">The biggest subtopic in topic&nbsp;5 &mdash; and every question asks you to
+    describe a process, not define a word.</p>
+    <div class="meta">
+      <span>Syllabus 5.3 objective 1</span>
+      <span>90 minutes</span>
+      <span>79 marks in 25 Paper&nbsp;1 papers</span>
+      <span>Paper 1</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="160" cy="110" r="74" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M86 110h148M160 36c-52 44-52 104 0 148M160 36c52 44 52 104 0 148M98 72c40 18 84 18 124 0M98 148c40-18 84-18 124 0" fill="none" stroke="#25304A" stroke-width="4"/><path d="M96 60 44 34M226 74l50-34M228 150l48 34M98 158l-54 26" fill="none" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="34" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="38" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="278" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><circle cx="42" cy="186" r="14" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-howoften"><i></i><span>How often, and in what shape</span></a></li><li><a href="#sec-eight"><i></i><span>The eight the syllabus names</span></a></li><li><a href="#sec-defs"><i></i><span>Five threats in one sentence each</span></a></li><li><a href="#sec-chains"><i></i><span>A threat is a process</span></a></li><li><a href="#sec-versus"><i></i><span>Phishing or pharming? Look at step one</span></a></li><li><a href="#sec-ddos"><i></i><span>The DDoS attack, in the paper&rsquo;s own words</span></a></li><li><a href="#sec-malware"><i></i><span>The six kinds of malware</span></a></li><li><a href="#sec-aims"><i></i><span>The aim is a different question</span></a></li><li><a href="#sec-social"><i></i><span>Social engineering</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>Glossary</span></a></li><li><a href="#sec-sources"><i></i><span>Where every number on this page comes from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Four things, and the second is most of the marks.</p>
+  <ol>
+    <li>Name all <strong>eight</strong> cyber security threats the syllabus lists, and the
+      <strong>six</strong> kinds of <span class="term">malware</span> inside one of them.</li>
+    <li><strong>Describe the PROCESS</strong> of phishing, pharming, a DDoS attack, data
+      interception and a brute-force attack &mdash; in the order the mark scheme gives them.</li>
+    <li>Tell <span class="term">phishing</span> and <span class="term">pharming</span> apart by
+      their <strong>first</strong> step, not their last.</li>
+    <li>State the <strong>aim</strong> of an attack as a separate answer from the process.</li>
+  </ol>
+  <div class="note key">
+    <span class="lab">The size of this, honestly</span>
+    <p>In the 25 Paper&nbsp;1 papers from 2023 to 2026, syllabus 5.3 has been examined in
+    <strong>21 of the 25 papers, in 47 parts, for 151 marks</strong>. Objective&nbsp;1 &mdash; the
+    threats, which is this page &mdash; is <strong>24 of those parts and 79 of those marks</strong>,
+    spread over 14 different papers. It is the highest-value hour in topic&nbsp;5, and almost all
+    of it is recall you can rehearse.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-howoften">
+  <h2><span class="num">1</span> How often, and in what shape</h2>
+  <p class="subtitle">Counted over the 25 Paper&nbsp;1 question papers and the 25 mark schemes.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the syllabus</th><th>Papers</th><th>Parts</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>All of 5.3</td><td>21 of 25</td><td>47</td><td>151</td></tr>
+        <tr><td>Objective 1 &mdash; the threats (this page)</td><td>14 of 25</td><td>24</td><td>79</td></tr>
+        <tr><td>Objective 2 &mdash; the solutions (unit 5.3b)</td><td>21 of 25</td><td>23</td><td>72</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The word against the question</h3>
+  <p>These are counts of the <em>word</em>, in the papers and in the mark schemes. They are not
+  counts of the questions, and the gap between the two columns is the most useful thing on this
+  page.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Term</th><th>In the papers</th><th>In the schemes</th><th>What that tells you</th></tr></thead>
+      <tbody>
+        <tr><td>malware</td><td>8 of 25</td><td>12 of 25</td>
+          <td>The one term that is more often an answer than a question.</td></tr>
+        <tr><td>DDoS</td><td>6 of 25</td><td>3 of 25</td>
+          <td>Asked often; the schemes describe the process instead of naming it.</td></tr>
+        <tr><td>spyware</td><td>5 of 25</td><td>8 of 25</td>
+          <td>The kind of malware they ask about by name.</td></tr>
+        <tr><td>hacking</td><td>4 of 25</td><td>7 of 25</td>
+          <td>Usually in the stem, as the thing a solution stops.</td></tr>
+        <tr><td>phishing</td><td>3 of 25</td><td>1 of 25</td>
+          <td>Three questions; one scheme ever writes the word.</td></tr>
+        <tr><td>pharming</td><td>3 of 25</td><td>0 of 25</td>
+          <td><strong>Never.</strong> Three papers ask about it and not one scheme names it.</td></tr>
+        <tr><td>brute-force attack</td><td>2 of 25</td><td>4 of 25</td>
+          <td>Its own schemes say &ldquo;trial and error to guess a password&rdquo;.</td></tr>
+        <tr><td>social engineering</td><td>2 of 25</td><td>1 of 25</td>
+          <td>Two questions, three marks each, same scheme both times.</td></tr>
+        <tr><td>data interception</td><td>1 of 25</td><td>1 of 25</td>
+          <td>One diagram question, four marks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Three negatives worth more than any fact on this page</span>
+    <p>&ldquo;Pharming&rdquo; appears in <strong>none</strong> of the 25 mark schemes. The scheme
+    for a brute-force question never writes <strong>&ldquo;brute force&rdquo;</strong>. The scheme
+    for a phishing question never writes <strong>&ldquo;phishing&rdquo;</strong>. Every one of
+    them describes the <em>process</em> instead. Revise the word and you get nothing; revise the
+    process and you get everything.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-eight">
+  <h2><span class="num">2</span> The eight the syllabus names</h2>
+  <p class="subtitle">Objective 1. Learn the list &mdash; questions ask you to name them.</p>
+  <ol id="eightlist"></ol>
+  <div class="note key">
+    <span class="lab">Count them properly</span>
+    <p>Malware is <strong>one</strong> of the eight, and it contains <strong>six</strong> kinds.
+    A student who lists &ldquo;virus, worm, Trojan horse&rdquo; as three of the eight has
+    miscounted the syllabus &mdash; and November&nbsp;2023 Paper&nbsp;12 asked, for one mark,
+    which of <em>phishing, ransomware, virus, worm</em> is <strong>not</strong> a type of malware.
+    The answer is phishing, and it is the structure above that tells you so.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-defs">
+  <h2><span class="num">3</span> Five threats in one sentence each</h2>
+  <p class="subtitle">June&nbsp;2026 Paper&nbsp;12 question 5(a), worth [5] &mdash; the newest
+  question on this subtopic and the only place these definitions are published.</p>
+  <div class="mps" id="defs"></div>
+  <div class="note bad">
+    <span class="lab">The examiner&rsquo;s own guidance, beside the answers</span>
+    <p>For hacking, the scheme says &ldquo;stealing/changing data without permission&rdquo; is
+    <strong>too vague</strong>, because it makes no reference to <em>gaining access</em>. The
+    access is the mark. For spyware, just &ldquo;tracking the user&rsquo;s activity&rdquo; is too
+    vague as well: they want the <strong>keypresses</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-chains">
+  <h2><span class="num">4</span> A threat is a process</h2>
+  <p class="subtitle">Five of the eight have a published chain of steps, and the mark scheme
+  <em>is</em> that chain, in order.</p>
+  <div id="chains"></div>
+
+  <div class="note good">
+    <span class="lab">The same diagram, three times</span>
+    <p>The DDoS process has been asked for three times: June&nbsp;2023 Paper&nbsp;12 for six
+    marks, June&nbsp;2024 Paper&nbsp;12 for five and June&nbsp;2025 Paper&nbsp;13 for five. The
+    two five-mark schemes give the same five points in the same order. Learn it once, answer it
+    three times.</p>
+  </div>
+
+  <div class="widget" id="w-order">
+    <h3>Practice &mdash; put the scheme&rsquo;s steps in order</h3>
+    <p class="cap">Choose a threat, then click its steps in the order the mark scheme gives them.
+    The marking is the scheme&rsquo;s own order, not a copy of it.</p>
+    <div class="pillrow" id="or-pills"></div>
+    <div class="picks" id="or-opts"></div>
+    <div class="controls">
+      <button class="btn primary" id="or-check">Mark it</button>
+      <button class="btn ghost" id="or-clear">Clear</button>
+    </div>
+    <div class="fb" id="or-fb"></div>
+    <p class="scoreline" id="or-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-versus">
+  <h2><span class="num">5</span> Phishing or pharming? Look at step one</h2>
+  <p class="subtitle">The two chains end in the same place. They begin in opposite ones.</p>
+
+  <div class="sides">
+    <div class="side"><h4>Phishing &middot; November 2025 Paper 11 4(a) [4]</h4>
+      <ol id="side-phishing"></ol></div>
+    <div class="side alt"><h4>Pharming &middot; June 2023 Paper 11 10(b) [4]</h4>
+      <ol id="side-pharming"></ol></div>
+  </div>
+
+  <div class="note good">
+    <span class="lab">The one-sentence test</span>
+    <p>In <strong>phishing</strong> the user is tricked into clicking something. In
+    <strong>pharming</strong> the user does nothing wrong &mdash; malware already on the machine
+    redirects a web address they typed correctly.</p>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Where the marks go</span>
+    <p>Both chains finish with the user at a <em>fake website</em> handing over personal data.
+    Write only that and you have the last step of either one &mdash; one mark out of four, twice
+    over.</p>
+  </div>
+
+  <div class="widget" id="w-which">
+    <h3>Practice &mdash; which attack is this step from?</h3>
+    <p class="cap">Nothing here stores an answer. The page searches the published mark schemes
+    for the step&rsquo;s key phrase and reports which threats it is found in &mdash; so a step
+    that really does belong to both comes back as both.</p>
+    <div class="controls">
+      <button class="btn primary" id="wh-next">Next step</button>
+      <button class="btn ghost" id="wh-restart">Start again</button>
+    </div>
+    <div class="askcard"><p class="ask" id="wh-ask">&nbsp;</p></div>
+    <div class="opts" id="wh-opts"></div>
+    <div class="fb" id="wh-fb"></div>
+    <span class="progress"><i id="wh-bar"></i></span>
+    <p class="scoreline" id="wh-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-ddos">
+  <h2><span class="num">6</span> The DDoS attack, in the paper&rsquo;s own words</h2>
+  <p class="subtitle">June&nbsp;2023 Paper&nbsp;13 question 8, worth [5]. Six of the eleven terms
+  are never used.</p>
+
+  <div class="widget" id="w-cloze">
+    <h3>Practice &mdash; complete the description</h3>
+    <p class="cap">Click a term, then click the gap it belongs in. The marking rule is the
+    paper&rsquo;s: <em>one mark for each correct term in the correct order</em>.</p>
+    <div class="bank" id="cz-bank"></div>
+    <p class="cloze" id="cz-text"></p>
+    <div class="controls">
+      <button class="btn primary" id="cz-check">Mark it</button>
+      <button class="btn ghost" id="cz-clear">Clear</button>
+    </div>
+    <div class="fb" id="cz-fb"></div>
+    <p class="scoreline" id="cz-score">&nbsp;</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">Bot, then botnet</span>
+    <p>One infected computer is a <span class="term">bot</span>. The network of them is a
+    <span class="term">botnet</span>. Both words are separate mark points, and they sit in the
+    same sentence &mdash; read it twice before you fill either gap.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-malware">
+  <h2><span class="num">7</span> The six kinds of malware</h2>
+  <p class="subtitle">Three separate mark schemes list the same six names; one question describes
+  five of them and another defines the sixth.</p>
+
+  <div class="note good">
+    <span class="lab">The easiest three marks on the paper</span>
+    <p>&ldquo;Give three examples of malware&rdquo; has been set three times in four years &mdash;
+    June&nbsp;2023 Paper&nbsp;11, June&nbsp;2024 Paper&nbsp;11 and November&nbsp;2025
+    Paper&nbsp;11 &mdash; and every scheme is <em>any three of these six</em>. November&nbsp;2025
+    also accepts <em>keylogger</em> for spyware.</p>
+  </div>
+
+  <div class="mps" id="malware"></div>
+
+  <div class="note key">
+    <span class="lab">Virus or worm &mdash; the difference is how it spreads</span>
+    <p>A virus needs the user to run it: an <strong>active host</strong>. A worm needs nobody and
+    replicates across a network <strong>without user input</strong>. Both corrupt data, so saying
+    &ldquo;it damages files&rdquo; does not separate them.</p>
+  </div>
+
+  <div class="widget" id="w-match">
+    <h3>Practice &mdash; match each one to its mark scheme</h3>
+    <p class="cap">Click a description, then the kind of malware it belongs to.</p>
+    <div class="descbank" id="mt-bank"></div>
+    <div class="matchgrid" id="mt-grid"></div>
+    <div class="controls">
+      <button class="btn primary" id="mt-check">Mark it</button>
+      <button class="btn ghost" id="mt-clear">Clear</button>
+    </div>
+    <div class="fb" id="mt-fb"></div>
+    <p class="scoreline" id="mt-score">&nbsp;</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-aims">
+  <h2><span class="num">8</span> The aim is a different question</h2>
+  <p class="subtitle">Cambridge asks &ldquo;state the aim&rdquo; as a question of its own, and a
+  process does not answer it.</p>
+
+  <div class="sides">
+    <div class="side"><h4>Aims of a DDoS &middot; June 2023 Paper 12 7(b) [2]</h4>
+      <ol id="aims-ddos"></ol></div>
+    <div class="side alt"><h4>Aims of a brute-force attack &middot; June 2023 Paper 11 8(b)(i) [2]</h4>
+      <ol id="aims-brute"></ol></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">The commonest wasted answer</span>
+    <p>&ldquo;State two aims of carrying out a DDoS attack.&rdquo; A candidate who writes
+    &ldquo;the bots send requests until the server crashes&rdquo; has described the process
+    beautifully and scored <strong>nothing</strong>. The aim is <em>why</em>, not <em>how</em>
+    &mdash; and it is two or three words. &ldquo;Revenge&rdquo; is a complete answer worth a mark.</p>
+  </div>
+
+  <div class="note key">
+    <span class="lab">And pharming has one too</span>
+    <p>June&nbsp;2023 Paper&nbsp;11 asked &ldquo;State the aim of pharming&rdquo; for one mark.
+    The scheme: <strong>&ldquo;To obtain personal data/details // by example&rdquo;</strong>. One
+    line. Do not describe the process there.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-social">
+  <h2><span class="num">9</span> Social engineering</h2>
+  <p class="subtitle">Asked twice, for three marks each time, with the same two-part scheme.</p>
+
+  <div class="codeblock"><span class="cap">June 2023 Paper 13 6(b)</span>Manipulating / deceiving / tricking people to obtain data // to force them to make an error</div>
+  <div class="codeblock"><span class="cap">November 2025 Paper 13 4(b), two years later</span>Involves manipulating/deceiving people with the aim of obtaining confidential/personal/valuable data</div>
+
+  <p>Both stems ask for an example in the question itself &mdash; June&nbsp;2023 Paper&nbsp;13
+  says <em>&ldquo;Include one example of social engineering in your answer&rdquo;</em> &mdash; and
+  the third mark is that example. November&nbsp;2025 accepts <strong>phishing</strong>,
+  <strong>baiting</strong> and <strong>shoulder surfing</strong>.</p>
+
+  <div class="note bad">
+    <span class="lab">Two marks is the cap without an example</span>
+    <p>A candidate who defines social engineering beautifully and gives no example has capped
+    themselves at two out of three &mdash; in a question that asked for the example in its own
+    stem. Phishing is the easiest one to give, and you already know it by heart.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">10</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and every one is cheap to fix.</p>
+  <ol>
+    <li><strong>Starting phishing or pharming at the fake website.</strong> That is the last step
+      of both. The marks are at the start.</li>
+    <li><strong>Describing the process when the question asks for the aim.</strong>
+      &ldquo;State two aims&rdquo; wants <em>why</em>, in two or three words.</li>
+    <li><strong>Separating a virus from a worm by what it damages.</strong> Both corrupt data.
+      The difference is how it spreads.</li>
+    <li><strong>Saying spyware &ldquo;watches what you do&rdquo;.</strong> The mark scheme wants
+      <em>key presses</em>, recorded and sent to a third party.</li>
+    <li><strong>Defining social engineering without an example</strong> when the stem asked for
+      one. That is one mark of three, thrown away.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">11</span> Recall drill</h2>
+  <p class="subtitle">No notes. Keep going until you get a clean run.</p>
+  <div class="widget">
+    <div class="askcard"><p class="drillq" id="drill-q">&nbsp;</p></div>
+    <div class="opts" id="drill-opts"></div>
+    <div class="fb" id="drill-feedback"></div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+    <div class="controls"><button class="btn ghost" id="drill-restart">Start again</button></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">12</span> Glossary</h2>
+  <div class="glossary">
+    <p><span class="term">bot</span> &mdash; a computer that malware has taken control of, so that
+    an attacker can send requests from it.</p>
+    <p><span class="term">botnet</span> &mdash; the network of bots an attacker has built.</p>
+    <p><span class="term">brute-force attack</span> &mdash; trial and error to guess a password,
+    entering combinations repeatedly until one works.</p>
+    <p><span class="term">data interception</span> &mdash; software analysing data packets during
+    transmission and sending the useful ones to a third party. Also called packet sniffing.</p>
+    <p><span class="term">DDoS</span> &mdash; a distributed denial of service attack: many
+    computers sending requests to one web server with the aim of crashing it.</p>
+    <p><span class="term">hacking</span> &mdash; gaining unauthorised access to a device, account
+    or system.</p>
+    <p><span class="term">malware</span> &mdash; software written to damage a computer or take
+    control of it. Six kinds are named by the syllabus.</p>
+    <p><span class="term">packet sniffer</span> &mdash; the software used to examine data in
+    transit; a mark point of its own in the data interception scheme.</p>
+    <p><span class="term">pharming</span> &mdash; malware on the user&rsquo;s computer redirecting
+    a correctly typed web address to a fake website.</p>
+    <p><span class="term">phishing</span> &mdash; a legitimate-looking email that the user clicks,
+    taking them to a fake website where their data is stolen.</p>
+    <p><span class="term">social engineering</span> &mdash; manipulating or deceiving people to
+    obtain data, rather than attacking the technology.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where every number on this page comes from</h2>
+  <p class="subtitle">The 25 Paper&nbsp;1 question papers and 25 mark schemes for 2023&ndash;2026
+  (papers 11, 12 and 13; the March series sits paper 12 only).</p>
+  <ul>
+    <li><strong>The inventory</strong> &mdash; every part of every paper whose own question names
+      a cyber security threat, counted at its full mark allocation, and split by what the
+      imperative asks for.</li>
+    <li><strong>Phishing</strong> &mdash; November 2025 Paper 11 4(a) [4].</li>
+    <li><strong>Pharming</strong> &mdash; June 2023 Paper 11 10(a) [1] and 10(b) [4].</li>
+    <li><strong>DDoS</strong> &mdash; June 2023 Paper 12 7(a) [6] and 7(b) [2]; June 2024
+      Paper 12 8(a) [5]; June 2025 Paper 13 5(c)(i) [5]; June 2023 Paper 13 8 [5].</li>
+    <li><strong>Data interception</strong> &mdash; November 2023 Paper 12 8(a) [4].</li>
+    <li><strong>Brute force</strong> &mdash; June 2023 Paper 11 8(a) [3] and 8(b)(i) [2];
+      June 2025 Paper 11 9(b)(i) [2].</li>
+    <li><strong>The definitions</strong> &mdash; June 2026 Paper 12 5(a) [5].</li>
+    <li><strong>The six kinds of malware</strong> &mdash; March 2023 Paper 12 1(a) [1] and
+      1(b) [6]; the lists in June 2023 Paper 11 8(b)(ii), June 2024 Paper 11 9(c)(ii) and
+      November 2025 Paper 11 4(c).</li>
+    <li><strong>Social engineering</strong> &mdash; June 2023 Paper 13 6(b) [3]; November 2025
+      Paper 13 4(b) [3].</li>
+  </ul>
+</section><div id="cs-wq" data-code="5.3a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">8 questions, 24 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>State what is meant by data interception.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><ul><li>Data is stolen or read while it is being transmitted&nbsp;[1]</li><li>for example by using a packet sniffer&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>State the aim of a brute-force attack.</p><span class="mk">[1]</span><textarea rows="2" aria-label="Question 2: your answer"></textarea><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>To find a password, so that the attacker can access an account or a system&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><div class="q"><b class="n">3</b><div><p>Tick (✓) <b>one</b> box to show which type of malware copies itself across a network without being attached to a file.</p><div class="o2"><label class="op"><b>A</b><span>Adware</span><input type="checkbox"></label><label class="op"><b>B</b><span>Spyware</span><input type="checkbox"></label><label class="op"><b>C</b><span>Trojan horse</span><input type="checkbox"></label><label class="op"><b>D</b><span>Worm</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>D</p><div class="self" data-m="1" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">4</b><div><p>Write the type of malware that matches each description. Use the list.</p><p class="wl">adware &nbsp;·&nbsp; ransomware &nbsp;·&nbsp; spyware &nbsp;·&nbsp; Trojan horse &nbsp;·&nbsp; virus &nbsp;·&nbsp; worm</p><div class="scroll"><table class="nm"><tr><th>What the malware does</th><th>Type</th></tr><tr><td>Attaches to a file and copies itself when the file is opened</td><td><input autocomplete="off" aria-label="Question 4, cell 1"></td></tr><tr><td>Fills the network by copying itself, with no need for a file</td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td></tr><tr><td>Looks like a useful program but contains harmful code</td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td>Records the keys that the user presses and sends them to a third party</td><td><input autocomplete="off" aria-label="Question 4, cell 4"></td></tr><tr><td>Shows advertisements that the user does not want</td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td></tr><tr><td>Encrypts the user’s files and asks for money</td><td><input autocomplete="off" aria-label="Question 4, cell 6"></td></tr></table></div><span class="mk">[6]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: virus; worm; Trojan horse; spyware; adware; ransomware. One mark each.</p><div class="self" data-m="6" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button><button type=button aria-pressed=false>6</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>A person receives a phone call. The caller says that they work for a bank and asks for the person’s password.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Name this type of threat.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 5(a): your answer"></textarea><details><summary aria-label="Question 5(a): show or hide the answer"></summary><div class="an"><p>Social engineering&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 5(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Explain why this type of threat can work even when a computer has good security software.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 5(b): your answer"></textarea><details><summary aria-label="Question 5(b): show or hide the answer"></summary><div class="an"><ul><li>It tricks a person and does not attack the computer&nbsp;[1]</li><li>The person gives the password away, so the software has nothing to block&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 5(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><div class="q"><b class="n">6</b><div><p>A student uses the password <code>sunny</code>. Explain how a brute-force attack could find it, and why a longer password with symbols would be safer.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>The attack tries many combinations of characters, one after another&nbsp;[1]</li><li>until the correct password is found. This is usually done by software&nbsp;[1]</li><li>A longer password with symbols has many more possible combinations&nbsp;[1]</li><li>so it takes much longer to find&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">7</b><div><p>A user receives an email about a parcel. The email asks the user to click a link.</p><div class="pt"><div class="l"><span>(a)</span><div><p>Name this type of threat.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>Phishing&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Describe how the attacker could get the user’s personal data.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><ul><li>The user clicks the link&nbsp;[1]</li><li>The link opens a fake website&nbsp;[1]</li><li>The user enters personal data, which is sent to the attacker&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><h3>Improve it</h3><div class="q"><b class="n">8</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>State the aim of a distributed denial of service (DDoS) attack, and how it is done.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“To hack the website and steal everybody’s password.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Explain why this answer is wrong.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 8(a): your answer"></textarea><details><summary aria-label="Question 8(a): show or hide the answer"></summary><div class="an"><p>A DDoS attack does not steal data. It stops a service from working&nbsp;[1].</p><div class="self" data-m="1" role="group" aria-label="Question 8(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 8(b): your answer"></textarea><details><summary aria-label="Question 8(b): show or hide the answer"></summary><div class="an"><ul><li>To prevent users from accessing a website or server&nbsp;[1]</li><li>by sending a very large number of requests to it at the same time&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 8(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="5.3a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 5.3a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="5.2a.html">Previous unit<strong>5.2a Digital currency and blockchain</strong></a><a class="nx" href="5.3b.html">Next unit<strong>5.3b Cyber security: the solutions</strong></a></nav></div>
+
+</div>
+
+<script>
+
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed) return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* ------------------------------------------------------------------
+ * THE SYLLABUS'S EIGHT, and the six kinds inside one of them.
+ * ---------------------------------------------------------------- */
+var THREATS = [
+  "brute-force attack",
+  "data interception",
+  "distributed denial of service (DDoS) attack",
+  "hacking",
+  "malware (virus, worm, Trojan horse, spyware, adware, ransomware)",
+  "pharming",
+  "phishing",
+  "social engineering"
+];
+el("eightlist").innerHTML = THREATS.map(function (t) {
+  return "<li>" + esc(t) + "</li>";
+}).join("");
+
+/* June 2026 Paper 12 5(a) — the five published one-sentence definitions */
+var DEFS = [
+  { term: "brute-force attack",
+    desc: "An attack where a third party repeatedly tries to crack a password by entering " +
+      "different combinations." },
+  { term: "hacking",
+    desc: "A person gains unauthorised/illegal access to a user’s device/account/system" },
+  { term: "distributed denial of service attack // DDoS",
+    desc: "An attack where multiple computers send a large number of requests to a web server " +
+      "with the aim of crashing it." },
+  { term: "spyware",
+    desc: "(Malware) that is used to record/track/monitors the keypresses from a user’s device." },
+  { term: "data interception // packet sniffing",
+    desc: "A security threat where software is used to analyse data packets during transmission. " +
+      "Any packets that look useful are sent to a malicious third party." }
+];
+el("defs").innerHTML = DEFS.map(function (d) {
+  return '<div class="mp"><b>' + esc(d.term.toUpperCase()) + "</b><span>“" +
+    esc(d.desc) + "”</span></div>";
+}).join("");
+
+/* ------------------------------------------------------------------
+ * THE CHAINS. Each one is a mark scheme, in the order the scheme prints
+ * its points, with the aim where the paper has asked for it separately.
+ *
+ * Everything else on this page is computed from this array: the ordering
+ * widget marks against it, the phishing/pharming panels are drawn from
+ * it, and the "which attack is this step from?" widget SEARCHES it. There
+ * is no second copy of any of these points anywhere in the page.
+ * ---------------------------------------------------------------- */
+var CHAINS = [
+  { id: "phishing", name: "Phishing", source: "November 2025 Paper 11 4(a)", marks: 4,
+    points: [
+      "A legitimate looking email is sent to the user",
+      "The user clicks a link in the email // the user replies to the email",
+      "The user is directed to a fake website",
+      "The user enters their personal data that is stolen/used by a third party " +
+        "(for malicious purposes)"
+    ] },
+  { id: "pharming", name: "Pharming", source: "June 2023 Paper 11 10(b)", marks: 4,
+    aim: "To obtain personal data/details // by example",
+    points: [
+      "User clicks/opens attachment/link that triggers download",
+      "Malicious software downloaded onto user's computer",
+      "User enters website address",
+      "User is redirected to fake website"
+    ] },
+  { id: "ddos", name: "DDoS attack", source: "June 2023 Paper 12 7(a)", marks: 6,
+    points: [
+      "Malware downloaded to several computers turning it into a bot/zombie",
+      "creating a network of bots/zombies",
+      "Third party/hacker initiating the attack",
+      "Bots send requests to a web server at the same time",
+      "The web server fails due to the requests",
+      "Legitimate requests cannot reach the web server"
+    ] },
+  { id: "interception", name: "Data interception",
+    source: "November 2023 Paper 12 8(a)", marks: 4,
+    points: [
+      "Data is being sent from one device to another",
+      "The data is being examined during transmission",
+      "Packet sniffer is used",
+      "Intercepted data is reported to a third-party during transmission and analysed for " +
+        "anything useful",
+      "Connection hacked to spoof destination address"
+    ] },
+  { id: "brute", name: "Brute-force attack", source: "June 2023 Paper 11 8(a)", marks: 3,
+    points: [
+      "Trial and error to guess a password",
+      "Combinations are repeatedly entered until correct password is found",
+      "Can be carried out manually or automatically by software"
+    ] }
+];
+function chainById(id) {
+  return CHAINS.filter(function (c) { return c.id === id; })[0];
+}
+
+el("chains").innerHTML = CHAINS.map(function (c) {
+  return '<div class="chainbox"><h4>' + esc(c.name) + " &middot; " + esc(c.source) +
+    " [" + c.marks + "]" + (c.points.length > c.marks
+      ? " &mdash; " + c.points.length + " points, any " + c.marks : "") +
+    "</h4><ol>" + c.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") +
+    "</ol></div>";
+}).join("");
+
+["phishing", "pharming"].forEach(function (id) {
+  el("side-" + id).innerHTML = chainById(id).points.map(function (p) {
+    return "<li>" + esc(p) + "</li>";
+  }).join("");
+});
+
+/* ------------------------------------------------------------------
+ * WIDGET 1 — put the scheme's steps in order.
+ * ---------------------------------------------------------------- */
+var orId = CHAINS[0].id, orOrder = [], orPicked = [], orLocked = false;
+
+function orPills() {
+  el("or-pills").innerHTML = CHAINS.map(function (c) {
+    return '<button class="pill' + (c.id === orId ? " on" : "") + '" data-c="' + c.id +
+      '">' + esc(c.name) + "</button>";
+  }).join("");
+  el("or-pills").querySelectorAll(".pill").forEach(function (b) {
+    b.onclick = function () {
+      orId = b.getAttribute("data-c");
+      orPicked = []; orLocked = false;
+      el("or-fb").className = "fb";
+      el("or-score").innerHTML = "&nbsp;";
+      orStart();
+    };
+  });
+}
+function orStart() {
+  var c = chainById(orId);
+  orOrder = shuffle(c.points.map(function (_, i) { return i; }));
+  orPills();
+  orRender();
+}
+function orRender() {
+  var c = chainById(orId);
+  el("or-opts").innerHTML = "";
+  orOrder.forEach(function (idx) {
+    var b = document.createElement("button");
+    var at = orPicked.indexOf(idx);
+    b.className = "pick" + (at >= 0 ? " on" : "");
+    b.textContent = (at >= 0 ? (at + 1) + ".  " : "") + c.points[idx];
+    b.setAttribute("data-idx", String(idx));
+    b.onclick = function () {
+      if (orLocked) return;
+      var k = orPicked.indexOf(idx);
+      if (k >= 0) orPicked.splice(k, 1); else orPicked.push(idx);
+      orRender();
+      el("or-fb").className = "fb";
+    };
+    el("or-opts").appendChild(b);
+  });
+}
+el("or-check").onclick = function () {
+  if (orLocked) return;
+  orLocked = true;
+  var c = chainById(orId);
+  var right = 0;
+  orPicked.forEach(function (idx, pos) { if (idx === pos) right += 1; });
+  el("or-opts").querySelectorAll(".pick").forEach(function (b) {
+    var idx = +b.getAttribute("data-idx");
+    var pos = orPicked.indexOf(idx);
+    if (pos < 0) { b.className = "pick"; return; }
+    b.className = "pick " + (idx === pos ? "right" : "wrong");
+  });
+  var msg = "<strong>" + right + " of " + c.points.length + " in the right place.</strong> ";
+  if (right === c.points.length) {
+    msg += "That is the scheme’s order exactly.";
+  } else {
+    msg += "<br><br>The scheme’s order is:<br>" + c.points.map(function (t, i) {
+      return (i + 1) + ". " + t;
+    }).join("<br>");
+  }
+  el("or-fb").className = "fb show";
+  el("or-fb").innerHTML = msg;
+  el("or-score").textContent = c.name + ": " + c.source + ", worth " + c.marks +
+    (c.points.length > c.marks
+      ? " marks — the scheme prints " + c.points.length + " points and credits any " +
+        c.marks + "."
+      : " marks, one for each point.");
+};
+el("or-clear").onclick = function () {
+  orPicked = []; orLocked = false;
+  el("or-fb").className = "fb";
+  el("or-score").innerHTML = "&nbsp;";
+  orRender();
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 2 — which attack is this step from?
+ *
+ * THE ENGINE OF THIS UNIT. Nothing below stores "this step is phishing".
+ * Each probe carries a KEY PHRASE, and the answer is computed by
+ * searching the mark schemes in CHAINS for that phrase — including each
+ * chain's published aim, where it has one. A step whose phrase is found
+ * in two schemes really does belong to two, and the widget says so.
+ *
+ * That makes the rule testable in the only way that matters: add a point
+ * to a chain and the answers move.
+ * ---------------------------------------------------------------- */
+function material(c) {
+  return c.points.concat(c.aim ? [c.aim] : []).join(" | ").toLowerCase();
+}
+function sidesOf(key) {
+  var k = String(key).toLowerCase();
+  return CHAINS.filter(function (c) { return material(c).indexOf(k) >= 0; })
+    .map(function (c) { return c.id; });
+}
+
+var PROBES = [
+  { text: "A legitimate looking email is sent to the user.", key: "legitimate looking email" },
+  { text: "Malicious software is downloaded onto the user’s computer.",
+    key: "malicious software downloaded" },
+  { text: "The user ends up at a fake website.", key: "fake website" },
+  { text: "The user’s personal data is taken by a third party.", key: "personal data" },
+  { text: "The user types the website address themselves.", key: "enters website address" },
+  { text: "The user clicks a link, or replies to the message.", key: "clicks a link" },
+  { text: "Software examines the data while it is being transmitted.",
+    key: "examined during transmission" },
+  { text: "Combinations are entered over and over until one works.",
+    key: "combinations are repeatedly entered" },
+  { text: "A network of infected machines is built.", key: "network of bots" }
+];
+
+var ANSWER_SETS = [
+  { label: "Phishing only", ids: ["phishing"] },
+  { label: "Pharming only", ids: ["pharming"] },
+  { label: "Both phishing and pharming", ids: ["phishing", "pharming"] },
+  { label: "DDoS attack", ids: ["ddos"] },
+  { label: "Data interception", ids: ["interception"] },
+  { label: "Brute-force attack", ids: ["brute"] }
+];
+function setFor(ids) {
+  var want = ids.slice().sort().join(",");
+  return ANSWER_SETS.filter(function (s) {
+    return s.ids.slice().sort().join(",") === want;
+  })[0] || null;
+}
+
+var whOrder = shuffle(PROBES.map(function (_, i) { return i; }));
+var whAt = 0, whRight = 0, whDone = 0, whLocked = false;
+
+function whRender() {
+  var pr = PROBES[whOrder[whAt % whOrder.length]];
+  whLocked = false;
+  el("wh-ask").textContent = pr.text;
+  el("wh-opts").innerHTML = "";
+  var want = setFor(sidesOf(pr.key));
+  var opts = [want].concat(shuffle(ANSWER_SETS.filter(function (s) {
+    return s !== want;
+  })).slice(0, 3));
+  shuffle(opts).forEach(function (s) {
+    if (!s) return;
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = s.label;
+    b.onclick = function () { whAnswer(pr, s, b); };
+    el("wh-opts").appendChild(b);
+  });
+  el("wh-fb").className = "fb";
+  el("wh-fb").innerHTML = "";
+}
+function whAnswer(pr, chosen, b) {
+  if (whLocked) return;
+  whLocked = true;
+  whDone += 1;
+  var ids = sidesOf(pr.key);
+  var want = setFor(ids);
+  var good = chosen === want;
+  if (good) whRight += 1;
+  b.className = "opt " + (good ? "right" : "wrong");
+  var msg = good ? "<strong>Right.</strong> " : "<strong>No.</strong> The answer is <strong>" +
+    (want ? want.label : "—") + "</strong>. ";
+  msg += "The phrase <strong>“" + esc(pr.key) + "”</strong> appears in " +
+    (ids.length === 1 ? "one mark scheme: " : ids.length + " mark schemes: ") +
+    ids.map(function (id) {
+      var c = chainById(id);
+      return "<em>" + esc(c.name) + "</em> (" + esc(c.source) + ")";
+    }).join(", ") + ".";
+  if (ids.length > 1) {
+    msg += "<br><br>That is why the last step never tells you which attack it was.";
+  }
+  el("wh-fb").className = "fb show";
+  el("wh-fb").innerHTML = msg;
+  el("wh-score").textContent = "Score: " + whRight + " / " + whDone;
+  el("wh-bar").style.width = (whDone ? (whRight / whDone) * 100 : 0) + "%";
+}
+el("wh-next").onclick = function () { whAt += 1; whRender(); };
+el("wh-restart").onclick = function () {
+  whAt = 0; whRight = 0; whDone = 0;
+  whOrder = shuffle(PROBES.map(function (_, i) { return i; }));
+  whRender();
+  el("wh-score").textContent = "Score: 0 / 0";
+  el("wh-bar").style.width = "0%";
+};
+
+/* ------------------------------------------------------------------
+ * WIDGET 3 — the DDoS cloze, June 2023 Paper 13 question 8.
+ *
+ * `paper` is the paper's own sentence and `slot` is the term the scheme
+ * puts in it, so the five answers ARE the five slots, in order. Two of
+ * the blanks share a sentence, which is why the paragraph is built by
+ * walking the slots rather than typed out a second time.
+ * ---------------------------------------------------------------- */
+var CLOZE = [
+  { paper: "The attacker encourages people to download malware onto their computer.",
+    slot: "malware" },
+  { paper: "This will turn each computer into a bot, creating a network called a botnet.",
+    slot: "bot" },
+  { paper: "This will turn each computer into a bot, creating a network called a botnet.",
+    slot: "botnet" },
+  { paper: "When the attacker wants the DDoS to take place, repeated requests are " +
+      "simultaneously sent from the computers to a web server.", slot: "web server" },
+  { paper: "This causes it to crash, meaning that users can no longer access the website " +
+      "that is stored on this hardware.", slot: "website" }
+];
+var BLANKS = CLOZE.map(function (c) { return c.slot; });
+
+/* the paper's own eleven terms, in the paper's own order */
+var BANK = ["anti-virus", "bot", "botnet", "hacker", "internet", "malware",
+  "secondary storage", "spyware", "web browser", "web server", "website"];
+
+var czSel = null, czFill = [], czLocked = false;
+
+function czParagraph() {
+  var seen = [], out = "";
+  CLOZE.forEach(function (c, i) {
+    if (seen.indexOf(c.paper) < 0) { seen.push(c.paper); out += " " + c.paper; }
+    out = out.replace(c.slot, "\u0000" + i + "\u0000");
+  });
+  return out.trim().replace(/\u0000(\d+)\u0000/g, function (m, i) {
+    return '<span class="blank" data-i="' + i + '">' +
+      (czFill[i] || "— " + (Number(i) + 1) + " —") + "</span>";
+  });
+}
+function czRender() {
+  el("cz-text").innerHTML = czParagraph();
+  el("cz-bank").innerHTML = BANK.map(function (w, i) {
+    var used = czFill.indexOf(w) >= 0;
+    return '<button class="word' + (used ? " used" : "") + (czSel === w ? " sel" : "") +
+      '" data-w="' + i + '">' + w + "</button>";
+  }).join("");
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    b.onclick = function () {
+      if (czLocked) return;
+      var i = +b.getAttribute("data-i");
+      if (czSel) { czFill[i] = czSel; czSel = null; } else { czFill[i] = null; }
+      czRender();
+    };
+  });
+  el("cz-bank").querySelectorAll(".word").forEach(function (w) {
+    w.onclick = function () {
+      if (czLocked) return;
+      var t = BANK[+w.getAttribute("data-w")];
+      czSel = (czSel === t) ? null : t;
+      czRender();
+    };
+  });
+}
+el("cz-check").onclick = function () {
+  if (czLocked) return;
+  czLocked = true;
+  var got = 0, wrong = [];
+  el("cz-text").querySelectorAll(".blank").forEach(function (b) {
+    var i = +b.getAttribute("data-i");
+    var ok = czFill[i] === BLANKS[i];
+    b.className = "blank " + (ok ? "right" : "wrong");
+    b.textContent = czFill[i] || "(blank)";
+    if (ok) got += 1; else wrong.push({ n: i + 1, want: BLANKS[i], got: czFill[i] });
+  });
+  el("cz-fb").className = "fb show";
+  el("cz-fb").innerHTML = "<strong>" + got + " of " + BLANKS.length + ".</strong> " +
+    (wrong.length
+      ? "<br><br>" + wrong.map(function (w) {
+        var line = "Blank " + w.n + " should be <strong>" + w.want + "</strong>" +
+          (w.got ? ", not “" + w.got + "”" : " — you left it empty") + ".";
+        if (w.n === 4 && w.got === "web browser") {
+          line += " The requests go to the web SERVER — the browser is on the user’s " +
+            "side, and there is nothing for the attacker to crash there.";
+        }
+        if (w.got === "hacker") {
+          line += " The paragraph never asks who is doing it: the attacker is already named " +
+            "in the first sentence.";
+        }
+        return line;
+      }).join("<br>")
+      : "One mark for each correct term in the correct order.");
+  el("cz-score").textContent = "The six terms never used: " +
+    BANK.filter(function (w) { return BLANKS.indexOf(w) < 0; }).join(", ") + ".";
+};
+el("cz-clear").onclick = function () {
+  czFill = []; czSel = null; czLocked = false;
+  el("cz-fb").className = "fb";
+  el("cz-score").innerHTML = "&nbsp;";
+  czRender();
+};
+
+/* ------------------------------------------------------------------
+ * The six kinds of malware, each with the first line of its own scheme.
+ * ---------------------------------------------------------------- */
+var MALWARE = [
+  { name: "Virus",
+    desc: "Software/code that replicates when the user runs it // with an active host",
+    also: "Deletes/damages/corrupts data/files // takes up storage/memory space",
+    src: "March 2023 Paper 12 1(b)" },
+  { name: "Worm",
+    desc: "Software/code that replicates itself on a network without user input // without " +
+      "active host",
+    also: "Takes-up bandwidth. Opens back doors to computers over the network.",
+    src: "March 2023 Paper 12 1(b)" },
+  { name: "Trojan horse",
+    desc: "Software/code that is hidden within other software // Software that is disguised " +
+      "as authentic software when downloaded/installed",
+    also: "The other malware it contains is installed",
+    src: "March 2023 Paper 12 1(b)" },
+  { name: "Spyware",
+    desc: "Software that records all key presses and transmits these to a third party.",
+    also: "June 2026 Paper 12: “(Malware) that is used to record/track/monitors the " +
+      "keypresses from a user’s device.”",
+    src: "March 2023 Paper 12 1(a), option D" },
+  { name: "Adware",
+    desc: "Software/code that generates/displays (unwanted) adverts on a user's computer",
+    also: "Some may contain spyware/other malware. Reduces device performance.",
+    src: "March 2023 Paper 12 1(b)" },
+  { name: "Ransomware",
+    desc: "Software/code that stops a user accessing/using their computer/data by encrypting " +
+      "the data/files/computer",
+    also: "A fee has to be paid to decrypt the data",
+    src: "March 2023 Paper 12 1(b)" }
+];
+el("malware").innerHTML = MALWARE.map(function (m) {
+  return '<div class="mp"><b>' + esc(m.name.toUpperCase()) + "</b><span>“" +
+    esc(m.desc) + "”<br><small>" + esc(m.also) + " &middot; " + esc(m.src) +
+    "</small></span></div>";
+}).join("");
+
+/* ------------------------------------------------------------------
+ * WIDGET 4 — match each kind of malware to its mark scheme.
+ * ---------------------------------------------------------------- */
+var mtOrder = shuffle(MALWARE.map(function (_, i) { return i; }));
+var mtSel = null, mtFill = {}, mtLocked = false;
+
+function mtRender() {
+  el("mt-bank").innerHTML = mtOrder.map(function (i) {
+    var used = Object.keys(mtFill).some(function (k) { return mtFill[k] === i; });
+    return '<button class="d' + (used ? " used" : "") + (mtSel === i ? " sel" : "") +
+      '" data-i="' + i + '">“' + esc(MALWARE[i].desc) + "”</button>";
+  }).join("");
+  el("mt-grid").innerHTML = MALWARE.map(function (m, k) {
+    var got = mtFill[k];
+    return '<div class="mname">' + esc(m.name) + "</div>" +
+      '<div class="mslot' + (got === undefined ? "" : " filled") + '" data-k="' + k + '">' +
+      (got === undefined ? "click a description, then here"
+        : esc(MALWARE[got].desc.slice(0, 70)) + "…") + "</div>";
+  }).join("");
+  el("mt-bank").querySelectorAll(".d").forEach(function (b) {
+    b.onclick = function () {
+      if (mtLocked || b.className.indexOf("used") >= 0) return;
+      var i = +b.getAttribute("data-i");
+      mtSel = (mtSel === i) ? null : i;
+      mtRender();
+    };
+  });
+  el("mt-grid").querySelectorAll(".mslot").forEach(function (b) {
+    b.onclick = function () {
+      if (mtLocked) return;
+      var k = +b.getAttribute("data-k");
+      if (mtSel === null) { delete mtFill[k]; } else { mtFill[k] = mtSel; mtSel = null; }
+      mtRender();
+    };
+  });
+}
+el("mt-check").onclick = function () {
+  if (mtLocked) return;
+  mtLocked = true;
+  var right = 0, wrong = [];
+  el("mt-grid").querySelectorAll(".mslot").forEach(function (b) {
+    var k = +b.getAttribute("data-k");
+    var ok = mtFill[k] === k;
+    b.className = "mslot filled " + (ok ? "right" : "wrong");
+    if (ok) right += 1; else wrong.push(MALWARE[k].name);
+  });
+  el("mt-fb").className = "fb show";
+  el("mt-fb").innerHTML = "<strong>" + right + " of " + MALWARE.length + ".</strong> " +
+    (wrong.length
+      ? "Still wrong: " + wrong.join(", ") + ".<br><br>" +
+        (wrong.indexOf("Virus") >= 0 || wrong.indexOf("Worm") >= 0
+          ? "A virus needs the user to run it — an active host. A worm needs nobody."
+          : "Read the first few words of each: the scheme separates them by what they DO, " +
+            "not by what they damage.")
+      : "Every one matched to the scheme that describes it.");
+  el("mt-score").textContent = "One mark for the name, up to two for the description — " +
+    "March 2023 Paper 12 1(b), six marks.";
+};
+el("mt-clear").onclick = function () {
+  mtFill = {}; mtSel = null; mtLocked = false;
+  el("mt-fb").className = "fb";
+  el("mt-score").innerHTML = "&nbsp;";
+  mtRender();
+};
+
+/* ------------------------------------------------------------------
+ * The aims.
+ * ---------------------------------------------------------------- */
+var DDOS_AIMS = ["Revenge", "To affect a company’s reputation", "Entertainment value",
+  "To demand a ransom to stop it", "To test a system’s resilience"];
+var BRUTE_AIMS = ["Steal/view/access data", "Delete data", "Change data",
+  "Lock account // Encrypt data", "Damage reputation of a business"];
+el("aims-ddos").innerHTML = DDOS_AIMS.map(function (t) {
+  return "<li>" + esc(t) + "</li>";
+}).join("");
+el("aims-brute").innerHTML = BRUTE_AIMS.map(function (t) {
+  return "<li>" + esc(t) + "</li>";
+}).join("");
+
+/* ------------------------------------------------------------------
+ * WIDGET 5 — the recall drill.
+ * ---------------------------------------------------------------- */
+var DRILL = [
+  { q: "How many cyber security threats does the syllabus name?",
+    a: "Eight", d: ["Six", "Nine", "Twelve"] },
+  { q: "How many kinds of malware does the syllabus name?",
+    a: "Six", d: ["Three", "Four", "Eight"] },
+  { q: "What is the FIRST step of phishing?",
+    a: "A legitimate looking email is sent to the user",
+    d: ["The user is directed to a fake website", "Malware is downloaded onto the computer",
+      "The user’s password is guessed"] },
+  { q: "What is the FIRST step of pharming?",
+    a: "Malicious software is downloaded onto the user’s computer",
+    d: ["A legitimate looking email is sent", "The user types a web address",
+      "A packet sniffer is installed"] },
+  { q: "Which word does NO mark scheme in the corpus contain?",
+    a: "Pharming", d: ["Phishing", "Malware", "Spyware"] },
+  { q: "What is a network of infected computers called?",
+    a: "A botnet", d: ["A bot", "A worm", "A packet sniffer"] },
+  { q: "What does the mark scheme call a brute-force attack?",
+    a: "Trial and error to guess a password",
+    d: ["Flooding a server with requests", "Disguising malware inside other software",
+      "Redirecting a web address"] },
+  { q: "Spyware records what?",
+    a: "Key presses", d: ["Web history", "Screen contents", "Network traffic"] },
+  { q: "Which software is named as a mark point in the data interception scheme?",
+    a: "Packet sniffer", d: ["Firewall", "Proxy server", "Anti-virus"] },
+  { q: "Ransomware encrypts your data. What is the second half of the answer?",
+    a: "A fee has to be paid to decrypt it",
+    d: ["It spreads across the network", "It displays unwanted adverts",
+      "It records your keypresses"] },
+  { q: "“State two aims of a DDoS attack.” How long should each answer be?",
+    a: "Two or three words", d: ["A full paragraph", "One sentence each",
+      "A labelled diagram"] },
+  { q: "Social engineering is worth three marks. What is the third one for?",
+    a: "An example", d: ["A diagram", "A solution", "The attacker’s aim"] }
+];
+var drillPool = [], drillAt = 0, drillRight = 0, drillDone = 0, drillLocked = false;
+
+function drillStart() {
+  drillPool = shuffle(DRILL.slice());
+  drillAt = 0; drillRight = 0; drillDone = 0;
+  el("drill-score").textContent = "Score: 0 / 0";
+  el("drill-bar").style.width = "0%";
+  drillRender();
+}
+function drillRender() {
+  if (!drillPool.length) return;
+  var q = drillPool[drillAt % drillPool.length];
+  drillLocked = false;
+  el("drill-q").textContent = q.q;
+  el("drill-opts").innerHTML = "";
+  shuffle([q.a].concat(q.d)).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o;
+    b.onclick = function () {
+      if (drillLocked) return;
+      drillLocked = true;
+      drillDone += 1;
+      var good = o === q.a;
+      if (good) drillRight += 1;
+      b.className = "opt " + (good ? "right" : "wrong");
+      el("drill-feedback").className = "fb show";
+      el("drill-feedback").innerHTML = good
+        ? "<strong>Right.</strong>"
+        : "<strong>No.</strong> The answer is “" + esc(q.a) + "”.";
+      el("drill-score").textContent = "Score: " + drillRight + " / " + drillDone;
+      el("drill-bar").style.width = (drillDone ? (drillRight / drillDone) * 100 : 0) + "%";
+      setTimeout(function () {
+        drillAt += 1;
+        el("drill-feedback").className = "fb";
+        drillRender();
+      }, 1250);
+    };
+    el("drill-opts").appendChild(b);
+  });
+  el("drill-feedback").className = "fb";
+  el("drill-feedback").innerHTML = "";
+}
+el("drill-restart").onclick = drillStart;
+
+/* ---- first paint ---- */
+orStart();
+whRender();
+czRender();
+mtRender();
+drillStart();
+
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

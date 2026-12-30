@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7f Trace tables, finding errors and amending algorithms</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#4F7FA8; --topicbg:#EDF2F7;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  /* the four stages */
+  .stages{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); margin:18px 0}
+  .stage{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:14px 16px; background:var(--white)}
+  .stage.ana{border-color:var(--ana)} .stage.des{border-color:var(--des)}
+  .stage.cod{border-color:var(--cod)} .stage.tst{border-color:var(--tst)}
+  .stage h4{margin:0 0 4px; font-size:15px; text-transform:none; letter-spacing:0}
+  .stage.ana h4{color:var(--ana-t)} .stage.des h4{color:var(--des-t)}
+  .stage.cod h4{color:var(--cod-t)} .stage.tst h4{color:var(--tst-t)}
+  .stage .gloss{font-size:13px; color:var(--muted); margin:0 0 9px}
+  .stage ul{margin:0; padding-left:17px; font-size:13.5px}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.ana{border-color:var(--ana)} .card.des{border-color:var(--des)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.ana h4{color:var(--ana-t)} .card.des h4{color:var(--des-t)}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+
+  /* Restored: this rule was missing and every pseudocode listing in the file
+   * rendered as a single paragraph of proportional text with the newlines
+   * collapsed away. Same definition as unit 7d, which kept it. */
+  .codeblock{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+
+  /* the step log; it was styled inline here and the class had no rule */
+  .steplog{background:var(--white); border:1px solid var(--line); border-radius:8px;
+    padding:11px 14px; font-size:14px; margin:12px 0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed}
+  button.b-ana{border-color:var(--ana); color:var(--ana-t)}
+  button.b-des{border-color:var(--des); color:var(--des-t)}
+  button.b-cod{border-color:var(--cod); color:var(--cod-t)}
+  button.b-tst{border-color:var(--tst); color:var(--tst-t)}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+
+  .statement{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:14px}
+  .statement p{margin:0 0 12px; font-size:16px; color:var(--ink); font-family:var(--fd)}
+  .sortbtns{display:flex; gap:9px; flex-wrap:wrap}
+  .buckets{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .bucket{background:var(--white); border:2px dashed var(--line); border-radius:10px;
+    padding:11px; min-height:90px}
+  .bucket h4{margin:0 0 8px; font-size:13px; letter-spacing:0; text-transform:none}
+  .bucket.ana{border-color:var(--ana)} .bucket.ana h4{color:var(--ana-t)}
+  .bucket.des{border-color:var(--des)} .bucket.des h4{color:var(--des-t)}
+  .bucket.cod{border-color:var(--cod)} .bucket.cod h4{color:var(--cod-t)}
+  .bucket.tst{border-color:var(--tst)} .bucket.tst h4{color:var(--tst-t)}
+  .bucket .item{font-size:13px; background:var(--soft); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; margin-bottom:6px; line-height:1.4}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 7f additions ---------- */
+  /* the trace table */
+  .ttwrap{overflow-x:auto; margin:14px 0}
+  table.tt{border-collapse:collapse; width:100%; font-size:14px; min-width:460px}
+  table.tt thead th{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:8px 10px; text-align:center; border:1px solid var(--ink)}
+  table.tt thead th.out{text-align:left; width:38%}
+  table.tt td{border:1px solid var(--line); padding:7px 10px; text-align:center; height:34px;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  table.tt td.out{text-align:left; color:var(--ink)}
+  table.tt tbody tr:nth-child(even) td{background:var(--soft)}
+  table.tt td.fresh{background:var(--goodbg) !important; border-color:var(--good)}
+  table.tt td.spoken{background:#EBF1FA !important; border-color:#3E6FB8}
+
+  /* the listing, with the current line lit */
+  .listing{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-radius:9px; padding:13px 0; margin:14px 0;
+    font-family:var(--fm); font-size:13px; line-height:1.62;
+    overflow-x:auto}
+  .listing .ln{display:flex; gap:12px; padding:0 16px; white-space:pre}
+  .listing .ln .no{color:var(--h6A7890); width:20px; text-align:right; flex:none; user-select:none}
+  .listing .ln .tx{color:#E7EDF7}
+  .listing .ln.on{background:rgba(232,181,74,.22)}
+  .listing .ln.on .tx{color:#FFF1D4}
+
+  /* the error hunt */
+  .hunt{--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); border-radius:9px; padding:13px 0; margin:14px 0;
+    font-family:var(--fm); font-size:13px; line-height:1.62;
+    overflow-x:auto}
+  .hunt .ln{display:flex; gap:12px; padding:1px 16px; white-space:pre; cursor:pointer}
+  .hunt .ln:hover{background:rgba(255,255,255,.07)}
+  .hunt .ln .no{color:var(--h6A7890); width:20px; text-align:right; flex:none; user-select:none}
+  .hunt .ln .tx{color:#E7EDF7}
+  .hunt .ln.picked{background:rgba(201,146,42,.3)}
+  .hunt .ln.picked .no{color:#F0C979}
+  .hunt .ln.hit{background:rgba(47,125,91,.42)}
+  .hunt .ln.hit .no{color:#8FE0B5}
+  .hunt .ln.missed{background:rgba(192,74,46,.42)}
+  .hunt .ln.missed .no{color:#FFB3A0}
+  .hunt .ln.wrong{background:rgba(120,130,150,.3)}
+  .hunt .fix{display:block; padding:2px 16px 4px 48px; color:#8FE0B5; white-space:pre-wrap}
+  .huntbar{display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:4px;
+    font-size:13.5px; color:var(--muted)}
+  .huntbar b{color:var(--ink)}
+
+  /* the amendment three-band answer */
+  .bands{display:grid; gap:10px; margin:16px 0}
+  .band{display:grid; grid-template-columns:150px 1fr; gap:14px; align-items:center;
+    border:1.5px solid var(--line); border-left-width:5px; border-radius:9px;
+    padding:12px 15px; background:var(--white)}
+  .band .when{font-family:var(--fd); font-weight:700; font-size:13.5px}
+  .band code{font-size:13px}
+  .band.b1{border-color:#3E6FB8} .band.b1 .when{color:var(--h3E6FB8)}
+  .band.b2{border-color:#C9922A} .band.b2 .when{color:var(--golddk-t)}
+  .band.b3{border-color:var(--good)} .band.b3 .when{color:var(--good-t)}
+  @media (max-width:560px){ .band{grid-template-columns:1fr} }
+
+  .kinds{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin:16px 0}
+  .kind{border:1.5px solid var(--line); border-top-width:5px; border-radius:10px;
+    padding:13px 15px; background:var(--white)}
+  .kind h4{margin:0 0 3px; font-size:14.5px}
+  .kind .cnt{font-family:var(--fm); font-size:13px;
+    color:var(--muted); margin:0 0 8px}
+  .kind code{display:block; font-size:13px; line-height:1.5}
+  .kind.k1{border-color:#3E6FB8} .kind.k1 h4{color:var(--h3E6FB8)}
+  .kind.k2{border-color:#7B5FA8} .kind.k2 h4{color:var(--h7B5FA8)}
+  .kind.k3{border-color:#2A9D9A} .kind.k3 h4{color:var(--h2A9D9A)}
+  .kind.k4{border-color:#C25380} .kind.k4 h4{color:var(--hC25380)}
+  .kind.k5{border-color:var(--golddk)} .kind.k5 h4{color:var(--golddk-t)}
+  .kind.k6{border-color:var(--good)} .kind.k6 h4{color:var(--good-t)}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#426B8D;--q-on:#FFFFFF;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#9CB7CE;--tint:#28374E;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#28374E;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#9CB7CE;--q-on:#25304A;--q-fill:#4F7FA8;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#4F7FA8;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#426B8D;--tint:#E8EEF4;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#ECF1F5;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#9CB7CE;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">7f</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 &middot; Topic 7 Algorithm design and problem-solving</p>
+    <h1>Trace tables, finding errors and amending algorithms</h1>
+    <p class="lede">The three objectives that close Topic 7 &mdash; and the one question that has appeared on 24 of the last 25 Paper 2s.</p>
+    <div class="meta">
+      <span>Syllabus 7, objectives 7, 8 and 9</span>
+      <span>3 hours</span>
+      <span>Worksheet: 55 marks</span>
+      <span>Assessment: 25 marks</span>
+      <span>Paper 2</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 46v18M160 128v26M206 96h44v58M160 200v0" fill="none" stroke="#25304A" stroke-width="5"/><rect x="110" y="12" width="100" height="36" rx="18" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M160 62l50 34-50 34-50-34z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><rect x="110" y="154" width="100" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><rect x="224" y="154" width="56" height="44" rx="6" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M110 96H56v80h54" fill="none" stroke="#25304A" stroke-width="5"/><text x="160" y="103" text-anchor="middle" fill="#25304A" style="font:700 24px 'Atkinson Hyperlegible Mono',Menlo,monospace;white-space:pre">?</text><path d="M100 168l10 8-10 8M152 146l8 8 8-8M242 146l8 8 8-8" fill="none" stroke="#25304A" stroke-width="4"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-trace"><i></i><span>Trace tables</span></a></li><li><a href="#sec-stepper"><i></i><span>Try it &mdash; be the computer</span></a></li><li><a href="#sec-purpose"><i></i><span>The one-mark question that follows</span></a></li><li><a href="#sec-errors"><i></i><span>Finding errors</span></a></li><li><a href="#sec-hunt"><i></i><span>Try it &mdash; find the errors</span></a></li><li><a href="#sec-amend"><i></i><span>Writing and amending</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-exam"><i></i><span>Where marks are lost</span></a></li><li><a href="#sec-glossary"><i></i><span>Key terms</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Three objectives, and the most predictable question on the paper.</p>
+  <ol class="steps">
+    <li>Complete a <strong>trace table</strong> to document a dry run of an algorithm.</li>
+    <li><strong>Identify errors</strong> in a given algorithm and suggest corrections.</li>
+    <li><strong>Write and amend</strong> algorithms for a given problem or scenario.</li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">How often is this asked?</span>
+    <p>More reliably than anything else on this course. Across the 25 Paper&nbsp;2 question
+    papers in the 2023&ndash;2026 set:</p>
+    <ul>
+      <li>&ldquo;Identify the errors in the pseudocode and suggest a correction&rdquo; &mdash;
+      <strong>24 of 25 papers</strong>. The only exception is November 2023 Paper 21.</li>
+      <li>A trace table to complete &mdash; <strong>23 of 25</strong>.</li>
+      <li>&ldquo;State the purpose of the algorithm&rdquo;, usually for one mark —
+      <strong>10 of 25</strong>.</li>
+      <li>&ldquo;Write an algorithm in pseudocode&rdquo; &mdash; <strong>7 of 25</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">And the parts are linked</span>
+    <p>These do not appear as separate questions. The standard shape is: <strong>(a)</strong> find
+    the errors, <strong>(b)</strong> complete a trace table for <em>the corrected algorithm</em>,
+    <strong>(c)</strong> explain how you would change the corrected algorithm. Nine of the 25 papers
+    use the phrase &ldquo;the corrected algorithm&rdquo; in so many words. Get part (a) wrong and
+    part (b) goes with it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-trace">
+  <h2><span class="num">1</span> Trace tables</h2>
+  <p class="subtitle">Finding out what an algorithm really does, by being the computer.</p>
+
+  <p>A <span class="term">trace table</span> records the value of every variable as an algorithm is
+  executed by hand, one step at a time. Executing an algorithm by hand like this is called a
+  <span class="term">dry run</span> &mdash; the syllabus uses that phrase, so learn it.</p>
+
+  <h3>The columns</h3>
+  <p>One column for each variable, in the order the algorithm first uses them, and one more headed
+  <strong>OUTPUT</strong>. In the exam the columns are printed for you, which is a gift: the
+  headings tell you exactly which variables the examiner is watching.</p>
+
+  <div class="note key">
+    <span class="lab">The column students forget</span>
+    <p>OUTPUT is <em>not</em> a variable. Nothing is ever read back out of it. It records what the
+    user would <strong>see</strong>, in the order they would see it &mdash; and it is marked as a
+    column in its own right, so leaving it empty throws away a mark on its own.</p>
+  </div>
+
+  <h3>The rows</h3>
+  <ul>
+    <li>A new row <strong>each time the loop goes round</strong> &mdash; not one row per line of the
+    algorithm.</li>
+    <li>Write a value <strong>only when it changes</strong>. Leave the cell blank otherwise.</li>
+    <li>One OUTPUT entry each time the algorithm outputs something, in the order it happens.</li>
+  </ul>
+
+  <div class="note bad">
+    <span class="lab">The two ways to get this wrong</span>
+    <p>A row for every <em>line</em> &mdash; your table ends up three times too long and you run out
+    of printed rows. Or every cell filled in on every row &mdash; unreadable, and the examiner cannot
+    see where anything changed. About half the cells in a published answer are empty. If your table
+    has no blanks in it, you have made a list, not a trace table.</p>
+  </div>
+
+  <h3>How a trace table is marked</h3>
+  <p>Generously, and in whole rows or whole columns. The published schemes use two forms:
+  &ldquo;One mark for each correct line&rdquo; (one mark per row) and &ldquo;One mark for each
+  correct column&rdquo;, with the longer ones naming the columns as mark points &mdash; MP1 the
+  Number and Index columns, MP2 the Word column, and so on.</p>
+
+  <div class="note good">
+    <span class="lab">Complete every row</span>
+    <p>The marks are for the whole table, so fill in every row. (In June 2025 Paper 21, question 10(a), one correct row could earn full marks. That was a special case, because the question had a fault.) Never leave a trace table blank, and never cross out a half-finished one. Work carefully: one wrong value early makes every row after it wrong.</p>
+  </div>
+
+<h3>A trace table with user prompts</h3><p>Input data: 12, 5</p><div class="codeblock">01  OUTPUT "Enter the length"
+02  INPUT Length
+03  OUTPUT "Enter the width"
+04  INPUT Width
+05  Area ← Length * Width
+06  OUTPUT "The area is ", Area</div><div class="ttwrap"><table class="tt"><thead><tr><th>Length</th><th>Width</th><th>Area</th><th class="out">OUTPUT</th></tr></thead><tbody><tr><td></td><td></td><td></td><td class="out">Enter the length</td></tr><tr><td>12</td><td></td><td></td><td class="out">Enter the width</td></tr><tr><td></td><td>5</td><td>60</td><td class="out">The area is 60</td></tr></tbody></table></div><p>A <strong>prompt</strong> is an output, so it goes in the OUTPUT column at the moment it appears. If the question says that you do not need to show the prompts, leave them out.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-stepper">
+  <h2><span class="num">2</span> Try it &mdash; be the computer</h2>
+  <p class="subtitle">Step through an algorithm one line at a time and watch the table fill.</p>
+
+  <div class="widget" id="stepper">
+    <div class="controls">
+      <label class="fieldlab" for="st-alg">Algorithm</label>
+      <select id="st-alg" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="0">Totalling, with &minus;1 to stop</option>
+        <option value="1">Finding the highest of five marks</option>
+        <option value="2">Counting the negative numbers</option>
+      </select>
+      <button id="st-step" class="primary">Step</button>
+      <button id="st-run" class="ghost">Run to the end</button>
+      <button id="st-reset" class="ghost">Reset</button>
+    </div>
+
+    <p class="subtitle" id="st-data" style="margin:0 0 10px"></p>
+    <div class="listing" id="st-listing"></div>
+    <div class="ttwrap"><table class="tt" id="st-table"></table></div>
+    <div class="steplog" id="st-log" style="background:var(--white); border:1px solid var(--line); border-radius:8px; padding:11px 14px; font-size:14px">Press <b>Step</b> to begin.</div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Watch the blanks</span>
+    <p>Most steps change nothing in most columns. Those empty cells are the whole point of the
+    diagram: they are where you can see that a condition was false and a line did not run.</p>
+  </div>
+<div class="note key"><span class="lab">From the examiner reports</span><p>In the OUTPUT column, write exactly what the algorithm outputs. Do not add quotation marks or commas. Write nothing after the algorithm has stopped.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-purpose">
+  <h2><span class="num">3</span> The one-mark question that follows</h2>
+  <p class="subtitle">&ldquo;State the purpose of this algorithm.&rdquo; One sentence. One mark.</p>
+
+  <p>This appears in 10 of the 25 Paper 2 papers, nearly always straight after a trace table
+  &mdash; because the table is the evidence. You have just watched the algorithm run; the purpose is
+  whatever it achieved.</p>
+
+  <div class="note good">
+    <span class="lab">A published answer, in full</span>
+    <p>&ldquo;Finds words that read the same forwards and backwards.&rdquo; &mdash; June 2025 Paper
+    22, question 6(b), worth one mark.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card good">
+      <h4>What it is FOR &mdash; earns the mark</h4>
+      <ul>
+        <li>Counts how many of the numbers entered are negative.</li>
+        <li>Finds the highest of the five marks and outputs it.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <h4>How it WORKS &mdash; earns nothing</h4>
+      <ul>
+        <li>It uses a loop and an IF statement to check each number.</li>
+        <li>It compares each value with a variable and replaces it if it is bigger.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note key">
+    <span class="lab">The test</span>
+    <p>A purpose is a verb and an object: it <strong>finds</strong> something,
+    <strong>counts</strong> something, <strong>sorts</strong> something. If your sentence mentions a
+    loop, a variable or an IF, you have described the mechanism instead. Everything in the rejected
+    answers above is true &mdash; and none of it says what the algorithm is for.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-errors">
+  <h2><span class="num">4</span> Finding errors</h2>
+  <p class="subtitle">The question on 24 of the last 25 Paper 2s, and the checklist that answers it.</p>
+
+  <p>The stem barely varies: <strong>&ldquo;Identify the line numbers of four errors in the
+  pseudocode and suggest a correction for each error.&rdquo;</strong> The number is three, four or
+  five &mdash; four is commonest &mdash; and the question always tells you how many there are. If
+  you have found three and it says four, you are not finished; that is information, not bad news.</p>
+
+  <p>17 of the 24 ask for the <strong>line numbers</strong>. One paper set the same question on a
+  flowchart instead, with the same wording.</p>
+
+  <h3>What Cambridge actually plants</h3>
+  <p>We collected and sorted 53 corrections from the mark schemes of 20 papers. They fall into a short list, and six kinds cover 49 of the 53.</p>
+
+  <div class="kinds">
+    <div class="kind k1"><h4>A wrong variable name</h4><p class="cnt">11 of 53</p>
+      <code>Total &larr; Total + Count<br>should be Total + Numbers[Count]</code></div>
+    <div class="kind k2"><h4>A keyword or terminator</h4><p class="cnt">10 of 53</p>
+      <code>NEXT should be ENDIF<br>CASE OF should be IF</code></div>
+    <div class="kind k3"><h4>A line missing altogether</h4><p class="cnt">8 of 53</p>
+      <code>a declaration, or the line that adds to the total, is simply not there</code></div>
+    <div class="kind k4"><h4>A DECLARE line</h4><p class="cnt">8 of 53</p>
+      <code>DECLARE Highest : STRING<br>should be : INTEGER</code></div>
+    <div class="kind k5"><h4>A starting value</h4><p class="cnt">6 of 53</p>
+      <code>Highest &larr; 1500 should be 0<br>Stop &larr; FALSE should be TRUE</code></div>
+    <div class="kind k6"><h4>INPUT and OUTPUT swapped</h4><p class="cnt">6 of 53</p>
+      <code>OUTPUT AccountID<br>should be INPUT AccountID</code></div>
+  </div>
+
+  <p>The remaining four: AND and OR the wrong way round (2), a comparison operator such as
+  <code>&lt;</code> where <code>&gt;</code> belongs (1), and the loop&rsquo;s start or end value
+  &mdash; <code>TO 50</code> where <code>TO 999</code> belongs (1).</p>
+
+  <div class="note key">
+    <span class="lab">Use it as a search order</span>
+    <p>Run down the algorithm once looking for <strong>one kind at a time</strong>: the DECLARE
+    block, then the starting values, then keywords and terminators, then variable names inside
+    expressions, then the output lines. It feels slower, and it is much faster than hoping something
+    jumps out at you.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">A trick worth having</span>
+    <p>Pair every opener with its terminator. If there is an <code>ENDIF</code> with no
+    <code>IF</code> above it, you have found a keyword error without knowing anything about what the
+    algorithm does.</p>
+  </div>
+
+  <h3>One mark per error &mdash; and it needs both halves</h3>
+  <p>The mark scheme says &ldquo;One mark per mark point&rdquo; and lists one point per error. So
+  five errors is <strong>five</strong> marks, not ten: the line number and the correction together
+  earn the one mark. The schemes print each answer in the same shape:</p>
+  <div class="codeblock">Line 09  /  Total &larr; Total + Count   should be   Total &larr; Total + Numbers[Count]</div>
+  <ul>
+    <li>A line number on its own scores nothing.</li>
+    <li>A correction with no line number scores nothing when the question asked for line numbers
+    &mdash; and 17 of the 24 did.</li>
+    <li>Write the correction as <strong>code</strong>. &ldquo;Change it so it adds the array
+    element&rdquo; is a description, not a correction.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-hunt">
+  <h2><span class="num">5</span> Try it &mdash; find the errors</h2>
+  <p class="subtitle">Two real questions from the papers and one written in the same shape. Click
+  the lines you think are wrong, then have it marked.</p>
+
+  <div class="widget" id="hunt">
+    <div class="controls">
+      <label class="fieldlab" for="hu-q">Question</label>
+      <select id="hu-q" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="0">March 2025 Paper 22 &mdash; five errors</option>
+        <option value="1">June 2026 Paper 22 &mdash; four errors</option>
+        <option value="2">A bubble sort, in the same shape &mdash; four errors</option>
+      </select>
+      <button id="hu-check" class="primary">Mark my answer</button>
+      <button id="hu-reset" class="ghost">Clear</button>
+    </div>
+    <p class="subtitle" id="hu-scenario" style="margin:0 0 6px"></p>
+    <div class="hunt" id="hu-code"></div>
+    <div class="huntbar">
+      <span>Selected: <b id="hu-sel">0</b></span>
+      <span>Looking for: <b id="hu-need">0</b></span>
+    </div>
+    <div id="hu-fb" class="fb"></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-amend">
+  <h2><span class="num">6</span> Writing and amending</h2>
+  <p class="subtitle">Changing an algorithm you have just corrected.</p>
+
+  <p>Objective 9 is &ldquo;write and amend algorithms&rdquo;, and amending is much the commoner of
+  the two on the paper. The stem is some version of <strong>&ldquo;explain how you could change the
+  corrected algorithm so that it also&hellip;&rdquo;</strong></p>
+
+  <h3>How amendments are marked</h3>
+  <p>One mark per bullet, up to the stated maximum. The published bullets are instructions, not code
+  &mdash; these are from June 2025 Paper 21, amending a flowchart:</p>
+  <ul>
+    <li>&ldquo;Change the decision in the first decision box to IS Score &gt;= 80 ?&rdquo;</li>
+    <li>&ldquo;Add output box instructing users to input score before the input box.&rdquo;</li>
+    <li>&ldquo;Add decision box for loop with exit condition.&rdquo;</li>
+  </ul>
+
+  <div class="note key">
+    <span class="lab">The answer shape</span>
+    <p>A <strong>verb</strong> (change, add, move), a <strong>place</strong> (which line, which box,
+    or &ldquo;before the loop&rdquo;), and the <strong>content</strong> (the new line or the new
+    condition, written out). Three things, every time. &ldquo;Add a variable to hold the total&rdquo;
+    is true, and useless &mdash; it never says where or what to do with it.</p>
+  </div>
+
+  <h3>Almost every amendment has the same shape</h3>
+  <p>Look at what the papers ask you to add: a counter, a running total, the smallest as well as the
+  largest, an array to store the values, a loop that repeats until the input is valid. Every one of
+  those is a standard method from unit 7d bolted on &mdash; so it lands in the three bands you
+  already know:</p>
+
+  <div class="bands">
+    <div class="band b1"><span class="when">Before the loop</span>
+      <code>Total &larr; 0</code></div>
+    <div class="band b2"><span class="when">Inside the loop</span>
+      <code>Total &larr; Total + Mark &nbsp;&mdash; after the INPUT line</code></div>
+    <div class="band b3"><span class="when">After the loop</span>
+      <code>OUTPUT "The average is ", Total / 5</code></div>
+  </div>
+
+  <div class="note">
+    <span class="lab">Write it as a list</span>
+    <p>Separate lines, one change each. An examiner who cannot find three separate points cannot
+    award three marks, and under time pressure a list is faster to write than a paragraph.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">7</span> Recall drill</h2>
+  <p class="subtitle">The rules, the marking, and the vocabulary.</p>
+
+  <div class="widget" id="drill">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Questions</label>
+      <select id="drill-mode" style="font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line)">
+        <option value="all">All of it</option>
+        <option value="tt">Trace tables only</option>
+        <option value="er">Finding errors only</option>
+        <option value="am">Purpose and amending</option>
+      </select>
+      <button id="drill-restart" class="ghost">Restart</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div id="drill-feedback" class="fb"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-exam">
+  <h2><span class="num">8</span> Where marks are lost</h2>
+  <p class="subtitle">Five, and the first two are worth more than the rest together.</p>
+  <ol class="steps">
+    <li><strong>Tracing the broken algorithm in part (b)</strong> instead of the corrected one. Every
+    value will be wrong &mdash; after you had already found the errors.</li>
+    <li><strong>A line number with no correction, or a correction with no line number.</strong> Both
+    halves earn the one mark together.</li>
+    <li><strong>Filling in every cell of a trace table.</strong> A value is written only when it
+    changes, and the blanks are part of the answer.</li>
+    <li><strong>Describing how an algorithm works</strong> when the question asked what it is for.</li>
+    <li><strong>Writing an amendment as a paragraph</strong>, so the examiner cannot find three
+    separate points to award three marks.</li>
+  </ol>
+  <div class="note good">
+    <span class="lab">The habit</span>
+    <p>Correct it on the page before you trace it. Line number and correction, every time. A blank
+    cell is an answer.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">9</span> Key terms</h2>
+  <dl class="glossary">
+    <dt>Trace table</dt><dd>A table recording the value of every variable as an algorithm is executed
+    by hand, one step at a time.</dd>
+    <dt>Dry run</dt><dd>Executing an algorithm by hand, without a computer, to find out what it
+    does.</dd>
+    <dt>OUTPUT column</dt><dd>The column of a trace table recording what the user would see, in the
+    order they would see it. It is not a variable.</dd>
+    <dt>Purpose of an algorithm</dt><dd>What the algorithm achieves, in one sentence &mdash; not how
+    it works.</dd>
+    <dt>Correction</dt><dd>The line as it should be written, given with the number of the line it
+    replaces.</dd>
+    <dt>Amend</dt><dd>To change an existing algorithm so that it does something more, or something
+    different.</dd>
+  </dl>
+  <p class="subtitle" style="margin-top:18px">Next: Topic 8 &mdash; programming concepts. Everything
+  you have designed in Topic 7, now written as a program that runs.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <p class="subtitle">Every count and every quotation above is from a published Cambridge paper.</p>
+  <ul>
+    <li>The counts come from the 99 files in the 0478 past-paper set &mdash; 49 mark schemes and 50
+    question papers, March / June / November series 2023 to 2026, text extracted with
+    <code>pdftotext -layout</code>. 25 of the 50 question papers are Paper&nbsp;2, and the
+    &ldquo;24 of 25&rdquo; and &ldquo;23 of 25&rdquo; figures are counted over those.</li>
+    <li>The 53 corrections were extracted from every &ldquo;Line <em>nn</em> &hellip; should
+    be &hellip;&rdquo; entry in the Paper&nbsp;2 mark schemes, deduplicated, and sorted into kinds.
+    They come from 20 of the 24 schemes that set the question; the other four print their answers in
+    a different format.</li>
+    <li>The worked examples are <strong>March 2025 Paper 22 question 6</strong> (five errors) and
+    <strong>June 2026 Paper 22 question 5</strong> (four errors, plus &ldquo;state the name given to
+    this type of algorithm&rdquo; for one mark).</li>
+    <li>&ldquo;Candidates can be awarded all three marks if they have provided only the correct first
+    row.&rdquo; is from the <strong>June 2025 Paper 21 mark scheme, question 10(a)</strong>.</li>
+    <li>&ldquo;Finds words that read the same forwards and backwards.&rdquo; is from the
+    <strong>June 2025 Paper 22 mark scheme, question 6(b)</strong> [1].</li>
+    <li>The amendment bullets are from the <strong>June 2025 Paper 21 mark scheme, question
+    10(b)</strong> [4].</li>
+  </ul>
+  <div class="note bad">
+    <span class="lab">A word that proves nothing</span>
+    <p>&ldquo;Amend&rdquo; appears in 49 of the 50 question papers &mdash; because of the copyright
+    notice on the back cover, which says the publisher &ldquo;will be pleased to make amends&rdquo;.
+    It is boilerplate, not evidence, and it is not counted anywhere above.</p>
+  </div>
+</section><aside id="cs-tools" aria-label="Free tools for this unit"><h2>Try it yourself</h2><div><a href="https://pythontutor.com/" target="_blank" rel="noopener"><strong>Python Tutor &#8599;</strong><span>Check a trace table that you filled in by hand.</span><small>Python Tutor · free · opens in a new tab</small></a><a href="https://www.101computing.net/flowchart-creator/" target="_blank" rel="noopener"><strong>Flowchart creator &#8599;</strong><span>Draw one of the flowcharts in this unit yourself.</span><small>101 Computing · free · opens in a new tab</small></a></div></aside><div id="cs-wq" data-code="7f"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 23 marks, about 30 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>two</b> reasons for using a trace table.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>To record the values of the variables at each step&nbsp;[1]</li><li>To find logic errors&nbsp;[1]</li><li>To work out the purpose of an algorithm&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show when a new value is written in a column of a trace table.</p><div class="o2"><label class="op"><b>A</b><span>Every time a line is executed</span><input type="checkbox"></label><label class="op"><b>B</b><span>Every time the loop starts</span><input type="checkbox"></label><label class="op"><b>C</b><span>Only when the value changes</span><input type="checkbox"></label><label class="op"><b>D</b><span>Only when the value is output</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>C</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>The input data is 12, 5, 20, 8, 0.</p><pre class="cd">Total ← 0
+Count ← 0
+INPUT Number
+WHILE Number &lt;&gt; 0 DO
+    IF Number &gt; 10
+      THEN
+        Total ← Total + Number
+        Count ← Count + 1
+    ENDIF
+    INPUT Number
+ENDWHILE
+OUTPUT Total
+OUTPUT Count</pre><div class="pt"><div class="l"><span>(a)</span><div><p>Complete the trace table for this input data.</p><div class="scroll"><table class="sm blank"><tr><th>Total</th><th>Count</th><th>Number</th><th>OUTPUT</th></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 1"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 2"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 3"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 4"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 5"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 6"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 7"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 8"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 9"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 10"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 11"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 12"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 13"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 14"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 15"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 16"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 17"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 18"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 19"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 20"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 21"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 22"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 23"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 24"></td></tr><tr><td><input autocomplete="off" aria-label="Question 3(a), cell 25"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 26"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 27"></td><td><input autocomplete="off" aria-label="Question 3(a), cell 28"></td></tr></table></div></div></div><span class="mk">[4]</span><details><summary aria-label="Question 3(a): show or hide the answer"></summary><div class="an"><div class="scroll"><table class="sm"><tr><th>Total</th><th>Count</th><th>Number</th><th>OUTPUT</th></tr><tr><td>0</td><td>0</td><td>12</td><td></td></tr><tr><td>12</td><td>1</td><td>5</td><td></td></tr><tr><td></td><td></td><td>20</td><td></td></tr><tr><td>32</td><td>2</td><td>8</td><td></td></tr><tr><td></td><td></td><td>0</td><td></td></tr><tr><td></td><td></td><td></td><td>32</td></tr><tr><td></td><td></td><td></td><td>2</td></tr></table></div><p>One mark for each correct column.</p><div class="self" data-m="4" role="group" aria-label="Question 3(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>State the purpose of the algorithm.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 3(b): your answer"></textarea><details><summary aria-label="Question 3(b): show or hide the answer"></summary><div class="an"><p>It adds and counts the numbers that are greater than 10&nbsp;[1] until 0 is input&nbsp;[1].</p><div class="self" data-m="2" role="group" aria-label="Question 3(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><div class="q"><b class="n">4</b><div><p>Complete the trace table for this algorithm.</p><pre class="cd">X ← 3
+Y ← 0
+REPEAT
+    Y ← Y + X
+    X ← X - 1
+UNTIL X = 0
+OUTPUT Y</pre><div class="scroll"><table class="sm blank"><tr><th>X</th><th>Y</th><th>OUTPUT</th></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 1"></td><td><input autocomplete="off" aria-label="Question 4, cell 2"></td><td><input autocomplete="off" aria-label="Question 4, cell 3"></td></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 4"></td><td><input autocomplete="off" aria-label="Question 4, cell 5"></td><td><input autocomplete="off" aria-label="Question 4, cell 6"></td></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 7"></td><td><input autocomplete="off" aria-label="Question 4, cell 8"></td><td><input autocomplete="off" aria-label="Question 4, cell 9"></td></tr><tr><td><input autocomplete="off" aria-label="Question 4, cell 10"></td><td><input autocomplete="off" aria-label="Question 4, cell 11"></td><td><input autocomplete="off" aria-label="Question 4, cell 12"></td></tr></table></div><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><div class="scroll"><table class="sm"><tr><th>X</th><th>Y</th><th>OUTPUT</th></tr><tr><td>3</td><td>0</td><td></td></tr><tr><td>2</td><td>3</td><td></td></tr><tr><td>1</td><td>5</td><td></td></tr><tr><td>0</td><td>6</td><td>6</td></tr></table></div><p>One mark for each correct column.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>This algorithm should input eight temperatures and output the highest. Some temperatures are below zero. There are <b>four</b> errors. Write the line number of each error and the correct line.</p><pre class="cd"><i class="ln">01</i>Highest ← 1000
+<i class="ln">02</i>FOR Day ← 1 TO 7
+<i class="ln">03</i>    OUTPUT Temperature
+<i class="ln">04</i>    IF Temperature &lt; Highest
+<i class="ln">05</i>      THEN
+<i class="ln">06</i>        Highest ← Temperature
+<i class="ln">07</i>    ENDIF
+<i class="ln">08</i>NEXT Day
+<i class="ln">09</i>OUTPUT Highest</pre><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><ul><li>Line 01: Highest ← -1000&nbsp;[1]</li><li>Line 02: FOR Day ← 1 TO 8&nbsp;[1]</li><li>Line 03: INPUT Temperature&nbsp;[1]</li><li>Line 04: IF Temperature &gt; Highest&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>The corrected algorithm must also output the number of the day that had the highest temperature. Explain the changes. Say where each new line goes.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><ul><li>Add HighestDay ← Day after line 06, inside the IF statement&nbsp;[1]</li><li>Add OUTPUT HighestDay after line 09&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>Complete a trace table for this algorithm.</p><pre class="cd">Stars ← 2
+FOR Index ← 1 TO 3
+    Stars ← Stars * 2
+NEXT Index
+OUTPUT "Total ", Stars</pre><p class="tm">[3]</p><b>Student’s answer: 0 marks out of 3</b><div class="scroll"><table class="sm"><tr><th>Index</th><th>Stars</th><th>OUTPUT</th></tr><tr><td><input autocomplete="off" aria-label="Question 7, cell 1"></td><td>2</td><td><input autocomplete="off" aria-label="Question 7, cell 2"></td></tr><tr><td>1</td><td>4</td><td><input autocomplete="off" aria-label="Question 7, cell 3"></td></tr><tr><td>2</td><td>8</td><td><input autocomplete="off" aria-label="Question 7, cell 4"></td></tr><tr><td>3</td><td>16</td><td><input autocomplete="off" aria-label="Question 7, cell 5"></td></tr><tr><td>4</td><td>32</td><td><input autocomplete="off" aria-label="Question 7, cell 6"></td></tr><tr><td><input autocomplete="off" aria-label="Question 7, cell 7"></td><td><input autocomplete="off" aria-label="Question 7, cell 8"></td><td>“Total ”, 32</td></tr></table></div></div><div class="pt"><div class="l"><span>(a)</span><div><p>Describe <b>two</b> mistakes.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>The loop runs only three times, so the row with 4 and 32 should not be there&nbsp;[1]</li><li>The quotation marks and the comma must not be in the output&nbsp;[1]</li><li>The number in the output is wrong&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write the correct trace table.</p></div></div><span class="mk">[3]</span><textarea rows="4" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><div class="scroll"><table class="sm"><tr><th>Index</th><th>Stars</th><th>OUTPUT</th></tr><tr><td></td><td>2</td><td></td></tr><tr><td>1</td><td>4</td><td></td></tr><tr><td>2</td><td>8</td><td></td></tr><tr><td>3</td><td>16</td><td>Total 16</td></tr></table></div><p>One mark for each correct column.</p><div class="self" data-m="3" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="7f" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 7f as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="7e.html">Previous unit<strong>7e Validation, verification and test data</strong></a><a class="nx" href="8.1a.html">Next unit<strong>8.1a Variables, constants, data types, input and output</strong></a></nav></div>
+
+</div>
+
+<footer>
+  Cambridge IGCSE 0478 and O Level 2210 &middot; unit 7f &middot; Beaconhouse Kunhar Campus
+</footer>
+<script>
+/* ------------------------------------------------------------------
+ * Widget 1 — be the computer.
+ *
+ * Each algorithm is executed here by a generator written from the
+ * pseudocode as a student would read it, and the events it produces
+ * drive both the highlighted line and the table. Row boundaries are
+ * emitted by the generator, not inferred, because a trace table starts
+ * a new row when the LOOP goes round — which is the convention the
+ * published answers use and the one this unit teaches.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var ALGS = [
+    {
+      name: "Totalling, with −1 to stop",
+      data: "Input data: 8, 3, 5, −1",
+      cols: ["Total", "Count", "Number", "OUTPUT"],
+      lines: [
+        "Total ← 0",
+        "Count ← 0",
+        "INPUT Number",
+        "WHILE Number <> -1 DO",
+        "  Total ← Total + Number",
+        "  Count ← Count + 1",
+        "  INPUT Number",
+        "ENDWHILE",
+        'OUTPUT "You entered ", Count, " numbers"',
+        'OUTPUT "They add up to ", Total',
+      ],
+      run: function () {
+        var d = [8, 3, 5, -1], i = 0, ev = [];
+        var Total, Count, Number;
+        ev.push({ row: true });
+        Total = 0; ev.push({ line: 1, set: { Total: 0 }, say: "Total is set to 0 before the loop." });
+        Count = 0; ev.push({ line: 2, set: { Count: 0 }, say: "Count is set to 0 before the loop." });
+        Number = d[i]; i += 1;
+        ev.push({ line: 3, set: { Number: Number }, say: "The first number is input." });
+        ev.push({ line: 4, say: "Is " + Number + " not equal to −1? Yes — enter the loop." });
+        while (Number !== -1) {
+          ev.push({ row: true });
+          Total += Number;
+          ev.push({ line: 5, set: { Total: Total }, say: "Add it to the total: " + Total + "." });
+          Count += 1;
+          ev.push({ line: 6, set: { Count: Count }, say: "Add one to the count: " + Count + "." });
+          Number = d[i]; i += 1;
+          ev.push({ line: 7, set: { Number: Number }, say: "Input the next number: " + Number + "." });
+          ev.push({ line: 4, say: Number === -1
+            ? "Is −1 not equal to −1? No — the loop stops, and −1 is never added."
+            : "Is " + Number + " not equal to −1? Yes — go round again." });
+        }
+        ev.push({ row: true });
+        ev.push({ line: 9, out: "You entered " + Count + " numbers", say: "First output." });
+        ev.push({ row: true });
+        ev.push({ line: 10, out: "They add up to " + Total, say: "Second output. The total is " +
+          Total + ", not " + (Total - 1) + " — the −1 was never added." });
+        return ev;
+      },
+    },
+    {
+      name: "Finding the highest of five marks",
+      data: "Input data: 54, 71, 68, 90, 45",
+      cols: ["Index", "Mark", "Highest", "OUTPUT"],
+      lines: [
+        "Highest ← 0",
+        "FOR Index ← 1 TO 5",
+        "  INPUT Mark",
+        "  IF Mark > Highest",
+        "    THEN Highest ← Mark",
+        "  ENDIF",
+        "NEXT Index",
+        'OUTPUT "The highest mark is ", Highest',
+      ],
+      run: function () {
+        var d = [54, 71, 68, 90, 45], ev = [], Highest = 0, k;
+        ev.push({ row: true });
+        ev.push({ line: 1, set: { Highest: 0 }, say: "Highest is set to 0 before the loop." });
+        for (k = 0; k < d.length; k += 1) {
+          ev.push({ row: true });
+          ev.push({ line: 2, set: { Index: k + 1 }, say: "Pass " + (k + 1) + " of the loop." });
+          ev.push({ line: 3, set: { Mark: d[k] }, say: "Input " + d[k] + "." });
+          if (d[k] > Highest) {
+            ev.push({ line: 4, say: "Is " + d[k] + " greater than " + Highest + "? Yes." });
+            Highest = d[k];
+            ev.push({ line: 5, set: { Highest: Highest },
+              say: "So Highest becomes " + Highest + "." });
+          } else {
+            ev.push({ line: 4, say: "Is " + d[k] + " greater than " + Highest +
+              "? No — so line 5 never runs and the Highest cell stays empty." });
+          }
+        }
+        ev.push({ row: true });
+        ev.push({ line: 8, out: "The highest mark is " + Highest, say: "Output, after the loop." });
+        return ev;
+      },
+    },
+    {
+      name: "Counting the negative numbers",
+      data: "Input data: 4, −2, 7, −9, 0, −1",
+      cols: ["Index", "Value", "Count", "OUTPUT"],
+      lines: [
+        "Count ← 0",
+        "FOR Index ← 1 TO 6",
+        "  INPUT Value",
+        "  IF Value < 0",
+        "    THEN Count ← Count + 1",
+        "  ENDIF",
+        "NEXT Index",
+        "OUTPUT Count",
+      ],
+      run: function () {
+        var d = [4, -2, 7, -9, 0, -1], ev = [], Count = 0, k;
+        ev.push({ row: true });
+        ev.push({ line: 1, set: { Count: 0 }, say: "Count is set to 0 before the loop." });
+        for (k = 0; k < d.length; k += 1) {
+          ev.push({ row: true });
+          ev.push({ line: 2, set: { Index: k + 1 }, say: "Pass " + (k + 1) + "." });
+          ev.push({ line: 3, set: { Value: d[k] }, say: "Input " + d[k] + "." });
+          if (d[k] < 0) {
+            ev.push({ line: 4, say: "Is " + d[k] + " less than 0? Yes." });
+            Count += 1;
+            ev.push({ line: 5, set: { Count: Count }, say: "Count becomes " + Count + "." });
+          } else {
+            ev.push({ line: 4, say: "Is " + d[k] + " less than 0? No — Count does not change." });
+          }
+        }
+        ev.push({ row: true });
+        ev.push({ line: 8, out: String(Count), say: "Output the count: " + Count + "." });
+        return ev;
+      },
+    },
+  ];
+
+  var A = null, ev = [], pos = 0, rows = [], timer = null;
+
+  function load() {
+    A = ALGS[parseInt(el("st-alg").value, 10)];
+    ev = A.run();
+    pos = 0; rows = [];
+    clearTimeout(timer);
+    el("st-data").textContent = A.data;
+    el("st-listing").innerHTML = A.lines.map(function (l, i) {
+      return '<div class="ln" data-n="' + (i + 1) + '"><span class="no">' +
+        String(i + 1).padStart(2, "0") + '</span><span class="tx"></span></div>';
+    }).join("");
+    Array.prototype.forEach.call(el("st-listing").querySelectorAll(".tx"), function (n, i) {
+      n.textContent = A.lines[i];
+    });
+    el("st-log").innerHTML = "Press <b>Step</b> to begin.";
+    el("st-step").disabled = false;
+    el("st-run").disabled = false;
+    draw(null);
+  }
+
+  function draw(active) {
+    Array.prototype.forEach.call(el("st-listing").children, function (n) {
+      n.className = "ln" + (active && +n.dataset.n === active ? " on" : "");
+    });
+    var head = "<thead><tr>" + A.cols.map(function (c) {
+      return '<th' + (c === "OUTPUT" ? ' class="out"' : "") + ">" + c + "</th>";
+    }).join("") + "</tr></thead>";
+    var body = rows.map(function (r, ri) {
+      return "<tr>" + A.cols.map(function (c) {
+        var v = r[c];
+        var fresh = (ri === rows.length - 1 && r.__fresh && r.__fresh[c]);
+        var cls = (c === "OUTPUT" ? "out" : "") + (fresh ? (c === "OUTPUT" ? " spoken" : " fresh") : "");
+        return "<td" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
+          (v === undefined || v === null ? "" : String(v)) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    el("st-table").innerHTML = head + "<tbody>" + body + "</tbody>";
+  }
+
+  function step() {
+    if (pos >= ev.length) return false;
+    rows.forEach(function (r) { r.__fresh = null; });
+    var e;
+    /* consume row markers, then exactly one real event */
+    for (;;) {
+      e = ev[pos]; pos += 1;
+      if (!e) return false;
+      if (e.row) { rows.push({}); continue; }
+      break;
+    }
+    var r = rows[rows.length - 1];
+    r.__fresh = {};
+    if (e.set) {
+      Object.keys(e.set).forEach(function (k) { r[k] = e.set[k]; r.__fresh[k] = true; });
+    }
+    if (e.out !== undefined) { r.OUTPUT = e.out; r.__fresh.OUTPUT = true; }
+    draw(e.line);
+    el("st-log").innerHTML = "<b>Line " + String(e.line).padStart(2, "0") + "</b> &mdash; " +
+      (e.say || "");
+    if (pos >= ev.length) {
+      el("st-step").disabled = true;
+      el("st-run").disabled = true;
+      el("st-log").innerHTML += " <b>The algorithm has finished.</b>";
+    }
+    return true;
+  }
+
+  el("st-step").onclick = step;
+  el("st-reset").onclick = load;
+  el("st-alg").onchange = load;
+  el("st-run").onclick = function () {
+    clearTimeout(timer);
+    (function tick() { if (step()) timer = setTimeout(tick, 380); }());
+  };
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — the error hunt.
+ *
+ * Two of the three are the real thing, quoted from the question paper;
+ * the third is written in the same shape and says so. Marking is the
+ * exam's own: a line is right or it is not, and a wrong flag is not
+ * punished because the paper does not punish it either — but the count
+ * is shown, because the question always states how many there are.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var QS = [
+    {
+      scenario: "March 2025 Paper 22. The algorithm should input 1000 positive integers into a " +
+        "1D array, add them up as they are input, identify the highest, and output the highest, " +
+        "the total and the average.",
+      lines: [
+        "DECLARE Numbers : ARRAY[1:1000] OF INTEGER",
+        "DECLARE Highest : STRING",
+        "DECLARE Count : INTEGER",
+        "DECLARE Total : INTEGER",
+        "Highest ← 1500",
+        "Total ← 0",
+        "FOR Count ← 1 TO 1000",
+        "  INPUT Numbers[Count]",
+        "  Total ← Total + Count",
+        "  IF Numbers[Count] > Total",
+        "    THEN",
+        "      Highest ← Numbers[Count]",
+        "  ENDIF",
+        "NEXT Count",
+        'OUTPUT "The highest number is ", Highest',
+        'OUTPUT "The total is ", Total',
+        'OUTPUT "The average is ", Average / 1000',
+      ],
+      errors: {
+        2: "DECLARE Highest : INTEGER",
+        5: "Highest ← 0",
+        9: "Total ← Total + Numbers[Count]",
+        10: "IF Numbers[Count] > Highest",
+        17: 'OUTPUT "The average is ", Total / 1000',
+      },
+    },
+    {
+      scenario: "June 2026 Paper 22. The algorithm should find a customer's name from an account " +
+        "ID, which contains letters and numbers, held in the 2D array Accounts[].",
+      lines: [
+        "DECLARE Accounts : ARRAY[1:1000, 1:2] OF STRING",
+        "DECLARE Row : INTEGER",
+        "DECLARE AccountID : INTEGER",
+        'OUTPUT "Please enter an account ID "',
+        "OUTPUT AccountID",
+        "FOR Row ← 1 TO 1000",
+        "  CASE OF AccountID = Accounts[Row, 1]",
+        "    THEN",
+        '      OUTPUT "The customer’s name is ", Accounts[1, 2]',
+        "  ENDIF",
+        "NEXT Row",
+      ],
+      errors: {
+        3: "DECLARE AccountID : STRING — the ID contains letters, so it cannot be an INTEGER",
+        5: "INPUT AccountID",
+        7: "IF AccountID = Accounts[Row, 1] — the ENDIF on line 10 tells you what should " +
+          "have opened it",
+        9: 'OUTPUT "The customer’s name is ", Accounts[Row, 2]',
+      },
+    },
+    {
+      scenario: "Written in the same shape as the papers, not quoted from one. The algorithm " +
+        "should sort the 10 values in ItemList into ascending order using a bubble sort.",
+      lines: [
+        "DECLARE ItemList : ARRAY[1:10] OF INTEGER",
+        "DECLARE Counter : STRING",
+        "DECLARE Temp : INTEGER",
+        "DECLARE Swapped : BOOLEAN",
+        "DECLARE Limit : INTEGER",
+        "Limit ← 10",
+        "REPEAT",
+        "  Swapped ← FALSE",
+        "  FOR Counter ← 1 TO Limit - 1",
+        "    IF ItemList[Counter] > ItemList[Counter + 1]",
+        "      THEN",
+        "        Temp ← ItemList[Counter]",
+        "        ItemList[Counter] ← ItemList[Counter + 1]",
+        "        ItemList[Counter] ← Temp",
+        "        Swapped ← TRUE",
+        "    ENDCASE",
+        "  NEXT Counter",
+        "  Limit ← Limit - 1",
+        "UNTIL Swapped = TRUE OR Limit = 1",
+      ],
+      errors: {
+        2: "DECLARE Counter : INTEGER",
+        14: "ItemList[Counter + 1] ← Temp — otherwise the second value is overwritten " +
+          "and one is lost",
+        16: "ENDIF",
+        19: "UNTIL Swapped = FALSE OR Limit = 1 — the loop should stop when a pass makes " +
+          "NO swap",
+      },
+    },
+  ];
+
+  var Q = null, picked = {};
+
+  function load() {
+    Q = QS[parseInt(el("hu-q").value, 10)];
+    picked = {};
+    el("hu-scenario").textContent = Q.scenario;
+    el("hu-need").textContent = String(Object.keys(Q.errors).length);
+    el("hu-code").innerHTML = Q.lines.map(function (l, i) {
+      return '<div class="ln" data-n="' + (i + 1) + '"><span class="no">' +
+        String(i + 1).padStart(2, "0") + '</span><span class="tx"></span></div>';
+    }).join("");
+    var tx = el("hu-code").querySelectorAll(".tx");
+    Q.lines.forEach(function (l, i) { tx[i].textContent = l; });
+    el("hu-fb").className = "fb";
+    count();
+  }
+
+  function count() { el("hu-sel").textContent = String(Object.keys(picked).length); }
+
+  el("hu-code").addEventListener("click", function (e) {
+    var row = e.target.closest(".ln");
+    if (!row || row.classList.contains("hit") || row.classList.contains("missed")) return;
+    var k = row.dataset.n;
+    if (picked[k]) { delete picked[k]; row.classList.remove("picked"); }
+    else { picked[k] = true; row.classList.add("picked"); }
+    count();
+  });
+
+  el("hu-check").onclick = function () {
+    var keys = Object.keys(Q.errors);
+    var found = 0, wrong = 0;
+    Array.prototype.forEach.call(el("hu-code").children, function (row) {
+      var n = row.dataset.n;
+      row.className = "ln";
+      if (Q.errors[n]) {
+        if (picked[n]) { row.className = "ln hit"; found += 1; }
+        else { row.className = "ln missed"; }
+        var fix = document.createElement("span");
+        fix.className = "fix";
+        fix.textContent = "→ " + Q.errors[n];
+        row.appendChild(fix);
+      } else if (picked[n]) { row.className = "ln wrong"; wrong += 1; }
+    });
+    var fb = el("hu-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + found + " of " + keys.length + " found.</strong> " +
+      (wrong ? "You also flagged " + wrong + " line" + (wrong === 1 ? "" : "s") +
+        " that are correct — no penalty, but in the exam that time is gone. " : "") +
+      "The correction for every error is shown in green. Remember: in the exam the line number " +
+      "and the correction together earn ONE mark, so you must write both.";
+  };
+
+  el("hu-reset").onclick = load;
+  el("hu-q").onchange = load;
+  load();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { g: "tt", q: "What does a trace table record?",
+      opts: ["The value of every variable as the algorithm is executed by hand",
+             "The errors found in an algorithm",
+             "The test data used to check a program",
+             "The order the lines of an algorithm are written in"], a: 0 },
+    { g: "tt", q: "What is the name for executing an algorithm by hand, without a computer?",
+      opts: ["A dry run", "A trace", "A walkthrough", "A desk check"], a: 0 },
+    { g: "tt", q: "A variable does not change on this pass of the loop. What goes in its cell?",
+      opts: ["Nothing — leave it blank", "Its previous value, written again",
+             "A dash", "A zero"], a: 0 },
+    { g: "tt", q: "Is the OUTPUT column a variable?",
+      opts: ["No — it records what the user would see",
+             "Yes — it stores the last thing printed",
+             "Yes, but only in a FOR loop",
+             "Only when the algorithm has no other variables"], a: 0 },
+    { g: "tt", q: "When do you start a new row in a trace table?",
+      opts: ["Each time the loop goes round", "After every line of the algorithm",
+             "Only when something is output", "When you run out of space"], a: 0 },
+    { g: "tt", q: "How is a trace table usually marked?",
+      opts: ["One mark per correct row, or per correct column",
+             "One mark per correct cell", "All or nothing",
+             "One mark for the OUTPUT column only"], a: 0 },
+    { g: "er", q: "An error question is worth one mark per error. What must your answer contain?",
+      opts: ["The line number AND the correction",
+             "The line number only", "The correction only",
+             "An explanation of why it is wrong"], a: 0 },
+    { g: "er", q: "You find three errors but the question says there are four. What does that tell you?",
+      opts: ["You are not finished — keep looking",
+             "One of your three is wrong",
+             "The question has a misprint",
+             "You should guess a fourth"], a: 0 },
+    { g: "er", q: "There is an ENDIF with no IF above it. What have you found?",
+      opts: ["A keyword error", "A data-type error",
+             "A missing declaration", "Nothing — that is allowed"], a: 0 },
+    { g: "er", q: "Which of these is NOT one of the things Cambridge plants?",
+      opts: ["A misspelled keyword such as WHILLE",
+             "A DECLARE line with the wrong data type",
+             "A starting value set to the wrong number",
+             "INPUT and OUTPUT the wrong way round"], a: 0 },
+    { g: "er", q: "Five errors in a pseudocode question is worth how many marks?",
+      opts: ["Five", "Ten", "Fifteen", "It depends on the algorithm"], a: 0 },
+    { g: "er", q: "Which is a correction, as the mark scheme would accept it?",
+      opts: ["Total ← Total + Numbers[Count]",
+             "Change it so it adds the array element",
+             "Line 09 is wrong",
+             "The variable should be different"], a: 0 },
+    { g: "am", q: "“State the purpose of this algorithm.” What kind of answer earns the mark?",
+      opts: ["One sentence saying what it achieves",
+             "A line-by-line description of how it works",
+             "The name of the loop it uses",
+             "A list of its variables"], a: 0 },
+    { g: "am", q: "How are amendment answers marked?",
+      opts: ["One mark per bullet, up to a stated maximum",
+             "One mark for the whole answer",
+             "Two marks per change", "Only if the amendment is written as code"], a: 0 },
+    { g: "am", q: "What three things should an amendment bullet contain?",
+      opts: ["A verb, a place and the new content",
+             "A line number, a variable and a loop",
+             "A reason, an example and a diagram",
+             "An input, a process and an output"], a: 0 },
+    { g: "am", q: "Part (b) says “complete the trace table for the corrected algorithm”. Which version do you trace?",
+      opts: ["The one with your corrections applied",
+             "The one printed on the page",
+             "Either — the marks are the same",
+             "Whichever gives a shorter table"], a: 0 },
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function shuffle(x) {
+    for (var i = x.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+
+  function restart() {
+    var m = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return m === "all" || q.g === m; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    answered = false;
+    var q = pool[pos];
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    var opts = q.opts.map(function (t, i) { return { t: t, right: i === q.a }; });
+    shuffle(opts);
+    opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = o.t;
+      b.onclick = function () { pick(o, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function pick(chosen, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    if (chosen.right) score += 1;
+    var keyed = pool[pos].opts[pool[pos].a];
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === keyed) b.className = "opt right";
+      else if (b.textContent === chosen.t) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = chosen.right ? "<strong>Correct.</strong>"
+      : "<strong>The answer is: " + keyed + "</strong>";
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    setTimeout(next, 1100);
+  }
+
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>

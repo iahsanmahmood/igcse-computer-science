@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.1a System and application software</title>
+<style>
+  :root{
+    --ink:#1D2430; --body:#39465A; --muted:#7E8A9C; --faint:#A9B3C1;
+    --line:#DCE2EB; --soft:#F5F7FB; --soft2:#EBF0F7; --white:#fff;
+    --topic:#2E8F63; --topicbg:#E9F5EF;
+    --ana:#C25380; --anabg:#FBEDF2;
+    --des:#7B5FA8; --desbg:#F1ECF8;
+    --cod:#2A9D9A; --codbg:#E8F5F4;
+    --tst:#C9922A; --tstbg:#FDF6E6;
+    --golddk:#B9791B;
+    --good:#2F7D5B; --goodbg:#EAF5EF;
+    --bad:#C04A2E; --badbg:#FBEDE9;
+    --maxw:1060px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--soft); color:var(--body);
+    font:16px/1.65 var(--fb)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px 80px}
+  h1,h2,h3,h4{font-family:var(--fd); color:var(--ink); line-height:1.2}
+
+  header.top{background:var(--white); border-bottom:4px solid var(--topic); padding:34px 0 26px; margin-bottom:26px}
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-family:var(--fd); font-size:13px; font-weight:700; letter-spacing:0;
+    text-transform:none; color:var(--topic-t); margin:0 0 6px}
+  header.top h1{font-size:clamp(25px,4.6vw,38px); margin:0 0 8px}
+  .lede{font-size:17px; color:var(--muted); margin:0}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta span{background:var(--soft); border:1px solid var(--line); border-radius:999px;
+    padding:4px 12px; font-size:13px; color:var(--muted)}
+
+  section{background:var(--white); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin:0 0 20px}
+  section > h2{font-size:22px; margin:0 0 4px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  section > h2 .num{font-size:13px; font-weight:700; color:var(--topic-t); letter-spacing:0}
+  .subtitle{color:var(--muted); margin:0 0 18px; font-size:15px}
+  h3{font-size:17px; margin:24px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:0 0 6px}
+  strong{color:var(--ink)}
+  .term{font-weight:700; color:var(--ink)}
+  code{font-family:var(--fm); font-size:.93em; color:var(--ink)}
+
+  .note{border-left:5px solid var(--topic); background:var(--topicbg); border-radius:0 8px 8px 0;
+    padding:13px 16px; margin:14px 0}
+  .note.key{border-color:var(--golddk); background:var(--tstbg)}
+  .note.warn{border-color:var(--golddk); background:var(--tstbg)}
+  .note.bad{border-color:var(--bad); background:var(--badbg)}
+  .note.good{border-color:var(--good); background:var(--goodbg)}
+  .note .lab{display:inline-block; font-family:var(--fd); font-size:13px;
+    font-weight:700; letter-spacing:0; text-transform:none; margin-bottom:4px; color:var(--topic-t)}
+  .note.key .lab,.note.warn .lab{color:var(--golddk-t)}
+  .note.bad .lab{color:var(--bad-t)} .note.good .lab{color:var(--good-t)}
+  .note p:last-child{margin-bottom:0}
+
+  .cards{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:16px 0}
+  .card{border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--white)}
+  .card.good{border-color:var(--good)} .card.bad{border-color:var(--bad)}
+  .card h4{margin:0 0 10px; font-size:15px; letter-spacing:0; text-transform:none}
+  .card.good h4{color:var(--good-t)} .card.bad h4{color:var(--bad-t)}
+  .card ul{margin:0; padding-left:18px}
+
+  .tablewrap{overflow-x:auto; margin:16px 0}
+  table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  thead th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd); font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td:first-child{font-weight:700; color:var(--ink)}
+
+  ol.steps{list-style:none; padding:0; counter-reset:s; margin:16px 0}
+  ol.steps li{counter-increment:s; position:relative; padding:11px 14px 11px 50px;
+    background:var(--soft); border:1px solid var(--line); border-radius:8px; margin-bottom:8px}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; bottom:0; width:36px;
+    background:var(--topic); color:var(--tfg); font-family:var(--fd); font-weight:700;
+    display:flex; align-items:center; justify-content:center; border-radius:7px 0 0 7px}
+
+  .codeblock{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#E7EDF7; border-radius:9px; padding:14px 16px;
+    font-family:var(--fm); font-size:13px; line-height:1.6;
+    white-space:pre; overflow-x:auto; margin:14px 0}
+  .codeblock .hl{background:rgba(232,181,74,.22); display:inline-block; width:100%;
+    margin:0 -16px; padding:0 16px}
+  .codeblock .dim{color:#C3CBDC}
+  .codeblock .cap{display:block; font-family:var(--fd); font-size:13px;
+    letter-spacing:0; text-transform:none; color:#8E9BB4; margin-bottom:9px;
+    white-space:normal}
+  .twocode{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+  .twocode .codeblock{margin:0}
+
+  /* ---------- widgets ---------- */
+  .widget{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; margin:18px 0}
+  .widget h3{margin-top:0}
+  .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:14px}
+  button{font:inherit; font-size:14px; font-family:var(--fd); font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:8px; padding:8px 13px; cursor:pointer; transition:.12s; text-align:left}
+  button:hover:not(:disabled){border-color:var(--topic)}
+  button.primary{background:var(--topic); border-color:var(--topic); color:var(--tfg)}
+  button.ghost{background:transparent}
+  button:disabled{cursor:not-allowed; opacity:.55}
+  label.fieldlab{font-size:13px; color:var(--muted); font-family:var(--fd);
+    font-weight:600; letter-spacing:0}
+  select{font:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); color:var(--ink)}
+
+  .fb{margin-top:14px; font-size:14.5px; display:none}
+  .fb.show{display:block}
+  .progress{display:block; height:6px; background:var(--line); border-radius:3px;
+    overflow:hidden; margin:14px 0 0}
+  .progress i{display:block; height:100%; background:var(--topic); width:0; transition:.25s}
+  .scoreline{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .drillq{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:18px 20px}
+  .drillq .qtext{font-size:17px; color:var(--ink); margin:0 0 14px; font-family:var(--fd)}
+  .opts{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opt{text-align:left; padding:11px 14px; font-weight:500; font-family:inherit}
+  .opt.right{background:var(--goodbg); border-color:var(--good); color:var(--good-t); font-weight:700}
+  .opt.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+
+  .glossary dt{font-weight:700; color:var(--ink); margin-top:12px; font-family:var(--fd); font-size:15px}
+  .glossary dd{margin:3px 0 0 0}
+
+  footer{color:var(--muted); font-size:13px; text-align:center; padding:26px 16px 0}
+  @media print{ body{background:var(--white)} section{break-inside:avoid; border:none; padding:0 0 10px} button{display:none} }
+
+
+  /* ---------- unit 8.2b additions ---------- */
+  /* the 2D array picture: flat cells, indices outside the grid */
+  .grid{display:grid; gap:4px; margin:6px 0 18px; overflow-x:auto}
+  .grid .cell{background:var(--soft); border-radius:5px; padding:9px 4px; text-align:center;
+    font-family:var(--fm); font-size:14px; color:var(--ink)}
+  .grid .cell.on{background:var(--topic); color:var(--tfg)}
+  .grid .idx{font-size:13px; color:var(--faint); text-align:center; padding:2px}
+  .grid .idx.on{color:var(--topic-t); font-weight:700}
+  .grid .head{font-family:var(--fd); font-size:13px; color:var(--muted);
+    text-align:center; font-weight:700}
+  .widget .grid .cell{background:var(--white)}
+  .arrname{font-family:var(--fm); font-size:14px;
+    color:var(--topic-t); font-weight:700; margin:0 0 2px}
+
+  /* mark-point list */
+  .mps{display:grid; gap:7px; margin:16px 0}
+  .mp{display:grid; grid-template-columns:116px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .mp b{font-family:var(--fd); font-size:13px; color:#fff; background:var(--good);
+    border-radius:5px; padding:4px 0; text-align:center; letter-spacing:0}
+
+  /* right / wrong columns */
+  .rw{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); margin:16px 0}
+  .rw .col{border:1.5px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--white)}
+  .rw .col.ok{border-color:var(--good)} .rw .col.no{border-color:var(--bad)}
+  .rw .col h4{margin:0 0 9px; font-size:13px; letter-spacing:0; text-transform:none}
+  .rw .col.ok h4{color:var(--good-t)} .rw .col.no h4{color:var(--bad-t)}
+  .rw code{display:block; font-size:13.5px; margin:0 0 6px}
+
+  /* the declaration, pulled apart */
+  .parts{display:grid; gap:7px; margin:16px 0}
+  .part{display:grid; grid-template-columns:150px 1fr; gap:13px; align-items:center;
+    border:1.5px solid var(--line); border-radius:9px; padding:9px 13px; background:var(--white);
+    font-size:14px}
+  .part b{font-family:var(--fm); font-size:13px; color:var(--tfg);
+    background:var(--topic); border-radius:5px; padding:4px 6px; text-align:center}
+
+  /* the widgets */
+  .askcard{background:var(--white); border:1px solid var(--line); border-radius:10px;
+    padding:18px 20px; margin-bottom:14px}
+  .askcard .ask{font-size:17px; color:var(--ink); margin:12px 0 0;
+    font-family:var(--fd)}
+  .valbtns{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .valbtns .opt{font-family:var(--fm); font-size:15px; text-align:center}
+
+  /* ---- logic gates, written for topic 10 --------------------------
+   * Objective 1 is "identify and USE the standard symbols", and the
+   * syllabus prints them in section 4. So the page shows the real
+   * shapes, rendered from the same SVG the decks use — a labelled box
+   * would be teaching the one thing the objective rules out. */
+  .gates{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    margin:18px 0}
+  .gatecard{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px 12px;
+    background:var(--white); text-align:center}
+  .gatecard img{width:118px; height:auto; display:block; margin:0 auto 8px}
+  .gatecard b{display:block; font-family:var(--fd); font-size:15px;
+    color:var(--topic-t); letter-spacing:0}
+  .gatecard span{display:block; font-size:13px; color:var(--muted); margin-top:3px;
+    min-height:2.6em}
+  .gatecard table{margin:9px auto 0; border-collapse:separate; border-spacing:2px;
+    font-family:var(--fm); font-size:13px; min-width:0; width:auto}
+  .gatecard th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; padding:2px 8px; border-radius:3px;
+    font-family:var(--fd); font-size:13px; border:0}
+  .gatecard th.o{background:var(--topic);color:var(--tfg)}
+  .gatecard td{background:var(--soft); padding:2px 8px; border-radius:3px; border:0}
+  .gatecard td.o{background:var(--topicbg); font-weight:700; color:var(--ink)}
+
+  .tt{border-collapse:separate; border-spacing:3px; margin:14px 0;
+    font-family:var(--fm); font-size:14px; min-width:0; width:auto}
+  .tt th{--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;background:var(--inkbg); color:#fff; font-family:var(--fd);
+    font-size:13px; padding:6px 14px; border-radius:4px; border:0}
+  .tt th.o{background:var(--topic);color:var(--tfg)}
+  .tt td{background:var(--white); border:1px solid var(--line); border-radius:4px;
+    padding:6px 14px; text-align:center}
+  .tt tr:nth-child(even) td{background:var(--soft)}
+  .tt td.o{font-weight:700}
+  .tt td.ok{background:var(--goodbg); border-color:var(--good); color:var(--good-t)}
+  .tt td.no{background:var(--badbg); border-color:var(--bad); color:var(--bad-t)}
+  .tt td.btn{cursor:pointer; user-select:none; font-weight:700; color:var(--muted)}
+  .tt td.btn:hover{border-color:var(--topic); color:var(--ink)}
+  .ttwrap{overflow-x:auto}
+  .exprline{font-family:var(--fm); font-size:17px;
+    color:var(--ink); font-weight:700; margin:0 0 4px}
+</style>
+</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><style id="cs-colours">:root{--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;--q-card:#FFFFFF;--q-soft:#F4F6FA;--q-soft2:#E9EDF4;--q-line:#DDE3EC;--q-edge:#8D98AE;--q-field:#FFFFFF;--q-ink:#25304A;--q-body:#414B62;--q-mut:#5F6980;--q-good:#EAF4EE;--q-bad:#A8322A;--q-yes:#3F7D5C;--q-acc:#25724F;--q-on:#FFFFFF;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}@media screen{html[data-theme=dark]{--ink:#EEF1F8;--soft:#1B2131;--soft2:#2A3349;--topic:#2E8F63;--tfg:#FFFFFF;--line:#333E57;--page:#151A28;--mutedfg:#A0AAC0;--topic-t:#8AC0A8;--tint:#213A40;--body:#CCD3E1;--muted:#A0AAC0;--faint:#8B96AF;--white:#1E2537;--inkbg:#10141F;--mutedbg:#5F6980;--topicbg:#213A40;--anabg:#3F2E46;--desbg:#31314E;--codbg:#203D4B;--tstbg:#403B34;--goodbg:#21373E;--badbg:#3E2C35;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--golddk:#96620E;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;--q-card:#1E2537;--q-soft:#1B2131;--q-soft2:#2A3349;--q-line:#333E57;--q-edge:#6B7896;--q-field:#151A28;--q-ink:#EEF1F8;--q-body:#CCD3E1;--q-mut:#A0AAC0;--q-good:#1D3330;--q-bad:#FF9F95;--q-yes:#3F7D5C;--q-acc:#8AC0A8;--q-on:#25304A;--q-fill:#2E8F63;--q-ffg:#FFFFFF;}html[data-theme=dark] svg:not(.cs-i){--ink:#25304A;--soft:#F4F6FA;--soft2:#E9EDF4;--topic:#2E8F63;--tfg:#FFFFFF;--line:#DDE3EC;--page:#FFFFFF;--mutedfg:#5F6980;--topic-t:#25724F;--tint:#E4F0EB;--body:#414B62;--muted:#5F6980;--faint:#646E85;--white:#FFFFFF;--inkbg:#25304A;--mutedbg:#5F6980;--topicbg:#E8F3EE;--anabg:#F8ECF1;--desbg:#F0EDF5;--codbg:#E8F4F4;--tstbg:#F9F3E8;--goodbg:#E8F1ED;--badbg:#F8EBE8;--ana-t:#A3466C;--des-t:#765BA1;--cod-t:#1E716F;--tst-t:#815D1B;--golddk-t:#8D5C15;--good-t:#2B7354;--bad-t:#B1442A;--golddk:#96620E;--h3E6FB8:#3966A9;--h6E6AA8:#65629B;--h7B5FA8:#765BA1;--h2F7D5B:#2B7354;--h6A7890:#596579;--hC25380:#A3466C;--h2A9D9A:#1E716F;--hC9922A:#815D1B;background:#fff;border-radius:14px}}body.cs :is(pre.work,.codeblock,.ondark){--topic-t:#8AC0A8;--muted:#A0AAC0;--faint:#8B96AF;--ana-t:#DFA6BD;--des-t:#C0B2D5;--cod-t:#77C0BE;--tst-t:#D8B166;--golddk-t:#D5AF76;--good-t:#9BC1B0;--bad-t:#E1A89B;--h3E6FB8:#A2BADD;--h6E6AA8:#B4B2D2;--h7B5FA8:#C0B2D5;--h2F7D5B:#9BC1B0;--h6A7890:#B2B9C5;--hC25380:#DFA6BD;--h2A9D9A:#77C0BE;--hC9922A:#D8B166;}</style><script src="../assets/theme.js"></script><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/unit.css">
+<body class="cs day">
+<header id="cs-bar" class=unit><a class="brand" href="../index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="../index.html">Topics</a><a href="../terms.html">Key terms</a><a href="../plan.html">Revision plan</a><a href="../links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+
+
+
+<header class="top"><div class="cs-band"><div class="cs-who"><b class="cs-code">4.1a</b><div>
+    <p class="eyebrow">Cambridge IGCSE 0478 and O Level 2210 · Topic 4 Software</p>
+    <h1>System and application software</h1>
+    <p class="lede">Two kinds of software, nine jobs the operating system does, and one stack
+    that explains what runs on what.</p>
+    <div class="meta">
+      <span>Syllabus 4.1 objectives 1–3</span>
+      <span>2.5 hours</span>
+      <span>Paper 1</span>
+      <span>all 25 Paper&nbsp;1 papers</span>
+    </div>
+  <p class="cs-jump"><a href="#cs-wq">Go to the written questions</a></p></div></div><svg class="cs-i motif" viewBox="0 0 320 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 112l118 42-118 42-118-42z" fill="#25304A" stroke="#25304A" stroke-width="5"/><path d="M160 68l118 42-118 42-118-42z" fill="#F1DFAE" stroke="#25304A" stroke-width="5"/><path d="M160 24l118 42-118 42-118-42z" fill="#fff" stroke="#25304A" stroke-width="5"/><path d="M130 66l30-11 30 11-30 11z" fill="#25304A"/></svg></div></header><div class="wrap"><nav id="cs-rail" aria-label="In this unit"><details><summary>In this unit</summary><ol><li><a href="#sec-objectives"><i></i><span>What you need to be able to do</span></a></li><li><a href="#sec-two"><i></i><span>Who needs it — the computer, or you?</span></a></li><li><a href="#sec-sortw"><i></i><span>Practice &mdash; sort the software</span></a></li><li><a href="#sec-os"><i></i><span>The nine functions of an operating system</span></a></li><li><a href="#sec-fnw"><i></i><span>Practice &mdash; function and role</span></a></li><li><a href="#sec-stack"><i></i><span>What runs on what</span></a></li><li><a href="#sec-stackw"><i></i><span>Practice &mdash; put the stack in order</span></a></li><li><a href="#sec-theq"><i></i><span>The question this unit is built round</span></a></li><li><a href="#sec-loses"><i></i><span>Where this topic loses marks</span></a></li><li><a href="#sec-drill"><i></i><span>Recall drill</span></a></li><li><a href="#sec-glossary"><i></i><span>The words this unit uses</span></a></li><li><a href="#sec-sources"><i></i><span>Where the numbers and quotations come from</span></a></li><li><a href="#cs-wq"><i></i><span>Written questions</span></a></li></ol></details></nav>
+
+<!-- ============================================================ -->
+<section id="sec-objectives">
+  <h2><span class="num">START HERE</span> What you need to be able to do</h2>
+  <p class="subtitle">Objectives 1 to 3 of syllabus section 4.1. Interrupts are unit 4.1b;
+  languages and translators are 4.2.</p>
+  <ol class="steps">
+    <li><strong>Say what system software and application software are</strong>, in the
+    syllabus's own words, and sort any example into the right one.</li>
+    <li><strong>Name the nine functions of an operating system</strong> and say what each one
+    actually does.</li>
+    <li><strong>Explain what firmware is</strong>, and what the BIOS and the bootloader have to
+    do with it.</li>
+    <li><strong>Put hardware, firmware, the operating system and applications in order.</strong></li>
+  </ol>
+
+  <div class="note key">
+    <span class="lab">A different paper, a different denominator</span>
+    <p>Topics 7 to 10 are <strong>Paper&nbsp;2</strong>. Topic 4 is <strong>Paper&nbsp;1</strong>,
+    so every figure on this page is counted against the <strong>25 Paper&nbsp;1 question papers
+    and 25 Paper&nbsp;1 mark schemes</strong> in the four-year corpus — not the Paper&nbsp;2 ones
+    used in the Boolean logic units.</p>
+    <p><strong>All 25</strong> of those papers set a topic&nbsp;4 question.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-two">
+  <h2><span class="num">1</span> Who needs it — the computer, or you?</h2>
+  <p class="subtitle">One question tells the two kinds of software apart.</p>
+
+  <div class="cards">
+    <div class="card good">
+      <h4>System software</h4>
+      <p>provides the services that the <strong>computer</strong> requires</p>
+      <ul>
+        <li>the operating system</li>
+        <li>utility software</li>
+      </ul>
+    </div>
+    <div class="card good">
+      <h4>Application software</h4>
+      <p>provides the services that the <strong>user</strong> requires</p>
+      <ul>
+        <li>word processor, spreadsheet, browser</li>
+        <li>games, photo editors, messaging apps</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Those two sentences are the syllabus's own wording, and objective&nbsp;1 is no more than
+  them plus <em>&ldquo;provide examples of each&rdquo;</em>. The test to apply to anything is:
+  <strong>who needs this — the computer, or me?</strong> Nobody buys a laptop in order to run
+  Windows.</p>
+
+  <div class="note bad">
+    <span class="lab">The one that starts arguments</span>
+    <p>Antivirus feels like something the user wants, so it feels like application software. It
+    is <strong>utility software</strong>, and the syllabus names utility software as system
+    software in so many words. The same goes for backup tools, disk defragmenters and file
+    compression.</p>
+  </div>
+
+  <h3>Examples worth memorising</h3>
+  <p>Two of each is enough. Prefer the generic word to a brand name &mdash; <em>a word
+  processor</em> is safer than a trademark, though the schemes do accept Windows, macOS, Linux
+  and Android for an operating system.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sortw">
+  <h2><span class="num">2</span> Practice &mdash; sort the software</h2>
+  <p class="subtitle">System or application? The page marks it against the syllabus rule and
+  tells you the reason, which is what the two-mark version of this question pays for.</p>
+
+  <div class="widget">
+    <div class="askcard">
+      <p class="ask" id="sw-ask">&nbsp;</p>
+      <p class="scoreline" id="sw-hint">&nbsp;</p>
+    </div>
+    <div class="opts" id="sw-opts"></div>
+    <div class="fb" id="sw-fb"></div>
+    <span class="progress"><i id="sw-bar"></i></span>
+    <p class="scoreline" id="sw-score">Score: 0 / 0</p>
+    <div class="controls">
+      <button class="btn primary" id="sw-next">Next</button>
+      <button class="btn ghost" id="sw-restart">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-os">
+  <h2><span class="num">3</span> The nine functions of an operating system</h2>
+  <p class="subtitle">Objective 2, as the syllabus lists it. Copy the list; star four.</p>
+
+  <div class="tablewrap">
+    <table id="fn-table">
+      <thead><tr><th>Function</th><th>Role &mdash; what it actually does</th></tr></thead>
+      <tbody id="fn-body"></tbody>
+    </table>
+  </div>
+
+  <div class="note key">
+    <span class="lab">No paper has ever asked for all nine</span>
+    <p>They ask for two, or three, or they give you one and ask for others. June 2025
+    Paper&nbsp;13 gave <em>handling interrupts</em> and asked for two more. So the revision
+    target is not nine &mdash; it is <strong>four you can write without thinking</strong>.</p>
+    <p>Across the 25 Paper&nbsp;1 mark schemes, <em>managing memory</em> appears in 5,
+    <em>managing peripherals</em> in 4, <em></em>providing an interface in 4, managing files and providing a platform in 3 each, and managing multitasking, providing system security and managing user accounts in 2 each. That is eight of the nine. The ninth, <em>handling interrupts</em>, is in none of the 25 schemes in
+    that wording &mdash; it is a question-paper phrase, printed in 4 of the 25 papers, and June
+    2026 Paper&nbsp;11 calls it <em>managing interrupts</em> instead.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">Function, or role?</span>
+    <p>June 2026 Paper&nbsp;11 printed a two-column table headed <em>function</em> and
+    <em>role</em> with four cells missing, for four marks &mdash; so the drilling has to go both
+    ways. One of its roles was printed as <em>&ldquo;It makes sure that two processes do not
+    access the same memory location at the same time&rdquo;</em>, and the function wanted was
+    <em>managing memory</em>. Note too that the paper wrote <em>managing interrupts</em> where
+    the syllabus writes
+    <em>handling interrupts</em>; both are accepted.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-fnw">
+  <h2><span class="num">4</span> Practice &mdash; function and role</h2>
+  <p class="subtitle">Both directions, because the paper asks both ways.</p>
+
+  <div class="widget">
+    <div class="askcard">
+      <p class="scoreline" id="fn-kind">&nbsp;</p>
+      <p class="ask" id="fn-ask">&nbsp;</p>
+    </div>
+    <div class="opts" id="fn-opts"></div>
+    <div class="fb" id="fn-fb"></div>
+    <span class="progress"><i id="fn-bar"></i></span>
+    <p class="scoreline" id="fn-score">Score: 0 / 0</p>
+    <div class="controls">
+      <button class="btn primary" id="fn-next">Next</button>
+      <button class="btn ghost" id="fn-restart">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-stack">
+  <h2><span class="num">5</span> What runs on what</h2>
+  <p class="subtitle">Objective 3, which the syllabus states as three sentences.</p>
+
+  <ul>
+    <li><em>&ldquo;Applications are run on the operating system.&rdquo;</em></li>
+    <li><em>&ldquo;The operating system is run on the firmware.&rdquo;</em></li>
+    <li><em>&ldquo;The bootloader (firmware) is run on the hardware.&rdquo;</em></li>
+  </ul>
+
+  <div id="stack-view"></div>
+
+  <p>Nothing skips a layer. An application never talks to the hardware directly &mdash; that is
+  exactly what <em>providing a platform for running applications</em> meant in the list above.</p>
+
+  <h3>Firmware, BIOS and bootloader</h3>
+  <p>The November 2023 Paper&nbsp;11 mark scheme defines firmware for you, and it is worth
+  copying word for word:</p>
+  <div class="note good">
+    <span class="lab">The mark scheme's own definition</span>
+    <p><em>&ldquo;A type of software that is stored in the read only memory (ROM). It includes
+    the basic input output system (BIOS) and the bootloader.&rdquo;</em></p>
+  </div>
+  <ul>
+    <li><strong>Firmware</strong> &mdash; the software stored in ROM. Non-volatile, so it
+    survives the power going off.</li>
+    <li><strong>BIOS</strong> &mdash; part of the firmware. Checks the hardware is there and
+    working when you switch on.</li>
+    <li><strong>Bootloader</strong> &mdash; part of the firmware. Loads the operating system
+    into RAM so it can run.</li>
+  </ul>
+  <p>November 2024 Paper&nbsp;11 accepted <em>firmware</em>, <em>bootloader</em>, <em>BIOS</em>
+  and <em>bootstrap</em> as answers to the same question, so all four are worth knowing.</p>
+
+  <div class="note bad">
+    <span class="lab">Firmware is not hardware</span>
+    <p>The name invites the mistake. The mark scheme's definition begins <em>&ldquo;a type of
+    software&rdquo;</em>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-stackw">
+  <h2><span class="num">6</span> Practice &mdash; put the stack in order</h2>
+  <p class="subtitle">Click the four layers from the top down. This is the four-mark question.</p>
+
+  <div class="widget">
+    <div class="askcard">
+      <p class="ask" id="st-ask">Click the layers in order, starting at the top.</p>
+      <p class="scoreline" id="st-sofar">&nbsp;</p>
+    </div>
+    <div class="opts" id="st-opts"></div>
+    <div class="fb" id="st-fb"></div>
+    <div class="controls">
+      <button class="btn ghost" id="st-clear">Start again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-theq">
+  <h2><span class="num">7</span> The question this unit is built round</h2>
+  <p class="subtitle">June 2023 Paper&nbsp;11 question 4, worth four marks.</p>
+
+  <div class="codeblock">Complete the statements about different types of software.
+Use the terms from the list. Some of the terms in the list will not be used.
+You should only use a term once.
+
+   application   assembly language   bootloader   central processing unit (CPU)
+   firmware   hardware   operating   output   system   user
+
+   ........ software provides the services that the computer requires;
+   an example is utility software.
+
+   ........ software is run on the operating system.
+
+   The ........ system is run on the firmware, which is run on the ........ .   [4]</div>
+
+  <p>Ten terms offered, four needed. It is the two sentences from section&nbsp;1 plus the
+  stack from section&nbsp;5, and nothing else &mdash; which is why it takes thirty seconds once
+  you have both.</p>
+
+  <details>
+    <summary>The answers</summary>
+    <p><strong>System</strong> · <strong>Application</strong> · <strong>operating</strong> ·
+    <strong>hardware</strong>. One mark each, and the order is the mark: a student with all four
+    words in the wrong places scores nothing.</p>
+  </details>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-loses">
+  <h2><span class="num">8</span> Where this topic loses marks</h2>
+  <p class="subtitle">Five of them, and the first two are the whole of section 1.</p>
+
+  <div class="cards">
+    <div class="card bad">
+      <h4>1 · Antivirus called an application</h4>
+      <p>It is utility software, and the syllabus puts utility software inside system
+      software.</p>
+    </div>
+    <div class="card bad">
+      <h4>2 · A reason with no “computer” or “user” in it</h4>
+      <p>“Because it is part of the system” defines nothing. The reason is the mark.</p>
+    </div>
+    <div class="card bad">
+      <h4>3 · A tenth function</h4>
+      <p>“Running applications”, “controlling the CPU”. The marks are for the nine phrases the
+      syllabus prints.</p>
+    </div>
+    <div class="card bad">
+      <h4>4 · The stack upside down</h4>
+      <p>Hardware at the top. Four marks lost on a question you otherwise knew.</p>
+    </div>
+    <div class="card bad">
+      <h4>5 · “Firmware is hardware”</h4>
+      <p>The name invites it. The mark scheme's definition begins “a type of software”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-drill">
+  <h2><span class="num">9</span> Recall drill</h2>
+  <p class="subtitle">Twelve questions. Answer out loud before you click.</p>
+
+  <div class="widget">
+    <div class="controls">
+      <label class="fieldlab" for="drill-mode">Set</label>
+      <select id="drill-mode">
+        <option value="all">All</option>
+        <option value="sw">Software types</option>
+        <option value="os">The operating system</option>
+        <option value="st">The stack</option>
+      </select>
+      <button class="btn ghost" id="drill-restart">Start again</button>
+    </div>
+    <div class="drillq">
+      <p class="qtext" id="drill-q">&nbsp;</p>
+      <div class="opts" id="drill-opts"></div>
+      <div class="fb" id="drill-feedback"></div>
+    </div>
+    <span class="progress"><i id="drill-bar"></i></span>
+    <p class="scoreline" id="drill-score">Score: 0 / 0</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-glossary">
+  <h2><span class="num">GLOSSARY</span> The words this unit uses</h2>
+  <dl>
+    <dt>System software</dt>
+    <dd>Software that provides the services the computer requires: the operating system and
+    utility software.</dd>
+    <dt>Application software</dt>
+    <dd>Software that provides the services the user requires.</dd>
+    <dt>Utility software</dt>
+    <dd>System software that maintains the computer &mdash; antivirus, backup, defragmenter,
+    file compression.</dd>
+    <dt>Operating system</dt>
+    <dd><em>&ldquo;A type of software that manages the main functions of the computer,
+    including managing files and managing memory.&rdquo;</em> (November 2023 Paper 11 mark
+    scheme.)</dd>
+    <dt>Firmware</dt>
+    <dd>Software stored in ROM, including the BIOS and the bootloader.</dd>
+    <dt>BIOS</dt>
+    <dd>Basic input output system. Part of the firmware; checks the hardware at switch-on.</dd>
+    <dt>Bootloader</dt>
+    <dd>Part of the firmware; loads the operating system into RAM. Also called the
+    bootstrap.</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec-sources">
+  <h2><span class="num">SOURCES</span> Where the numbers and quotations come from</h2>
+  <ul>
+    <li><strong>The syllabus.</strong> 0478 for 2026, 2027 and 2028, topic 4, pages 19&ndash;20.
+    Objective 1 is <em>&ldquo;Describe the difference between system software and application
+    software and provide examples of each&rdquo;</em>, with the guidance <em>&ldquo;System
+    software provides the services that the computer requires, including operating system and
+    utility software&rdquo;</em> and <em>&ldquo;Application software provides the services that
+    the user requires&rdquo;</em>. Objective 2 is <em>&ldquo;Describe the role and basic
+    functions of an operating system&rdquo;</em> and lists the nine functions in section 3
+    above. Objective 3's guidance is the three sentences quoted in section 5.</li>
+    <li><strong>The corpus.</strong> 99 files &mdash; 50 question papers and 49 mark schemes,
+    2023 to 2026. Of those, <strong>25 question papers and 25 mark schemes are
+    Paper&nbsp;1</strong>, and that is the denominator of every figure on this page. Topics 7 to
+    10 use the Paper&nbsp;2 half of the same corpus; do not mix the two. Every count was taken
+    on text with the line breaks and the dotted answer lines flattened, because the papers wrap
+    mid-sentence and put half a page of dots between a question and its mark allocation.</li>
+    <li><strong>All 25</strong> Paper&nbsp;1 papers set a topic&nbsp;4 question.
+    <code>operating system</code> appears in 13 of the 25, <code>system software</code> and
+    <code>application software</code> in 5 each, <code>utility software</code> in 4 and
+    <code>firmware</code> in 5.</li>
+    <li><strong>Eight of the nine functions</strong> appear in the Paper&nbsp;1 mark schemes in
+    the syllabus's own wording: managing memory in 5 of the 25, managing peripherals in 4,
+    providing an interface in 4, managing files and providing a platform in 3 each, and managing multitasking, providing system security and managing user accounts in 2 each. The ninth,
+    <em>handling interrupts</em>, never appears in that wording at all: June 2026
+    Paper&nbsp;11 writes <em>managing interrupts</em> instead, and that is its only outing in the 25. Interrupts themselves are examined often &mdash; <code>interrupt</code> is in 13 of
+    the 25 papers &mdash; but as the subject of their own question, which is unit 4.1b, rather
+    than as an item on a list of operating-system functions.</li>
+    <li><strong>The four-mark question</strong> in section 7 is June 2023 Paper&nbsp;11
+    question 4, transcribed as printed. The function-and-role table is June 2026 Paper&nbsp;11
+    question 4, also [4].</li>
+    <li><strong>The definitions</strong> of operating system and firmware are quoted verbatim
+    from the November 2023 Paper&nbsp;11 mark scheme. November 2024 Paper&nbsp;11 accepted
+    firmware, bootloader, BIOS and bootstrap for the same answer.</li>
+    <li><strong>A warning about counting.</strong> <code>operating system</code> turns up in
+    questions about networks, embedded systems and security without being the thing examined
+    &mdash; November 2024 Paper&nbsp;13 uses it as a distractor among packet-header fields. The
+    13-of-25 figure counts papers that contain the phrase, not papers that examine it.</li>
+  </ul>
+</section><div id="cs-wq" data-code="4.1a"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/questions.css"><div class="wrap"><section aria-labelledby="h"><h2 id="h">Written questions</h2><p class="intro">7 questions, 21 marks, about 25 minutes. Type your answer or write it on paper. Then open the answer, compare the points and choose your mark.</p><div class="score"><span id="score" role="status"></span><span class="bar"><i id="fill"></i></span></div><h3>Know it</h3><div class="q"><b class="n">1</b><div><p>Give <b>two</b> examples of utility software.</p><span class="mk">[2]</span><textarea rows="3" aria-label="Question 1: your answer"></textarea><details><summary aria-label="Question 1: show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>Anti-virus software&nbsp;[1]</li><li>Backup software&nbsp;[1]</li><li>Defragmentation software&nbsp;[1]</li><li>Disk formatting software&nbsp;[1]</li><li>File compression software&nbsp;[1]</li></ul><p class="no"><b>Not enough:</b> Brand names.</p><div class="self" data-m="2" role="group" aria-label="Question 1: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div><div class="q"><b class="n">2</b><div><p>Tick (✓) <b>one</b> box to show which one is application software.</p><div class="o2"><label class="op"><b>A</b><span>Device driver</span><input type="checkbox"></label><label class="op"><b>B</b><span>Disk defragmenter</span><input type="checkbox"></label><label class="op"><b>C</b><span>Operating system</span><input type="checkbox"></label><label class="op"><b>D</b><span>Spreadsheet</span><input type="checkbox"></label></div><span class="mk">[1]</span><details><summary aria-label="Question 2: show or hide the answer"></summary><div class="an"><p>D</p><div class="self" data-m="1" role="group" aria-label="Question 2: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div></div><h3>Complete it</h3><div class="q"><b class="n">3</b><div><p>Write the function of the operating system that matches each description. Use the list. Not all of the functions are needed.</p><p class="wl">handling interrupts &nbsp;·&nbsp; managing files &nbsp;·&nbsp; managing memory &nbsp;·&nbsp; managing multitasking &nbsp;·&nbsp; managing peripherals and drivers &nbsp;·&nbsp; managing user accounts</p><div class="scroll"><table class="nm"><tr><th>Description</th><th>Function</th></tr><tr><td>Lets several programs appear to run at the same time</td><td><input autocomplete="off" aria-label="Question 3, cell 1"></td></tr><tr><td>Lets the user copy, rename and delete documents</td><td><input autocomplete="off" aria-label="Question 3, cell 2"></td></tr><tr><td>Allocates RAM to the programs that are running</td><td><input autocomplete="off" aria-label="Question 3, cell 3"></td></tr><tr><td>Gives each person their own login and settings</td><td><input autocomplete="off" aria-label="Question 3, cell 4"></td></tr><tr><td>Uses drivers to communicate with a printer</td><td><input autocomplete="off" aria-label="Question 3, cell 5"></td></tr></table></div><span class="mk">[5]</span><details><summary aria-label="Question 3: show or hide the answer"></summary><div class="an"><p>In this order: managing multitasking; managing files; managing memory; managing user accounts; managing peripherals and drivers. One mark each.</p><div class="self" data-m="5" role="group" aria-label="Question 3: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button><button type=button aria-pressed=false>5</button></div></div></details></div></div><div class="q"><b class="n">4</b><div><p>Complete the sentences. Use words from the list. Not all of the words are needed.</p><p class="wl">compiler &nbsp;·&nbsp; firmware &nbsp;·&nbsp; hardware &nbsp;·&nbsp; operating system &nbsp;·&nbsp; utility software</p><p class="cz">Applications are run on the <input class="gp" autocomplete="off" aria-label="Question 4, gap 1">. The operating system is run on the <input class="gp" autocomplete="off" aria-label="Question 4, gap 2">. The bootloader is run on the <input class="gp" autocomplete="off" aria-label="Question 4, gap 3">.</p><span class="mk">[3]</span><details><summary aria-label="Question 4: show or hide the answer"></summary><div class="an"><p>In this order: operating system, firmware, hardware. One mark each.</p><div class="self" data-m="3" role="group" aria-label="Question 4: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Use it</h3><div class="q"><b class="n">5</b><div><p>Four members of a family share one computer. Explain how <b>two</b> functions of the operating system help them.</p><span class="mk">[4]</span><textarea rows="5" aria-label="Question 5: your answer"></textarea><details><summary aria-label="Question 5: show or hide the answer"></summary><div class="an"><p>One mark for the function and one for how it helps the family. Any two from:</p><ul><li>Managing user accounts&nbsp;[1]: each person has their own files and settings&nbsp;[1]</li><li>Providing system security&nbsp;[1]: a password stops one person from opening another person’s files&nbsp;[1]</li><li>Managing files&nbsp;[1]: each person can put their work in folders and find it easily&nbsp;[1]</li></ul><div class="self" data-m="4" role="group" aria-label="Question 5: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button><button type=button aria-pressed=false>4</button></div></div></details></div></div><div class="q"><b class="n">6</b><div><p>A user connects a new printer to a laptop. Explain how the operating system allows the printer to be used.</p><span class="mk">[3]</span><textarea rows="4" aria-label="Question 6: your answer"></textarea><details><summary aria-label="Question 6: show or hide the answer"></summary><div class="an"><p>Any three from:</p><ul><li>It detects the printer&nbsp;[1]</li><li>It installs or loads the driver for the printer&nbsp;[1]</li><li>The driver translates data into a form that the printer can use&nbsp;[1]</li><li>It sends the data to the printer&nbsp;[1]</li><li>It handles interrupts from the printer, for example when the paper runs out&nbsp;[1]</li></ul><div class="self" data-m="3" role="group" aria-label="Question 6: your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button><button type=button aria-pressed=false>3</button></div></div></details></div></div><h3>Improve it</h3><div class="q"><b class="n">7</b><div><p>Read the question and the answer below.</p><div class="st"><b>Question</b><p>An operating system manages memory. Describe what this means.</p><p class="tm">[2]</p><b>Student’s answer: 0 marks out of 2</b><p class="sa">“It saves your photos and documents so that you can find them again.”</p></div><div class="pt"><div class="l"><span>(a)</span><div><p>Name the function that the student has described.</p></div></div><span class="mk">[1]</span><textarea rows="2" aria-label="Question 7(a): your answer"></textarea><details><summary aria-label="Question 7(a): show or hide the answer"></summary><div class="an"><p>Managing files&nbsp;[1]</p><div class="self" data-m="1" role="group" aria-label="Question 7(a): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button></div></div></details></div><div class="pt"><div class="l"><span>(b)</span><div><p>Write a better answer that would earn both marks.</p></div></div><span class="mk">[2]</span><textarea rows="3" aria-label="Question 7(b): your answer"></textarea><details><summary aria-label="Question 7(b): show or hide the answer"></summary><div class="an"><p>Any two from:</p><ul><li>It allocates RAM to each program that is running&nbsp;[1]</li><li>It stops two programs from using the same part of RAM&nbsp;[1]</li><li>It moves data between RAM and virtual memory&nbsp;[1]</li></ul><div class="self" data-m="2" role="group" aria-label="Question 7(b): your mark"><span>Your mark:</span><button type=button aria-pressed=false>0</button><button type=button aria-pressed=false>1</button><button type=button aria-pressed=false>2</button></div></div></details></div></div></div><button type="button" id="clear">Clear my answers</button></section></div></template></div><div id="cs-end"><button type="button" id="cs-fin" role="switch" data-code="4.1a" aria-checked="false"><span class="cs-sw" aria-hidden="true"></span><span><strong>Mark 4.1a as done</strong><small></small></span></button><nav class="cs-go" aria-label="More units"><a href="3.4a.html">Previous unit<strong>3.4a Network hardware</strong></a><a class="nx" href="4.1b.html">Next unit<strong>4.1b Interrupts and the interrupt service routine</strong></a></nav></div>
+
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+ * The hash hook: #fixed=1 stops every widget shuffling, so that
+ * check-41a-notes-widgets.js can drive them and know the answers.
+ * ---------------------------------------------------------------- */
+var HASH = (function () {
+  var out = {}, h = String(window.location.hash || "").replace(/^#/, "");
+  h.split("&").forEach(function (kv) {
+    var i = kv.indexOf("=");
+    if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  return out;
+}());
+
+function shuffle(x) {
+  if (HASH.fixed === "1") return x;
+  for (var i = x.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = x[i]; x[i] = x[j]; x[j] = t;
+  }
+  return x;
+}
+
+/* ------------------------------------------------------------------
+ * The data. Everything on this page is derived from these three
+ * arrays, so the table, the widgets and the stack cannot drift apart
+ * — and expect-41a.py reads them back out and checks them against
+ * the syllabus independently.
+ * ---------------------------------------------------------------- */
+
+/* kind is "system" or "application"; utility marks the ones that are
+ * system software BECAUSE they are utility software, which is the
+ * distinction classes argue about */
+var SOFTWARE = [
+  { name: "A printer driver", kind: "system",
+    why: "the computer needs it to communicate with the printer" },
+  { name: "A web browser", kind: "application",
+    why: "the user wants to see web pages" },
+  { name: "Antivirus software", kind: "system", utility: true,
+    why: "it is utility software, and the syllabus names utility software as system software" },
+  { name: "A spreadsheet", kind: "application",
+    why: "the user wants to work with data in a grid" },
+  { name: "Android", kind: "system",
+    why: "it is an operating system, which the syllabus names as system software" },
+  { name: "A disk defragmenter", kind: "system", utility: true,
+    why: "it is utility software — it maintains the computer, not the user's work" },
+  { name: "A photo editor", kind: "application",
+    why: "the user wants to edit photographs" },
+  { name: "A file-compression tool", kind: "system", utility: true,
+    why: "it is utility software, however much the user wanted the file made smaller" },
+  { name: "A video-editing program", kind: "application",
+    why: "the user wants to edit video" },
+  { name: "A backup utility", kind: "system", utility: true,
+    why: "it is utility software — it looks after the computer's data" }
+];
+
+/* the nine, in the syllabus's own order and wording */
+var FUNCTIONS = [
+  { fn: "managing files",
+    role: "Creating, opening, saving, moving and deleting files, and keeping track of where " +
+      "each one is stored." },
+  { fn: "handling interrupts",
+    role: "Receiving a signal that something needs attention, and deciding what to deal with " +
+      "first." },
+  { fn: "providing an interface",
+    role: "Giving the user a way to work the machine — a desktop and windows, or a command " +
+      "line." },
+  { fn: "managing peripherals and drivers",
+    role: "Running the drivers so the computer can send data to a printer, a mouse or a " +
+      "screen." },
+  { fn: "managing memory",
+    role: "Deciding what goes where in RAM, and making sure two processes never use the same " +
+      "location at the same time." },
+  { fn: "managing multitasking",
+    role: "Letting several programs run at the same time by switching between them fast " +
+      "enough that it looks simultaneous." },
+  { fn: "providing a platform for running applications",
+    role: "Giving applications something to run on, so a program does not have to know how " +
+      "the hardware works." },
+  { fn: "providing system security",
+    role: "Keeping the system safe — updates, permissions, protecting files from programs " +
+      "that should not touch them." },
+  { fn: "managing user accounts",
+    role: "Letting a username and password be set, and deciding who may log in and what they " +
+      "may do." }
+];
+
+/* top first, the way the syllabus states it */
+var STACK = [
+  { label: "Application software",
+    note: "What the USER wants done — a browser, a word processor, a game." },
+  { label: "Operating system",
+    note: "What the COMPUTER needs to run them — files, memory, interrupts, the interface." },
+  { label: "Firmware", note: "Stored in ROM. Holds the BIOS and the bootloader." },
+  { label: "Hardware", note: "The physical machine the whole stack sits on." }
+];
+
+/* ---------------------------------------------------- the function table */
+(function () {
+  var body = document.getElementById("fn-body");
+  FUNCTIONS.forEach(function (f) {
+    var tr = document.createElement("tr");
+    var a = document.createElement("td"); a.textContent = f.fn; tr.appendChild(a);
+    var b = document.createElement("td"); b.textContent = f.role; tr.appendChild(b);
+    body.appendChild(tr);
+  });
+}());
+
+/* ------------------------------------------------------- the stack, drawn */
+(function () {
+  var box = document.getElementById("stack-view");
+  var wrap = document.createElement("div");
+  wrap.style.margin = "18px 0";
+  STACK.forEach(function (l, i) {
+    var d = document.createElement("div");
+    /* each layer wider than the one above, so the picture says "sits on" */
+    d.style.cssText = "border:1.5px solid var(--topic); border-radius:9px; background:var(--white);" +
+      "padding:11px 16px; margin:0 auto 8px; max-width:" + (62 + i * 9) + "%;";
+    var b = document.createElement("b");
+    b.textContent = l.label;
+    b.style.cssText = "display:block; color:var(--topic-t); font-family:Poppins,Arial,sans-serif";
+    d.appendChild(b);
+    var s = document.createElement("span");
+    s.textContent = l.note;
+    s.style.cssText = "font-size:13.5px; color:var(--body)";
+    d.appendChild(s);
+    wrap.appendChild(d);
+  });
+  box.appendChild(wrap);
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 1 — sort the software.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    queue = shuffle(SOFTWARE.slice());
+    pos = -1; score = 0; asked = 0;
+    el("sw-score").textContent = "Score: 0 / 0";
+    el("sw-bar").style.width = "0%";
+    el("sw-next").disabled = false;
+    next();
+  }
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("sw-ask").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("sw-hint").textContent = " ";
+      el("sw-opts").innerHTML = "";
+      el("sw-fb").className = "fb";
+      el("sw-next").disabled = true;
+      return;
+    }
+    var q = queue[pos];
+    answered = false;
+    el("sw-next").disabled = true;
+    el("sw-ask").textContent = q.name;
+    el("sw-hint").textContent = "System software, or application software?";
+    el("sw-fb").className = "fb";
+    var box = el("sw-opts");
+    box.innerHTML = "";
+    ["system", "application"].forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v === "system" ? "System software" : "Application software";
+      b.setAttribute("data-kind", v);
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.kind;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.getAttribute("data-kind") === q.kind) b.className = "opt right";
+      else if (b.getAttribute("data-kind") === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("sw-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct — " : "") +
+      (q.kind === "system" ? "system" : "application") + " software.</strong> Because " +
+      q.why + "." + (q.utility ? " Utility software is system software." : "");
+    el("sw-score").textContent = "Score: " + score + " / " + asked;
+    el("sw-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("sw-next").disabled = false;
+  }
+  el("sw-next").onclick = next;
+  el("sw-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 2 — function and role, both directions.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var queue = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function build() {
+    var out = [];
+    FUNCTIONS.forEach(function (f, i) {
+      out.push({ i: i, kind: "role" });   /* given the function, pick the role */
+      out.push({ i: i, kind: "fn" });     /* given the role, pick the function */
+    });
+    return out;
+  }
+  function restart() {
+    queue = shuffle(build());
+    pos = -1; score = 0; asked = 0;
+    el("fn-score").textContent = "Score: 0 / 0";
+    el("fn-bar").style.width = "0%";
+    el("fn-next").disabled = false;
+    next();
+  }
+  function next() {
+    pos += 1;
+    if (pos >= queue.length) {
+      el("fn-kind").textContent = " ";
+      el("fn-ask").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("fn-opts").innerHTML = "";
+      el("fn-fb").className = "fb";
+      el("fn-next").disabled = true;
+      return;
+    }
+    var q = queue[pos], f = FUNCTIONS[q.i];
+    answered = false;
+    el("fn-next").disabled = true;
+    el("fn-fb").className = "fb";
+    el("fn-kind").textContent = q.kind === "role"
+      ? "Given the function — what is its role?"
+      : "Given the role — what is the function?";
+    el("fn-ask").textContent = q.kind === "role" ? f.fn : f.role;
+
+    var right = q.kind === "role" ? f.role : f.fn;
+    var pool = FUNCTIONS.map(function (x) { return q.kind === "role" ? x.role : x.fn; })
+      .filter(function (x) { return x !== right; });
+    var opts = [right];
+    shuffle(pool.slice()).forEach(function (x) { if (opts.length < 4) opts.push(x); });
+    var box = el("fn-opts");
+    box.innerHTML = "";
+    shuffle(opts.slice()).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, right, f, box); };
+      box.appendChild(b);
+    });
+  }
+  function pick(choice, right, f, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === right;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === right) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("fn-fb");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " +
+      f.fn + " — " + f.role;
+    el("fn-score").textContent = "Score: " + score + " / " + asked;
+    el("fn-bar").style.width = Math.round(asked / queue.length * 100) + "%";
+    el("fn-next").disabled = false;
+  }
+  el("fn-next").onclick = next;
+  el("fn-restart").onclick = restart;
+  restart();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 3 — put the stack in order.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  var picked = [], done = false;
+
+  function build() {
+    picked = [];
+    done = false;
+    el("st-ask").textContent = "Click the four layers in order, starting at the top.";
+    el("st-sofar").textContent = " ";
+    el("st-fb").className = "fb";
+    var box = el("st-opts");
+    box.innerHTML = "";
+    shuffle(STACK.map(function (l, i) { return { i: i, label: l.label }; }))
+      .forEach(function (l) {
+        var b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = l.label;
+        b.setAttribute("data-i", String(l.i));
+        b.onclick = function () { pick(l, b); };
+        box.appendChild(b);
+      });
+  }
+  function pick(l, b) {
+    if (done || b.disabled) return;
+    var fb = el("st-fb");
+    fb.className = "fb show";
+    if (l.i !== picked.length) {
+      done = true;
+      b.className = "opt wrong";
+      fb.innerHTML = "<strong>Not yet.</strong> " + l.label + " is layer " + (l.i + 1) +
+        " of four, and you are choosing layer " + (picked.length + 1) + ". The right one " +
+        "here is <strong>" + STACK[picked.length].label + "</strong> — " +
+        "applications run on the operating system, the operating system runs on the " +
+        "firmware, and the firmware runs on the hardware.";
+      Array.prototype.forEach.call(el("st-opts").children, function (x) { x.disabled = true; });
+      return;
+    }
+    picked.push(l.i);
+    b.className = "opt right";
+    b.disabled = true;
+    el("st-sofar").textContent = "So far: " + picked.map(function (i) {
+      return STACK[i].label;
+    }).join("  →  ");
+    if (picked.length === STACK.length) {
+      done = true;
+      fb.innerHTML = "<strong>All four, in order.</strong> That is June 2023 Paper 11 " +
+        "question 4 — four marks, and the order is the mark.";
+    } else {
+      fb.innerHTML = "<strong>Yes.</strong> " + STACK[l.i].note;
+    }
+  }
+  el("st-clear").onclick = build;
+  build();
+}());
+
+/* ------------------------------------------------------------------
+ * Widget 4 — recall drill.
+ * ---------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+
+  var BANK = [
+    { set: "sw", q: "What does system software provide?",
+      a: "The services the computer requires",
+      w: ["The services the user requires", "The services the network requires",
+        "The services the programmer requires"],
+      why: "The syllabus's own wording, and the test to apply to any example." },
+    { set: "sw", q: "What does application software provide?",
+      a: "The services the user requires",
+      w: ["The services the computer requires", "The services the operating system requires",
+        "The services the hardware requires"],
+      why: "Nobody buys a laptop in order to run Windows." },
+    { set: "sw", q: "Which two kinds of system software does the syllabus name?",
+      a: "The operating system and utility software",
+      w: ["The operating system and the BIOS", "Drivers and applications",
+        "Firmware and the bootloader"],
+      why: "Utility software being system software is the thing classes get wrong." },
+    { set: "sw", q: "Is antivirus software system or application software?",
+      a: "System — it is utility software",
+      w: ["Application — the user wants it", "Neither", "It depends on who installed it"],
+      why: "The syllabus names utility software as system software in so many words." },
+    { set: "os", q: "How many functions of an operating system does the syllabus list?",
+      a: "Nine", w: ["Four", "Six", "Twelve"],
+      why: "No paper has ever asked for all nine — they ask for two or three." },
+    { set: "os", q: "Which function makes sure two processes do not use the same RAM location?",
+      a: "Managing memory",
+      w: ["Managing multitasking", "Managing files", "Providing a platform"],
+      why: "June 2026 Paper 11 printed exactly that sentence as the role." },
+    { set: "os", q: "Which function allows a username and password to be set?",
+      a: "Managing user accounts",
+      w: ["Providing system security", "Providing an interface", "Managing files"],
+      why: "Security and user accounts get confused; this one is about who may log in." },
+    { set: "os", q: "Is “running applications” one of the nine functions?",
+      a: "No — it is “providing a platform for running applications”",
+      w: ["Yes — it is one of the nine the syllabus prints",
+        "Yes, but it is only accepted on Paper 1",
+        "No — it is only true of an embedded system"],
+      why: "The marks are for the nine phrases the syllabus prints." },
+    { set: "st", q: "What runs on the operating system?",
+      a: "Applications", w: ["Firmware", "The hardware", "The bootloader"],
+      why: "“Applications are run on the operating system.”" },
+    { set: "st", q: "What does the operating system run on?",
+      a: "The firmware", w: ["The hardware directly", "The applications", "The BIOS only"],
+      why: "“The operating system is run on the firmware.”" },
+    { set: "st", q: "What is firmware?",
+      a: "Software stored in ROM, including the BIOS and the bootloader",
+      w: ["A type of hardware built into the motherboard",
+        "The part of the operating system that starts first",
+        "Another name for the CPU"],
+      why: "The November 2023 Paper 11 mark scheme's own definition." },
+    { set: "st", q: "What does the bootloader do?",
+      a: "Loads the operating system into RAM",
+      w: ["Checks the hardware at switch-on", "Stores the user's files",
+        "Translates high-level code"],
+      why: "Checking the hardware is the BIOS; loading the OS is the bootloader." }
+  ];
+
+  var pool = [], pos = -1, score = 0, asked = 0, answered = false;
+
+  function restart() {
+    var mode = el("drill-mode").value;
+    pool = shuffle(BANK.filter(function (q) { return mode === "all" || q.set === mode; }).slice());
+    pos = -1; score = 0; asked = 0;
+    el("drill-score").textContent = "Score: 0 / 0";
+    el("drill-bar").style.width = "0%";
+    next();
+  }
+  function next() {
+    pos += 1;
+    if (pos >= pool.length) {
+      el("drill-q").textContent = "Finished — " + score + " out of " + asked + ".";
+      el("drill-opts").innerHTML = "";
+      el("drill-feedback").className = "fb";
+      return;
+    }
+    var q = pool[pos];
+    answered = false;
+    el("drill-q").textContent = q.q;
+    el("drill-feedback").className = "fb";
+    var box = el("drill-opts");
+    box.innerHTML = "";
+    shuffle([q.a].concat(q.w)).forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = v;
+      b.onclick = function () { pick(v, q, box); };
+      box.appendChild(b);
+    });
+  }
+  function pick(choice, q, box) {
+    if (answered) return;
+    answered = true;
+    asked += 1;
+    var ok = choice === q.a;
+    if (ok) score += 1;
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.textContent === q.a) b.className = "opt right";
+      else if (b.textContent === choice) b.className = "opt wrong";
+      b.disabled = true;
+    });
+    var fb = el("drill-feedback");
+    fb.className = "fb show";
+    fb.innerHTML = "<strong>" + (ok ? "Correct." : q.a + ".") + "</strong> " + q.why;
+    el("drill-score").textContent = "Score: " + score + " / " + asked;
+    el("drill-bar").style.width = Math.round(asked / pool.length * 100) + "%";
+    window.setTimeout(next, 2000);
+  }
+  el("drill-mode").onchange = restart;
+  el("drill-restart").onclick = restart;
+  restart();
+}());
+</script>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer><script>addEventListener('load',()=>setTimeout(()=>{window.csReady=1}))</script><script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/unit.js"></script>
+</body>
+</html>
