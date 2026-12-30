@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Science Course Guide, IGCSE 0478 and O Level 2210</title>
+<meta name="claude:search" content="A revision website for Cambridge IGCSE Computer Science 0478 and O Level Computer Science 2210, with class notes and 395 written questions in ten topics across Paper 1 and Paper 2. Students choose a topic, tick finished units, test themselves on key terms, see an exam countdown and practise binary. Calm blue and white design with a soft colour for each topic.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@500..700&display=swap"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/home.css">
+</head>
+<body>
+<header id="cs-bar"><a class="brand" href="index.html"><svg class="cs-i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.0" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="1.0" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="8.3" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="8.3" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="1.0" y="15.6" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="8.3" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="15.6" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="22.9" y="15.6" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="1.0" y="22.9" width="6" height="6" rx="1.8" fill="currentColor"/><rect x="8.3" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="15.6" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/><rect x="22.9" y="22.9" width="6" height="6" rx="1.8" fill="currentColor" opacity=".25"/></svg><span>Course Guide</span></a><nav aria-label="Site"><a href="index.html" aria-current=page>Topics</a><a href="terms.html">Key terms</a><a href="plan.html">Revision plan</a><a href="links.html">Useful links</a></nav><span class="acts"><button type="button" data-cs-find aria-label="Search units and key terms"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button><button type="button" data-cs-theme></button><button type="button" data-cs-menu aria-label="Menu"><svg class="cs-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></header>
+<section class="hero"><div class="in">
+  <div><h1>Computer Science Course Guide</h1><p class="for">Cambridge IGCSE 0478 and O Level 2210</p>
+    <p class="say">Notes, worked examples and exam questions for every unit. Choose a topic below to start.</p></div>
+  <div class="quick"><a class="resume" id="resume" href="#" hidden><b id="resumeC"></b><span>Carry on with <strong id="resumeT"></strong></span></a>
+    <button type="button" class="find" data-cs-find><svg class="cs-i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search units and key terms</span><kbd>/</kbd></button></div>
+</div></section>
+
+<main>
+  <section class="topics in" aria-labelledby="th">
+    <div class="lead"><h2 id="th">Choose a topic</h2><p id="count" role="status"></p></div>
+    <div class="keys" role="tablist" aria-label="Topics"><div class="paper"><p>Paper 1, Computer systems</p><div id="k1"></div></div><div class="paper two"><p>Paper 2, Algorithms, programming and logic</p><div id="k2"></div></div></div>
+    <div class="panel" id="panel" role="tabpanel" tabindex="-1"></div>
+  </section>
+
+  <section class="desk in">
+    <div class="exam" aria-labelledby="eh">
+      <h2 id="eh">Exam countdown</h2>
+      <div class="days"><div><label for="d1">Paper 1 date</label><p id="c1"></p><input type="date" id="d1"></div><div><label for="d2">Paper 2 date</label><p id="c2"></p><input type="date" id="d2"></div></div>
+      <p id="exS"></p><a class="cs-key" href="plan.html">Open my revision plan</a>
+    </div>
+    <div class="word" aria-labelledby="wh">
+      <h2 id="wh">Can you explain this term?</h2>
+      <button type="button" class="flip" id="flip" aria-expanded="false"><span class="face f"><strong id="wT"></strong><small>Press to see the meaning</small></span><span class="face b"><span id="wD"></span></span></button>
+      <div class="row"><button type="button" class="cs-key plain" id="another">Another term</button><a href="terms.html">See all 320 key terms</a></div>
+    </div>
+  </section>
+
+  <section class="warm in" aria-labelledby="mh">
+    <h2 id="mh">Binary warm-up</h2><p>Press a bit to change it from 0 to 1. Add up the column values until they make the number.</p>
+    <div class="machine" id="machine" role="group" aria-label="An 8-bit number that you can set">
+      <div class="goal"><p id="goal" role="status"></p><button type="button" class="cs-key plain" id="next">New number</button></div>
+      <div class="bits" id="bits"></div>
+      <dl class="read"><div><dt>Denary</dt><dd id="rD">0</dd></div><div><dt>Hexadecimal</dt><dd id="rH"></dd></div><div><dt>Character</dt><dd id="rC"></dd></div></dl>
+    </div>
+  </section>
+</main>
+<footer id="cs-foot"><div><p><b>Cambridge IGCSE 0478 and O Level 2210<br>Computer Science</b><br>For examination in 2026, 2027 and 2028</p><p>Your progress, answers, marks and exam dates are saved in this browser only.</p><p>© 2026 <b>Ahsan Mahmood</b><br>All rights reserved</p></div></footer>
+<script src="assets/data.js"></script><script src="assets/site.js"></script><script src="assets/plan.js"></script><script src="assets/home.js"></script>
+</body>
+</html>
